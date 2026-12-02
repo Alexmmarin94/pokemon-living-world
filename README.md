@@ -2,15 +2,24 @@
 
 ![Pikachu, Torchic, Magikarp and other Pokémon in the clearing](docs/captures/daylight.png)
 
-A quiet, living corner of Hoenn for your desktop or browser. Pokémon wander,
-swim, fly, chat, and eat berries while the light and weather change around them.
-There are no tasks, scores, or sounds: just a small world to leave running.
+A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
+relaxing visual companion during work, study, or other desktop sessions. Pokémon
+wander, swim, fly, chat, and eat berries while the light and weather change around
+them. There are no tasks or scores: just a small world to leave running nearby.
+
+The design grew out of specific ADHD-related needs: gentle background movement,
+something pleasant to glance at, and no demands to keep interacting. It is
+**intentionally silent**, so it can accompany music, calls, or quiet work without
+adding another source of sound. These are the preferences behind this project;
+people with ADHD can have very different sensory and attention needs.
 
 **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
 **[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30)** ·
 [Extension guide](docs/EXTENDING.md)
 
 Designed especially for small displays, such as a **7-inch screen at 1024 × 600**.
+The compact format is intentional: it keeps the world beside your main activity,
+where you can enjoy an occasional glance throughout a session.
 The 512 × 300 scene scales to exactly twice its logical size there, making the
 pixel art particularly crisp. It also adapts to other screen sizes.
 
