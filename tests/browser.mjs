@@ -74,6 +74,66 @@ try {
     assert.equal(await page.locator('#settings').count(), 0);
     await page.keyboard.press('a');
     assert.ok(await page.locator('#quick').isVisible());
+    // The control belongs to the visible map, even with letterboxing or tiny crops.
+    for (const deviceScaleFactor of [1, 2]) {
+        const responsive = await browser.newContext({ deviceScaleFactor });
+        try {
+            const view = await responsive.newPage();
+            view.on('pageerror', e => errors.push(String(e)));
+            for (const mode of ['', '?wallpaper=1']) {
+                for (const [width, height] of [[1024, 600], [1920, 1080], [3440, 1440], [390, 844], [320, 240], [1000, 590]]) {
+                    await view.setViewportSize({ width, height });
+                    await view.goto(base + '/' + mode);
+                    await view.locator('canvas[data-ready="true"]').waitFor();
+                    const map = await view.locator('canvas').boundingBox();
+                    const gear = view.locator('#quick-trigger');
+                    const bounds = await gear.boundingBox();
+                    const left = Math.max(0, map.x), top = Math.max(0, map.y);
+                    assert.ok(bounds.x >= left && bounds.y >= top, 'Gear inside visible map');
+                    assert.ok(bounds.x + bounds.width <= Math.min(width, map.x + map.width));
+                    assert.ok(bounds.y + bounds.height <= Math.min(height, map.y + map.height));
+                    assert.ok(Math.abs(map.x + map.width / 2 - width / 2) < 1, 'Map remains centered horizontally');
+                    assert.ok(Math.abs(map.y + map.height / 2 - height / 2) < 1, 'Map remains centered vertically');
+                    await view.mouse.move(width - 1, height - 1);
+                    await view.waitForFunction(() => getComputedStyle(document.querySelector('#quick-trigger')).opacity === '0');
+                    await view.mouse.move(left + 2, top + 2);
+                    await view.waitForFunction(() => getComputedStyle(document.querySelector('#quick-trigger')).opacity === '1');
+                    await gear.click();
+                    assert.ok(await view.locator('#quick').isVisible());
+                    await view.keyboard.press('Escape');
+                }
+            }
+            // Resizing an already loaded world must reposition the control too.
+            await view.setViewportSize({ width: 1212, height: 799 });
+            const map = await view.locator('canvas').boundingBox();
+            const bounds = await view.locator('#quick-trigger').boundingBox();
+            assert.ok(bounds.x >= map.x && bounds.y >= map.y);
+            await view.reload();
+            await view.locator('canvas[data-ready="true"]').waitFor();
+            await view.mouse.move(1211, 798);
+            await view.keyboard.press('Tab');
+            assert.ok(await view.locator('#quick-trigger').evaluate(e => e === document.activeElement));
+            await view.waitForFunction(() => getComputedStyle(document.querySelector('#quick-trigger')).opacity === '1');
+            await view.keyboard.press('Enter');
+            assert.ok(await view.locator('#quick').isVisible());
+            await view.keyboard.press('Escape');
+            await view.keyboard.press('a');
+            assert.ok(await view.locator('#quick').isVisible());
+        } finally {
+            await responsive.close();
+        }
+    }
+    const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    try {
+        const view = await touch.newPage();
+        await view.goto(base + '/?wallpaper=1');
+        await view.locator('canvas[data-ready="true"]').waitFor();
+        assert.ok(await view.locator('#quick-trigger').evaluate(e => Number(getComputedStyle(e).opacity) > 0));
+        await view.locator('#quick-trigger').tap();
+        assert.ok(await view.locator('#quick').isVisible());
+    } finally {
+        await touch.close();
+    }
     // Both distributable HTML files must run without an HTTP server or network.
     const offline = await browser.newContext({ viewport: { width: 1024, height: 600 } });
     // Blocking HTTP also works in WebKit, whose offline flag can reject file:// itself.

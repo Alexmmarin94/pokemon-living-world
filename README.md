@@ -31,8 +31,8 @@ This is an unofficial fan project. [Full credits and licenses](THIRD_PARTY_NOTIC
 4. Under **Show on**, choose the display where you want the wallpaper.
 5. Keep zoom at **100%**, opacity at **100%**, and periodic reload **off**.
 6. Leave Plash running. To change the world, enable **Browsing Mode** in Plash,
-   press **A** or click the gear in the upper-left corner, then turn Browsing Mode
-   off when finished.
+   press **A** or move the pointer to the map’s upper-left corner and click the
+   gear, then turn Browsing Mode off when finished.
 
 **This HTTPS link works directly on the web.** You do not need Python, Node.js,
 a downloaded folder, or an open Terminal window. An internet connection is
@@ -65,7 +65,7 @@ on that same computer.** It is not a public address and needs no translation.
 
 | Action | How |
 | --- | --- |
-| Quick settings | **A**, or move the pointer to the upper-left corner and click the gear. |
+| Quick settings | **A**, or move the pointer to the map’s upper-left corner and click the gear. |
 | Close a menu | **Esc**, or click outside it. |
 | Activity | Choose **Calm**, **Natural**, or **Lively**. |
 | Time | Choose Dawn, Day, Dusk, or Night; **Cycle** restores the moving clock. |
@@ -73,6 +73,10 @@ on that same computer.** It is not a public address and needs no translation.
 | Invite a Pokémon | Search by name or Pokédex number, or filter by Meadow, Lake, or Sky. |
 | Advanced settings | **S**, comma, a long press on the scenery, or **More settings** in the browser viewer. |
 | React to the scene | Click a Pokémon, the water, or the grass. |
+
+The gear stays inside the visible map, even when green margins surround it.
+It appears when the pointer approaches that corner or when focused with **Tab**;
+on touchscreens it stays visible. **A** opens settings regardless of pointer position.
 
 Wallpaper mode hides advanced settings and debug output. Quick settings remain
 available; append `&controls=0` to hide them too. In Plash, enable **Browsing Mode**
@@ -124,7 +128,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.1.0.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.1.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

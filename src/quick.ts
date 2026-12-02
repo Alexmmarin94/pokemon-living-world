@@ -95,13 +95,11 @@ function portrait(assets: Assets, s: Species) {
     el.append(pic);
     return el;
 }
-export function quickPanel(assets: Assets, get: () => Settings, change: (v: Settings) => void, invite: (s: Species, lane: Lane) => InviteResult, advanced?: () => void, peek = false) {
+export function quickPanel(assets: Assets, get: () => Settings, change: (v: Settings) => void, invite: (s: Species, lane: Lane) => InviteResult, advanced?: () => void) {
     const trigger = document.querySelector<HTMLButtonElement>('#quick-trigger')!;
     const toast = document.querySelector<HTMLElement>('#quick-notice')!;
     trigger.innerHTML = icon('gear');
     trigger.hidden = false;
-    if (peek)
-        trigger.classList.add('peek');
     let timer = 0;
     const box = document.createElement('dialog');
     box.id = 'quick';
@@ -246,7 +244,6 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     function show() {
         if (box.open || document.querySelector<HTMLDialogElement>('#settings')?.open)
             return;
-        trigger.classList.remove('peek');
         toast.hidden = true;
         main();
         document.body.append(box);

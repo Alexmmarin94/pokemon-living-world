@@ -1,5 +1,19 @@
 # Validation
 
+## Settings corner fix: v1.1.1
+
+The build, all 32 JavaScript tests, four Python tests, and the complete WebKit
+browser suite passed. The browser suite now checks the gear inside the visible
+map in both viewer and wallpaper mode at 1024 × 600, 1920 × 1080, 3440 × 1440,
+390 × 844, 320 × 240, and 1000 × 590, with device pixel ratios of 1 and 2.
+It also checks resizing after loading, corner hover, keyboard focus and Enter,
+the A shortcut, and touch visibility and tapping. The existing offline HTML
+and saved-profile checks still pass. Chromium runs the same suite in CI.
+
+The map's centering and pixel scaling remain unchanged. The control is positioned
+inside a wrapper limited to the visible scene, so slight edge crops cannot hide
+it outside the viewport. No simulation, sprites, or persistence changes are included.
+
 ## English release: v1.1.0
 
 The interface, documentation, asset credits, HTML language declaration, and

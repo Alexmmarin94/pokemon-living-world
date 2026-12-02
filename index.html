@@ -9,9 +9,11 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main><canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas></main>
+  <main><div id="scene">
+  <canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas>
   <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)"></button>
   <output id="quick-notice" role="status" hidden></output>
+  </div></main>
   <pre id="debug" hidden></pre><p id="error" role="alert" hidden></p>
   <dialog id="settings" aria-labelledby="heading">
     <div class="top"><div><h1 id="heading">Clearing settings</h1></div><button id="close" type="button" aria-label="Close settings">Close</button></div>

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.1 — December 2, 2026
+
+- Anchor the settings gear inside the visible map instead of the window’s green margins.
+- Reveal it on corner hover or keyboard focus; keep it visible on touchscreens.
+- Preserve keyboard shortcuts, pixel scaling, scenery, and saved worlds.
+- Check letterboxed, portrait, ultrawide, small, and slightly cropped views at two pixel densities.
+
 ## v1.1.0 — December 2, 2026
 
 - Translate the interface, README, guides, credits, generated HTML, and technical text into English.

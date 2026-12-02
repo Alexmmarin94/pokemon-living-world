@@ -92,13 +92,11 @@ function portrait(assets, s) {
     el.append(pic);
     return el;
 }
-export function quickPanel(assets, get, change, invite, advanced, peek = false) {
+export function quickPanel(assets, get, change, invite, advanced) {
     const trigger = document.querySelector('#quick-trigger');
     const toast = document.querySelector('#quick-notice');
     trigger.innerHTML = icon('gear');
     trigger.hidden = false;
-    if (peek)
-        trigger.classList.add('peek');
     let timer = 0;
     const box = document.createElement('dialog');
     box.id = 'quick';
@@ -243,7 +241,6 @@ export function quickPanel(assets, get, change, invite, advanced, peek = false) 
     function show() {
         if (box.open || document.querySelector('#settings')?.open)
             return;
-        trigger.classList.remove('peek');
         toast.hidden = true;
         main();
         document.body.append(box);

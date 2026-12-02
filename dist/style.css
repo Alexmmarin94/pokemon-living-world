@@ -1,6 +1,8 @@
 :root{color-scheme:dark;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;background:#283d3a;color:#eceddb}
 *{box-sizing:border-box}html,body,main{margin:0;width:100%;height:100%;overflow:hidden}main{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center}
 canvas{display:block;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* Match the visible scene, including the renderer's small edge crops. */
+#scene{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;width:fit-content;height:fit-content;max-width:100%;max-height:100%}
 [hidden]{display:none!important}#debug,#error{position:fixed;left:8px;bottom:8px;max-width:90vw;margin:0;padding:7px 10px;border-radius:4px;background:#1f3030df;color:#ece9d2;white-space:pre-wrap;pointer-events:none}
 #debug{font:11px/1.5 ui-monospace,Menlo,monospace}
 dialog{background:#263b36;color:#e8eada;border:1px solid #728778;border-radius:14px;width:min(410px,94vw);max-height:88vh;overflow-y:auto;padding:21px 23px;box-shadow:0 12px 50px #10292366}
@@ -25,17 +27,16 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 
 /* A corner control keeps the map clear when the pointer is elsewhere. */
 #quick-trigger{
- position:fixed;left:14px;top:14px;display:grid;place-items:center;
- width:44px;height:42px;padding:0;opacity:0;transition:opacity .17s;
+ position:absolute;left:14px;top:14px;display:grid;place-items:center;
+ width:44px;height:44px;padding:0;opacity:0;transition:opacity .17s;
  border:2px solid #304957;border-radius:9px;background:#fbf6dd;
  box-shadow:inset 0 -3px #d3d8bd,0 3px #233c4899;
 }
-#quick-trigger::before{content:"";position:absolute;inset:-16px}
-#quick-trigger.peek{animation:peek 4s both}
-@keyframes peek{0%,100%{opacity:0}8%,82%{opacity:.97}}
-#quick-trigger:hover,#quick-trigger:focus-visible{opacity:1;animation:none}
+#quick-trigger::before{content:"";position:absolute;inset:-14px}
+#quick-trigger:hover,#quick-trigger:focus-visible{opacity:1}
+@media(hover:none),(pointer:coarse){#quick-trigger{opacity:.85}}
 #quick-trigger[aria-expanded=true]{opacity:0}
-#quick-notice{pointer-events:none;position:fixed;top:16px;left:72px;color:#fffbe1;background:#213e44;
+#quick-notice{pointer-events:none;position:absolute;top:16px;left:72px;max-width:calc(100% - 86px);color:#fffbe1;background:#213e44;
  border:2px solid #e8e5cb;box-shadow:0 2px 0 #233b4d;border-radius:8px;padding:8px 12px;
  font-size:14px;font-weight:640}
 #quick{
@@ -95,4 +96,4 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 #q-status{margin:6px 0 0;color:#70442e;line-height:1.35}
 #q-status:empty{display:none}
 @media(max-width:334px){#q-page,#q-picker{padding-inline:8px}#quick [role=group]{gap:4px}#q-results{grid-template-columns:repeat(2,1fr)}}
-@media(prefers-reduced-motion:reduce){#quick-trigger.peek{animation:none}#quick-trigger{transition:none}}
+@media(prefers-reduced-motion:reduce){#quick-trigger{transition:none}}

@@ -95,7 +95,7 @@ async function start() {
             if (status === 'arriving')
                 void warm();
             return status;
-        }, controls?.show, !wallpaper && !preview && !query.has('settings')) : null;
+        }, controls?.show) : null;
     if (!wallpaper && query.get('quick') === '1')
         quick?.show();
     debug.hidden = wallpaper || !cfg.debug;
