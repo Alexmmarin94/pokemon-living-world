@@ -1,0 +1,250 @@
+import { swimPath } from './swimming.js';
+import { distance } from './types.js';
+import { periodWeight } from './environment.js';
+export function setState(a, state, seconds) {
+    a.state = state;
+    a.timeLeft = seconds;
+    a.total = seconds;
+}
+export function facing(a, p) {
+    const dx = p.x - a.x, dy = p.y - a.y;
+    if (Math.abs(dx) > .05)
+        a.swimDir = dx > 0 ? 2 : 6;
+    if (Math.abs(dx) + Math.abs(dy) > .1)
+        a.dir = (Math.round(Math.atan2(dx, dy) / (Math.PI / 4)) + 8) % 8;
+}
+export function makeResident(uid, s, lane, p, r, initial, shiny) {
+    const time = r.between(...s.visit), mode = lane === 'air' ? 'air' : s.abilities.includes('swim') && s.abilities.includes('walk') ? 'amphibious' : lane;
+    const a = {
+        ...p, uid, species: s, lane, mode, state: initial ? 'idle' : 'arrive', prev: { ...p }, path: [], dir: r.pick([0, 1, 7, 2, 6]),
+        timeLeft: r.between(3, 10), visitLeft: initial ? time * r.between(.35, .9) : time, total: 6, age: 0, phase: r.between(0, 100), gait: 0,
+        swimDir: 6, prevHeight: 0, altitude: lane === 'air' ? r.between(9, 24) : 0, depth: lane === 'water' && !initial ? .95 : 0, shiny, footprint: r.between(3, 7),
+        socialLeft: r.between(12, 35), speedFactor: r.between(.85, 1.12)
+    };
+    a.swimDir = a.dir > 0 && a.dir < 4 ? 2 : 6;
+    if (initial && lane === 'water') {
+        a.depth = .21;
+        a.timeLeft = .75;
+    }
+    if (!initial) {
+        setState(a, 'arrive', r.between(2.4, 5.4));
+    }
+    return a;
+}
+export function travel(a, goal, nav, state) {
+    const path = nav.route(a, goal, a.mode);
+    a.path = path;
+    if (path.length) {
+        setState(a, state, 9999);
+        return true;
+    }
+    return false;
+}
+export function move(a, dt, speed) {
+    let budget = dt * speed;
+    while (a.path.length && budget > 0) {
+        const p = a.path[0], d = distance(a, p);
+        facing(a, p);
+        if (d <= budget + .000001) {
+            a.x = p.x;
+            a.y = p.y;
+            a.path.shift();
+            budget = Math.max(0, budget - d);
+            a.gait += d;
+        }
+        else {
+            a.x += (p.x - a.x) * budget / d;
+            a.y += (p.y - a.y) * budget / d;
+            a.gait += budget;
+            budget = 0;
+        }
+    }
+}
+export function depart(a, nav, r) {
+    a.partner = undefined;
+    a.berry = undefined;
+    a.snack = undefined;
+    if (a.flight)
+        return;
+    if (a.lane === 'water' && nav.isWater(a)) {
+        a.path = [];
+        setState(a, 'hide', 3.4);
+        return;
+    }
+    const points = nav.portals[a.lane].slice().sort((x, y) => distance(a, x) - distance(a, y));
+    for (const p of points) {
+        if (nav.index(a) === nav.index(p)) {
+            a.path = [];
+            setState(a, 'hide', 3.6);
+            return;
+        }
+        if (travel(a, p, nav, 'depart'))
+            return;
+    }
+    // An isolated habitat keeps its visitor until it has a reachable exit.
+    a.visitLeft = 24;
+    setState(a, 'look', 3);
+}
+export function meet(a, b, _fx, r) {
+    if (a.berry !== undefined || b.berry !== undefined || a.uid === b.uid || a.lane === 'air' || b.lane === 'air' || a.socialLeft > 0 || b.socialLeft > 0 || distance(a, b) > 32)
+        return false;
+    const available = (s) => ['idle', 'look', 'walk', 'rest', 'swim', 'surface', 'approach'].includes(s);
+    if (!available(a.state) || !available(b.state))
+        return false;
+    a.path = [];
+    b.path = [];
+    facing(a, b);
+    facing(b, a);
+    if (Math.abs(a.x - b.x) <= .05)
+        b.swimDir = a.swimDir === 2 ? 6 : 2;
+    a.interaction = b.interaction = r.pick(['bow', 'play', 'follow']);
+    const dur = r.between(9, 11.5);
+    setState(a, 'social', dur);
+    setState(b, 'social', dur);
+    a.socialLeft = dur + r.between(55, 125);
+    b.socialLeft = dur + r.between(55, 125);
+    a.partner = b.uid;
+    b.partner = a.uid;
+    return true;
+}
+export function visitTree(a, i, nav) {
+    if (a.mode === 'water' || a.flight || nav.isWater(a))
+        return false;
+    const [x, y] = nav.map.berries[i];
+    const goal = { x: x + (i === 0 ? -14 : 14), y: y + 8 };
+    if (!nav.can(nav.index(goal), 'land'))
+        return false;
+    if (distance(a, goal) < 5) {
+        a.path = [];
+        setState(a, 'idle', .4);
+    }
+    else if (!travel(a, goal, nav, 'walk'))
+        return false;
+    a.berry = i;
+    return true;
+}
+export function decide(a, nav, e, fx, r, others) {
+    const s = a.species;
+    const isWet = nav.isWater(a);
+    a.path = [];
+    if (a.visitLeft <= 0) {
+        depart(a, nav, r);
+        return;
+    }
+    if (a.partner !== undefined) {
+        const friend = others.find(b => b.uid === a.partner);
+        a.partner = undefined;
+        if (friend?.partner === a.uid && friend.state === 'social' &&
+            friend.visitLeft > 2 && a.interaction === 'follow') {
+            // Travel together when a short unobstructed lane opens ahead of either visitor.
+            const medium = isWet ? 'water' : 'land';
+            for (const [leader, follower] of [[a, friend], [friend, a]]) {
+                const dx = leader.x - follower.x, dy = leader.y - follower.y;
+                const k = 28 / Math.max(1, Math.hypot(dx, dy));
+                const tip = { x: leader.x + dx * k, y: leader.y + dy * k };
+                if (!nav.can(nav.index(tip), medium))
+                    continue;
+                const out = nav.route(leader, tip, medium);
+                const behind = nav.route(follower, leader, medium);
+                if (!out.length || !behind.length || out.length > 6 || behind.length > 4)
+                    continue;
+                leader.path = out;
+                follower.path = behind;
+                friend.partner = undefined;
+                setState(leader, isWet ? 'swim' : 'walk', 9999);
+                setState(follower, isWet ? 'swim' : 'walk', 9999);
+                return;
+            }
+        }
+    }
+    a.snack = undefined;
+    if (a.berry !== undefined) {
+        const i = a.berry;
+        a.berry = undefined;
+        const [x, y] = nav.map.berries[i];
+        if (!isWet && distance(a, { x, y }) < 21) {
+            const snack = e.orchard.pick(i);
+            if (snack) {
+                a.snack = snack;
+                // The lower branches hang in front of the trunk.
+                facing(a, { x, y: y + 5 });
+                if (e.orchard.ready(i))
+                    a.berry = i;
+                setState(a, 'eat', 2.4);
+                return;
+            }
+        }
+    }
+    if (a.state === 'arrive' && a.lane === 'land' && (a.y < 9 || a.y > 290)) {
+        const inside = nav.nearest(a.y < 9 ? { x: 230, y: 59 } : { x: 145, y: 249 }, 'land');
+        if (travel(a, inside, nav, 'walk'))
+            return;
+    }
+    if (isWet) {
+        if (a.state === 'submerge') {
+            fx.add('ripple', a, 2.1, a.species.size / 19);
+            setState(a, 'surface', r.between(2, 4));
+            return;
+        }
+        if (a.state !== 'leap' && s.special === 'leap' && r.next() < .038) {
+            setState(a, 'leap', 1.8);
+            fx.add('ripple', a, 2, 1.1);
+            return;
+        }
+        if (a.mode === 'amphibious' && r.next() < .22) {
+            if (travel(a, nav.nearest(a, 'land'), nav, 'swim'))
+                return;
+        }
+        if (a.state !== 'surface' && r.next() < .14) {
+            setState(a, 'submerge', r.between(4, 9));
+            a.path = swimPath(a, nav, r);
+            return;
+        }
+        if (s.special === 'linger' && a.state !== 'surface' && r.next() < .18) {
+            setState(a, 'surface', r.between(3, 7));
+            return;
+        }
+        a.path = swimPath(a, nav, r);
+        setState(a, a.path.length ? 'swim' : 'surface', a.path.length ? 9999 : 1.5);
+        return;
+    }
+    if (!isWet && a.mode !== 'water') {
+        if (e.current.rain > .32 && s.weather !== 'rain' && r.next() < .48) {
+            const cover = nav.portals.land.slice().sort((x, y) => distance(a, x) - distance(a, y))[0];
+            if (distance(a, cover) > 12 && travel(a, cover, nav, 'shelter'))
+                return;
+            setState(a, 'rest', r.between(14, 32));
+            return;
+        }
+        const forager = ['forage', 'graze', 'greet'].includes(s.special);
+        if (r.next() < (forager ? .20 : .095)) {
+            const candidates = nav.map.berries.map(([x, y], i) => ({ x, y, i }))
+                .filter(p => e.orchard.ready(p.i) && distance(a, p) < (forager ? 145 : 112) &&
+                a.visitLeft > 11 + distance(a, p) / s.speed && !others.some(b => b.berry === p.i))
+                .sort((p, q) => distance(a, p) - distance(a, q));
+            for (const p of candidates) {
+                if (visitTree(a, p.i, nav))
+                    return;
+            }
+        }
+    }
+    const restBias = periodWeight(s.period, e.hour) < .5 ? .24 : .08;
+    if (r.next() < restBias) {
+        setState(a, 'sleep', r.between(16, 45));
+        return;
+    }
+    if (r.next() < .40) {
+        setState(a, r.pick(['idle', 'look', 'rest']), r.between(4, 17));
+        if (a.state === 'look')
+            a.dir = (a.dir + r.pick([1, 7])) % 8;
+        return;
+    }
+    let target = nav.near(a, a.mode, r, s.special === 'glide' ? 90 : 48);
+    if (a.mode === 'amphibious' && r.next() < .34) {
+        const shoreline = nav.nearest(a, isWet ? 'land' : 'water');
+        if (distance(a, shoreline) < 83)
+            target = shoreline;
+    }
+    if (!travel(a, target, nav, isWet ? 'swim' : 'walk'))
+        setState(a, 'look', r.between(4, 9));
+}

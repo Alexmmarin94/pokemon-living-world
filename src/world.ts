@@ -1,0 +1,378 @@
+import { Encounters } from './encounters.js';
+import { advanceFlight, beginFlight, planFlight, type Flight } from './flight.js';
+import { clamp, distance, type Lane, type MapData, type Point, type Species } from './types.js';
+import { Random } from './random.js';
+import { Navigation } from './navigation.js';
+import { Environment, type HabitatState } from './environment.js';
+import { caps, type Settings } from './settings.js';
+import { fits, Spawner, type RATES } from './spawning.js';
+import { Effects, occasion } from './events.js';
+import { decide, depart, makeResident, move, setState, type Resident } from './behaviour.js';
+export const STEP = .125;
+export type InviteResult = 'arriving' | 'waiting' | 'occupied' | 'here' | 'invalid';
+export class World {
+    readonly rng: Random;
+    readonly nav: Navigation;
+    readonly env: Environment;
+    readonly spawner: Spawner;
+    readonly fx = new Effects();
+    readonly residents: Resident[] = [];
+    readonly shinyIds: Set<number>;
+    time = 0;
+    private nextUid = 1;
+    private spawnIn: Record<Lane, number>;
+    private eventIn: number;
+    private socialIn = .5;
+    private queue = new Map<Lane, Species>();
+    private encounters = new Encounters();
+    private calmIn: number;
+    quiet = 0;
+    spawnCount = 0;
+    weatherChanges = 0;
+    eventCount = 0;
+    meetings = 0;
+    mythicalVisits = 0;
+    mewIn: number;
+    private readonly mewRandom: Random;
+    private readonly mew?: Species;
+    pendingFlock: {
+        species: Species;
+        plan: Flight;
+        left: number;
+        remaining: number;
+    } | undefined;
+    constructor(readonly map: MapData, readonly species: Species[], public cfg: Settings, stamp: number, shiny: Set<number>, saved?: {
+        habitat: HabitatState;
+        offline: number;
+    }, rates?: typeof RATES) {
+        this.rng = new Random(cfg.seed);
+        this.nav = new Navigation(map);
+        this.spawner = new Spawner(species, rates);
+        this.mew = species.find(s => s.special === 'mythic');
+        this.mewRandom = new Random((cfg.seed ^ 0x85ebca6b) >>> 0);
+        this.mewIn = this.nextMew();
+        if (saved?.habitat.mewLeft !== undefined) {
+            this.mewIn = saved.habitat.mewLeft;
+            if (saved.habitat.mewRandom !== undefined)
+                this.mewRandom.state = saved.habitat.mewRandom;
+        }
+        this.shinyIds = shiny;
+        this.env = new Environment(new Random((cfg.seed ^ 0x9e3779b9) >>> 0), cfg, stamp, saved?.habitat, saved?.offline);
+        this.spawnIn = { land: this.rng.between(20, 58), water: this.rng.between(30, 75), air: this.rng.between(24, 65) };
+        this.eventIn = this.rng.between(130, 460);
+        this.calmIn = this.rng.between(450, 1320);
+        const cap = caps(cfg);
+        for (let i = 0; i < Math.min(cap.land, Math.max(1, Math.round(3 * cfg.density))); i++)
+            this.spawn('land', true);
+        if (cap.water)
+            this.spawn('water', true);
+    }
+    private nextMew() {
+        // Independent of the accelerated clock. No catch-up or missed visits while asleep.
+        return 3600 + this.mewRandom.wait(47 * 3600);
+    }
+    snapshot(): HabitatState {
+        return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state };
+    }
+    showMew() {
+        if (this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
+            return false;
+        this.mythicalVisits++;
+        return true;
+    }
+    spawn(lane: Lane, initial = false, chosen?: Species, flock?: Flight, land?: boolean, guest = false): Resident | undefined {
+        if (this.residents.filter(a => a.lane === lane).length >= caps(this.cfg)[lane] + (guest ? 2 : 0))
+            return;
+        const r = this.rng;
+        const site = lane === 'land' ? r.pick(['grove', 'grove', 'grove', 'meadow', 'meadow', 'shore'] as const) : undefined;
+        const habitat = site ?? (lane === 'water' ? 'pond' : 'sky');
+        const s = chosen ?? this.spawner.pick(r, lane, this.env.hour, this.env.weather, this.time, this.residents, habitat);
+        if (!s)
+            return;
+        let p = r.pick(site ? this.nav.entries[site] : this.nav.portals[lane]);
+        if (lane === 'water' && !initial) {
+            // Emerge in the lake, away from the inaccessible reach above the waterfall.
+            p = this.nav.near({ x: 382, y: 148 }, 'water', r, 79);
+        }
+        if (initial) {
+            if (lane === 'land') {
+                const spots = site === 'shore' ? this.nav.entries.shore : s.habitats.length === 1 && s.habitats[0] === 'grove' ? this.map.grass.map(g => ({ x: g[0], y: g[1] })) :
+                    [[128, 123], [205, 177], [224, 129], [130, 212], [275, 189], [149, 106], [219, 233], [92, 175]].map(v => ({ x: v[0], y: v[1] }));
+                for (let i = 0; i < 12; i++) {
+                    p = this.nav.near(r.pick(spots), 'land', r, 19);
+                    if (this.residents.every(a => distance(a, p) > 30))
+                        break;
+                }
+            }
+            else if (lane === 'water')
+                p = this.nav.near({ x: 383, y: 148 }, 'water', r, 67);
+        }
+        if (guest && lane !== 'air') {
+            // Pick a visible, clear starting spot near the grass or the middle of the lake.
+            const spots = lane === 'land' ? [[217, 136], [164, 177], [253, 165], [192, 203], [204, 105]]
+                : [[375, 155], [406, 125], [403, 172], [361, 116]];
+            let best = -1;
+            for (const [x, y] of spots) {
+                const point = this.nav.nearest({ x, y }, lane);
+                const score = Math.min(36, ...this.residents.filter(b => !b.flight).map(b => distance(b, point)));
+                if (score > best) {
+                    best = score;
+                    p = point;
+                }
+            }
+        }
+        const a = makeResident(this.nextUid++, s, lane, p, r, initial, this.shinyIds.has(s.id) && r.next() < this.cfg.shinyChance);
+        if (guest) {
+            a.invited = true;
+            a.socialLeft = 5;
+            a.visitLeft = 95;
+            if (lane === 'land') {
+                a.dir = 0;
+                setState(a, 'arrive', 1.65);
+                this.fx.add('rustle', a, 1.85, .8);
+            }
+        }
+        if (lane === 'air')
+            beginFlight(a, flock ?? planFlight(a, this.map, r, this.cfg.speed, land));
+        this.residents.push(a);
+        if (!guest)
+            this.spawner.record(s, this.time);
+        this.spawnCount++;
+        return a;
+    }
+    invite(id: number, lane: Lane): InviteResult {
+        const s = this.species.find(s => s.id === id);
+        if (!s || !fits(s, lane) || !['land', 'air', 'water'].includes(lane))
+            return 'invalid';
+        if (s.special === 'mythic' && this.residents.some(a => a.species.id === id))
+            return 'here';
+        if (this.queue.has(lane))
+            return 'occupied';
+        if (this.spawn(lane, false, s, undefined, undefined, true))
+            return 'arriving';
+        this.queue.set(lane, s);
+        // Keep two discretionary spaces. If both are used, wait for one exit.
+        // Air routes always finish at the far edge, even when the profile changes.
+        if (lane !== 'air') {
+            const guest = this.residents.find(a => a.lane === lane && a.invited && !['depart', 'hide'].includes(a.state));
+            if (guest)
+                depart(guest, this.nav, this.rng);
+        }
+        return 'waiting';
+    }
+    populationChanged(before: Settings) {
+        for (const lane of ['land', 'water', 'air'] as const) {
+            const limit = caps(this.cfg)[lane], old = caps(before)[lane];
+            if (limit > old) {
+                this.quiet = 0;
+                this.spawnIn[lane] = Math.min(this.spawnIn[lane], lane === 'land' ? 2 : lane === 'water' ? 5 : 9);
+            }
+            if (limit >= old)
+                continue;
+            const active = this.residents.filter(a => a.lane === lane && !['depart', 'hide'].includes(a.state));
+            active.sort((a, b) => Number(!!b.invited) - Number(!!a.invited));
+            for (const a of active.slice(limit))
+                depart(a, this.nav, this.rng);
+        }
+    }
+    react(p: Point) {
+        const hit = this.residents.slice().reverse().find(a => distance({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65) && !['hide', 'depart', 'arrive'].includes(a.state));
+        if (hit) {
+            if (hit.flight) {
+                this.fx.add('note', { x: hit.x + 4, y: hit.y - hit.altitude - hit.species.size }, 1.2);
+                return;
+            }
+            hit.path = [];
+            hit.partner = undefined;
+            hit.berry = undefined;
+            setState(hit, hit.state === 'perch' ? 'perch' : 'look', this.rng.between(2, 5));
+            hit.dir = this.rng.pick([0, 1, 7]);
+            if (this.nav.isWater(hit))
+                this.fx.add('ripple', hit, 2.4, 1.3);
+            else
+                this.fx.add('question', { x: hit.x + 4, y: hit.y - hit.altitude - hit.species.size }, 1.6);
+        }
+        else if (this.nav.isWater(p))
+            this.fx.add('ripple', p, 2.6, 1.6);
+        else {
+            this.env.gust = Math.max(this.env.gust, .45);
+            this.fx.add('rustle', p, 2.6, 1.2);
+        }
+    }
+    private occasion() {
+        const k = occasion(this.rng, this.env.hour, this.env.weather);
+        const r = this.rng;
+        if (k === 'flock') {
+            const bird = this.spawn('air');
+            if (!bird)
+                return;
+            if (bird.species.social > .45 && !bird.flight!.stop)
+                this.pendingFlock = { species: bird.species, plan: bird.flight!, left: r.between(.78, 1.6), remaining: r.int(2) + 1 };
+        }
+        else if (k === 'pair') {
+            if (!this.encounters.update(this, true))
+                return;
+        }
+        else if (k === 'leap') {
+            const fish = this.residents.find(a => a.species.abilities.includes('jump') && this.nav.isWater(a) && !['depart', 'hide', 'arrive', 'approach', 'social'].includes(a.state));
+            if (!fish)
+                return;
+            fish.path = [];
+            setState(fish, 'leap', 2.2);
+            this.fx.add('ripple', fish, 2, 1.5);
+        }
+        else if (k === 'meteor') {
+            this.fx.add('meteor', { x: r.between(364, 403), y: r.between(125, 154) }, 2.3);
+        }
+        else if (k === 'fireflies') {
+            this.fx.add('fireflies', { x: r.between(60, 225), y: r.between(82, 235) }, r.between(23, 46), 1, r.between(0, 20));
+        }
+        else if (k === 'petals') {
+            this.fx.add('petals', { x: r.between(25, 160), y: r.between(56, 172) }, r.between(15, 26), 1, r.between(0, 20));
+        }
+        if (k)
+            this.eventCount++;
+    }
+    step(dt: number, stamp: number) {
+        this.time += dt;
+        const r = this.rng;
+        const oldWeather = this.env.weather;
+        this.env.step(dt, this.cfg, stamp);
+        if (this.env.weather !== oldWeather)
+            this.weatherChanges++;
+        this.fx.step(dt);
+        this.quiet = Math.max(0, this.quiet - dt);
+        this.calmIn -= dt;
+        if (this.calmIn <= 0) {
+            this.quiet = r.between(90, 240);
+            this.calmIn = r.between(600, 1800);
+        }
+        for (const [lane, s] of this.queue) {
+            if (this.spawn(lane, false, s, undefined, undefined, true))
+                this.queue.delete(lane);
+        }
+        const lanes = ['land', 'water', 'air'] as const;
+        for (const lane of lanes) {
+            const rain = this.env.current.rain;
+            const activity = lane === 'air' ? 1 - rain * .65 : lane === 'water' ? 1 + rain * .22 : 1 - rain * .08;
+            this.spawnIn[lane] -= dt * this.cfg.spawns * activity;
+            if (this.spawnIn[lane] <= 0) {
+                if (!this.quiet)
+                    this.spawn(lane);
+                const mean = { land: 36, water: 66, air: 110 }[lane] / Math.max(.35, this.cfg.density);
+                this.spawnIn[lane] = mean * .32 + r.wait(mean * .68);
+            }
+        }
+        if (this.pendingFlock) {
+            const f = this.pendingFlock;
+            f.left -= dt;
+            if (f.left <= 0) {
+                if (!this.quiet)
+                    this.spawn('air', false, f.species, f.plan);
+                f.left = r.between(.8, 1.5);
+                if (--f.remaining <= 0)
+                    this.pendingFlock = undefined;
+            }
+        }
+        this.eventIn -= dt * this.cfg.events;
+        if (this.eventIn <= 0) {
+            if (!this.quiet)
+                this.occasion();
+            this.eventIn = 145 + r.wait(335);
+        }
+        if (this.cfg.events > 0 && this.cfg.density > 0 && this.mew) {
+            this.mewIn -= dt;
+            if (this.mewIn <= 0 && this.showMew())
+                this.mewIn = this.nextMew();
+        }
+        this.socialIn -= dt;
+        if (this.socialIn <= 0) {
+            this.encounters.update(this);
+            this.socialIn = .5;
+        }
+        for (let i = this.residents.length - 1; i >= 0; i--) {
+            const a = this.residents[i];
+            a.prev.x = a.x;
+            a.prev.y = a.y;
+            a.age += dt;
+            a.visitLeft -= dt;
+            a.timeLeft -= dt;
+            a.socialLeft -= dt;
+            if (a.flight) {
+                if (advanceFlight(a))
+                    this.residents.splice(i, 1);
+                continue;
+            }
+            if (a.visitLeft <= 0 && !['depart', 'hide'].includes(a.state))
+                depart(a, this.nav, r);
+            if (a.state === 'hide' && a.timeLeft <= 0) {
+                this.residents.splice(i, 1);
+                continue;
+            }
+            if (a.path.length) {
+                move(a, dt, a.species.speed * a.speedFactor * this.cfg.speed * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1));
+                if (!a.path.length) {
+                    if (a.state === 'depart')
+                        setState(a, 'hide', a.lane === 'air' ? 1 : 3.3);
+                    else if (a.state === 'submerge')
+                        a.timeLeft = Math.max(.5, a.timeLeft);
+                    else if (a.state === 'shelter')
+                        setState(a, 'rest', r.between(14, 32));
+                    else if (a.state === 'approach')
+                        a.timeLeft = 25;
+                    else if (a.berry !== undefined)
+                        decide(a, this.nav, this.env, this.fx, r, this.residents);
+                    else
+                        setState(a, 'idle', this.nav.isWater(a) ? r.between(.45, 1.6) : r.between(3, 11));
+                }
+            }
+            else if (a.timeLeft <= 0 && a.state !== 'hide') {
+                if (a.state === 'leap') {
+                    this.fx.add('splash', a, 1.1, 1.25);
+                    this.fx.add('ripple', a, 2.6, 1.6);
+                }
+                decide(a, this.nav, this.env, this.fx, r, this.residents);
+            }
+            const submerge = a.state === 'submerge' || (a.state === 'hide' && this.nav.isWater(a));
+            const targetDepth = submerge ? .94 : this.nav.isWater(a) && a.lane !== 'air' && a.state !== 'leap' ? .21 : 0;
+            a.depth += clamp(targetDepth - a.depth, -dt * .23, dt * .26);
+            if (this.nav.isWater(a) && a.depth < .80 && a.state !== 'hide') {
+                a.footprint -= dt * (a.path.length ? 1 : .43);
+                if (a.footprint <= 0) {
+                    this.fx.add('ripple', a, 2.3, .52 + a.species.size / 32);
+                    a.footprint = r.between(4, 10);
+                }
+            }
+        }
+    }
+    resume(gap: number) {
+        this.env.settle(gap, this.cfg);
+        for (const a of this.residents) {
+            a.prev.x = a.x;
+            a.prev.y = a.y;
+        }
+    }
+}
+export class FixedClock {
+    private accumulator = 0;
+    private previous: number | undefined;
+    advance(now: number, step: (dt: number) => void, resume: (gap: number) => void) {
+        if (this.previous === undefined) {
+            this.previous = now;
+            return 0;
+        }
+        const dt = Math.max(0, (now - this.previous) / 1000);
+        this.previous = now;
+        if (dt > 1) {
+            this.accumulator = 0;
+            resume(dt);
+            return 0;
+        }
+        this.accumulator += dt;
+        while (this.accumulator >= STEP) {
+            step(STEP);
+            this.accumulator -= STEP;
+        }
+        return this.accumulator / STEP;
+    }
+}

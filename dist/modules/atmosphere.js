@@ -1,0 +1,273 @@
+import { Daylight, daylight } from './daylight.js';
+import { Random } from './random.js';
+import { clamp } from './types.js';
+function dots(c, col, x, y, w = 1, h = 1) {
+    c.fillStyle = col;
+    c.fillRect(Math.round(x), Math.round(y), w, h);
+}
+const keys = [
+    [0, 62, 88, 149, .68], [4, 61, 83, 145, .69], [5.3, 96, 98, 148, .66], [6.5, 222, 160, 156, .46],
+    [8, 255, 222, 174, .22], [11, 255, 252, 226, .05], [14, 255, 248, 213, .07],
+    [16.5, 255, 223, 164, .21], [18.1, 241, 165, 127, .42], [19.4, 166, 135, 172, .56], [21, 79, 96, 152, .66], [24, 62, 88, 149, .68]
+];
+export function light(hour) {
+    const next = keys.findIndex(k => k[0] > hour), i = next < 0 ? keys.length - 2 : Math.max(0, next - 1);
+    const a = keys[i], b = keys[i + 1];
+    let t = clamp((hour - a[0]) / (b[0] - a[0]), 0, 1);
+    t = t * t * (3 - 2 * t);
+    const rgb = a.slice(1, 4).map((v, j) => Math.round(v + (b[j + 1] - v) * t));
+    return {
+        rgb: 'rgb(' + rgb.join(',') + ')', amount: a[4] + (b[4] - a[4]) * t, night: clamp((Math.cos(hour * Math.PI / 12) + .05) * 1.3, 0, 1)
+    };
+}
+export class Atmosphere {
+    motes;
+    waves;
+    daylight;
+    vignette;
+    lamplight;
+    constructor(ctx, map, seed) {
+        const r = new Random((seed ^ 88213) >>> 0);
+        this.motes = Array.from({ length: 64 }, () => ({ x: r.between(0, 512), y: r.between(0, 300), k: r.between(0, 100) }));
+        this.waves = [];
+        for (let i = 0; i < 2000 && this.waves.length < 115; i++) {
+            const x = r.int(510), y = r.int(300);
+            if (!(x >= map.deck[0] - 7 && x <= map.deck[0] + map.deck[2] && y >= map.deck[1] && y <= map.deck[1] + map.deck[3]) && map.water[y]?.some(([a, b]) => x > a + 5 && x < b - 9))
+                this.waves.push({ x, y, k: r.between(0, 100) });
+        }
+        this.daylight = new Daylight(seed);
+        this.lamplight = ctx.createRadialGradient(325, 129, 0, 325, 129, 32);
+        this.lamplight.addColorStop(0, 'rgba(255,219,122,.74)');
+        this.lamplight.addColorStop(.30, 'rgba(255,185,89,.35)');
+        this.lamplight.addColorStop(1, 'rgba(254,152,83,0)');
+        this.vignette = ctx.createRadialGradient(246, 132, 90, 246, 132, 325);
+        this.vignette.addColorStop(0, 'rgba(23,51,57,0)');
+        this.vignette.addColorStop(.68, 'rgba(23,51,57,.025)');
+        this.vignette.addColorStop(1, 'rgba(23,51,57,.045)');
+    }
+    surface(c, w, t, night) {
+        const amp = w.cfg.ambient;
+        const env = w.env;
+        const visible = .32 + .68 * amp;
+        const { cloud, rain, fog } = env.current;
+        const shine = daylight(env.hour, cloud, rain, fog, amp).sun;
+        const strip = 365 + (env.hour - 12) * 7 + 6 * Math.sin(t * .068);
+        for (const q of this.waves) {
+            const s = Math.sin(t * .47 + q.k + Math.sin(q.y * .036 + t * .09));
+            if (s < .17)
+                continue;
+            c.globalAlpha = clamp((s - .12) * .48 * visible, 0, 1);
+            const x = q.x + Math.round(Math.sin(t * .19 + q.k) * 2);
+            dots(c, night > .35 ? '#acc5e6' : '#bdcde6', x, q.y, 2 + Math.floor(s * 4));
+            if (s > .83)
+                dots(c, '#e1ead5', x + 2, q.y - 1, 2);
+            // A broken sun path on the water. Only crests catch the light.
+            const distance = Math.abs(x - strip - (q.y - 150) * .27);
+            if (shine > 0 && distance < 34 && s > .65) {
+                c.globalAlpha = shine * (1 - distance / 53) * (s - .65) * 2.7;
+                dots(c, '#ffe4a3', x - 1, q.y, 7);
+                dots(c, '#fff9df', x + 1, q.y, 3);
+                if (s > .94)
+                    dots(c, '#fffff5', x + 2, q.y - 1, 1, 3);
+            }
+        }
+        c.globalAlpha = 1;
+        const [fx, fy, fw, fh] = w.map.waterfall;
+        for (let j = 0; j < fw; j++) {
+            const px = fx + j - Math.floor(fw / 2), shift = (t * (4 + j % 3) + j * 5) % 11;
+            if (j % 3 !== 0)
+                dots(c, j % 2 ? '#8ba4de' : '#acc5e6', px, fy + 2, 1, fh - 3 - j % 3);
+            dots(c, j % 3 ? '#dee6ee' : '#bdcde6', px, fy + shift + 2, 1, 3 + j % 3);
+            dots(c, j % 2 ? '#dee6ee' : '#acc5e6', px, fy + fh - 1 + Math.sin(t * 1.6 + j) * 1.4, 2, 2);
+        }
+        if (night > .45 && env.current.cloud < .7) {
+            for (let i = 0; i < 10; i++) {
+                const p = this.waves[i * 3];
+                const glint = Math.sin(t * .39 + p.k);
+                if (glint > .7) {
+                    c.globalAlpha = (glint - .68) * night;
+                    dots(c, '#e7e9be', p.x, p.y, 3);
+                    dots(c, '#d7ebd8', p.x + 1, p.y - 1, 1, 3);
+                }
+            }
+            c.globalAlpha = 1;
+        }
+    }
+    finish(c, w, t, l) {
+        const e = w.env, ambient = w.cfg.ambient, rain = e.current.rain, wind = e.wind();
+        const drift = e.windDistance + (t - e.animationTime) * wind;
+        c.globalCompositeOperation = 'multiply';
+        c.globalAlpha = l.amount;
+        c.fillStyle = l.rgb;
+        c.fillRect(0, 0, 512, 300);
+        c.globalAlpha = .12 * e.current.cloud + .10 * rain;
+        c.fillStyle = '#849ab3';
+        c.fillRect(0, 0, 512, 300);
+        c.globalAlpha = 1;
+        c.globalCompositeOperation = 'source-over';
+        if (l.night > .1) {
+            c.globalAlpha = .105 * l.night;
+            c.fillStyle = '#293d6a';
+            c.fillRect(0, 0, 512, 300);
+            c.globalAlpha = 1;
+        }
+        c.fillStyle = this.vignette;
+        c.fillRect(0, 0, 512, 300);
+        this.daylight.draw(c, w, t, drift);
+        const gloaming = Math.max(0, 1 - Math.min(Math.abs(e.hour - 6), Math.abs(e.hour - 18.6)) / 1.8);
+        if (gloaming > 0) {
+            c.fillStyle = '#ffa080';
+            c.globalAlpha = .135 * gloaming;
+            c.fillRect(0, 0, 512, 300);
+            c.globalAlpha = 1;
+        }
+        const lamp = clamp(l.night * 2.4, 0, 1);
+        if (lamp > 0) {
+            c.globalAlpha = lamp * (.94 + .06 * Math.sin(t * .93));
+            c.fillStyle = this.lamplight;
+            c.fillRect(293, 97, 65, 65);
+            dots(c, '#ffecae', 324, 128, 3, 3);
+            for (let i = 0; i < 6; i++) {
+                c.globalAlpha = lamp * (.60 - i * .07);
+                dots(c, '#ffd390', 324 + Math.sin(t * .83 + i) * 2, 158 + 2 * i, 3 + i % 2);
+            }
+            c.globalAlpha = 1;
+        }
+        if (e.current.fog > .01) {
+            c.globalAlpha = e.current.fog * .22;
+            c.fillStyle = '#e2e7d5';
+            c.fillRect(0, 0, 512, 300);
+            for (let i = 0; i < 4; i++) {
+                const p = this.motes[i];
+                c.globalAlpha = e.current.fog * .07;
+                c.fillRect(Math.round((p.x + t * .7) % 650) - 140, Math.round(p.y / 2 + i * 25), 135, 2);
+            }
+            c.globalAlpha = 1;
+        }
+        for (let i = 0; i < Math.floor(19 * ambient); i++) {
+            const p = this.motes[i];
+            const phase = t * (.15 + (i % 4) * .03) + p.k;
+            const x = (p.x + Math.sin(phase * .42) * 6 + t * .23 + drift * .12) % 512, y = p.y + Math.sin(phase * .53) * 3;
+            const glow = Math.sin(phase * .87);
+            if (l.night > .2 && glow > .38 && rain < .5) {
+                c.globalAlpha = (glow - .35) * l.night * .74;
+                dots(c, '#cadb86', x - 1, y - 1, 3, 3);
+                c.globalAlpha = clamp(glow * l.night, 0, 1);
+                dots(c, '#faf1ab', x, y);
+            }
+            else if (l.night < .35 && rain < .1 && glow > .48) {
+                c.globalAlpha = (glow - .4) * .65;
+                dots(c, i % 5 ? '#f4e3a9' : '#bdad6b', x, y, i % 5 ? 1 : 2);
+            }
+        }
+        c.globalAlpha = 1;
+        if (ambient > 0 && rain < .6) {
+            const branches = [[37, 87], [118, 46], [99, 90], [245, 254], [461, 242], [272, 55]];
+            for (let i = 0; i < branches.length; i++) {
+                const span = 38 + i * 3, age = (t + i * 17.3) % span;
+                if (age > 6.5)
+                    continue;
+                const u = age / 6.5, [bx, by] = branches[i];
+                const xx = bx + u * (8 + 10 * wind) + Math.sin(age * 2 + i) * 3, yy = by + u * 18;
+                c.globalAlpha = Math.min(1, Math.min(u * 8, (1 - u) * 7)) * .84;
+                dots(c, '#849659', xx, yy, 2, 1);
+                dots(c, '#b3b76d', xx + (Math.sin(age * 3) > 0 ? 1 : 0), yy - 1, 2);
+            }
+            c.globalAlpha = 1;
+        }
+        if (ambient > 0 && rain > .04) {
+            for (let i = 0; i < Math.min(62, Math.round(rain * 46 * ambient)); i++) {
+                const p = this.motes[i], x = (p.x + t * 6 + drift * 3) % 514, y = (p.y + t * (29 + i % 7)) % 306 - 5;
+                c.globalAlpha = .30 + .19 * rain;
+                dots(c, '#d5e7ff', x, y, 1, 3);
+                dots(c, '#d5e7ff', x - 1, y - 3, 1, 3);
+            }
+            for (let i = 0; i < Math.ceil(rain * 11 * ambient); i++) {
+                const p = this.waves[i * 5], f = (t * .65 + p.k) % 1;
+                if (f > .65)
+                    continue;
+                c.globalAlpha = (.65 - f) * .64;
+                this.ring(c, p.x, p.y, 1 + f * 7, '#c9e5d7');
+            }
+        }
+        c.globalAlpha = 1;
+    }
+    ring(c, x, y, r, col) {
+        r = Math.max(1, Math.round(r));
+        const hy = Math.max(1, Math.round(r * .35)), hw = Math.max(1, Math.round(r * .46));
+        dots(c, col, x - hw, y - hy, hw * 2 + 1);
+        dots(c, col, x - hw, y + hy, hw * 2 + 1);
+        dots(c, col, x - r, y, 2);
+        dots(c, col, x + r - 1, y, 2);
+        if (hy > 1) {
+            dots(c, col, x - r + 2, y - hy + 1, 2);
+            dots(c, col, x + r - 3, y + hy - 1, 2);
+        }
+    }
+    effects(c, w, front) {
+        for (const v of w.fx.items) {
+            const f = v.age / v.life, x = v.x, y = v.y;
+            const water = v.kind === 'ripple' || v.kind === 'splash';
+            if (water === front)
+                continue;
+            if (v.kind === 'ripple') {
+                c.globalAlpha = (1 - f) * .70;
+                this.ring(c, x, y, 1 + f * 9 * v.scale, '#cce8d9');
+                if (f > .36)
+                    this.ring(c, x, y, (f - .36) * 6 * v.scale, '#9ccfc4');
+            }
+            else if (v.kind === 'splash') {
+                c.globalAlpha = 1 - f;
+                for (let i = 0; i < 5; i++) {
+                    const a = i * .68 + .1;
+                    dots(c, '#d8e8d2', x + Math.cos(a) * f * 13 - 5, y - Math.sin(a) * Math.sin(f * Math.PI) * 9, 1, 2);
+                }
+            }
+            else if (v.kind === 'petals' || v.kind === 'fireflies' || v.kind === 'rustle') {
+                const fire = v.kind === 'fireflies', r = v.kind === 'rustle';
+                const count = r ? 7 : fire ? 15 : 19;
+                for (let i = 0; i < count; i++) {
+                    const a = i * 2.39 + v.phase, spread = r ? 8 : 32, xx = x + Math.sin(a + v.age * .26) * spread + (fire ? 0 : f * 26), yy = y + Math.cos(a * 2 + v.age * .2) * spread * .48 + (r ? -f * 4 : fire ? 0 : f * 17);
+                    c.globalAlpha = Math.max(0, Math.sin(f * Math.PI)) * (.4 + .42 * Math.abs(Math.sin(v.age + i)));
+                    dots(c, fire ? '#f8eca8' : r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, fire ? 1 : 2);
+                }
+            }
+            else if (v.kind === 'meteor') {
+                c.globalAlpha = Math.sin(f * Math.PI) * .8;
+                for (let i = 0; i < 8; i++)
+                    dots(c, '#dae9dc', x + f * 26 - i, y + f * 7 - i * .3, 1);
+            }
+            else {
+                const icons = {
+                    heart: ['0110110', '1111111', '0111110', '0011100', '0001000'], note: ['00111', '00101', '00100', '11100', '11000'], question: ['0110', '1001', '0010', '0100', '0000', '0100'], yawn: ['111', '010', '111']
+                };
+                const shape = icons[v.kind];
+                if (shape) {
+                    const paired = v.kind === 'heart' || v.kind === 'note';
+                    c.globalAlpha = paired ? Math.min(1, f * 8, (1 - f) * 5) : Math.sin(f * Math.PI) * .86;
+                    const left = Math.round(x - shape[0].length / 2), top = Math.round(y - f * 4);
+                    shape.forEach((row, j) => {
+                        for (let i = 0; i < row.length; i++) {
+                            if (row[i] !== '1')
+                                continue;
+                            if (paired) {
+                                const edge = '#563d55';
+                                if (row[i - 1] !== '1')
+                                    dots(c, edge, left + i - 1, top + j);
+                                if (row[i + 1] !== '1')
+                                    dots(c, edge, left + i + 1, top + j);
+                                if (shape[j - 1]?.[i] !== '1')
+                                    dots(c, edge, left + i, top + j - 1);
+                                if (shape[j + 1]?.[i] !== '1')
+                                    dots(c, edge, left + i, top + j + 1);
+                            }
+                            const color = v.kind === 'heart' ? (j === 1 && i === 1 ? '#fff4ee' : j < 3 ? '#ff8295' : '#e95772') : '#fff1bc';
+                            dots(c, color, left + i, top + j);
+                        }
+                    });
+                }
+            }
+            c.globalAlpha = 1;
+        }
+    }
+}

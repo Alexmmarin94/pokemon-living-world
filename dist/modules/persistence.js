@@ -1,0 +1,41 @@
+import { cleanHabitat } from './environment.js';
+const PREF = 'living-world.settings.v2', WORLD = 'living-world.habitat.v1';
+export function read(storage, key) {
+    try {
+        const item = storage?.getItem(key);
+        return item ? JSON.parse(item) : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+export function readPrefs(storage) {
+    const latest = read(storage, PREF);
+    if (latest)
+        return latest;
+    const old = read(storage, 'living-world.settings.v1');
+    return old && typeof old === 'object' ? { ...old, time: 'cycle', hour: 10, cycleMinutes: 36 } : undefined;
+}
+export function readHabitat(storage, seed, stamp) {
+    const value = read(storage, WORLD);
+    if (!value || value.version !== 1 || value.seed !== seed || !Number.isFinite(value.stamp))
+        return;
+    const habitat = cleanHabitat(value.habitat);
+    if (!habitat)
+        return;
+    return { habitat, offline: Math.max(0, Math.min(14400, (stamp - value.stamp) / 1000)) };
+}
+export function savePrefs(storage, cfg) {
+    try {
+        storage?.setItem(PREF, JSON.stringify(cfg));
+    }
+    catch { /* Storage may be disabled in an embedded web view. */
+    }
+}
+export function saveHabitat(storage, seed, stamp, habitat) {
+    try {
+        storage?.setItem(WORLD, JSON.stringify({ version: 1, seed, stamp, habitat }));
+    }
+    catch { /* The habitat can still run in memory. */
+    }
+}

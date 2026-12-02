@@ -1,0 +1,182 @@
+import { orchardPreview } from './preview.js';
+import { Assets } from './assets.js';
+import { fromURL } from './settings.js';
+import { readPrefs, readHabitat, savePrefs, saveHabitat } from './persistence.js';
+import { Renderer } from './renderer.js';
+import { World, FixedClock, STEP } from './world.js';
+import { panel } from './ui.js';
+import { quickPanel } from './quick.js';
+async function start() {
+    const query = new URLSearchParams(document.documentElement?.dataset.options ?? '');
+    new URLSearchParams(location.search).forEach((value, key) => query.set(key, value));
+    const wallpaper = query.get('wallpaper') === '1';
+    const canvas = document.querySelector('#clearing'), debug = document.querySelector('#debug');
+    const launchSeed = crypto.getRandomValues(new Uint32Array(1))[0];
+    let storage;
+    try {
+        storage = window.localStorage;
+    }
+    catch { /* A private web view may disable persistence. */
+    }
+    const preview = wallpaper ? null : query.get('preview');
+    const prefs = readPrefs(storage);
+    let cfg = fromURL(query, preview ? undefined : prefs, launchSeed);
+    if (!preview && prefs?.seed === undefined)
+        savePrefs(storage, fromURL(new URLSearchParams(), undefined, launchSeed));
+    const assets = await Assets.load();
+    const shiny = new Set(assets.species.filter(s => assets.hasShiny(s)).map(s => s.id));
+    if (preview === 'encounter')
+        cfg.seed = 6954;
+    const saved = preview ? undefined : readHabitat(storage, cfg.seed, Date.now());
+    let world = new World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
+    if (preview === 'orchard')
+        orchardPreview(world);
+    if (preview === 'mew')
+        world.showMew();
+    if (preview === 'flight')
+        world.spawn('air', false, assets.species.find(s => s.id === 276), undefined, true);
+    // Replay a naturally occurring encounter from the same seed and starting hour.
+    if (preview === 'encounter')
+        for (let i = 0; i < 70 / STEP; i++)
+            world.step(STEP, i * STEP * 1000);
+    let renderer = new Renderer(canvas, assets, cfg.seed);
+    const warm = () => Promise.all(world.residents.map(async (a) => {
+        await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
+        if (a.flight && !a.flight.mythical)
+            await assets.ready(a.species, a.shiny ? 'shinyFly' : 'fly');
+        if (a.species.id === 129)
+            await assets.ready(a.species, a.shiny ? 'shinySwim' : 'swim');
+        if (!a.shiny)
+            await assets.ready(a.species, 'idle');
+    }));
+    await warm();
+    renderer.resize();
+    renderer.draw(world, 0);
+    canvas.dataset.ready = 'true';
+    const persist = () => {
+        if (!preview)
+            saveHabitat(storage, world.cfg.seed, Date.now(), world.snapshot());
+    };
+    function reset() {
+        world = new World(assets.map, assets.species, cfg, Date.now(), shiny, undefined, assets.rates);
+        renderer = new Renderer(canvas, assets, cfg.seed);
+        renderer.resize();
+        void warm();
+        persist();
+    }
+    function change(v) {
+        const was = cfg;
+        cfg = v;
+        world.cfg = cfg;
+        controls?.sync(v);
+        if (v.weather !== was.weather)
+            world.env.quickWeather();
+        if (!preview)
+            savePrefs(storage, v);
+        if (was.seed !== v.seed) {
+            reset();
+            return;
+        }
+        if (was.time !== v.time && v.time === 'cycle' || v.time === 'cycle' && was.hour !== v.hour)
+            world.env.cycleHour = v.hour;
+        world.populationChanged(was);
+        debug.hidden = wallpaper || !v.debug;
+    }
+    const controls = wallpaper ? null : panel(cfg, change, reset, () => {
+        world.env.gust = 1.5;
+    });
+    if (controls && query.get('settings') === '1')
+        controls.show();
+    else if (wallpaper)
+        document.querySelector('#settings')?.remove();
+    const quick = document.querySelector('#quick-trigger') && query.get('controls') !== '0' ?
+        quickPanel(assets, () => cfg, change, (s, lane) => {
+            const status = world.invite(s.id, lane);
+            if (status === 'arriving')
+                void warm();
+            return status;
+        }, controls?.show, !wallpaper && !preview && !query.has('settings')) : null;
+    if (!wallpaper && query.get('quick') === '1')
+        quick?.show();
+    debug.hidden = wallpaper || !cfg.debug;
+    let hold, long = false, downX = 0, downY = 0;
+    function clearHold() {
+        if (hold !== undefined)
+            clearTimeout(hold);
+        hold = undefined;
+    }
+    canvas.addEventListener('pointerdown', ev => {
+        if (ev.button !== 0)
+            return;
+        long = false;
+        downX = ev.clientX;
+        downY = ev.clientY;
+        if (controls) {
+            clearHold();
+            hold = window.setTimeout(() => {
+                long = true;
+                controls.show();
+            }, 750);
+        }
+    });
+    canvas.addEventListener('pointermove', ev => {
+        if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 8)
+            clearHold();
+    });
+    canvas.addEventListener('pointercancel', clearHold);
+    canvas.addEventListener('pointerleave', clearHold);
+    canvas.addEventListener('pointerup', ev => {
+        clearHold();
+        if (long || ev.button !== 0)
+            return;
+        const r = canvas.getBoundingClientRect();
+        world.react({ x: (ev.clientX - r.left) * 512 / r.width, y: (ev.clientY - r.top) * 300 / r.height });
+    });
+    window.addEventListener('resize', () => renderer.resize());
+    window.addEventListener('pagehide', persist);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden)
+            persist();
+    });
+    const clock = new FixedClock();
+    let lastDraw = -Infinity, lastSave = 0, lastText = 0;
+    let lastWall = Date.now();
+    function frame(now) {
+        const stamp = Date.now();
+        const wallGap = (stamp - lastWall) / 1000;
+        lastWall = stamp;
+        // Some WebKit hosts stop the monotonic timer while the Mac sleeps.
+        let resumed = false;
+        const f = clock.advance(now, dt => world.step(dt, stamp), gap => {
+            world.resume(Math.max(gap, wallGap));
+            resumed = true;
+        });
+        if (!resumed && wallGap > 3)
+            world.resume(wallGap);
+        const interval = 1000 / cfg.fps;
+        if (now - lastDraw >= interval - .6) {
+            lastDraw = Number.isFinite(lastDraw) && now - lastDraw < interval * 3 ? lastDraw + interval : now;
+            renderer.draw(world, f);
+        }
+        if (!debug.hidden && now - lastText > 500) {
+            debug.textContent = 'Seed ' + cfg.seed + '  ·  ' + world.env.weather + '  ·  ' + world.env.hour.toFixed(2) + ' h\n' + world.residents.map(a => a.species.name + ' / ' + a.state).join('   ');
+            lastText = now;
+        }
+        if (now - lastSave > 30000) {
+            persist();
+            lastSave = now;
+        }
+        const untilNext = lastDraw + interval - performance.now();
+        if (untilNext > 13)
+            window.setTimeout(() => requestAnimationFrame(frame), untilNext - 10);
+        else
+            requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+}
+void start().catch(error => {
+    const message = document.querySelector('#error');
+    message.hidden = false;
+    message.textContent = 'No se ha podido abrir el claro. Comprueba que has extraído la carpeta completa y vuelve a abrir start.command.';
+    console.error('World initialization failed.', error);
+});

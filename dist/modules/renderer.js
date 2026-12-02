@@ -1,0 +1,298 @@
+import { bubble } from './dialogue.js';
+import { branches } from './orchard.js';
+import { waterPose } from './swimming.js';
+import { Atmosphere, light } from './atmosphere.js';
+import { clamp } from './types.js';
+export function viewport(width, height, dpr) {
+    const fit = Math.min(width * dpr / 512, height * dpr / 300);
+    const next = Math.ceil(fit);
+    const tinyCrop = fit >= 1 && 512 - width * dpr / next <= 16 && 300 - height * dpr / next <= 16;
+    const scale = fit < 1 ? fit : tinyCrop ? next : Math.floor(fit);
+    return { width: 512 * scale / dpr, height: 300 * scale / dpr, scale };
+}
+export class Renderer {
+    canvas;
+    assets;
+    ctx;
+    air;
+    props;
+    constructor(canvas, assets, seed) {
+        this.canvas = canvas;
+        this.assets = assets;
+        canvas.width = 512;
+        canvas.height = 300;
+        const c = canvas.getContext('2d', { alpha: false });
+        if (!c)
+            throw Error('Canvas 2D is unavailable.');
+        this.ctx = c;
+        this.ctx.imageSmoothingEnabled = false;
+        this.air = new Atmosphere(c, assets.map, seed);
+        const m = assets.map;
+        this.props = [...m.props.map(p => ({ ...p, phase: (p.x * 11 + p.y * 7) % 91, berry: m.berries.findIndex(([x, y]) => x === p.x && y === p.y) })),
+            ...m.flowers.map(([x, y, n], i) => ({ x, y, k: 'flower' + n, phase: (x * 3 + y * 7) % 83, berry: -1, flower: i }))].sort((a, b) => a.y - b.y);
+    }
+    resize() {
+        const s = viewport(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+        this.canvas.style.width = s.width + 'px';
+        this.canvas.style.height = s.height + 'px';
+    }
+    tile(rect, x, y) {
+        const [sx, sy, sw, sh] = rect;
+        this.ctx.drawImage(this.assets.scenery, sx, sy, sw, sh, Math.round(x - sw / 2), Math.round(y - sh + 1), sw, sh);
+    }
+    plant(p, t, w, wind, night) {
+        const c = this.ctx, style = this.assets.map.atlas[p.k];
+        if (!style)
+            return;
+        const osc = Math.sin(t * .75 + p.phase * .34) + .42 * Math.sin(t * .41 + p.phase);
+        const dx = osc * wind > .52 ? 1 : osc * wind < -.80 ? -1 : 0;
+        if (p.flower !== undefined) {
+            if ((p.flower % 13) / 13 > w.env.blooms + .28)
+                return;
+            if (night > .45 && (p.flower % 9) / 9 < night) {
+                c.fillStyle = '#779564';
+                c.fillRect(p.x, p.y - 2, 1, 3);
+                c.fillStyle = '#c2b992';
+                c.fillRect(p.x, p.y - 3, 1, 2);
+                return;
+            }
+        }
+        const flexible = p.flower !== undefined || p.k.startsWith('grass') || p.k.startsWith('reeds') || p.k.startsWith('fern');
+        this.tile(style.base, p.x + (flexible ? dx : 0), p.y);
+        if (style.crown)
+            this.tile(style.crown, p.x + dx, p.y);
+        if (p.berry >= 0) {
+            for (let slot = 0; slot < branches.length; slot++) {
+                const key = w.env.orchard.tile(p.berry, slot);
+                if (!key)
+                    continue;
+                const [bx, by] = branches[slot], rect = w.map.atlas[key].base;
+                this.tile(rect, p.x + dx + bx, p.y + by);
+            }
+        }
+    }
+    feeding(a, w, age, footY) {
+        const snack = a.snack;
+        const [x, y] = w.map.berries[snack.tree];
+        const [dx, dy] = branches[snack.slot];
+        const mouthX = a.x + Math.sign(x - a.x) * Math.min(7, a.species.size * .30);
+        const mouthY = footY - a.species.size * .44;
+        const t = clamp(age / .78, 0, 1);
+        const px = x + dx + (mouthX - x - dx) * t, py = y + dy + (mouthY - y - dy) * t - 4 * Math.sin(Math.PI * t);
+        if (age < 1.26) {
+            // Hold the fruit for two bites, then show a few flecks of light.
+            const key = (age < 1 ? 'ripe' : 'young') + snack.kind;
+            this.tile(w.map.atlas[key].base, px, py + Math.max(0, t * 2));
+        }
+        else if (age < 1.78) {
+            const d = (age - 1.26) / .52, c = this.ctx;
+            c.globalAlpha = 1 - d;
+            c.fillStyle = '#fff2b6';
+            for (const [vx, vy] of [[-4, 3], [3, 4], [1, -2]]) {
+                c.fillRect(Math.round(px + d * vx), Math.round(py + d * vy), 1, 1);
+            }
+            c.globalAlpha = 1;
+        }
+    }
+    drawShadow(x, y, rx, wet, alpha) {
+        const c = this.ctx;
+        const r = Math.max(2, Math.round(rx));
+        x = Math.round(x);
+        y = Math.round(y);
+        c.globalAlpha = alpha;
+        c.fillStyle = wet ? '#386e7b' : '#536b50';
+        c.fillRect(x - r + 1, y - 2, 2 * r - 2, 4);
+        c.fillRect(x - r, y - 1, 2 * r, 2);
+        c.globalAlpha = 1;
+    }
+    resident(a, w, f, t) {
+        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f, entryY = a.prev.y + (a.y - a.prev.y) * f;
+        const wet = w.nav.isWater(a) && a.lane !== 'air';
+        const inFlight = a.lane === 'air' && a.state !== 'perch';
+        const mythic = a.species.special === 'mythic';
+        const profile = a.species.special === 'leap' || a.mode === 'amphibious';
+        let key;
+        if (inFlight && !mythic)
+            key = a.shiny ? 'shinyFly' : 'fly';
+        else if (wet && a.species.id === 129)
+            key = a.shiny ? 'shinySwim' : 'swim';
+        else if (a.shiny)
+            key = wet && profile ? 'shinyIdle' : 'shiny';
+        else if (mythic)
+            key = 'idle';
+        else if (wet)
+            key = profile ? 'idle' : 'walk';
+        else
+            key = a.state === 'sleep' ? 'sleep' : a.path.length ? 'walk' : 'idle';
+        if (inFlight && !mythic && a.flight?.stop && a.age < .5)
+            this.assets.get(a.species, a.shiny ? 'shiny' : 'idle');
+        const art = this.assets.get(a.species, key);
+        if (!art)
+            return;
+        const sheet = art.frame, base = this.assets.reference(a.species) ?? sheet;
+        // All sheets use the same pixel pitch. Transparent margins and raised wings
+        // must never affect body size. Scale only the finished scene in viewport().
+        const prog = clamp(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
+        const jump = a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
+        const hide = a.state === 'hide' ? 1 - prog : a.state === 'arrive' && a.lane !== 'air' ? prog : 1;
+        let bob = wet ? Math.sin(t * 1.9 + a.phase) * .68 : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
+        const biteAge = a.total - a.timeLeft + f * .125;
+        if (a.state === 'eat' && a.snack)
+            bob = biteAge < .78 ? 2.6 * Math.sin(Math.PI * biteAge / .78) : biteAge < 1.7 ? Math.sin((biteAge - .78) * Math.PI * 4) * 1.2 : 0;
+        if (a.state === 'social') {
+            const first = a.partner !== undefined && a.uid < a.partner;
+            const greet = biteAge - (first ? .045 : .31) * a.total;
+            const react = biteAge - (first ? .575 : .70) * a.total;
+            if (greet > 0 && greet < .65)
+                bob -= 1.9 * Math.sin(Math.PI * greet / .65);
+            if (react > 0 && react < .75)
+                bob += (a.interaction === 'play' ? 3 : 2) * Math.sin(Math.PI * react / .75);
+        }
+        const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
+        const x = Math.round(entryX - sheet.anchorX), footY = entryY - altitude - jump - bob;
+        const depth = wet ? a.depth : 0;
+        const revealed = wet ? (1 - depth * .86) * hide : hide;
+        if (revealed > .02 && depth < .88) {
+            let frame = 0;
+            const hasIdle = key === 'idle' && art.frame !== base;
+            if (a.path.length || a.lane === 'air' && a.state !== 'perch') {
+                const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : a.gait * .38;
+                frame = Math.floor(v) % sheet.frames;
+                if (inFlight && !mythic && (t + a.phase) % 5.1 > 4.15)
+                    frame = 0;
+            }
+            else if (hasIdle || (key === 'sleep' && sheet !== base)) {
+                const duration = sheet.durations.reduce((sum, z) => sum + z, 0);
+                let phase = (t * (key === 'sleep' ? 6 : 8) + a.phase) % duration;
+                while (frame < sheet.frames - 1 && phase >= sheet.durations[frame])
+                    phase -= sheet.durations[frame++];
+            }
+            else if (a.state === 'social' || a.state === 'look')
+                frame = Math.floor((t + a.phase) * .8) % sheet.frames;
+            let dir = sheet.dirs === 1 ? 0 : a.dir % sheet.dirs;
+            if (wet) {
+                ({ dir, frame } = waterPose(a, sheet.dirs, sheet.frames, t));
+                if (a.species.special === 'leap' && sheet === base)
+                    frame = 0;
+            }
+            if (a.state === 'perch')
+                frame = 0;
+            const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
+            const anchor = inFlight ? sheet.anchorY : sole;
+            // Clip at the waterline and keep a faint view of the fin below it.
+            const surfaceCut = a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17);
+            const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
+            const cut = Math.round(dip), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
+            const dy = Math.round(footY - anchor + cut);
+            const opacity = hide * clamp(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
+            if (wet && jump < 2 && depth < .58) {
+                const sign = a.swimDir === 2 ? 1 : -1, half = Math.round(a.species.size * .42);
+                const edge = Math.round(entryX), line = Math.round(entryY);
+                const streak = (dx, offset, len, alpha) => {
+                    const x = edge + sign * dx - (sign === 1 ? len - 1 : 0), y = line + offset;
+                    if (!w.nav.isWater({ x, y }) || !w.nav.isWater({ x: x + len - 1, y }))
+                        return;
+                    c.globalAlpha = opacity * alpha;
+                    c.fillRect(x, y, len, 1);
+                };
+                c.fillStyle = '#c4f1ff';
+                streak(half, 0, 2, .75);
+                streak(half - 2, 1, 4, .70);
+                streak(half - 6, 2, half, .58);
+                if (a.path.length) {
+                    // Broken parallel strokes travel back along both sides of the wake.
+                    const shift = Math.floor(a.gait * .50) % 7;
+                    for (let bank = -1; bank <= 1; bank += 2) {
+                        streak(-half + 3, 2 * bank, 5, .57);
+                        streak(-half - 2, 3 * bank, 5, .44);
+                        streak(-half - 6 - shift, 4 * bank, 4, .40 - shift * .045);
+                    }
+                }
+            }
+            if (mythic) {
+                c.fillStyle = '#fff6e6';
+                const trail = a.flight && a.flight.to.x > a.flight.from.x ? -1 : 1;
+                for (let i = 0; i < 3; i++) {
+                    const p = (t * .86 + i / 3) % 1;
+                    const px = Math.round(entryX + trail * (10 + 26 * p)), py = Math.round(footY - 11 + Math.sin(t * 2 + i * 1.91) * 6 + 5 * p);
+                    c.globalAlpha = .88 * (1 - p);
+                    c.fillRect(px, py, 1, 1);
+                    if (p < .44) {
+                        c.fillRect(px - 1, py, 3, 1);
+                        c.fillRect(px, py - 1, 1, 3);
+                    }
+                }
+            }
+            c.globalAlpha = opacity;
+            c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, sheet.w, h);
+            if (wet && cut > 0 && depth < .46 && h < sheet.h) {
+                const under = Math.min(sheet.h - h, cut, 3);
+                c.globalAlpha = opacity * .27;
+                c.drawImage(art.image, frame * sheet.w, dir * sheet.h + h, sheet.w, under, x, dy + h, sheet.w, under);
+            }
+            c.globalAlpha = 1;
+            if (a.state === 'eat' && a.snack)
+                this.feeding(a, w, biteAge, footY);
+        }
+    }
+    draw(w, f) {
+        const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient;
+        const sun = light(e.hour), wind = (.36 + e.wind() * .72) * w.cfg.ambient;
+        c.globalAlpha = 1;
+        c.globalCompositeOperation = 'source-over';
+        c.drawImage(this.assets.ground, 0, 0);
+        this.air.surface(c, w, at, sun.night);
+        this.air.effects(c, w, false);
+        const sort = w.residents.slice().sort((a, b) => a.y - b.y);
+        for (const a of sort) {
+            const wet = w.nav.isWater(a);
+            const m = a.state === 'hide' ? clamp(a.timeLeft / a.total, 0, 1) : 1;
+            const inclination = Math.sin((e.hour - 12) * Math.PI / 12);
+            const extension = 1 + .24 * Math.abs(inclination) * (1 - sun.night);
+            const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
+            const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
+            const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
+            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * m * (1 - .28 * e.current.cloud));
+            if (wet && a.depth > .55) {
+                const x = Math.round(px), y = Math.round(py - 3), body = Math.round(a.species.size * .25);
+                const tail = a.swimDir === 2 ? -1 : 1;
+                c.globalAlpha = a.depth * .44 * m;
+                c.fillStyle = '#273875';
+                c.fillRect(x - body, y, body * 2, 3);
+                c.fillRect(x - body + 2, y - 1, body * 2 - 4, 5);
+                c.fillRect(x + tail * body, y + Math.round(Math.sin(t * .94 + a.phase)), 2, 4);
+                c.globalAlpha = 1;
+            }
+        }
+        const groundActors = sort.filter(a => a.lane !== 'air');
+        let n = 0;
+        for (const p of this.props) {
+            while (n < groundActors.length && groundActors[n].y < p.y)
+                this.resident(groundActors[n++], w, f, t);
+            this.plant(p, at, w, wind, sun.night);
+        }
+        while (n < groundActors.length)
+            this.resident(groundActors[n++], w, f, t);
+        const fungi = [[51, 120], [116, 73], [252, 81], [228, 267], [74, 184], [283, 58], [309, 251], [453, 242]];
+        for (let i = 0; i < Math.floor(e.mushrooms * fungi.length); i++) {
+            const [x, y] = fungi[i];
+            c.fillStyle = '#ddc9a0';
+            c.fillRect(x, y - 1, 2, 3);
+            c.fillStyle = '#b17f6b';
+            c.fillRect(x - 1, y - 2, 4, 2);
+            c.fillStyle = '#dca68a';
+            c.fillRect(x, y - 3, 2, 1);
+        }
+        for (const a of sort)
+            if (a.lane === 'air')
+                this.resident(a, w, f, t);
+        this.air.finish(c, w, at, sun);
+        this.air.effects(c, w, true);
+        for (const a of sort) {
+            if (a.state !== 'social' || !sort.some(b => b.uid === a.partner && b.partner === a.uid && b.state === 'social'))
+                continue;
+            const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 2);
+            bubble(c, a, a.total - a.timeLeft + f * .125, w.nav.isWater(a) ? height - 2 : height + 2);
+        }
+    }
+}

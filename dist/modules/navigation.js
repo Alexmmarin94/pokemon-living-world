@@ -1,0 +1,109 @@
+import { asPoint, distance } from './types.js';
+export class Navigation {
+    map;
+    width;
+    height;
+    count;
+    points = { land: [], water: [], air: [], amphibious: [] };
+    entries;
+    portals;
+    constructor(map) {
+        this.map = map;
+        this.width = map.grid[0].length;
+        this.height = map.grid.length;
+        this.count = this.width * this.height;
+        for (let i = 0; i < this.count; i++) {
+            const p = this.point(i);
+            for (const mode of ['land', 'water', 'amphibious'])
+                if (this.can(i, mode))
+                    this.points[mode].push(p);
+        }
+        const land = [...map.grass.map(g => this.nearest({ x: g[0], y: g[1] }, 'land')),
+            this.nearest({ x: 120, y: 298 }, 'land'), this.nearest({ x: 223, y: 1 }, 'land')];
+        const shore = map.props.filter(p => p.k.startsWith('reeds')).map(p => this.nearest(p, 'land'));
+        this.entries = { grove: land.slice(0, -2), meadow: land.slice(-2), shore };
+        this.portals = {
+            land: [...land, ...shore], water: this.points.water.filter(p => p.y < 12 || p.y > 285 || map.water[Math.floor(p.y)]?.some(([a, b]) => Math.min(Math.abs(a - p.x), Math.abs(b - p.x)) < 14)),
+            air: [{ x: -26, y: 67 }, { x: 539, y: 130 }, { x: -24, y: 240 }, { x: 538, y: 48 }, { x: 285, y: -25 }, { x: 425, y: 323 }]
+        };
+    }
+    index(p) {
+        const x = Math.floor(p.x / this.map.cell), y = Math.floor(p.y / this.map.cell);
+        return x < 0 || x >= this.width || y < 0 || y >= this.height ? -1 : y * this.width + x;
+    }
+    point(i) {
+        return { x: (i % this.width + .5) * this.map.cell, y: Math.min(this.map.height - 1, (Math.floor(i / this.width) + .5) * this.map.cell) };
+    }
+    can(i, mode) {
+        if (i < 0 || i >= this.count)
+            return false;
+        const c = this.map.grid[Math.floor(i / this.width)][i % this.width];
+        if (mode === 'air')
+            return true;
+        if (c === '#')
+            return false;
+        if (mode === 'amphibious')
+            return true;
+        return mode === 'water' ? c === 'w' : c !== 'w' && c !== 's';
+    }
+    isWater(p) {
+        const [x, y, width, height] = this.map.deck;
+        if (p.x >= x && p.x < x + width && p.y >= y && p.y < y + height)
+            return false;
+        const row = this.map.water[Math.round(p.y)];
+        return !!row?.some(([a, b]) => p.x >= a && p.x <= b);
+    }
+    nearest(p, mode) {
+        const i = this.index(p);
+        if (this.can(i, mode))
+            return this.point(i);
+        const list = this.points[mode];
+        return list.reduce((best, q) => distance(q, p) < distance(best, p) ? q : best, list[0] ?? p);
+    }
+    near(p, mode, rng, radius) {
+        for (let i = 0; i < 12; i++) {
+            const a = rng.between(0, Math.PI * 2), r = rng.between(7, radius);
+            const q = { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
+            if (this.can(this.index(q), mode))
+                return this.point(this.index(q));
+        }
+        return this.nearest(p, mode);
+    }
+    route(start, end, mode) {
+        if (mode === 'air')
+            return [{ ...end }];
+        const a = this.index(start), b = this.index(end);
+        if (!this.can(a, mode) || !this.can(b, mode) || a === b)
+            return [];
+        const prev = new Int32Array(this.count).fill(-1), q = new Int32Array(this.count);
+        q[0] = a;
+        prev[a] = a;
+        let read = 0, write = 1;
+        const dirs = [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+        while (read < write && prev[b] === -1) {
+            const idx = q[read++], x = idx % this.width, y = Math.floor(idx / this.width);
+            for (const [dx, dy] of dirs) {
+                const xx = x + dx, yy = y + dy;
+                if (xx < 0 || xx >= this.width || yy < 0 || yy >= this.height)
+                    continue;
+                const n = yy * this.width + xx;
+                if (prev[n] !== -1 || !this.can(n, mode))
+                    continue;
+                if (dx && dy && (!this.can(y * this.width + xx, mode) || !this.can(yy * this.width + x, mode)))
+                    continue;
+                prev[n] = idx;
+                q[write++] = n;
+            }
+        }
+        if (prev[b] === -1)
+            return [];
+        const path = [];
+        for (let p = b; p !== a; p = prev[p])
+            path.push(this.point(p));
+        return path.reverse();
+    }
+    nearestPerch(p, rng) {
+        const choices = this.map.perches.map(asPoint).sort((a, b) => distance(a, p) - distance(b, p));
+        return rng.pick(choices.slice(0, 3));
+    }
+}

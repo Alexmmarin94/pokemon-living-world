@@ -1,0 +1,23 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store
+._*
+__MACOSX/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.zip
+*.tar.gz
+coverage/
+test-results/
+playwright-report/
+local.pokemon-living-world.plist*
+public/local-assets/.import.lock
+# The approved dist/, portable HTML and resident pack are intentionally tracked.
+# Keep future personal imports local until their inclusion has been reviewed.
+public/local-assets/custom/
+dist/local-assets/custom/

@@ -1,0 +1,90 @@
+import { clamp, type Weather } from './types.js';
+export const WEATHERS: Weather[] = ['clear', 'partly-cloudy', 'overcast', 'breeze', 'drizzle', 'rain', 'mist'];
+export const PRESETS = {
+    'ultra-chill': { density: 0.54, speed: 0.63, spawns: 0.63, events: 0.55, ambient: 0.80 },
+    natural: { density: 1, speed: 1, spawns: 1, events: 1, ambient: 1 },
+    lively: { density: 1.35, speed: 1.17, spawns: 1.35, events: 1.5, ambient: 1.12 }
+};
+export type Preset = keyof typeof PRESETS;
+export type Settings = {
+    preset: Preset;
+    density: number;
+    speed: number;
+    spawns: number;
+    events: number;
+    ambient: number;
+    time: 'local' | 'fixed' | 'cycle';
+    hour: number;
+    cycleMinutes: number;
+    weather: Weather | 'auto';
+    fps: number;
+    seed: number;
+    shinyChance: number;
+    debug: boolean;
+};
+export const DEFAULTS: Settings = {
+    preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 4096, debug: false
+};
+const bounds = {
+    density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seed: [0, 4294967295], shinyChance: [0, 1]
+};
+export function settings(raw: unknown, base: Settings = DEFAULTS): Settings {
+    const c = { ...base };
+    if (!raw || typeof raw !== 'object')
+        return c;
+    const r = raw as Record<string, unknown>;
+    if (typeof r.preset === 'string' && Object.hasOwn(PRESETS, r.preset))
+        Object.assign(c, { preset: r.preset }, PRESETS[r.preset as Preset]);
+    for (const [key, [a, b]] of Object.entries(bounds)) {
+        const v = r[key];
+        if ((typeof v === 'string' && v.trim() !== '') || typeof v === 'number') {
+            const n = Number(v);
+            if (Number.isFinite(n))
+                Object.assign(c, { [key]: clamp(n, a, b) });
+        }
+    }
+    c.seed = Math.trunc(c.seed);
+    if (['local', 'fixed', 'cycle'].includes(String(r.time)))
+        c.time = r.time as Settings['time'];
+    if (r.weather === 'auto' || WEATHERS.includes(r.weather as Weather))
+        c.weather = r.weather as Settings['weather'];
+    if ([15, 30, 60].includes(Number(r.fps)))
+        c.fps = Number(r.fps);
+    if (typeof r.debug === 'boolean' || ['0', '1'].includes(String(r.debug)))
+        c.debug = r.debug === true || r.debug === '1';
+    return c;
+}
+export function fromURL(query: URLSearchParams, stored: unknown, randomSeed: number): Settings {
+    const base = settings(stored, { ...DEFAULTS, seed: randomSeed });
+    const args = Object.fromEntries(query);
+    if (args.time && /^\d{1,2}(:\d{2})?$/.test(args.time)) {
+        const [h, m = '0'] = args.time.split(':');
+        args.hour = String(Number(h) + Number(m) / 60);
+        args.time = 'fixed';
+    }
+    if (args.time === 'accelerated')
+        args.time = 'cycle';
+    return settings(args, base);
+}
+// A wallpaper link must reproduce the settings even in a different browser profile.
+export function wallpaperLink(c: Settings, base: string): string {
+    const url = new URL(base);
+    url.search = '';
+    url.hash = '';
+    const q = url.searchParams;
+    q.set('wallpaper', '1');
+    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'shinyChance'] as const)
+        q.set(k, String(c[k]));
+    for (const k of ['density', 'speed', 'spawns', 'events', 'ambient'] as const)
+        if (c[k] !== PRESETS[c.preset][k])
+            q.set(k, String(c[k]));
+    return url.href;
+}
+export function caps(c: Settings): Record<'land' | 'water' | 'air', number> {
+    const n = c.density;
+    if (n <= 0)
+        return { land: 0, water: 0, air: 0 };
+    return {
+        land: Math.min(7, Math.max(1, Math.round(5 * n))), water: Math.min(4, Math.round(3 * n)), air: Math.min(3, Math.max(1, Math.round(2 * n)))
+    };
+}

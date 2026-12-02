@@ -1,0 +1,9 @@
+{
+  "rarity": {
+    "common": 65,
+    "uncommon": 25,
+    "rare": 8,
+    "very-rare": 1.8,
+    "exceptional": 0.2
+  }
+}
