@@ -124,7 +124,7 @@ test('Climate, niche and cooldown gate spawns and recent diversity stays bounded
         sp.record(speciesA, i);
     assert.equal(sp.recent.length, 14);
 });
-test('Profiles, explicit URL overrides and the CUQI pixel scale', () => {
+test('Profiles, explicit URL overrides and the 1024 × 600 pixel scale', () => {
     const old = cfg({ speed: 1.55, seed: 8 });
     const v = fromURL(new URLSearchParams('preset=ultra-chill&seed=0&time=18:30&fps=15'), old, 19);
     assert.equal(v.speed, .63);

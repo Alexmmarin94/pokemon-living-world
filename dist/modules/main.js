@@ -177,6 +177,6 @@ async function start() {
 void start().catch(error => {
     const message = document.querySelector('#error');
     message.hidden = false;
-    message.textContent = 'No se ha podido abrir el claro. Comprueba que has extraído la carpeta completa y vuelve a abrir start.command.';
+    message.textContent = 'The clearing could not load. Reload the page. For a local copy, extract the complete project and open start.command.';
     console.error('World initialization failed.', error);
 });

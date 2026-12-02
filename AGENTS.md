@@ -1,26 +1,28 @@
 # Pokémon Living World
 
-Lee [README.md](README.md), [docs/EXTENDING.md](docs/EXTENDING.md) y
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) antes de modificar el proyecto.
+Read [README.md](README.md), [docs/EXTENDING.md](docs/EXTENDING.md), and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before making changes.
 
-- `v1.0.0` conserva la aplicación aprobada. Mantén su aspecto, escala de píxeles,
-  ritmo tranquilo y comportamiento salvo que el usuario pida un cambio concreto.
-- Edita `src/`, `index.html`, `style.css` y los datos de `public/`. Los scripts
-  están en `scripts/`; no edites manualmente `dist/` ni los HTML autónomos.
-- Usa Node.js 24 y `npm ci`. Regenera las tres salidas con `npm run build`.
-  En este repositorio se versionan las salidas y el paquete completo aprobado.
-- La interfaz y las guías van en español; los comentarios y mensajes técnicos
-  nuevos de los scripts, en inglés.
-- Conserva las claves y migraciones de `src/persistence.ts` y
-  `cleanHabitat()` en `src/environment.ts`. No borres el mundo guardado al
-  añadir una opción; comprueba recarga, reposo y datos de versiones anteriores.
-- Cada recurso nuevo requiere revisar procedencia, condiciones y atribución.
-  MIT no cubre los sprites de terceros. Conserva los créditos incrustados y
-  los avisos públicos. Las importaciones personales nuevas se ignoran inicialmente;
-  una compilación puede incrustarlas en salidas versionadas: revisa también estas.
-- Comprueba `npm run build`, `npm test`, `python3 tests/tools_test.py` y los
-  cambios de Git. Para cambios del motor, ejecuta además
-  `node --expose-gc tests/soak.mjs 72`; para interfaz, la prueba de navegador.
-- No publiques copias privadas, rutas personales, secretos, cachés ni dependencias.
-  No sobrescribas etiquetas ni reescribas el historial. No habilites GitHub Pages
-  ni cambies la visibilidad sin una petición expresa.
+- All interface text, documentation, comments, and technical messages must be in English.
+- Preserve the approved pixel art, scale, quiet pacing, and simulation behavior unless
+  the user requests a specific change. The original snapshot remains at `v1.0.0`;
+  the English, web-ready release is `v1.1.0`. Never overwrite existing tags.
+- Edit `src/`, `index.html`, `style.css`, and data in `public/`. Tools live in
+  `scripts/`. Do not hand-edit `dist/` or the standalone HTML files.
+- Use Node.js 24 and `npm ci`; regenerate all three outputs with `npm run build`.
+  This repository intentionally tracks the complete approved asset pack and builds.
+- Keep persistence keys, migrations in `src/persistence.ts`, and `cleanHabitat()`
+  in `src/environment.ts` compatible. Check reloads, sleep, and old saved data.
+- Review provenance, conditions, and credits for new assets. MIT does not relicense
+  third-party sprites. Preserve author records and embedded notices. New personal
+  imports are initially ignored, but builds can embed them in tracked outputs.
+- Run build, JavaScript and Python tests. Run browser checks for interface changes;
+  run `node --expose-gc tests/soak.mjs 72` for engine changes.
+- Keep screenshots with Pokémon prominent. Scenery-only images can supplement them.
+  Describe the 7-inch, 1024 × 600 target generically, without a monitor brand.
+- Lead setup instructions with the public HTTPS address. Clearly label local
+  `127.0.0.1` URLs as requiring a server on the same computer.
+- See [docs/HOSTING.md](docs/HOSTING.md) for the existing Site identity and publishing.
+  Reuse it; do not create duplicate Sites or change visibility without a request.
+- Do not commit credentials, private paths, caches, dependencies, or personal backups.
+  Preserve existing edits and Git history.

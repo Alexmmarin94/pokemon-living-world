@@ -4,12 +4,12 @@ import { fits } from './spawning.js';
 import type { Assets } from './assets.js';
 import type { Lane, Species } from './types.js';
 import type { InviteResult } from './world.js';
-const hours = [['auto', 'Ciclo', 'auto'], ['6.5', 'Alba', 'dawn'], ['13', 'Día', 'clear'],
-    ['18.5', 'Ocaso', 'dusk'], ['22.5', 'Noche', 'night']];
-const weather = [['auto', 'Auto'], ['clear', 'Sol'], ['partly-cloudy', 'Claros'], ['overcast', 'Nubes'],
-    ['breeze', 'Brisa'], ['drizzle', 'Llovizna'], ['rain', 'Lluvia'], ['mist', 'Niebla']];
-const activity = [['ultra-chill', 'Tranquilo'], ['natural', 'Natural'], ['lively', 'Animado']];
-const habitats = [['all', 'Todos'], ['land', 'Prado'], ['water', 'Lago'], ['air', 'Cielo']];
+const hours = [['auto', 'Cycle', 'auto'], ['6.5', 'Dawn', 'dawn'], ['13', 'Day', 'clear'],
+    ['18.5', 'Dusk', 'dusk'], ['22.5', 'Night', 'night']];
+const weather = [['auto', 'Auto'], ['clear', 'Sun'], ['partly-cloudy', 'Partly cloudy'], ['overcast', 'Cloudy'],
+    ['breeze', 'Breeze'], ['drizzle', 'Drizzle'], ['rain', 'Rain'], ['mist', 'Mist']];
+const activity = [['ultra-chill', 'Calm'], ['natural', 'Natural'], ['lively', 'Lively']];
+const habitats = [['all', 'All'], ['land', 'Meadow'], ['water', 'Lake'], ['air', 'Sky']];
 const likes = [25, 133, 255, 252, 258, 129];
 function rank(id: number) {
     return likes.includes(id) ? likes.indexOf(id) : id === 151 ? 9 : 8;
@@ -107,17 +107,17 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     box.id = 'quick';
     box.setAttribute('aria-labelledby', 'quick-title');
     box.innerHTML = `
-    <header><h2 id="quick-title"></h2><button type="button" id="q-close" aria-label="Cerrar ajustes rápidos">×</button></header>
+    <header><h2 id="quick-title"></h2><button type="button" id="q-close" aria-label="Close quick settings">×</button></header>
     <div id="q-page">
-      <section><h3>Actividad</h3><div id="q-preset" role="group" aria-label="Actividad"></div></section>
-      <section><h3>Hora<span id="q-time"></span></h3><div id="q-hour" role="group" aria-label="Momento del día"></div></section>
-      <section><h3>Clima</h3><div id="q-weather" role="group" aria-label="Clima"></div></section>
-      <button type="button" id="q-pick">Invitar a un Pokémon</button>
-      <button type="button" id="q-more">Más ajustes <span aria-hidden="true">›</span></button>
+      <section><h3>Activity</h3><div id="q-preset" role="group" aria-label="Activity"></div></section>
+      <section><h3>Time<span id="q-time"></span></h3><div id="q-hour" role="group" aria-label="Time of day"></div></section>
+      <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
+      <button type="button" id="q-pick">Invite a Pokémon</button>
+      <button type="button" id="q-more">More settings <span aria-hidden="true">›</span></button>
     </div>
     <div id="q-picker" hidden>
-      <input type="search" id="q-search" autocomplete="off" spellcheck="false" placeholder="Nombre o número de Pokédex" aria-label="Buscar Pokémon" />
-      <div id="q-filter" role="group" aria-label="Hábitat"></div>
+      <input type="search" id="q-search" autocomplete="off" spellcheck="false" placeholder="Name or Pokédex number" aria-label="Search Pokémon" />
+      <div id="q-filter" role="group" aria-label="Habitat"></div>
       <div id="q-results"></div>
       <p id="q-status" role="status"></p>
     </div>`;
@@ -131,7 +131,7 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     };
     el('q-close').onclick = exit;
     const back = button('‹', () => main(true), 'q-back');
-    back.setAttribute('aria-label', 'Volver a ajustes rápidos');
+    back.setAttribute('aria-label', 'Back to quick settings');
     head.before(back);
     let filter = 'all';
     function mark(id: string, val: string) {
@@ -144,7 +144,7 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         mark('q-weather', cfg.weather);
         mark('q-hour', cfg.time === 'cycle' ? 'auto' : cfg.time === 'fixed' ? String(cfg.hour) : '');
         const minutes = Math.round(cfg.hour * 60) % 1440;
-        el('q-time').textContent = cfg.time === 'local' ? 'Hora del Mac' : cfg.time === 'cycle' ? cfg.cycleMinutes + ' min' :
+        el('q-time').textContent = cfg.time === 'local' ? 'Local time' : cfg.time === 'cycle' ? cfg.cycleMinutes + ' min' :
             String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
     }
     for (const [group, choices] of [['preset', activity], ['hour', hours], ['weather', weather]] as const) {
@@ -162,7 +162,7 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     function main(focus = false) {
         back.hidden = picker.hidden = true;
         page.hidden = false;
-        head.innerHTML = icon('gear') + 'Ajustes rápidos';
+        head.innerHTML = icon('gear') + 'Quick settings';
         results.replaceChildren();
         paint();
         box.scrollTop = 0;
@@ -173,10 +173,10 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         const lane = laneFor(s, filter);
         const result = invite(s, lane);
         if (result === 'occupied' || result === 'invalid') {
-            el('q-status').textContent = result === 'occupied' ? 'Hay una visita en camino. Prueba en unos segundos.' : 'Elige otro hábitat.';
+            el('q-status').textContent = result === 'occupied' ? 'A visitor is on the way. Try again in a few seconds.' : 'Choose another habitat.';
             return;
         }
-        const label = result === 'waiting' ? 'En cuanto haya sitio' : result === 'here' ? 'Ya está en el claro' : habitats.find(h => h[0] === lane)![1];
+        const label = result === 'waiting' ? 'As soon as there is room' : result === 'here' ? 'Already in the clearing' : habitats.find(h => h[0] === lane)![1];
         toast.textContent = s.name + ' · ' + label;
         toast.hidden = false;
         window.clearTimeout(timer);
@@ -196,7 +196,7 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         }
         results.replaceChildren(frag);
         results.scrollTop = 0;
-        el('q-status').textContent = matches.length ? '' : 'Sin resultados. Prueba otro nombre o hábitat.';
+        el('q-status').textContent = matches.length ? '' : 'No matches. Try another name or habitat.';
     }
     for (const [value, label] of habitats) {
         const b = button(label, () => {
@@ -215,7 +215,7 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     });
     pick.insertAdjacentHTML('afterbegin', icon('ball'));
     pick.onclick = () => {
-        head.textContent = 'Invitar a un Pokémon';
+        head.textContent = 'Invite a Pokémon';
         back.hidden = picker.hidden = false;
         page.hidden = true;
         filter = 'all';

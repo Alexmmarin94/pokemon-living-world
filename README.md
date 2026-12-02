@@ -1,185 +1,213 @@
-# Pokémon Living World · El claro
+# Pokémon Living World — The Clearing
 
-Una pequeña ruta inspirada en Hoenn. El terreno y la cámara permanecen fijos. Cambian los visitantes, las plantas, el agua, la luz y el tiempo. No hay tareas, avisos, sonido ni acciones necesarias.
+![Pikachu, Torchic, Magikarp and other Pokémon in the clearing](docs/captures/daylight.png)
 
-![El claro de día, con población cero](docs/captures/public-daylight.png)
+A quiet, living corner of Hoenn for your desktop or browser. Pokémon wander,
+swim, fly, chat, and eat berries while the light and weather change around them.
+There are no tasks, scores, or sounds: just a small world to leave running.
 
-[Guía de ampliación](docs/EXTENDING.md) · [Licencia y créditos](#licencia-y-créditos) · [Versión v1.0.0](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.0.0)
+**[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
+**[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30)** ·
+[Extension guide](docs/EXTENDING.md)
 
-## Descargar y preparar una vez
+Designed especially for small displays, such as a **7-inch screen at 1024 × 600**.
+The 512 × 300 scene scales to exactly twice its logical size there, making the
+pixel art particularly crisp. It also adapts to other screen sizes.
 
-Descarga la [versión aprobada v1.0.0](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.0.0.zip)
-y extrae el ZIP, o clona el repositorio:
+Pokémon characters and names belong to their respective rights holders. Sprite
+art is credited to Chunsoft and the individual SpriteCollab contributors.
+This is an unofficial fan project. [Full credits and licenses](THIRD_PARTY_NOTICES.md).
 
-```sh
-git clone https://github.com/Alexmmarin94/pokemon-living-world.git
-cd pokemon-living-world
+## Use it in Plash — no download or local server
+
+1. Install and open [Plash for macOS](https://sindresorhus.com/plash).
+2. Click the **Plash icon in the menu bar**, then choose **Add Website…**.
+3. Paste this complete public URL and click **Add**:
+
+   ```text
+   https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30
+   ```
+
+4. Under **Show on**, choose the display where you want the wallpaper.
+5. Keep zoom at **100%**, opacity at **100%**, and periodic reload **off**.
+6. Leave Plash running. To change the world, enable **Browsing Mode** in Plash,
+   press **A** or click the gear in the upper-left corner, then turn Browsing Mode
+   off when finished.
+
+**This HTTPS link works directly on the web.** You do not need Python, Node.js,
+a downloaded folder, or an open Terminal window. An internet connection is
+needed to load the hosted world. For reliable offline use, use the local options below.
+
+For a quieter wallpaper at 15 FPS, use:
+
+```text
+https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=ultra-chill&time=cycle&cycleMinutes=36&weather=auto&fps=15
 ```
 
-Esta versión **incluye el paquete completo de 61 Pokémon**, los créditos y las
-copias ya compiladas. El ZIP público de GitHub contiene todos los archivos
-versionados. No necesitas instalar Node ni recompilar para usarlo. Conserva la
-carpeta en un lugar estable; Python 3 solo es necesario para servir la URL local.
+[Plash author's setup guide](https://sindresorhus.com/guides/website-wallpaper-mac).
+The website and its wallpaper mode are tested in browsers; the native Plash
+application and a physical 7-inch display still need an on-device check.
 
-## Uso cotidiano: Plash primero
+## Use it in a browser
 
-### Plash por URL en el CUQI
+Click **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)**.
+It starts immediately with all 61 Pokémon available and no installation.
+Press **A** for quick settings, or **S** for advanced settings. In advanced settings,
+copy the **Plash URL** to carry your chosen profile, time, weather, and other
+options into Plash.
 
-1. Abre la carpeta extraída o clonada del proyecto.
-2. Abre **start.command** con doble clic. Hace falta Python 3. Si el servidor ya está activo, pasa al siguiente paso. Deja abierta su ventana de Terminal. No hace falta instalar paquetes ni compilar.
-3. Abre [el claro](http://127.0.0.1:4173/) en el Mac. Pulsa **S**, elige un perfil y pulsa **Copiar** junto a **URL para Plash**. Si tu navegador restringe el portapapeles, selecciona el campo y pulsa **⌘C**.
-4. En el icono de [Plash](https://sindresorhus.com/plash) de la barra de menús, elige **Add Website…**, pega la dirección y confirma con **Add**. En **Show on**, selecciona el CUQI. Deja el zoom al 100 %, la opacidad al máximo y la recarga periódica desactivada.
+The GitHub repository is the source/download page. The **live website** is the
+playable version. Neither is the same as `127.0.0.1`:
+**`127.0.0.1` means “this computer” and only works while a local server is running
+on that same computer.** It is not a public address and needs no translation.
 
-Para comenzar con el ciclo de 36 minutos, el clima automático y el perfil Natural, puedes pegar directamente esta dirección.
+## Controls
+
+| Action | How |
+| --- | --- |
+| Quick settings | **A**, or move the pointer to the upper-left corner and click the gear. |
+| Close a menu | **Esc**, or click outside it. |
+| Activity | Choose **Calm**, **Natural**, or **Lively**. |
+| Time | Choose Dawn, Day, Dusk, or Night; **Cycle** restores the moving clock. |
+| Weather | Choose a weather type; **Auto** restores changing weather. |
+| Invite a Pokémon | Search by name or Pokédex number, or filter by Meadow, Lake, or Sky. |
+| Advanced settings | **S**, comma, a long press on the scenery, or **More settings** in the browser viewer. |
+| React to the scene | Click a Pokémon, the water, or the grass. |
+
+Wallpaper mode hides advanced settings and debug output. Quick settings remain
+available; append `&controls=0` to hide them too. In Plash, enable **Browsing Mode**
+to interact with the wallpaper. Changes in a separate browser window do not
+synchronize live with Plash. Explicit URL parameters are applied again on reload.
+
+## What happens in the clearing
+
+- **61 species:** 60 regular visitors, 56 available shiny variants, and rare visits
+  from Mew. Fish swim upright, amphibians move between land and water, and flying
+  Pokémon cross the scene or briefly perch in trees.
+- **Occasional conversations:** two nearby Pokémon approach, face each other,
+  and take turns replying in pixel speech bubbles for about ten seconds.
+- **Growing berries:** two trees each grow three berries through several stages.
+  Visitors eat them one at a time; the next harvest changes variety. Rain speeds
+  growth, and some growth continues while the world is closed.
+- **Light and weather:** a full day lasts 36 minutes by default. Clouds, wind,
+  reflections, rain, mist, and the dock light change the atmosphere.
+- **Rare events:** Mew crosses in seconds, on a separate timer averaging 48 hours
+  of active running time. Inviting Mew manually does not reset that timer.
+
+![Torchic and Eevee exchanging hearts, with a Pokémon swimming nearby](docs/captures/encounter.png)
+
+[Watch a conversation](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&seed=6954&time=13&weather=clear) ·
+[Watch the berry harvest](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&time=13&weather=partly-cloudy&seed=5201) ·
+[See Magikarp and Taillow](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=flight&preset=natural&time=13&weather=clear&seed=5200)
+
+Demos set up a particular moment and keep their progress separate from the
+wallpaper. `wallpaper=1` ignores demo parameters. The harvest demo briefly
+accelerates ripening; normal growth takes several minutes.
+
+| Profile | Land visitors | Water visitors | Flying visitors | Speed |
+| --- | ---: | ---: | ---: | ---: |
+| Calm | 3 | 2 | 1 | 0.63× |
+| Natural | 5 | 3 | 2 | 1× |
+| Lively | 7 | 4 | 3 | 1.17× |
+
+These are natural population limits, including hidden, submerged, and departing
+visitors. Manual invitations allow two extra places and one waiting visit per
+habitat. The population adjusts gradually when the profile changes.
+
+### Landscape without Pokémon
+
+You can also enjoy the scenery alone by adding `&density=0` to a wallpaper URL.
+These views show the same world with its population set to zero.
+
+![The empty clearing at night, with the dock light reflected in the lake](docs/captures/public-night.png)
+![Rain over the empty clearing](docs/captures/public-rain.png)
+
+## Optional: keep a complete offline copy
+
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.1.0.zip)
+and extract it, or clone this repository. All sprites, credits, and prebuilt
+outputs are included. No package installation or compilation is needed for use.
+
+**Browser, without a server:** open `Pokemon-Living-World.html` using Finder's
+**Open With → Safari**. It contains the program and images and works offline.
+Do not open the root `index.html`; that file is the development entry point.
+
+**Plash, with a local server:** double-click `start.command` in the extracted
+folder. This requires Python 3; keep its Terminal window open. Then follow the
+same **Add Website… → Add → Show on** steps using this local URL instead:
 
 ```text
 http://127.0.0.1:4173/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30
 ```
 
-Para menos movimiento y menor frecuencia de dibujo, prueba esta otra.
+Here the server and Plash must run on the **same Mac**. Stop the server with
+**Control-C**. If Finder cannot start it, run `python3 scripts/serve.py` from the
+project folder. If another application uses port 4173, run
+`python3 scripts/serve.py --port 4180` and replace `4173` with `4180` in the URL.
 
-```text
-http://127.0.0.1:4173/?wallpaper=1&preset=ultra-chill&time=cycle&cycleMinutes=36&weather=auto&fps=15
-```
+**Plash, with a local file:** if your installed version offers a local website
+picker, select `plash/` or `plash/index.html`. That file is self-contained and
+starts in wallpaper mode. This native picker has not been verified; the public
+HTTPS URL above is the straightforward setup, and local HTTP is the offline fallback.
 
-[Cosecha y natación](http://127.0.0.1:4173/?preview=orchard&time=13&weather=partly-cloudy&seed=5201) · [Magikarp y Taillow](http://127.0.0.1:4173/?preview=flight&preset=natural&time=13&weather=clear&seed=5200) · [Torchic y Eevee](http://127.0.0.1:4173/?preview=encounter&seed=6954&time=13&weather=clear) · [Ajustes rápidos](http://127.0.0.1:4173/?quick=1) · [Guía del autor de Plash](https://sindresorhus.com/guides/website-wallpaper-mac)
+Optional login startup instructions are in [LOCAL_SETUP.md](docs/LOCAL_SETUP.md).
+Nothing in the project installs a background service automatically.
 
-### Plash sin servidor (pendiente en la aplicación real)
+## Saved progress and URL options
 
-Si tu versión de Plash permite seleccionar una web local, elige la carpeta **plash** o su archivo **index.html**, según el selector. Esta copia contiene las imágenes y el programa, arranca en Natural a 30 FPS y mantiene oculto el engranaje hasta que acercas el cursor. La apertura desde el selector de Plash está pendiente de verificación. Si no carga, usa la dirección HTTP.
+Settings, berries, flowers, mushrooms, automatic weather, cycle phase, and Mew's
+remaining wait are saved in local browser storage when available. Visits restart
+on reload. Returning from sleep recovers at most four hours of growth and cycle
+progress. The hosted website, local files, local server, and Plash can have
+separate storage; moving between them does not transfer your saved world.
 
-### Navegador, con o sin conexión
+| Parameter | Values |
+| --- | --- |
+| `wallpaper` / `settings` | `1` enables wallpaper mode or opens advanced settings; wallpaper mode takes priority. |
+| `quick` / `controls` | `quick=1` opens quick settings in the viewer; `controls=0` disables them. |
+| `preset` | `ultra-chill`, `natural`, `lively`. |
+| `time` | `local`, `cycle`, `fixed`, or a time such as `18:45`. |
+| `hour` / `cycleMinutes` | Fixed/start hour as a decimal; cycle length from 2 to 1440 minutes (default 36). |
+| `weather` | `auto`, `clear`, `partly-cloudy`, `overcast`, `breeze`, `drizzle`, `rain`, `mist`. |
+| `fps` / `seed` | 15, 30, or 60 FPS; integer seed from 0 to 4294967295. |
+| `density` / `speed` / `spawns` | Population 0–1.8; speed 0.3–1.8; arrival rate 0.1–2. |
+| `events` / `ambient` | Event frequency 0–3; ambient motion 0–1.6. |
+| `shinyChance` | Chance per eligible visit, 0–1; default 1/4096. |
+| `debug` | `1`, in the viewer only. |
 
-Abre **Pokemon-Living-World.html** con **Abrir con → Safari** desde Finder.
-Contiene el programa y sus imágenes y funciona sin conexión. Con el servidor
-activo, abre [el visor HTTP](http://127.0.0.1:4173/); pulsa **S** para copiar una
-URL personalizada para Plash. El enlace de GitHub sirve para obtener el proyecto;
-`127.0.0.1` funciona en el Mac que ejecuta el servidor.
+Use a decimal point in URLs. **Reset world** restores the environment for the
+current seed. Fix time and weather as well to reproduce a starting scene.
 
-El archivo **index.html** de la raíz es la entrada de desarrollo y no debe abrirse
-con doble clic. `dist/index.html` se sirve por HTTP. La carpeta `plash/` contiene
-una copia autónoma que arranca directamente en modo fondo.
+## Development and future extensions
 
-
-### Problemas de arranque
-
-- Si Finder no inicia el script, abre Terminal en la carpeta del proyecto y ejecuta `python3 scripts/serve.py`. Detén el servidor manual con **Control-C**.
-- Si el puerto está ocupado, comprueba primero si [el claro ya está activo](http://127.0.0.1:4173/). Si hay otra aplicación, ejecuta `python3 scripts/serve.py --port 4180` y usa ese puerto en el navegador y Plash.
-- Si ves una versión anterior, recarga la página una vez. Si no hay animación, comprueba si Plash está desactivado por la batería. Si la escena se recorta, restablece el zoom y revisa que el monitor use 1024 × 600.
-- El servidor solo escucha en `127.0.0.1`. Una vez extraídos los recursos, la escena no necesita internet, cuentas ni servicios meteorológicos.
-
-## Lo que ocurre en el claro
-
-- Los peces nadan de perfil, con la parte inferior del cuerpo bajo la superficie y una estela al moverse. Magikarp puede saltar. Los anfibios pueden pasar del agua a tierra.
-- Los dos árboles del suroeste dan tres bayas cada uno. Pasan por brote, flor y fruto verde antes de madurar. Los visitantes se acercan y se las comen una a una. Tras la última, el árbol da una variedad diferente de la anterior y de la del árbol vecino. El crecimiento tarda de 5 a 8 minutos en seco y se acelera con la lluvia. Los árboles siguen creciendo durante el reposo.
-- Las sombras de las nubes se desplazan con el viento. De día hay claros de sol en la arboleda y reflejos sobre el lago. Puedes reducir su intensidad con **Movimiento ambiental**. De noche o con lluvia fuerte estos efectos se apagan.
-- Los voladores entran por un borde y salen por el opuesto. Algunos se posan en la copa de un árbol durante 2,5 a 6,5 segundos.
-- Cuando se cruzan en tierra o en el lago, dos Pokémon pueden parar frente a frente unos 10 segundos. Se turnan para hablar y responder con corazones, sonrisas, notas musicales o destellos. Si pasa un rato sin conversaciones, dos vecinos pueden acercarse por un camino libre. A veces se siguen un trecho después. Solo conversa una pareja a la vez.
-- El ciclo completo dura 36 minutos. Con clima automático, cada estado dura entre 3 y 8 minutos y la transición tarda 22 segundos. Si tu enlace anterior incluye `time=local`, reemplázalo por el del apartado Plash o usa `time=cycle`.
-- Mew cruza el claro en unos 10 segundos. Hay una espera aleatoria de 48 horas de funcionamiento en promedio, con un mínimo de una hora. La espera se pausa en reposo o si desactivas los eventos o la población. Mew espera a que haya espacio en el cielo.
-
-En la demo de la cosecha, las bayas maduran en 9 segundos durante los primeros 25 segundos. Las otras demostraciones preparan un vuelo o adelantan la escena hasta poco antes de un encuentro. Su progreso se mantiene separado del fondo. La opción `wallpaper=1` ignora las demostraciones.
-
-## Qué puedes cambiar
-
-Pulsa **A** o acerca el cursor a la esquina superior izquierda y haz clic en el engranaje. Los cambios se aplican al instante. Pulsa **Esc** o haz clic fuera del menú para cerrarlo. En Plash, activa [Browsing Mode](https://sindresorhus.com/plash) y abre el menú sobre el propio fondo. Los cambios en otra ventana del navegador no se transmiten a Plash en directo.
-
-- **Actividad** permite elegir Natural (predeterminado), Tranquilo o Animado. La población se ajusta gradualmente.
-- **Hora** fija el alba, el día, el ocaso o la noche. Con **Ciclo** el reloj vuelve a avanzar.
-- **Clima** ofrece siete estados. Con **Auto** el tiempo vuelve a cambiar solo.
-- **Invitar a un Pokémon** muestra las 61 especies. Filtra por prado, lago o cielo, o escribe un nombre o número de Pokédex. Para un anfibio puedes elegir dónde empezará la visita. Los voladores entran por el borde. Invitar a Mew conserva la espera para su próxima visita espontánea.
-
-El visor también ofrece **Más ajustes**. Puedes abrirlo con **S**, la tecla de coma o una pulsación larga sobre el paisaje. Al hacer clic sobre un Pokémon, reacciona. Un clic sobre el agua dibuja una onda y sobre la hierba mueve las hojas. Con `wallpaper=1` el menú avanzado y la depuración quedan desactivados. Para desactivar también los ajustes rápidos, añade `&controls=0`.
-
-| Perfil | Terrestres como máximo | Acuáticos como máximo | Voladores como máximo | Velocidad |
-|---|---:|---:|---:|---:|
-| Tranquilo | 3 | 2 | 1 | 0,63× |
-| Natural | 5 | 3 | 2 | 1× |
-| Animado | 7 | 4 | 3 | 1,17× |
-
-Las invitaciones manuales permiten dos plazas extra y una visita en espera por hábitat. Son temporales. La tabla indica los límites naturales de visitas activas, incluidos los Pokémon ocultos, sumergidos o de camino a la salida. Una especie anfibia puede cambiar de medio. La velocidad base al caminar varía entre 3,3 y 7,2 píxeles lógicos por segundo, con variación individual y pausas. Hay intervalos tranquilos sin nuevas llegadas.
-
-| Parámetro de URL | Valores |
-|---|---|
-| `wallpaper` / `settings` | `1` para el fondo o para abrir el panel al cargar. El fondo tiene prioridad. |
-| `quick` / `controls` | `quick=1` abre los ajustes rápidos al iniciar el visor. `controls=0` los desactiva. |
-| `preset` | `ultra-chill`, `natural`, `lively` |
-| `time` | `local`, `cycle`, `fixed` o una hora como `18:45` |
-| `hour` / `cycleMinutes` | Hora decimal fija o inicial del ciclo. Un día acelerado dura 36 minutos por defecto, ajustable de 2 a 1440. |
-| `weather` | `auto`, `clear`, `partly-cloudy`, `overcast`, `breeze`, `drizzle`, `rain`, `mist` |
-| `fps` / `seed` | 15, 30 o 60 FPS. Semilla entera de 0 a 4294967295. |
-| `density` / `speed` / `spawns` | Densidad entre 0 y 1,8, velocidad entre 0,3 y 1,8 y ritmo de llegadas entre 0,1 y 2. |
-| `events` / `ambient` | Frecuencia de sucesos entre 0 y 3. Movimiento ambiental entre 0 y 1,6. |
-| `shinyChance` | Probabilidad por visita elegible entre 0 y 1. Por defecto 1/4096. |
-| `debug` | `1` solo en el visor. |
-
-Usa punto decimal en la URL. Cada vez que recargas la página, los parámetros explícitos prevalecen sobre el perfil y las preferencias guardadas. Una dirección copiada lleva los ajustes a otro navegador, sin compartir la evolución del claro. **Reiniciar el mundo** restablece el entorno de la semilla actual. Para repetir un inicio, fija también la hora y el clima.
-
-La configuración y el entorno de la última semilla se guardan en el almacenamiento local si está disponible. Persisten las bayas, la floración, las setas, el clima automático, la fase del ciclo y el tiempo que falta para Mew. Las visitas empiezan de nuevo al recargar. Durante una suspensión se pausa a los residentes y, al volver, se recuperan como máximo cuatro horas de maduración y ciclo. El reloj local vuelve a la hora del Mac. El navegador, los archivos locales y Plash pueden tener almacenamientos independientes.
-
-## Arranque automático opcional
-
-El paquete no instala servicios. Si quieres que la URL esté disponible tras iniciar sesión, usa un agente de usuario de macOS. Coloca primero el proyecto en una ruta permanente, por ejemplo `~/Applications/pokemon-living-world`. Las carpetas Documentos o Descargas pueden tener restricciones de acceso en segundo plano. Cierra el servidor manual y abre Terminal en la carpeta definitiva.
-
-```sh
-mkdir -p "$HOME/Library/LaunchAgents"
-agent="$HOME/Library/LaunchAgents/local.pokemon-living-world.plist"
-python3 scripts/login_plist.py > "$agent" && launchctl bootstrap "gui/$(id -u)" "$agent"
-```
-
-El agente utiliza el Python y la ruta actuales y escucha en el puerto 4173. Si cambias la carpeta, desactívalo y vuelve a generarlo. Para desactivarlo y conservar la configuración en la carpeta actual, ejecuta lo siguiente.
-
-```sh
-agent="$HOME/Library/LaunchAgents/local.pokemon-living-world.plist"
-launchctl bootout "gui/$(id -u)" "$agent"
-mv -i "$agent" ./local.pokemon-living-world.plist.disabled
-```
-
-[Guía de Apple sobre agentes de inicio](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
-
-## Para modificar el proyecto
-
-La aplicación usa TypeScript y Canvas 2D. El visor HTTP carga la compilación estática de `dist/`. Vite se usa solo en desarrollo. Los HTML autónomos incorporan el mismo código y los recursos en el documento.
-
-Para recompilar, instala Node.js 24 y npm. Solo la instalación inicial de dependencias necesita red.
+Use Node.js 24 and Python 3:
 
 ```sh
 npm ci
 npm run build
 npm test
 python3 tests/tools_test.py
-node --expose-gc tests/soak.mjs 72
 ```
 
-`npm run dev` abre el servidor de desarrollo en la interfaz local. `npm run build` genera `dist/`, `Pokemon-Living-World.html` y `plash/index.html`. Los recursos de `public/local-assets/` también se incluyen en estas copias. Las salidas se versionan para poder usar el fondo directamente al descargarlo; revisa cualquier importación personal antes de subir una nueva compilación.
+`npm run dev` starts the development server. `npm run build` updates `dist/`,
+`Pokemon-Living-World.html`, and `plash/index.html`. These outputs are tracked
+so that downloaded copies are ready to use. The hosted version serves the same
+static build. See [hosting details](docs/HOSTING.md) when publishing an update.
 
-- [Guía de ampliación y próximas conversaciones con Codex](docs/EXTENDING.md)
-- [Instrucciones del repositorio](AGENTS.md)
-- [Historial de versiones](CHANGELOG.md)
-- [Especies y recursos gráficos](docs/ASSETS.md)
-- [Lámina de las 60 especies habituales](docs/Residents.png)
-- [Pruebas y verificación en Plash](docs/VALIDATION.md)
-- [Créditos por especie y animación](public/local-assets/residents/CREDITS.md)
+- [Extension guide: add a Pokémon or an interaction](docs/EXTENDING.md)
+- [Repository instructions](AGENTS.md)
+- [Asset formats and provenance](docs/ASSETS.md)
+- [Validation and browser tests](docs/VALIDATION.md)
+- [Changelog](CHANGELOG.md)
+- [Regular residents sheet](docs/Residents.png)
 
-## Licencia y créditos
+## License and credits
 
-El claro es un proyecto de fans no oficial, creado para uso personal y sin ánimo
-de lucro. No está afiliado a los titulares de Pokémon ni cuenta con su respaldo.
-El código original y su documentación técnica se publican bajo
-[MIT](LICENSE), que permite también el uso comercial. Los nombres, marcas,
-personajes, sprites y demás recursos de terceros conservan sus propios derechos
-y condiciones. Las animaciones de lluvia, luz y sombras se generan en el código
-del proyecto. Esta distribución incluye el paquete de sprites de la versión
-aprobada; su inclusión y atribución no acreditan permisos generales sobre los
-originales de los juegos ni los personajes.
+Original code and technical documentation are licensed under [MIT](LICENSE),
+which also permits commercial use of that code. Pokémon names, characters,
+trademarks, and third-party artwork retain their own rights and conditions.
+Rain, wind, reflections, lights, and shadows are generated by the project's code.
 
-Consulta los [créditos y condiciones por recurso](THIRD_PARTY_NOTICES.md), los
-[créditos por especie y animación](docs/third-party/CREDITS-SpriteCollab.md) y el
-[texto CC BY-NC 4.0 conservado](docs/third-party/LICENSE-SpriteCollab.md).
-
-![Noche sin personajes](docs/captures/public-night.png)
-![Lluvia sin personajes](docs/captures/public-rain.png)
-
-Las tres capturas `public-*` muestran la aplicación real con población cero.
-Las capturas originales y la lámina de residentes incluidas en la documentación
-contienen gráficos sujetos a los avisos anteriores.
+See [third-party notices](THIRD_PARTY_NOTICES.md),
+[per-species and per-animation credits](docs/third-party/CREDITS-SpriteCollab.md),
+and the [preserved CC BY-NC 4.0 license](docs/third-party/LICENSE-SpriteCollab.md).

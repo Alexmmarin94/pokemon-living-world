@@ -1,48 +1,48 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293e3b">
-  <title>Pokémon Living World · El claro</title>
+  <title>Pokémon Living World · The Clearing</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main><canvas id="clearing" width="512" height="300" aria-label="Un claro Pokémon junto a una laguna. El agua, las plantas y sus habitantes cambian con el tiempo."></canvas></main>
-  <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Ajustes rápidos" aria-expanded="false" aria-keyshortcuts="A" title="Ajustes rápidos (A)"></button>
+  <main><canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas></main>
+  <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)"></button>
   <output id="quick-notice" role="status" hidden></output>
   <pre id="debug" hidden></pre><p id="error" role="alert" hidden></p>
   <dialog id="settings" aria-labelledby="heading">
-    <div class="top"><div><h1 id="heading">Ajustes del claro</h1></div><button id="close" type="button" aria-label="Cerrar ajustes">Cerrar</button></div>
+    <div class="top"><div><h1 id="heading">Clearing settings</h1></div><button id="close" type="button" aria-label="Close settings">Close</button></div>
     <form id="options" autocomplete="off">
-      <fieldset><legend>Habitantes</legend>
-        <label>Perfil<select name="preset"><option value="ultra-chill">Tranquilo</option><option value="natural">Natural</option><option value="lively">Animado</option></select></label>
-        <label>Densidad <span><input type="range" name="density" min="0" max="1.8" step=".05"><output data-for="density"></output></span></label>
-        <label>Velocidad <span><input type="range" name="speed" min=".3" max="1.8" step=".05"><output data-for="speed"></output></span></label>
-        <label>Apariciones <span><input type="range" name="spawns" min=".1" max="2" step=".05"><output data-for="spawns"></output></span></label>
-        <label>Sucesos poco frecuentes <span><input type="range" name="events" min="0" max="3" step=".05"><output data-for="events"></output></span></label>
+      <fieldset><legend>Residents</legend>
+        <label>Profile<select name="preset"><option value="ultra-chill">Calm</option><option value="natural">Natural</option><option value="lively">Lively</option></select></label>
+        <label>Density <span><input type="range" name="density" min="0" max="1.8" step=".05"><output data-for="density"></output></span></label>
+        <label>Speed <span><input type="range" name="speed" min=".3" max="1.8" step=".05"><output data-for="speed"></output></span></label>
+        <label>Arrivals <span><input type="range" name="spawns" min=".1" max="2" step=".05"><output data-for="spawns"></output></span></label>
+        <label>Occasional events <span><input type="range" name="events" min="0" max="3" step=".05"><output data-for="events"></output></span></label>
       </fieldset>
-      <fieldset><legend>Ambiente</legend>
-        <label>Movimiento ambiental <span><input type="range" name="ambient" min="0" max="1.6" step=".05"><output data-for="ambient"></output></span></label>
-        <label>Reloj<select name="time"><option value="local">Hora del Mac</option><option value="cycle">Ciclo acelerado</option><option value="fixed">Hora fija</option></select></label>
-        <label>Hora <span><input type="range" name="hour" min="0" max="23.75" step=".25"><output data-for="hour"></output></span></label>
-        <label>Duración del día (min)<input type="number" name="cycleMinutes" min="2" max="1440"></label>
-        <label>Meteorología<select name="weather"><option value="auto">Automática</option></select></label>
+      <fieldset><legend>Environment</legend>
+        <label>Ambient motion <span><input type="range" name="ambient" min="0" max="1.6" step=".05"><output data-for="ambient"></output></span></label>
+        <label>Clock<select name="time"><option value="local">Local time</option><option value="cycle">Day–night cycle</option><option value="fixed">Fixed time</option></select></label>
+        <label>Time <span><input type="range" name="hour" min="0" max="23.75" step=".25"><output data-for="hour"></output></span></label>
+        <label>Day length (minutes)<input type="number" name="cycleMinutes" min="2" max="1440"></label>
+        <label>Weather<select name="weather"><option value="auto">Automatic</option></select></label>
       </fieldset>
-      <fieldset><legend>Pantalla y simulación</legend>
-        <label>Fotogramas por segundo<select name="fps"><option>15</option><option>30</option><option>60</option></select></label>
-        <label>Semilla<input type="number" name="seed" min="0" max="4294967295" step="1"></label>
-        <label>Información de depuración<input type="checkbox" name="debug"></label>
+      <fieldset><legend>Display and simulation</legend>
+        <label>Frames per second<select name="fps"><option>15</option><option>30</option><option>60</option></select></label>
+        <label>Seed<input type="number" name="seed" min="0" max="4294967295" step="1"></label>
+        <label>Debug information<input type="checkbox" name="debug"></label>
       </fieldset>
     </form>
     <div class="share">
-      <label for="wallpaper-link">URL para Plash</label>
+      <label for="wallpaper-link">Plash URL</label>
       <input type="text" id="wallpaper-link" readonly spellcheck="false">
-      <button type="button" id="copy">Copiar</button>
+      <button type="button" id="copy">Copy</button>
     </div>
-    <small id="local-note" hidden>Para usar esta URL, abre start.command en la carpeta del proyecto.</small>
-    <div class="actions"><button type="button" id="breeze">Provocar una brisa</button><a id="credits" href="./local-assets/residents/CREDITS.md" download="CREDITS.md">Créditos</a><button type="button" id="restart">Reiniciar el mundo</button></div>
+    <small id="local-note" hidden>This local URL requires start.command to be running on this computer.</small>
+    <div class="actions"><button type="button" id="breeze">Trigger a breeze</button><a id="credits" href="./local-assets/residents/CREDITS.md" download="CREDITS.md">Credits</a><button type="button" id="restart">Reset world</button></div>
   </dialog>
   <script type="module" src="./src/main.ts"></script>
 </body></html>

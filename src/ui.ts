@@ -1,5 +1,5 @@
 import { DEFAULTS, PRESETS, WEATHERS, settings, wallpaperLink, type Settings, type Preset } from './settings.js';
-const weatherNames = ['Despejado', 'Parcialmente nublado', 'Nublado', 'Brisa', 'Lluvia suave', 'Lluvia moderada', 'Niebla ligera'];
+const weatherNames = ['Clear', 'Partly cloudy', 'Overcast', 'Breeze', 'Drizzle', 'Rain', 'Light mist'];
 export function panel(initial: Settings, onChange: (v: Settings) => void, onReset: () => void, onBreeze: () => void) {
     const dialog = document.querySelector<HTMLDialogElement>('#settings')!;
     const form = document.querySelector<HTMLFormElement>('#options')!;
@@ -22,17 +22,17 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
         link.select();
         try {
             await navigator.clipboard.writeText(link.value);
-            copy.textContent = 'Copiado';
+            copy.textContent = 'Copied';
         }
         catch {
             link.focus();
             link.select();
-            copy.textContent = 'Pulsa ⌘C';
+            copy.textContent = 'Press ⌘C';
         }
     });
     function paint() {
         link.value = wallpaperLink(cfg, base);
-        copy.textContent = 'Copiar';
+        copy.textContent = 'Copy';
         for (const key of Object.keys(DEFAULTS)) {
             const el = get(key);
             if (!el)

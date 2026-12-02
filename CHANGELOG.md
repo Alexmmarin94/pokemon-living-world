@@ -1,16 +1,23 @@
-# Historial
+# Changelog
 
-## v1.0.0 — 2 de diciembre de 2026
+## v1.1.0 — December 2, 2026
 
-Primera versión completa en GitHub del claro aprobado: 60 especies habituales,
-56 variantes shiny y Mew; perfiles, clima y ciclo de luz, natación, vuelos,
-conversaciones, cosechas y persistencia local.
+- Translate the interface, README, guides, credits, generated HTML, and technical text into English.
+- Lead the README with Pokémon screenshots, while retaining scenery-only examples.
+- Describe the intended small 7-inch, 1024 × 600 display without naming a monitor brand.
+- Publish the complete world as a directly usable website, with a public wallpaper URL and step-by-step Plash instructions.
+- Keep the original world logic, sprites, pacing, persistence keys, and `v1.0.0` tag.
 
-Incluye código TypeScript, recursos locales con sus créditos, compilación HTTP,
-visor autónomo y carpeta para Plash. La preparación del repositorio añade
-documentación de ampliación, dependencias fijadas y comprobaciones de navegador.
-El motor, los gráficos y las salidas aprobadas se conservan sin cambios.
+## v1.0.0 — December 2, 2026
 
-La licencia MIT del código y la documentación técnica se mantiene separada de
-las condiciones de los recursos de terceros. Consulta
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+First complete GitHub release of the approved clearing: 60 regular species,
+56 shiny variants, and Mew; activity profiles, weather and light cycles,
+swimming, flight, conversations, harvests, and local persistence.
+
+Included TypeScript source, credited local assets, the HTTP build, the standalone
+viewer, and the Plash folder. Repository preparation added extension guidance,
+locked dependencies, and browser checks. The original application and builds
+were preserved byte for byte.
+
+The MIT license for original code and technical documentation is separate from
+third-party asset conditions. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
