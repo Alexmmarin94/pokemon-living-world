@@ -257,10 +257,13 @@ rock=chart(["....kkkkk....","..kkhllbbk...","..khlhhllbk..",".khllhlllbsk.","klh
             "kbllbbsssbsk.","kdbbsssbbddk.",".kddsssdddk..","..kkdddddkk..","....kkkkk...."],
             dict(k="414a6a",d="62627b",s="76839a",b="9cb4de",l="bdcde6",h="dee6ee"))
 frame("rock",rock)
+rock_rows = []
+for y in range(rock.h):
+    opaque = [x for x in range(rock.w) if rock.data[(y * rock.w + x) * 4 + 3]]
+    rock_rows.append([min(opaque), max(opaque)] if opaque else None)
 for x,y in [(150,68),(25,219),(482,204),(300,69),(310,68),(457,203),(268,181),(274,196),(346,262),(429,279)]:
     ground.ellipse(x,y,7,3,MINT);place("rock",x,y);block(x-5,y-4,10,6)
 for x,y in [(455,117),(467,130),(315,183),(314,108),(398,254)]:
-    ground.ellipse(x,y,7,3,"acc5e6");ground.ellipse(x,y-1,6,3,"39529c")
     place("rock",x,y);block(x-5,y-5,10,7)
 # Fence and route marker.
 frame("pole",chart([".kkkk.","kwlllk","klmmmk","kbbbsk","klbbsk","klbbsk","klbbsk","klbbsk","kbbbsk",".ssss."],
@@ -375,5 +378,5 @@ for y in range(H):
     spans.append(line)
 data=dict(width=W,height=H,cell=CELL,grid=rows,water=spans,props=sorted(props,key=lambda p:p["y"]),flowers=flowers,atlas=entries,
     berries=berries,grass=grass_zones,perches=perches+[[280,137],[325,124],[206,124],[245,195],[100,99]],
-    deck=deck,waterfall=[368,42,31,20])
+    deck=deck,waterfall=[368,42,31,20],rockRows=rock_rows)
 (OUT/"map.json").write_text(json.dumps(data,separators=(",",":")))

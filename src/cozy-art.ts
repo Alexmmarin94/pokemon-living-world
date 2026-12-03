@@ -3,26 +3,60 @@ import type { World } from './world.js';
 type Ctx = CanvasRenderingContext2D;
 const fire = ['#9e6d5f', '#dc966c', '#f5cb91', '#fae5b3'];
 const berries = ['#86a7cd', '#d999a1', '#d8bd74', '#ba795e'];
-const trails = {
-    blue: ['#80b8e4', '#cae4f5'], gold: ['#e9c85d', '#ffeda8'], coral: ['#d76b52', '#ffc1a0']
+const blueTrail = ['#4c9fe8', '#a8ddff'] as const;
+const yellowTrail = ['#eab628', '#ffeb91'] as const;
+const redTrail = ['#d84b57', '#ffa1a8'] as const;
+const trails: Partial<Record<number, readonly [string, string]>> = {
+    144: blueTrail, 245: blueTrail,
+    145: yellowTrail, 243: yellowTrail,
+    146: redTrail, 244: redTrail
 };
 function dot(c: Ctx, x: number, y: number, color: string, w = 1, h = 1) {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
 }
 export function drawTrail(c: Ctx, w: World, sky: boolean, f: number, night: number) {
-    for (const [i, p] of w.specials.trail.entries()) {
+    const points = w.specials.trail;
+    const duration = sky ? 1.05 : .92;
+    const heightOffset = sky ? 14 : 2;
+    for (const [i, p] of points.entries()) {
         if ((p.id < 200) !== sky) continue;
-        const colors = p.id === 144 || p.id === 245 ? trails.blue :
-            p.id === 145 || p.id === 243 ? trails.gold : trails.coral;
+        const colors = trails[p.id];
+        if (!colors) continue;
+        const [tint, light] = colors;
         const age = p.age + f * .125;
+        const fade = Math.max(0, 1 - age / duration) ** .8;
+        if (!fade) continue;
+        const next = points[i + 1];
+        const y = p.y - heightOffset;
+        // Fill short steps between recorded positions. The soft ribbon follows
+        // the route around bends, even when the sprite covers several pixels per tick.
+        if (next?.id === p.id) {
+            const dx = next.x - p.x, dy = next.y - p.y;
+            const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
+            const width = Math.abs(dx) >= Math.abs(dy) ? 5 : 3;
+            for (let step = 0; step < steps; step++) {
+                const x = p.x + dx * step / steps, yy = y + dy * step / steps;
+                c.globalAlpha = fade * .28;
+                dot(c, x - width / 2, yy - 1, tint, width, 3);
+                c.globalAlpha = fade * .42;
+                dot(c, x - 1, yy, tint, 3);
+            }
+        }
         const seed = p.x * 17 + p.y * 13 + p.id;
-        const mix = Math.max(0, 1 - age / 1.25);
-        const x = p.x + Math.sin(seed) * (2 + 5 * age);
-        const y = p.y + Math.cos(seed) * (2 + 3 * age) - (sky ? age * 3 : 1);
-        c.globalAlpha = mix * (.43 + night * .11);
-        dot(c, x, y, colors[i % 3 === 0 ? 1 : 0], i % 4 === 0 ? 2 : 1, 1);
-        if (i % 5 === 0) dot(c, x - 1, y + 2, colors[0], 2);
+        const x = p.x + Math.sin(seed) * (2 + 4 * age);
+        const yy = y + Math.cos(seed) * 3 - age * (sky ? 4 : 7);
+        // Keep the glints small, with a warmer or cooler colored center.
+        const bright = Math.sin(seed * .21) > .05;
+        c.globalAlpha = fade * (.67 + night * .10);
+        dot(c, x - 1, yy, tint, 3, 2);
+        if (bright && fade > .2) {
+            c.globalAlpha = fade * .82;
+            dot(c, x - 1, yy, light, 3);
+            dot(c, x, yy - 1, light, 1, 3);
+        } else {
+            dot(c, x, yy, light, 2);
+        }
     }
     c.globalAlpha = 1;
 }

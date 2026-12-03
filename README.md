@@ -1,6 +1,6 @@
 # Pokémon Living World — The Clearing
 
-![Pokémon beside the lake and trees in the updated clearing](docs/captures/cozy/day.png)
+![Pokémon beside the lake and trees in the updated clearing](docs/captures/lake-polish/day.png)
 
 A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
 relaxing visual companion during work, study, or other desktop sessions. Pokémon
@@ -131,7 +131,7 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
 - **Small events:** petals, fireflies, fish swimming together, moon watching,
   a mist rainbow and a temporary campfire occur when conditions align.
 
-![Torchic and Eevee exchanging hearts, with a Pokémon swimming nearby](docs/captures/encounter.png)
+![Torchic and Eevee exchanging hearts, with a Pokémon swimming nearby](docs/captures/lake-polish/encounter.png)
 
 [Watch a conversation](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&seed=6954&time=13&weather=clear) ·
 [Watch the berry harvest](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&time=13&weather=partly-cloudy&seed=5201) ·
@@ -160,13 +160,20 @@ habitat. The population adjusts gradually when the profile changes.
 [Browse the complete demo and comparison gallery](docs/COZY_CLEARING.md)
 
 
-![Lake residents notice the shadow before Gyarados emerges](docs/captures/arrivals/lake-warning.png)
+![Lake residents notice the shadow before Gyarados emerges](docs/captures/lake-polish/lake-warning.png)
 
-![Gyarados faces the meadow after residents make room](docs/captures/arrivals/gyarados.png)
+![Gyarados faces the meadow after residents make room](docs/captures/lake-polish/gyarados.png)
 
 [Watch Gyarados](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=gyarados&time=13&weather=clear&seed=5200) ·
 [Watch Suicune cross the path](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=legendary-run&species=245&time=13&weather=clear&seed=5200) ·
 [Preview autumn](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=autumn&time=13&weather=clear&seed=5200)
+
+The legendary trios leave short, translucent trails. Raikou and Zapdos leave
+yellow glints, Entei and Moltres red, and Suicune and Articuno blue.
+
+![Entei leaving a red trail on the road](docs/captures/lake-polish/trail-244.png)
+
+[See all six trails](docs/COZY_CLEARING.md#legendary-trails)
 
 Open **Invite a Pokémon → Special visits** to request the same arrival in your
 world. One additional special visit can wait its turn if a scene is already
@@ -183,12 +190,12 @@ saved wallpaper. [Expansion details and remaining work](docs/EXPANSION.md).
 You can also enjoy the scenery alone by adding `&density=0` to a wallpaper URL.
 These views show the same world with its population set to zero.
 
-![The empty clearing at night, with the dock light reflected in the lake](docs/captures/public-night.png)
-![Rain over the empty clearing](docs/captures/public-rain.png)
+![The empty clearing at night, with the dock light reflected in the lake](docs/captures/lake-polish/night.png)
+![Rain over the empty clearing](docs/captures/lake-polish/rain.png)
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.4.0.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.4.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

@@ -98,6 +98,7 @@ export type MapData = {
         number
     ][];
     waterfall: Rect;
+    rockRows?: ([number, number] | null)[];
 };
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 export const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));

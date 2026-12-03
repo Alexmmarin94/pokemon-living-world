@@ -49,6 +49,18 @@ routes. Trails are local and fade quickly, whether the visitor is normal or shin
 [Altaria's glide](captures/cozy/altaria.gif) ·
 [A berry gift](captures/cozy/gift.gif)
 
+## Legendary trails
+
+The current trails use a short ribbon with translucent glints near the ground
+for runners and at flight height for birds. The same colors apply to normal
+and shiny visitors.
+
+| Color | Road | Sky |
+| --- | --- | --- |
+| Yellow | [Raikou](captures/lake-polish/trail-243.png) | [Zapdos](captures/lake-polish/trail-145.png) |
+| Red | [Entei](captures/lake-polish/trail-244.png) | [Moltres](captures/lake-polish/trail-146.png) |
+| Blue | [Suicune](captures/lake-polish/trail-245.png) | [Articuno](captures/lake-polish/trail-144.png) |
+
 ## Companion scenes
 
 Use `?preview=cozy&scene=C-P01&seed=5200` and substitute the ID below. The demo

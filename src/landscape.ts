@@ -49,6 +49,7 @@ export class Landscape {
     readonly clip = new Path2D();
     private base = canvas();
     private floor = canvas();
+    private stoneShadows = canvas();
     private reflection = canvas();
     private rims: HTMLCanvasElement[] = [];
     private shadowAtlas: HTMLCanvasElement;
@@ -68,6 +69,21 @@ export class Landscape {
         this.water = new WaterMask(map);
         for (const [x, y, w] of this.water.spans)
             this.clip.rect(x, y, w, 1);
+        const stones = this.stoneShadows.getContext('2d')!;
+        stones.save();
+        stones.clip(this.clip);
+        for (const p of map.props) {
+            if (p.k !== 'rock' || !map.water[p.y]?.some(([left, right]) => p.x >= left && p.x <= right))
+                continue;
+            // A short contact shadow and broken glints follow the waterline.
+            stones.globalAlpha = .25;
+            patch(stones, p.x + 1, p.y, 8, 2, '#365d70');
+            stones.globalAlpha = .17;
+            stones.fillStyle = '#b6d2c4';
+            stones.fillRect(p.x - 6, p.y + 1, 3, 1);
+            stones.fillRect(p.x + 2, p.y + 2, 4, 1);
+        }
+        stones.restore();
         const r = new Random((seed ^ 0x1f392abc) >>> 0), base = this.base.getContext('2d')!, floor = this.floor.getContext('2d')!;
         for (const [left, y, width] of this.water.spans)
             for (let x = left; x < left + width; x++) {
@@ -223,6 +239,7 @@ export class Landscape {
             c.fillRect(x + sway - 1, y - 1, 2, 1);
         }
         c.restore();
+        c.drawImage(this.stoneShadows, 0, 0);
     }
     shadows(c: Ctx, w: World) {
         const sun = solar(w.env.hour, w.env.current.cloud, w.env.current.rain);

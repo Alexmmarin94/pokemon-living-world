@@ -1,5 +1,58 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
+// Compare the finished canvas with and without the effect. Palette checks on
+// source colors alone miss trails that are too faint after scenery and lighting.
+async function captureTrails(page, base, output) {
+    for (const [id, hue] of [[144, 'blue'], [145, 'yellow'], [146, 'red'], [243, 'yellow'], [244, 'red'], [245, 'blue']]) {
+        const sky = id < 200;
+        await page.goto(base + '/special-capture.html');
+        const result = await page.evaluate(async ({ id, sky, hue }) => {
+            const [{ Assets }, { World }, { Renderer }, { settings }, { previewResident }] = await Promise.all([
+                import('/modules/assets.js'), import('/modules/world.js'), import('/modules/renderer.js'),
+                import('/modules/settings.js'), import('/modules/cozy-preview.js')
+            ]);
+            const assets = await Assets.load(), cfg = settings({
+                seed: 5200, time: 'fixed', hour: sky ? 18.5 : 13, weather: 'clear', shinyChance: 0
+            });
+            const world = new World(assets.map, assets.species, cfg, 1796299200000,
+                new Set(assets.species.map(s => s.id)));
+            world.residents.length = 0;
+            previewResident(world, 25, 177, 123, 'land');
+            previewResident(world, 133, 264, 177, 'land');
+            previewResident(world, 270, 384, 169, 'water');
+            const legend = assets.species.find(s => s.id === id);
+            for (const s of [legend, ...world.residents.map(a => a.species)])
+                for (const key of ['walk', 'idle', 'swim', 'fly'])
+                    await assets.ready(s, key);
+            world.specials.start(world, id, false, false, false);
+            const age = sky ? 5.25 : 2.5;
+            for (let i = 0; i < 160 && (world.specials.active?.age ?? 0) < age; i++)
+                world.step(.125, 1796299200000 + world.time * 1000);
+            const visitor = world.specials.active;
+            if (visitor?.actor.species.id !== id) throw Error('Missing legendary visitor');
+            const r = new Renderer(document.querySelector('canvas'), assets, cfg.seed);
+            r.resize();
+            r.draw(world, .5);
+            const visible = r.ctx.getImageData(0, 0, 512, 300).data;
+            const trail = world.specials.trail.splice(0);
+            r.draw(world, .5);
+            const plain = r.ctx.getImageData(0, 0, 512, 300).data;
+            world.specials.trail.push(...trail);
+            r.draw(world, .5);
+            let pixels = 0;
+            for (let i = 0; i < visible.length; i += 4) {
+                const red = visible[i] - plain[i], green = visible[i+1] - plain[i+1], blue = visible[i+2] - plain[i+2];
+                if (hue === 'red' && red - (green + blue) / 2 > 12 ||
+                    hue === 'yellow' && (red + green) / 2 - blue > 12 ||
+                    hue === 'blue' && blue - red > 12 && green - red > 4)
+                    pixels++;
+            }
+            return pixels;
+        }, { id, sky, hue });
+        assert.ok(result >= 24, `Legendary ${id}: only ${result} clearly ${hue} trail pixels`);
+        await page.screenshot({path: path.join(output, `trail-${id}.png`)});
+    }
+}
 export async function specialBrowser(browser,base,output,errors) {
     const page=await browser.newPage({viewport:{width:1024,height:600},deviceScaleFactor:1});
     page.on('pageerror',e=>errors.push(String(e)));
@@ -64,6 +117,7 @@ export async function specialBrowser(browser,base,output,errors) {
                 if((id===130&&[4,6,9].includes(seconds))||(id!==130&&seconds===2.5))await page.screenshot({path:path.join(output,`${id}-${shiny?'shiny':'normal'}-${north?'north':'south'}-${seconds}.png`)});
             }
         }
+        await captureTrails(page, base, output);
         // Missing shiny variants are exercised through their real actor poses.
         for(const id of [509,590,692,714,151]) {
             await page.goto(base+'/special-capture.html');

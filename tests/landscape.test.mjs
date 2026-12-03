@@ -21,8 +21,19 @@ test('Visual water never covers dry ground, the dock, waterfall, or rocks',()=>{
     for(let y=0;y<300;y++)for(let x=0;x<512;x++)if(mask.has(x,y)) {
         assert.ok(map.water[y].some(([a,b])=>x>=a&&x<=b));
         assert.ok(!(x>=dx&&x<=dx+dw&&y>=dy&&y<=dy+dh));
-        for(const p of map.props.filter(p=>p.k==='rock'))assert.ok(!(Math.abs(x-p.x)<=6&&y>=p.y-9&&y<=p.y));
     }
+    const [,,rockWidth,rockHeight]=map.atlas.rock.base;
+    for (const p of map.props.filter(p => p.k === 'rock')) {
+        const x = Math.round(p.x-rockWidth/2), y = p.y-rockHeight+1;
+        map.rockRows.forEach((row, i) => {
+            if (row) for (let j=row[0];j<=row[1];j++) assert.ok(!mask.has(x+j,y+i));
+        });
+    }
+    const waterWithoutRocks = new WaterMask({ ...map, props: map.props.filter(p => p.k !== 'rock') });
+    // At the submerged stone by the right bank, the top corner is water
+    // and keeps the same depth it had before the stone was painted.
+    assert.ok(mask.has(460, 121));
+    assert.equal(mask.at(460, 121), waterWithoutRocks.at(460, 121));
     assert.ok(mask.at(380,150)>18);
     assert.ok(!mask.has(-1,150));
     assert.ok(!mask.has(512,150));

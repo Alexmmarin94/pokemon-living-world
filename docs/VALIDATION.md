@@ -1,5 +1,18 @@
 # Validation
 
+## Lake stones and legendary trails: v1.4.1
+
+The scenery geometry hash still matches the approved map. The water mask
+excludes the stone silhouettes, keeps water in the former cutout corners and
+retains the original depth beside each stone. The 60 JavaScript tests and four
+Python tests pass.
+
+The browser suite compares each legend's finished canvas with and without its
+trail at an identical simulation step. It checks that all six wakes leave
+visible pixels of the intended hue after the atmosphere and lighting passes.
+See the [new trail examples](COZY_CLEARING.md#legendary-trails). The README's
+captures were taken at 1024 × 600 from the updated renderer.
+
 ## The Cozy Clearing: v1.4.0
 
 The final static and standalone builds pass all 60 JavaScript tests and four

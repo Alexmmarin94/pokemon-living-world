@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.4.1 — December 3, 2026
+
+- Fit the water mask to the painted stone outlines and shade their contact with
+  the lake so the blue rectangles around the stones disappear.
+- Give all six running and flying legends a visible translucent ribbon with
+  small colored glints. The wake fades as each visitor moves on.
+- Refresh the README screenshots from the current clearing and show the six
+  trail colors in the demo guide.
+
 ## v1.4.0 — December 3, 2026
 
 - Expand the clearing to 150 visitors, with normal and shiny poses and no increase
