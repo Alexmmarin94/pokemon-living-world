@@ -17,6 +17,7 @@ function rank(id: number) {
 export function laneFor(s: Species, filter: string): Lane {
     if (filter === 'land' || filter === 'water' || filter === 'air')
         return filter;
+    if (s.id === 270) return 'water';
     return fits(s, 'air') ? 'air' : fits(s, 'land') ? 'land' : 'water';
 }
 export function visitors(list: Species[], filter: string, search: string) {
@@ -178,7 +179,7 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
                 'A visitor is on the way. Try again in a few seconds.';
             return;
         }
-        const label = result === 'preparing' ? (s.id === 130 ? 'Making room in the lake' : 'Preparing the path') : result === 'waiting' ? 'As soon as there is room' : result === 'here' ? 'Already in the clearing' : habitats.find(h => h[0] === lane)![1];
+        const label = result === 'preparing' ? (s.id === 130 ? 'Making room in the lake' : s.abilities.includes('fly') ? 'Getting ready to fly over' : 'Preparing the path') : result === 'waiting' ? 'As soon as there is room' : result === 'here' ? 'Already in the clearing' : habitats.find(h => h[0] === lane)![1];
         toast.textContent = s.name + ' · ' + label;
         toast.hidden = false;
         window.clearTimeout(timer);

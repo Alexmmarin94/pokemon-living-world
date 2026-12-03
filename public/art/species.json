@@ -964,7 +964,7 @@
   },
   {
     "id": 669,
-    "name": "Flab\u00e9b\u00e9",
+    "name": "Flabébé",
     "heightDm": 1,
     "source": "collab",
     "habitats": [
@@ -1692,5 +1692,2326 @@
     ],
     "cooldown": 43200,
     "art": "245"
+  },
+  {
+    "id": 4,
+    "name": "Charmander",
+    "heightDm": 6,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 25,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "4",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 152,
+    "name": "Chikorita",
+    "heightDm": 9,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 23,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "152",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 179,
+    "name": "Mareep",
+    "heightDm": 6,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 26,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "179",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 263,
+    "name": "Zigzagoon",
+    "heightDm": 4,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 35,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "forage",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "263",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 300,
+    "name": "Skitty",
+    "heightDm": 6,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 33,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "300",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 403,
+    "name": "Shinx",
+    "heightDm": 5,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 33,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "cloudy",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "403",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 659,
+    "name": "Bunnelby",
+    "heightDm": 4,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 31,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "659",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 172,
+    "name": "Pichu",
+    "heightDm": 3,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 31,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "172",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 35,
+    "name": "Clefairy",
+    "heightDm": 6,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 28,
+    "speed": 6.3,
+    "period": "night",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "35",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 39,
+    "name": "Jigglypuff",
+    "heightDm": 5,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 28,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "39",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 175,
+    "name": "Togepi",
+    "heightDm": 3,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 21,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "175",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 311,
+    "name": "Plusle",
+    "heightDm": 4,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 26,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "311",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 312,
+    "name": "Minun",
+    "heightDm": 4,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 26,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "312",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 390,
+    "name": "Chimchar",
+    "heightDm": 5,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 31,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "390",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 399,
+    "name": "Bidoof",
+    "heightDm": 5,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 22,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "399",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 446,
+    "name": "Munchlax",
+    "heightDm": 6,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 26,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "forage",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "446",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 135,
+    "name": "Jolteon",
+    "heightDm": 8,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 29,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "135",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 136,
+    "name": "Flareon",
+    "heightDm": 9,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 27,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "136",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 471,
+    "name": "Glaceon",
+    "heightDm": 8,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 28,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "any",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "471",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 700,
+    "name": "Sylveon",
+    "heightDm": 10,
+    "habitats": [
+      "meadow",
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 34,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "700",
+    "primary": "meadow",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 37,
+    "name": "Vulpix",
+    "heightDm": 6,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 29,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "37",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 155,
+    "name": "Cyndaquil",
+    "heightDm": 5,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 22,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "155",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 280,
+    "name": "Ralts",
+    "heightDm": 4,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 23,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "mist",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "280",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 650,
+    "name": "Chespin",
+    "heightDm": 4,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 24,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "forage",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "650",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 827,
+    "name": "Nickit",
+    "heightDm": 6,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 32,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "cloudy",
+    "social": 0.45,
+    "special": "forage",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "827",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 546,
+    "name": "Cottonee",
+    "heightDm": 3,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 18,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "546",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 161,
+    "name": "Sentret",
+    "heightDm": 8,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 26,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "161",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 261,
+    "name": "Poochyena",
+    "heightDm": 5,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 30,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "cloudy",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "261",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 273,
+    "name": "Seedot",
+    "heightDm": 5,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 27,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "273",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 287,
+    "name": "Slakoth",
+    "heightDm": 8,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 26,
+    "speed": 4.536,
+    "period": "any",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "287",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 265,
+    "name": "Wurmple",
+    "heightDm": 3,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 30,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "265",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 387,
+    "name": "Turtwig",
+    "heightDm": 4,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 22,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "387",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 417,
+    "name": "Pachirisu",
+    "heightDm": 4,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 32,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "forage",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "417",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 427,
+    "name": "Buneary",
+    "heightDm": 4,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "uncommon",
+    "size": 32,
+    "speed": 6.3,
+    "period": "dawn",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "427",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 406,
+    "name": "Budew",
+    "heightDm": 2,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "common",
+    "size": 22,
+    "speed": 6.3,
+    "period": "dawn",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "406",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 196,
+    "name": "Espeon",
+    "heightDm": 9,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 31,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "196",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 197,
+    "name": "Umbreon",
+    "heightDm": 10,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 31,
+    "speed": 6.3,
+    "period": "night",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "197",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 470,
+    "name": "Leafeon",
+    "heightDm": 10,
+    "habitats": [
+      "grove"
+    ],
+    "rarity": "rare",
+    "size": 31,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "470",
+    "primary": "grove",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 7,
+    "name": "Squirtle",
+    "heightDm": 5,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 17,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "7",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 158,
+    "name": "Totodile",
+    "heightDm": 6,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 24,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "158",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 183,
+    "name": "Marill",
+    "heightDm": 4,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "common",
+    "size": 20,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "183",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 270,
+    "name": "Lotad",
+    "heightDm": 5,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "common",
+    "size": 15,
+    "speed": 4.536,
+    "period": "any",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "270",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 363,
+    "name": "Spheal",
+    "heightDm": 8,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 16,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "any",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "363",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 393,
+    "name": "Piplup",
+    "heightDm": 4,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 16,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "393",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 60,
+    "name": "Poliwag",
+    "heightDm": 6,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "common",
+    "size": 35,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "60",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 79,
+    "name": "Slowpoke",
+    "heightDm": 12,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 24,
+    "speed": 4.536,
+    "period": "any",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface",
+      "wade"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "79",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 134,
+    "name": "Vaporeon",
+    "heightDm": 10,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "rare",
+    "size": 38,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface",
+      "wade"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "134",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 271,
+    "name": "Lombre",
+    "heightDm": 12,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 32,
+    "speed": 6.3,
+    "period": "night",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface",
+      "wade"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "271",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 272,
+    "name": "Ludicolo",
+    "heightDm": 15,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "rare",
+    "size": 28,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface",
+      "wade"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "272",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 341,
+    "name": "Corphish",
+    "heightDm": 6,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "common",
+    "size": 23,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface",
+      "wade"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "341",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 86,
+    "name": "Seel",
+    "heightDm": 11,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 22,
+    "speed": 4.536,
+    "period": "any",
+    "weather": "any",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "86",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 400,
+    "name": "Bibarel",
+    "heightDm": 10,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 31,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface",
+      "wade"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "400",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 186,
+    "name": "Politoed",
+    "heightDm": 11,
+    "habitats": [
+      "pond",
+      "shore"
+    ],
+    "rarity": "uncommon",
+    "size": 35,
+    "speed": 6.3,
+    "period": "night",
+    "weather": "rain",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "walk",
+      "swim",
+      "surface",
+      "wade"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "186",
+    "primary": "shore",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 116,
+    "name": "Horsea",
+    "heightDm": 4,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "common",
+    "size": 23,
+    "speed": 5.3,
+    "period": "any",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "116",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 118,
+    "name": "Goldeen",
+    "heightDm": 6,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "common",
+    "size": 24,
+    "speed": 5.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "118",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 170,
+    "name": "Chinchou",
+    "heightDm": 5,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "uncommon",
+    "size": 26,
+    "speed": 5.3,
+    "period": "night",
+    "weather": "mist",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "170",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 370,
+    "name": "Luvdisc",
+    "heightDm": 6,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "uncommon",
+    "size": 22,
+    "speed": 5.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "370",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 456,
+    "name": "Finneon",
+    "heightDm": 4,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "uncommon",
+    "size": 25,
+    "speed": 5.3,
+    "period": "twilight",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "456",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 90,
+    "name": "Shellder",
+    "heightDm": 3,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "uncommon",
+    "size": 23,
+    "speed": 5.3,
+    "period": "night",
+    "weather": "any",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "90",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 223,
+    "name": "Remoraid",
+    "heightDm": 6,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "uncommon",
+    "size": 26,
+    "speed": 5.3,
+    "period": "any",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "223",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 458,
+    "name": "Mantyke",
+    "heightDm": 10,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "uncommon",
+    "size": 28,
+    "speed": 5.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "458",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 226,
+    "name": "Mantine",
+    "heightDm": 21,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "rare",
+    "size": 57,
+    "speed": 3.816,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "226",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 131,
+    "name": "Lapras",
+    "heightDm": 25,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "rare",
+    "size": 42,
+    "speed": 3.816,
+    "period": "twilight",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "131",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 120,
+    "name": "Staryu",
+    "heightDm": 8,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "uncommon",
+    "size": 22,
+    "speed": 5.3,
+    "period": "night",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "120",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 171,
+    "name": "Lanturn",
+    "heightDm": 12,
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "rare",
+    "size": 34,
+    "speed": 5.3,
+    "period": "night",
+    "weather": "mist",
+    "social": 0.45,
+    "special": "linger",
+    "abilities": [
+      "swim",
+      "surface"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "171",
+    "primary": "pond",
+    "source": "collab-cozy"
+  },
+  {
+    "id": 16,
+    "name": "Pidgey",
+    "heightDm": 3,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "common",
+    "size": 20,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly",
+      "perch"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "16",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 15
+  },
+  {
+    "id": 267,
+    "name": "Beautifly",
+    "heightDm": 10,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 38,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "267",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 23
+  },
+  {
+    "id": 333,
+    "name": "Swablu",
+    "heightDm": 4,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 26,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly",
+      "perch"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "333",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 19
+  },
+  {
+    "id": 396,
+    "name": "Starly",
+    "heightDm": 3,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "common",
+    "size": 27,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly",
+      "perch"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "396",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 14
+  },
+  {
+    "id": 415,
+    "name": "Combee",
+    "heightDm": 3,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "common",
+    "size": 26,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "415",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 15
+  },
+  {
+    "id": 313,
+    "name": "Volbeat",
+    "heightDm": 7,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 34,
+    "speed": 6.3,
+    "period": "night",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "313",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 18
+  },
+  {
+    "id": 314,
+    "name": "Illumise",
+    "heightDm": 6,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 23,
+    "speed": 6.3,
+    "period": "night",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "314",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 17
+  },
+  {
+    "id": 334,
+    "name": "Altaria",
+    "heightDm": 11,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "rare",
+    "size": 35,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "334",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 25
+  },
+  {
+    "id": 187,
+    "name": "Hoppip",
+    "heightDm": 4,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "common",
+    "size": 29,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "187",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 16
+  },
+  {
+    "id": 189,
+    "name": "Jumpluff",
+    "heightDm": 8,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 28,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "189",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 15
+  },
+  {
+    "id": 165,
+    "name": "Ledyba",
+    "heightDm": 10,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "common",
+    "size": 31,
+    "speed": 6.3,
+    "period": "dawn",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "165",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 21
+  },
+  {
+    "id": 198,
+    "name": "Murkrow",
+    "heightDm": 5,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 35,
+    "speed": 6.3,
+    "period": "twilight",
+    "weather": "mist",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly",
+      "perch"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "198",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 19
+  },
+  {
+    "id": 269,
+    "name": "Dustox",
+    "heightDm": 12,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 28,
+    "speed": 6.3,
+    "period": "night",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "269",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 18
+  },
+  {
+    "id": 279,
+    "name": "Pelipper",
+    "heightDm": 12,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 25,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "279",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 19
+  },
+  {
+    "id": 468,
+    "name": "Togekiss",
+    "heightDm": 15,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "rare",
+    "size": 31,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "468",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 19
+  },
+  {
+    "id": 176,
+    "name": "Togetic",
+    "heightDm": 6,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 28,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "fair",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "176",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 13
+  },
+  {
+    "id": 193,
+    "name": "Yanma",
+    "heightDm": 12,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "uncommon",
+    "size": 26,
+    "speed": 6.3,
+    "period": "day",
+    "weather": "breeze",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      105,
+      240
+    ],
+    "cooldown": 150,
+    "art": "193",
+    "primary": "sky",
+    "source": "collab-cozy",
+    "flightMargin": 18
+  },
+  {
+    "id": 144,
+    "name": "Articuno",
+    "heightDm": 17,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "exceptional",
+    "size": 60,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "any",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      8,
+      12
+    ],
+    "cooldown": 150,
+    "art": "144",
+    "primary": "special",
+    "source": "collab-cozy",
+    "flightMargin": 44,
+    "appearance": "extraordinary"
+  },
+  {
+    "id": 145,
+    "name": "Zapdos",
+    "heightDm": 16,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "exceptional",
+    "size": 49,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "any",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      8,
+      12
+    ],
+    "cooldown": 150,
+    "art": "145",
+    "primary": "special",
+    "source": "collab-cozy",
+    "flightMargin": 28,
+    "appearance": "extraordinary"
+  },
+  {
+    "id": 146,
+    "name": "Moltres",
+    "heightDm": 20,
+    "habitats": [
+      "sky"
+    ],
+    "rarity": "exceptional",
+    "size": 63,
+    "speed": 6.3,
+    "period": "any",
+    "weather": "any",
+    "social": 0.45,
+    "special": "greet",
+    "abilities": [
+      "fly"
+    ],
+    "visit": [
+      8,
+      12
+    ],
+    "cooldown": 150,
+    "art": "146",
+    "primary": "special",
+    "source": "collab-cozy",
+    "flightMargin": 43,
+    "appearance": "extraordinary"
   }
 ]

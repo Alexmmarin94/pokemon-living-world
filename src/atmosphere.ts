@@ -9,9 +9,9 @@ function dots(c: Ctx, col: string, x: number, y: number, w = 1, h = 1) {
     c.fillRect(Math.round(x), Math.round(y), w, h);
 }
 const keys = [
-    [0, 62, 88, 149, .68], [4, 61, 83, 145, .69], [5.3, 96, 98, 148, .66], [6.5, 222, 160, 156, .46],
+    [0, 51, 83, 129, .69], [4, 52, 86, 136, .69], [5.3, 96, 98, 148, .66], [6.5, 222, 160, 156, .46],
     [8, 255, 222, 174, .22], [11, 255, 252, 226, .05], [14, 255, 248, 213, .07],
-    [16.5, 255, 223, 164, .21], [18.1, 241, 165, 127, .42], [19.4, 166, 135, 172, .56], [21, 79, 96, 152, .66], [24, 62, 88, 149, .68]
+    [16.5, 255, 223, 164, .21], [18.1, 241, 165, 127, .42], [19.4, 166, 135, 172, .56], [21, 79, 96, 152, .66], [24, 51, 83, 129, .69]
 ];
 export function light(hour: number) {
     const next = keys.findIndex(k => k[0] > hour), i = next < 0 ? keys.length - 2 : Math.max(0, next - 1);
@@ -35,10 +35,9 @@ export class Atmosphere {
         k: number;
     }[];
     private daylight: Daylight;
-    private vignette: CanvasGradient;
     private lamplight: HTMLCanvasElement;
     private moonlight: HTMLCanvasElement;
-    constructor(ctx: Ctx, map: MapData, seed: number, private landscape: Landscape) {
+    constructor(_ctx: Ctx, map: MapData, seed: number, private landscape: Landscape) {
         const r = new Random((seed ^ 88213) >>> 0);
         this.motes = Array.from({ length: 64 }, () => ({ x: r.between(0, 512), y: r.between(0, 300), k: r.between(0, 100) }));
         this.waves = [];
@@ -50,10 +49,6 @@ export class Atmosphere {
         this.daylight = new Daylight(seed);
         this.lamplight = mask(66, 66, '#ffd38c', (x,y) => Math.max(0, 1-Math.hypot(x-33,y-33)/32)**2*.70);
         this.moonlight = mask(90, 42, '#b9c9de', (x,y) => Math.max(0, 1-((x-45)/44)**2-((y-21)/20)**2)*.18);
-        this.vignette = ctx.createRadialGradient(246, 132, 90, 246, 132, 325);
-        this.vignette.addColorStop(0, 'rgba(23,51,57,0)');
-        this.vignette.addColorStop(.68, 'rgba(23,51,57,.025)');
-        this.vignette.addColorStop(1, 'rgba(23,51,57,.045)');
     }
     groundLight(c: Ctx, w: World, t: number) {
         this.daylight.ground(c, w, t);
@@ -138,8 +133,6 @@ export class Atmosphere {
             c.fillRect(0, 0, 512, 300);
             c.globalAlpha = 1;
         }
-        c.fillStyle = this.vignette;
-        c.fillRect(0, 0, 512, 300);
         this.daylight.draw(c, w, t, drift);
         const gloaming = Math.max(0, 1 - Math.min(Math.abs(e.hour - 6), Math.abs(e.hour - 18.6)) / 1.8);
         if (gloaming > 0) {
@@ -251,6 +244,15 @@ export class Atmosphere {
                     dots(c, fire ? '#f8eca8' : r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, fire ? 1 : 2);
                 }
             }
+            else if (v.kind === 'glow' || v.kind === 'snow' || v.kind === 'leaf') {
+                const snow = v.kind === 'snow', leaf = v.kind === 'leaf';
+                for (let i = 0; i < (snow ? 4 : leaf ? 3 : 2); i++) {
+                    c.globalAlpha = Math.sin(f * Math.PI) * (snow ? .68 : leaf ? .50 : .57);
+                    const color = snow ? '#d9f1f0' : leaf ? '#c1c995' : v.phase ? '#c4e6d3' : '#f5da99';
+                    dots(c, color, x + Math.sin(i * 3.14 + v.age) * (i + 1) * 2.5,
+                        y + (snow ? f * 7 : -f * 3) + i * 2, i === 0 ? 2 : 1);
+                }
+            }
             else if (v.kind === 'surprise') {
                 // A small high-contrast bubble stays legible above ears and fins.
                 c.globalAlpha = Math.min(1, f * 12, (1 - f) * 6);
@@ -269,6 +271,7 @@ export class Atmosphere {
             }
             else {
                 const icons: Record<string, string[]> = {
+                    admire: ['00100','01110','11111','01110','00100'], farewell: ['01001','00110','00100','01010'],
                     surprise: ['1','1','1','0','1'], heart: ['0110110', '1111111', '0111110', '0011100', '0001000'], note: ['00111', '00101', '00100', '11100', '11000'], question: ['0110', '1001', '0010', '0100', '0000', '0100'], yawn: ['111', '010', '111']
                 };
                 const shape = icons[v.kind];

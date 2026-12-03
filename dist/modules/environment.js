@@ -1,7 +1,9 @@
+import { cleanCozy } from './cozy-scenes.js';
 import { cleanSpecial } from './special-visits.js';
 import { Seasons, cleanSeason, surfaceWetness } from './seasons.js';
 import { Orchard, validCrop } from './orchard.js';
 import { clamp } from './types.js';
+import { Random } from './random.js';
 import { WEATHERS } from './settings.js';
 const sky = {
     clear: { cloud: .04, rain: 0, wind: .22, fog: 0 }, 'partly-cloudy': { cloud: .38, rain: 0, wind: .48, fog: 0 },
@@ -25,7 +27,8 @@ export function cleanHabitat(raw) {
         wetness: Number.isFinite(r.wetness) ? clamp(r.wetness, 0, 1) : 0, season: cleanSeason(r.season),
         crops: Array.isArray(r.crops) && r.crops.length === 2 && r.crops.every(validCrop) ? r.crops.map(c => ({ ...c })) : undefined,
         berries: r.berries.slice(0, 2).map(x => clamp(x, 0, 1)), blooms: clamp(r.blooms, 0, 1), mushrooms: clamp(r.mushrooms, 0, 1),
-        specials: cleanSpecial(r.specials),
+        specials: cleanSpecial(r.specials), cozy: cleanCozy(r.cozy),
+        virtualDay: Number.isSafeInteger(r.virtualDay) ? (r.virtualDay & 7) : undefined,
         shinyRandom: Number.isSafeInteger(r.shinyRandom) ? r.shinyRandom >>> 0 : undefined,
         mewRandom: Number.isSafeInteger(r.mewRandom) ? r.mewRandom >>> 0 : undefined,
         mewLeft: Number.isFinite(r.mewLeft) ? Math.max(0, r.mewLeft) : undefined, weather: r.weather, weatherLeft: clamp(r.weatherLeft, 0, 480), cycleHour: ((r.cycleHour % 24) + 24) % 24
@@ -51,6 +54,40 @@ export function weatherWeight(pref, w) {
     };
     return map[pref]?.includes(w) ? 1.8 : 1;
 }
+// The persisted clock stores linear phase in hour units. Only display time warps.
+const solarSegments = [[0, 5.5], [4, 8], [18, 17], [25, 20.5], [36, 29.5]];
+const slopes = solarSegments.slice(1).map(([time, hour], i) => (hour - solarSegments[i][1]) / (time - solarSegments[i][0]));
+const tangents = solarSegments.map((_, i) => {
+    const a = slopes[(i + slopes.length - 1) % slopes.length], b = slopes[i % slopes.length];
+    return 2 * a * b / (a + b);
+});
+export function solarHour(phase) {
+    const t = ((phase + 18.5) % 24) * 1.5;
+    for (let i = 1; i < solarSegments.length; i++) {
+        const [end, hour] = solarSegments[i], [start, prior] = solarSegments[i - 1];
+        if (t <= end) {
+            const span = end - start, u = (t - start) / span;
+            const blend = u * u * (3 - 2 * u);
+            const first = u * (1 - u) ** 2 * tangents[i - 1];
+            const last = u * u * (u - 1) * tangents[i];
+            return (prior + (hour - prior) * blend + span * (first + last)) % 24;
+        }
+    }
+    return 5.5;
+}
+export function solarPhase(hour) {
+    const normalized = hour < 5.5 ? hour + 24 : hour;
+    let low = 0, high = 24;
+    for (let i = 0; i < 48; i++) {
+        const center = (low + high) / 2;
+        const value = solarHour((center + 5.5) % 24);
+        if ((value < 5.5 ? value + 24 : value) < normalized)
+            low = center;
+        else
+            high = center;
+    }
+    return ((low + high) / 2 + 5.5) % 24;
+}
 export class Environment {
     rng;
     wetness;
@@ -69,6 +106,11 @@ export class Environment {
     hour;
     cycleHour;
     current;
+    virtualDay;
+    get fullMoon() { return this.virtualDay === 0 && (this.hour >= 19.8 || this.hour < 5.6); }
+    gustIn = 54;
+    breezePulse = 10;
+    airRng;
     orchard;
     get berries() {
         return this.orchard.growth;
@@ -89,25 +131,37 @@ export class Environment {
         this.previousValues = { ...sky[this.weather] };
         this.current = { ...sky[this.weather] };
         this.weatherLeft = state?.weatherLeft ?? rng.between(210, 360);
-        this.cycleHour = state?.cycleHour ?? cfg.hour;
+        this.cycleHour = state?.virtualDay === undefined ? solarPhase(state?.cycleHour ?? cfg.hour) : state.cycleHour;
+        this.virtualDay = state?.virtualDay ?? 0;
+        this.airRng = new Random((cfg.seed ^ 0x7d814cd3) >>> 0);
         this.orchard = new Orchard(cfg.seed, state?.berries, state?.crops);
         this.blooms = state?.blooms ?? .60;
         this.mushrooms = state?.mushrooms ?? .15;
         this.settle(offlineSeconds, cfg);
-        this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : this.cycleHour;
+        this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
     }
     settle(seconds, cfg) {
         seconds = clamp(seconds, 0, 4 * 3600);
         this.orchard.grow(seconds);
         if (cfg.time === 'cycle')
-            this.cycleHour = (this.cycleHour + seconds * 24 / (60 * cfg.cycleMinutes)) % 24;
+            this.advanceSolar(seconds, cfg);
+    }
+    advanceSolar(seconds, cfg) {
+        const nextPhase = this.cycleHour + seconds * 24 / (60 * cfg.cycleMinutes);
+        const dawns = Math.floor((nextPhase - 5.5) / 24) - Math.floor((this.cycleHour - 5.5) / 24);
+        this.virtualDay = (this.virtualDay + dawns) % 8;
+        this.cycleHour = nextPhase % 24;
+    }
+    gustAt(x) {
+        const u = (this.breezePulse - x / 340) / 4.5;
+        return u > 0 && u < 1 ? Math.sin(u * Math.PI) * .67 : 0;
     }
     step(dt, cfg, stamp) {
         this.elapsed += dt;
         this.season.step(dt, stamp, cfg.seasonDays);
         if (cfg.time === 'cycle')
-            this.cycleHour = (this.cycleHour + dt * 24 / (60 * cfg.cycleMinutes)) % 24;
-        this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : this.cycleHour;
+            this.advanceSolar(dt, cfg);
+        this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
         if (cfg.weather === 'auto') {
             this.weatherLeft -= dt;
             if (this.weatherLeft <= 0) {
@@ -130,6 +184,12 @@ export class Environment {
             this.current[key] = this.previousValues[key] + (sky[target][key] - this.previousValues[key]) * t;
         this.wetness = surfaceWetness(this.wetness, dt, this.current.rain, this.current.wind, this.hour > 7 && this.hour < 19 ? 1 - this.current.cloud : 0);
         this.gust = Math.max(0, this.gust - dt / 12);
+        this.gustIn -= dt;
+        this.breezePulse += dt;
+        if (this.gustIn <= 0) {
+            this.breezePulse = 0;
+            this.gustIn = this.airRng.between(42, 119);
+        }
         // Integrating velocity prevents a change of wind from moving a whole day's distance at once.
         this.animationTime += cfg.ambient * dt;
         this.windDistance += this.wind() * cfg.ambient * dt;
@@ -144,7 +204,7 @@ export class Environment {
     snapshot() {
         return {
             wetness: this.wetness, season: this.season.snapshot(),
-            berries: this.berries.slice(), crops: this.orchard.crops.map(c => ({ ...c })), blooms: this.blooms, mushrooms: this.mushrooms, weather: this.autoWeather, weatherLeft: this.weatherLeft, cycleHour: this.cycleHour
+            berries: this.berries.slice(), crops: this.orchard.crops.map(c => ({ ...c })), blooms: this.blooms, mushrooms: this.mushrooms, weather: this.autoWeather, weatherLeft: this.weatherLeft, cycleHour: this.cycleHour, virtualDay: this.virtualDay
         };
     }
 }

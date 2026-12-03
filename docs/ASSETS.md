@@ -99,3 +99,33 @@ zero through `anchorY`. Other sheets retain their previous defaults. Routes,
 water poses, jumps and dive logic remain unchanged. The quick-settings portrait
 uses the same swim sheet. Source references are in the credits and exact input
 hashes in [magikarp-swim.json](third-party/magikarp-swim.json).
+
+## Cozy Clearing sprite import
+
+The 85 additions use the same pinned SpriteCollab revision. Each keeps its
+separate normal and shiny Walk, Idle and Sleep. Lake residents also have repacked
+Swim sheets and sky visitors have separate Fly sheets. Clefairy provides Dance.
+A build uses these checked-in files directly. The importer takes a local audited
+source tree and requires Pillow.
+
+```sh
+python3 scripts/import_cozy_sprites.py /path/to/SpriteCollab
+```
+
+[Import inputs](../scripts/cozy-sources.json) name the base forms, action choices,
+and catalogue metadata. [Per-sheet provenance](third-party/cozy-sprites.json)
+identifies the exact source PNG, input hash, source frame indices, and author
+records. The importer trims transparency and repacks without resampling or
+recoloring. It corrects the east/west Float profiles for Squirtle, Totodile,
+Spheal and Piplup and chooses oblique Staryu profiles. Shellder can swim
+backwards in its native pose. Lotad uses Idle frames 0 and 2, with a per-sheet
+waterline that exposes the horizontal leaf and upper face. Goldeen uses stable
+Idle poses. Land Walk sheets remain available on dry ground.
+
+Large Mantine and Lapras use wide, central water routes. Slowpoke, Vaporeon,
+Lombre, Ludicolo, Corphish, Bibarel and Politoed use shallow profiles rather
+than full diving behavior. A ground sprite is never stretched to imitate
+swimming or flight. Pidgey uses FlapAround 0–1, Illumise uses Hover 2–11 and
+Altaria holds an extended-wing pose between brief native flaps. Unverified
+optional gestures use the original Idle or Sleep and small separate visual cues.
+Magikarp's original approved replacement remains byte-identical.

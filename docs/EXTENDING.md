@@ -254,3 +254,37 @@ python3 scripts/import_expansion_sprites.py /path/to/SpriteCollab
 It records per-sheet source hashes, transformations, and author/license records
 in `docs/third-party/expansion-sprites.json`. Review that record and both credits
 copies before rebuilding. No build or runtime operation downloads new art.
+
+## Cozy Clearing profiles and new scenes
+
+The [complete catalog](CATALOG.md) records each addition's individual actions
+and partner choices. To extend it, add an entry to `src/cozy-profiles.ts` with
+two distinct action keys, a choreography key, and compatible partner IDs.
+`src/cozy-sites.ts` maps actions to reachable existing features and rejects
+positions with insufficient space. Keep the two existing trees and use their
+actual ripe-fruit counter for all gifts. The drop is a bounded world object.
+A reserved gift has one recipient and is removed once eaten.
+
+`src/cozy-scenes.ts` runs the approach, pose, cue and release stages. The
+participants keep their UID and palette. Pairs use separate slots when a route
+exists, and releases clear temporary state and reservations. Add a demo in
+`src/cozy-preview.ts` if a new scene is difficult to observe naturally. Viewer
+demos may place fixtures and start the same controller. Do not write their
+progress into a normal wallpaper save.
+
+Keep species biases within the chosen rarity tier. `contextBias()` caps the
+product of the optional preferences at 1.50. An upper state timer must always
+let a flight leave at its edge. Lake poses and ground poses use different
+anchors where necessary, and large swimmers require a broad route.
+
+The sky trio uses `SpecialState.skyLeft` and `skyRandom`. Its observers pause
+without losing their own remaining routes or visit timers. Keep flight margins
+large enough for both source palettes, use the same flight interpolation for
+manual and natural visits, and use the shared scene exclusion rather than
+starting a second rare visitor. Save any pending visit by ID and direction.
+
+`Environment.cycleHour` is the linear phase. `solarHour()` maps it to the displayed
+hour. `virtualDay` distinguishes new saves and maintains the eight-night moon
+cycle. Legacy values are migrated through `solarPhase()` to preserve the saved
+hour. Real seasons, visit clocks, crop growth and weather still use their
+existing time bases. See [Cozy Clearing](COZY_CLEARING.md) for the new URL examples.

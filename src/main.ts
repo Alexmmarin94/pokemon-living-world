@@ -1,10 +1,13 @@
+import { meet } from './behaviour.js';
+import { cozyPreview, previewResident } from './cozy-preview.js';
 import { SEASONS, type Season } from './seasons.js';
+import { solarPhase } from './environment.js';
 import { orchardPreview } from './preview.js';
 import { Assets } from './assets.js';
 import { fromURL, type Settings } from './settings.js';
 import { readPrefs, readHabitat, savePrefs, saveHabitat } from './persistence.js';
 import { Renderer } from './renderer.js';
-import { World, FixedClock, STEP } from './world.js';
+import { World, FixedClock } from './world.js';
 import { panel } from './ui.js';
 import { quickPanel } from './quick.js';
 async function start() {
@@ -27,8 +30,13 @@ async function start() {
         savePrefs(storage, fromURL(new URLSearchParams(), undefined, launchSeed));
     const assets = await Assets.load();
     const shiny = new Set(assets.species.filter(s => assets.hasShiny(s)).map(s => s.id));
-    if (preview === 'encounter')
-        cfg.seed = 6954;
+    if (preview === 'encounter') cfg.seed = 6954;
+    if (preview?.startsWith('cozy') && !query.has('time')) {
+        const scene = query.get('scene')?.toUpperCase();
+        const dark = !scene && preview === 'cozy' || ['C-P01', 'C-P06', 'C-E02', 'C-E04'].includes(scene ?? '');
+        cfg = { ...cfg, time: 'fixed', hour: dark ? 22 : 14 };
+    }
+    if (preview?.startsWith('cozy') && !query.has('weather')) cfg = { ...cfg, weather: 'clear' };
     const saved = preview ? undefined : readHabitat(storage, cfg.seed, Date.now());
     let world = new World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
     if (seasonPreview) world.env.season.preview = seasonPreview;
@@ -56,14 +64,29 @@ async function start() {
         }
         world.specials.start(world, id, false, query.get('direction') === 'north');
     }
+    if (preview === 'legendary-flight') {
+        const id = [144, 145, 146].includes(Number(query.get('species'))) ? Number(query.get('species')) : 144;
+        world.residents.length = 0;
+        previewResident(world, 25, 223, 146, 'land');
+        previewResident(world, 133, 264, 192, 'land');
+        previewResident(world, 270, 392, 171, 'water');
+        world.specials.start(world, id, false, false, query.get('direction') === 'west');
+    }
+    if (preview) cozyPreview(world, preview, query);
     if (preview === 'mew')
         world.showMew();
     if (preview === 'flight')
         world.spawn('air', false, assets.species.find(s => s.id === 276), undefined, true);
-    // Replay a naturally occurring encounter from the same seed and starting hour.
-    if (preview === 'encounter')
-        for (let i = 0; i < 70 / STEP; i++)
-            world.step(STEP, i * STEP * 1000);
+    if (preview === 'encounter') {
+        world.residents.length = 0;
+        const torchic = previewResident(world, 255, 223, 175, 'land');
+        const eevee = previewResident(world, 133, 251, 175, 'land');
+        previewResident(world, 194, 354, 160, 'water');
+        if (torchic && eevee) {
+            torchic.socialLeft = eevee.socialLeft = 0;
+            if (meet(torchic, eevee, world.fx, world.rng)) torchic.interaction = eevee.interaction = 'play';
+        }
+    }
     let renderer = new Renderer(canvas, assets, cfg.seed);
     const warm = () => Promise.all([...world.residents, ...(world.specials.active ? [world.specials.active.actor] : [])].map(async (a) => {
         await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
@@ -71,8 +94,9 @@ async function start() {
         if (a.shiny) await assets.ready(a.species, 'shinyIdle');
         if (a.flight)
             await assets.ready(a.species, a.shiny ? 'shinyFly' : 'fly');
-        if (a.species.id === 129)
+        if (a.lane === 'water' || a.mode === 'amphibious')
             await assets.ready(a.species, a.shiny ? 'shinySwim' : 'swim');
+        if (a.species.id === 35) await assets.ready(a.species, a.shiny ? 'shinyDance' : 'dance');
         if (!a.shiny)
             await assets.ready(a.species, 'idle');
     }));
@@ -105,7 +129,7 @@ async function start() {
             return;
         }
         if (was.time !== v.time && v.time === 'cycle' || v.time === 'cycle' && was.hour !== v.hour)
-            world.env.cycleHour = v.hour;
+            world.env.cycleHour = solarPhase(v.hour);
         world.populationChanged(was);
         debug.hidden = wallpaper || !v.debug;
     }

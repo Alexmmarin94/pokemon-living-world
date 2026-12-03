@@ -1,6 +1,6 @@
 # Pokémon Living World — The Clearing
 
-![Pokémon beside the lake and trees in the updated clearing](docs/captures/fixes/day.png)
+![Pokémon beside the lake and trees in the updated clearing](docs/captures/cozy/day.png)
 
 A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
 relaxing visual companion during work, study, or other desktop sessions. Pokémon
@@ -61,7 +61,7 @@ application and a physical 7-inch display still need an on-device check.
 ## Use it in a browser
 
 Click **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)**.
-It starts immediately with all 65 Pokémon available and no installation.
+It starts immediately with all 150 Pokémon available and no installation.
 Press **A** for quick settings, or **S** for advanced settings. In advanced settings,
 copy the **Plash URL** to carry your chosen profile, time, weather, and other
 options into Plash.
@@ -95,10 +95,14 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
 
 ## What happens in the clearing
 
-- **65 species:** 60 regular visitors, Mew, Gyarados, Raikou, Entei, and Suicune.
-  Every individual has an independent **1/2048** shiny chance; all 65 species
-  have matching shiny resources. Fish swim upright, amphibians move between land and water, and flying
-  Pokémon cross the scene or briefly perch in trees.
+- **150 species** share the clearing: 142 regular visitors and eight special
+  visitors. Every individual has an independent **1/2048** shiny chance.
+  Fish swim upright, amphibians move between land and water, and flying Pokémon
+  glide, hover or perch where their own poses and the map support it.
+  [Complete roster and routines](docs/CATALOG.md).
+- **Quiet routines:** familiar visitors return to particular shady spots and
+  parts of the shore. Sometimes Pokémon share a berry, rest together, follow a
+  companion or say goodbye before leaving.
 - **Occasional conversations:** two nearby Pokémon approach, face each other,
   and take turns replying in pixel speech bubbles for about ten seconds.
 - **Growing berries:** two trees each grow three berries through several stages.
@@ -106,7 +110,9 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
   growth, and some growth continues while the world is closed.
 - **Light and weather:** a full day lasts 36 minutes by default. Shallow and deep
   water, fragmented reflections, moving shadows, local mist, and the dock light
-  change the atmosphere. Rain leaves puddles that dry gradually.
+  change the atmosphere. Rain leaves puddles that dry gradually. The longer
+  dusk is part of the same 36-minute day. A passing breeze moves treetops and
+  the lake, and some flowers close after dark or during rain.
 - **Slow seasons:** summer comes first; each season lasts five real days, with
   a gradual transition during its last day. Seasons continue while closed and
   gently catch up when reopened, independently of the 36-minute day.
@@ -119,8 +125,11 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
   Gyarados warns lake residents with a large shadow: fish retreat or dive, while
   amphibians hurry onto dry ground or the dock. Each visitor waits until its
   space is clear, and residents resume afterward. Manual invitations use the same
-  sequence and preserve the natural timers. These scenes
-  remain silent; they never overlap one another or a conversation.
+  sequence and preserve the natural timers. Articuno, Zapdos and Moltres share
+  their own twelve-hour clock. Residents below pause to watch the flyover,
+  then continue what they were doing.
+- **Small events:** petals, fireflies, fish swimming together, moon watching,
+  a mist rainbow and a temporary campfire occur when conditions align.
 
 ![Torchic and Eevee exchanging hearts, with a Pokémon swimming nearby](docs/captures/encounter.png)
 
@@ -139,11 +148,17 @@ accelerates ripening; normal growth takes several minutes.
 | Lively | 7 | 4 | 3 | 1.17× |
 
 These are natural population limits, including hidden, submerged, and departing
-visitors. Gyarados and the running legend explicitly share one temporary place
-outside these ordinary limits. Manual invitations allow two extra places and one waiting visit per
+visitors. Gyarados, the running legends and the flying legends share one
+temporary place outside these ordinary limits. Manual invitations allow two extra places and one waiting visit per
 habitat. The population adjusts gradually when the profile changes.
 
 ### Special visits and seasonal previews
+
+[Watch Articuno](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=legendary-flight&species=144&time=18.5&weather=clear&seed=5200) ·
+[See Lotad float](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=cozy-species&species=270&seed=5200) ·
+[Watch Volbeat and Illumise](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=cozy&scene=C-P01&seed=5200) ·
+[Browse the complete demo and comparison gallery](docs/COZY_CLEARING.md)
+
 
 ![Lake residents notice the shadow before Gyarados emerges](docs/captures/arrivals/lake-warning.png)
 
@@ -155,10 +170,11 @@ habitat. The population adjusts gradually when the profile changes.
 
 Open **Invite a Pokémon → Special visits** to request the same arrival in your
 world. One additional special visit can wait its turn if a scene is already
-underway. The legendary runs from top to bottom by default, facing the viewer.
+underway. Running legends head down the path facing the viewer. Flying legends can cross in either direction.
 
 Reload a special-visit demo to replay it. Add `&shinyChance=1` to an isolated demo
-for its shiny variant, or `&direction=north` to reverse a legendary's route.
+for its shiny variant. Use `&direction=north` for an uphill runner or
+`&direction=west` for a westbound bird.
 Normal browsing and Plash always use 1/2048. Demo progress never changes your
 saved wallpaper. [Expansion details and remaining work](docs/EXPANSION.md).
 
@@ -172,7 +188,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.3.0.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.4.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -204,7 +220,7 @@ Nothing in the project installs a background service automatically.
 ## Saved progress and URL options
 
 Settings, berries, flowers, mushrooms, wetness, seasons, automatic weather, cycle
-phase, shiny randomness, and all special-visit timers are saved in local browser storage when available. Visits restart
+phase, moon phase, berry gifts, shiny randomness, and all special-visit timers are saved in local browser storage when available. Visits restart
 on reload. Special-visit timers pause while closed; seasons use elapsed real time. Returning from sleep recovers at most four hours of growth and cycle
 progress. The hosted website, local files, local server, and Plash can have
 separate storage; moving between them does not transfer your saved world.

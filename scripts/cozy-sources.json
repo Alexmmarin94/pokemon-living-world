@@ -1,0 +1,1079 @@
+{
+  "4": {
+    "name": "Charmander",
+    "dm": 6,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      255,
+      136
+    ],
+    "pose": null
+  },
+  "152": {
+    "name": "Chikorita",
+    "dm": 9,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      387,
+      1
+    ],
+    "pose": null
+  },
+  "179": {
+    "name": "Mareep",
+    "dm": 6,
+    "group": 1,
+    "tier": "common",
+    "period": "any",
+    "weather": "fair",
+    "partners": [
+      831
+    ],
+    "pose": null
+  },
+  "263": {
+    "name": "Zigzagoon",
+    "dm": 4,
+    "group": 1,
+    "tier": "common",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      417,
+      650
+    ],
+    "pose": null
+  },
+  "300": {
+    "name": "Skitty",
+    "dm": 6,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "twilight",
+    "weather": "fair",
+    "partners": [
+      509,
+      827
+    ],
+    "pose": null
+  },
+  "403": {
+    "name": "Shinx",
+    "dm": 5,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "any",
+    "weather": "cloudy",
+    "partners": [
+      403,
+      25
+    ],
+    "pose": null
+  },
+  "659": {
+    "name": "Bunnelby",
+    "dm": 4,
+    "group": 1,
+    "tier": "common",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      557
+    ],
+    "pose": null
+  },
+  "172": {
+    "name": "Pichu",
+    "dm": 3,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      172,
+      25
+    ],
+    "pose": null
+  },
+  "35": {
+    "name": "Clefairy",
+    "dm": 6,
+    "group": 1,
+    "tier": "rare",
+    "period": "night",
+    "weather": "fair",
+    "partners": [
+      35,
+      197
+    ],
+    "pose": "Dance"
+  },
+  "39": {
+    "name": "Jigglypuff",
+    "dm": 5,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "twilight",
+    "weather": "fair",
+    "partners": [
+      517,
+      446
+    ],
+    "pose": null
+  },
+  "175": {
+    "name": "Togepi",
+    "dm": 3,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      176,
+      468
+    ],
+    "pose": null
+  },
+  "311": {
+    "name": "Plusle",
+    "dm": 4,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      312
+    ],
+    "pose": null
+  },
+  "312": {
+    "name": "Minun",
+    "dm": 4,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      311
+    ],
+    "pose": null
+  },
+  "390": {
+    "name": "Chimchar",
+    "dm": 5,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      4,
+      255
+    ],
+    "pose": null
+  },
+  "399": {
+    "name": "Bidoof",
+    "dm": 5,
+    "group": 1,
+    "tier": "common",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      400
+    ],
+    "pose": null
+  },
+  "446": {
+    "name": "Munchlax",
+    "dm": 6,
+    "group": 1,
+    "tier": "uncommon",
+    "period": "any",
+    "weather": "fair",
+    "partners": [
+      300,
+      417
+    ],
+    "pose": null
+  },
+  "135": {
+    "name": "Jolteon",
+    "dm": 8,
+    "group": 1,
+    "tier": "rare",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      133,
+      172
+    ],
+    "pose": null
+  },
+  "136": {
+    "name": "Flareon",
+    "dm": 9,
+    "group": 1,
+    "tier": "rare",
+    "period": "twilight",
+    "weather": "fair",
+    "partners": [
+      133,
+      37
+    ],
+    "pose": null
+  },
+  "471": {
+    "name": "Glaceon",
+    "dm": 8,
+    "group": 1,
+    "tier": "rare",
+    "period": "any",
+    "weather": "any",
+    "partners": [
+      363,
+      133
+    ],
+    "pose": null
+  },
+  "700": {
+    "name": "Sylveon",
+    "dm": 10,
+    "group": 1,
+    "tier": "rare",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      133,
+      280
+    ],
+    "pose": null
+  },
+  "37": {
+    "name": "Vulpix",
+    "dm": 6,
+    "group": 2,
+    "tier": "uncommon",
+    "period": "twilight",
+    "weather": "fair",
+    "partners": [
+      653,
+      58
+    ],
+    "pose": null
+  },
+  "155": {
+    "name": "Cyndaquil",
+    "dm": 5,
+    "group": 2,
+    "tier": "uncommon",
+    "period": "twilight",
+    "weather": "fair",
+    "partners": [
+      4,
+      255
+    ],
+    "pose": null
+  },
+  "280": {
+    "name": "Ralts",
+    "dm": 4,
+    "group": 2,
+    "tier": "rare",
+    "period": "twilight",
+    "weather": "mist",
+    "partners": [
+      700,
+      133
+    ],
+    "pose": null
+  },
+  "650": {
+    "name": "Chespin",
+    "dm": 4,
+    "group": 2,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      417,
+      263
+    ],
+    "pose": null
+  },
+  "827": {
+    "name": "Nickit",
+    "dm": 6,
+    "group": 2,
+    "tier": "uncommon",
+    "period": "twilight",
+    "weather": "cloudy",
+    "partners": [
+      300,
+      509
+    ],
+    "pose": null
+  },
+  "546": {
+    "name": "Cottonee",
+    "dm": 3,
+    "group": 2,
+    "tier": "common",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      187,
+      406
+    ],
+    "pose": null
+  },
+  "161": {
+    "name": "Sentret",
+    "dm": 8,
+    "group": 2,
+    "tier": "common",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      161
+    ],
+    "pose": null
+  },
+  "261": {
+    "name": "Poochyena",
+    "dm": 5,
+    "group": 2,
+    "tier": "common",
+    "period": "twilight",
+    "weather": "cloudy",
+    "partners": [
+      58,
+      506
+    ],
+    "pose": null
+  },
+  "273": {
+    "name": "Seedot",
+    "dm": 5,
+    "group": 2,
+    "tier": "common",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      43,
+      540
+    ],
+    "pose": null
+  },
+  "287": {
+    "name": "Slakoth",
+    "dm": 8,
+    "group": 2,
+    "tier": "uncommon",
+    "period": "any",
+    "weather": "fair",
+    "partners": [
+      470,
+      831
+    ],
+    "pose": null
+  },
+  "265": {
+    "name": "Wurmple",
+    "dm": 3,
+    "group": 2,
+    "tier": "common",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      10
+    ],
+    "pose": null
+  },
+  "387": {
+    "name": "Turtwig",
+    "dm": 4,
+    "group": 2,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      152,
+      470
+    ],
+    "pose": null
+  },
+  "417": {
+    "name": "Pachirisu",
+    "dm": 4,
+    "group": 2,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      417,
+      650,
+      25
+    ],
+    "pose": null
+  },
+  "427": {
+    "name": "Buneary",
+    "dm": 4,
+    "group": 2,
+    "tier": "uncommon",
+    "period": "dawn",
+    "weather": "fair",
+    "partners": [
+      659,
+      831
+    ],
+    "pose": null
+  },
+  "406": {
+    "name": "Budew",
+    "dm": 2,
+    "group": 2,
+    "tier": "common",
+    "period": "dawn",
+    "weather": "fair",
+    "partners": [
+      267,
+      415
+    ],
+    "pose": null
+  },
+  "196": {
+    "name": "Espeon",
+    "dm": 9,
+    "group": 2,
+    "tier": "rare",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      133,
+      197
+    ],
+    "pose": null
+  },
+  "197": {
+    "name": "Umbreon",
+    "dm": 10,
+    "group": 2,
+    "tier": "rare",
+    "period": "night",
+    "weather": "fair",
+    "partners": [
+      133,
+      196
+    ],
+    "pose": null
+  },
+  "470": {
+    "name": "Leafeon",
+    "dm": 10,
+    "group": 2,
+    "tier": "rare",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      133,
+      152
+    ],
+    "pose": null
+  },
+  "7": {
+    "name": "Squirtle",
+    "dm": 5,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "rain",
+    "partners": [
+      258,
+      393
+    ],
+    "pose": "Float"
+  },
+  "158": {
+    "name": "Totodile",
+    "dm": 6,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "rain",
+    "partners": [
+      656,
+      393
+    ],
+    "pose": "Float"
+  },
+  "183": {
+    "name": "Marill",
+    "dm": 4,
+    "group": 3,
+    "tier": "common",
+    "period": "any",
+    "weather": "rain",
+    "partners": [
+      194,
+      258
+    ],
+    "pose": "Float"
+  },
+  "270": {
+    "name": "Lotad",
+    "dm": 5,
+    "group": 3,
+    "tier": "common",
+    "period": "any",
+    "weather": "rain",
+    "partners": [
+      271,
+      272,
+      595
+    ],
+    "pose": "Idle"
+  },
+  "363": {
+    "name": "Spheal",
+    "dm": 8,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "any",
+    "weather": "any",
+    "partners": [
+      471,
+      86
+    ],
+    "pose": "Float"
+  },
+  "393": {
+    "name": "Piplup",
+    "dm": 4,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "rain",
+    "partners": [
+      7,
+      158
+    ],
+    "pose": "Float"
+  },
+  "60": {
+    "name": "Poliwag",
+    "dm": 6,
+    "group": 3,
+    "tier": "common",
+    "period": "any",
+    "weather": "rain",
+    "partners": [
+      186
+    ],
+    "pose": "Idle"
+  },
+  "79": {
+    "name": "Slowpoke",
+    "dm": 12,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "any",
+    "weather": "fair",
+    "partners": [
+      90
+    ],
+    "pose": "Idle"
+  },
+  "134": {
+    "name": "Vaporeon",
+    "dm": 10,
+    "group": 3,
+    "tier": "rare",
+    "period": "any",
+    "weather": "rain",
+    "partners": [
+      133,
+      183
+    ],
+    "pose": "Idle"
+  },
+  "271": {
+    "name": "Lombre",
+    "dm": 12,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "night",
+    "weather": "rain",
+    "partners": [
+      270,
+      272
+    ],
+    "pose": "Idle"
+  },
+  "272": {
+    "name": "Ludicolo",
+    "dm": 15,
+    "group": 3,
+    "tier": "rare",
+    "period": "twilight",
+    "weather": "rain",
+    "partners": [
+      271,
+      270
+    ],
+    "pose": "Idle"
+  },
+  "341": {
+    "name": "Corphish",
+    "dm": 6,
+    "group": 3,
+    "tier": "common",
+    "period": "any",
+    "weather": "rain",
+    "partners": [
+      258,
+      557
+    ],
+    "pose": "Idle"
+  },
+  "86": {
+    "name": "Seel",
+    "dm": 11,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "any",
+    "weather": "any",
+    "partners": [
+      363
+    ],
+    "pose": "Idle"
+  },
+  "400": {
+    "name": "Bibarel",
+    "dm": 10,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "any",
+    "weather": "rain",
+    "partners": [
+      399
+    ],
+    "pose": "Idle"
+  },
+  "186": {
+    "name": "Politoed",
+    "dm": 11,
+    "group": 3,
+    "tier": "uncommon",
+    "period": "night",
+    "weather": "rain",
+    "partners": [
+      60,
+      186
+    ],
+    "pose": "Idle"
+  },
+  "116": {
+    "name": "Horsea",
+    "dm": 4,
+    "group": 4,
+    "tier": "common",
+    "period": "any",
+    "weather": "fair",
+    "partners": [
+      116
+    ],
+    "pose": "Walk"
+  },
+  "118": {
+    "name": "Goldeen",
+    "dm": 6,
+    "group": 4,
+    "tier": "common",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      456,
+      746
+    ],
+    "pose": "Idle"
+  },
+  "170": {
+    "name": "Chinchou",
+    "dm": 5,
+    "group": 4,
+    "tier": "uncommon",
+    "period": "night",
+    "weather": "mist",
+    "partners": [
+      170,
+      171
+    ],
+    "pose": "Idle"
+  },
+  "370": {
+    "name": "Luvdisc",
+    "dm": 6,
+    "group": 4,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      370,
+      116
+    ],
+    "pose": "Walk"
+  },
+  "456": {
+    "name": "Finneon",
+    "dm": 4,
+    "group": 4,
+    "tier": "uncommon",
+    "period": "twilight",
+    "weather": "fair",
+    "partners": [
+      118,
+      170
+    ],
+    "pose": "Idle"
+  },
+  "90": {
+    "name": "Shellder",
+    "dm": 3,
+    "group": 4,
+    "tier": "uncommon",
+    "period": "night",
+    "weather": "any",
+    "partners": [
+      79
+    ],
+    "pose": "Walk"
+  },
+  "223": {
+    "name": "Remoraid",
+    "dm": 6,
+    "group": 4,
+    "tier": "uncommon",
+    "period": "any",
+    "weather": "fair",
+    "partners": [
+      226,
+      458
+    ],
+    "pose": "Idle"
+  },
+  "458": {
+    "name": "Mantyke",
+    "dm": 10,
+    "group": 4,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      223
+    ],
+    "pose": "Hover"
+  },
+  "226": {
+    "name": "Mantine",
+    "dm": 21,
+    "group": 4,
+    "tier": "rare",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      223,
+      458
+    ],
+    "pose": "Idle"
+  },
+  "131": {
+    "name": "Lapras",
+    "dm": 25,
+    "group": 4,
+    "tier": "rare",
+    "period": "twilight",
+    "weather": "fair",
+    "partners": [
+      147,
+      194
+    ],
+    "pose": "Walk"
+  },
+  "120": {
+    "name": "Staryu",
+    "dm": 8,
+    "group": 4,
+    "tier": "uncommon",
+    "period": "night",
+    "weather": "fair",
+    "partners": [
+      120,
+      170
+    ],
+    "pose": "Idle"
+  },
+  "171": {
+    "name": "Lanturn",
+    "dm": 12,
+    "group": 4,
+    "tier": "rare",
+    "period": "night",
+    "weather": "mist",
+    "partners": [
+      170
+    ],
+    "pose": "Idle"
+  },
+  "16": {
+    "name": "Pidgey",
+    "dm": 3,
+    "group": 5,
+    "tier": "common",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      276,
+      396
+    ],
+    "pose": "FlapAround"
+  },
+  "267": {
+    "name": "Beautifly",
+    "dm": 10,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      415,
+      742
+    ],
+    "pose": "Walk"
+  },
+  "333": {
+    "name": "Swablu",
+    "dm": 4,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      334
+    ],
+    "pose": "Hover"
+  },
+  "396": {
+    "name": "Starly",
+    "dm": 3,
+    "group": 5,
+    "tier": "common",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      16,
+      276
+    ],
+    "pose": "Hover"
+  },
+  "415": {
+    "name": "Combee",
+    "dm": 3,
+    "group": 5,
+    "tier": "common",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      267,
+      742,
+      406
+    ],
+    "pose": "Hover"
+  },
+  "313": {
+    "name": "Volbeat",
+    "dm": 7,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "night",
+    "weather": "fair",
+    "partners": [
+      314
+    ],
+    "pose": "Walk"
+  },
+  "314": {
+    "name": "Illumise",
+    "dm": 6,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "night",
+    "weather": "fair",
+    "partners": [
+      313
+    ],
+    "pose": "Hover"
+  },
+  "334": {
+    "name": "Altaria",
+    "dm": 11,
+    "group": 5,
+    "tier": "rare",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      333
+    ],
+    "pose": "Hover"
+  },
+  "187": {
+    "name": "Hoppip",
+    "dm": 4,
+    "group": 5,
+    "tier": "common",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      187,
+      189
+    ],
+    "pose": "Walk"
+  },
+  "189": {
+    "name": "Jumpluff",
+    "dm": 8,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      187
+    ],
+    "pose": "Hover"
+  },
+  "165": {
+    "name": "Ledyba",
+    "dm": 10,
+    "group": 5,
+    "tier": "common",
+    "period": "dawn",
+    "weather": "breeze",
+    "partners": [
+      165
+    ],
+    "pose": "Hover"
+  },
+  "198": {
+    "name": "Murkrow",
+    "dm": 5,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "twilight",
+    "weather": "mist",
+    "partners": [
+      509,
+      827
+    ],
+    "pose": "Walk"
+  },
+  "269": {
+    "name": "Dustox",
+    "dm": 12,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "night",
+    "weather": "fair",
+    "partners": [
+      267,
+      313
+    ],
+    "pose": "Walk"
+  },
+  "279": {
+    "name": "Pelipper",
+    "dm": 12,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      278
+    ],
+    "pose": "Walk"
+  },
+  "468": {
+    "name": "Togekiss",
+    "dm": 15,
+    "group": 5,
+    "tier": "rare",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      176,
+      175
+    ],
+    "pose": "Walk"
+  },
+  "176": {
+    "name": "Togetic",
+    "dm": 6,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "fair",
+    "partners": [
+      175,
+      468
+    ],
+    "pose": "Hover"
+  },
+  "193": {
+    "name": "Yanma",
+    "dm": 12,
+    "group": 5,
+    "tier": "uncommon",
+    "period": "day",
+    "weather": "breeze",
+    "partners": [
+      751,
+      194
+    ],
+    "pose": "Walk"
+  },
+  "144": {
+    "name": "Articuno",
+    "dm": 17,
+    "group": 6,
+    "tier": "exceptional",
+    "period": "any",
+    "weather": "any",
+    "partners": [],
+    "pose": "Walk"
+  },
+  "145": {
+    "name": "Zapdos",
+    "dm": 16,
+    "group": 6,
+    "tier": "exceptional",
+    "period": "any",
+    "weather": "any",
+    "partners": [],
+    "pose": "Walk"
+  },
+  "146": {
+    "name": "Moltres",
+    "dm": 20,
+    "group": 6,
+    "tier": "exceptional",
+    "period": "any",
+    "weather": "any",
+    "partners": [],
+    "pose": "Walk"
+  }
+}

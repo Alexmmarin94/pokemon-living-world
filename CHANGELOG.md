@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.4.0 — December 3, 2026
+
+- Expand the clearing to 150 visitors, with normal and shiny poses and no increase
+  to the existing population limits.
+- Add offscreen-to-offscreen Articuno, Zapdos, and Moltres visits, an independent
+  shared clock, admiration and temporary pauses, and color trails for both trios.
+- Add individual visitor profiles, familiar resting spots, berry gifts, companion
+  encounters, and six quiet events driven by conditions in the clearing.
+- Soften the terrain, canopy and water palettes, lengthen dusk within the daily
+  cycle, and add local breezes, weather-aware flowers and seasonal details.
+- Document the catalog and its source art, add reproducible demos, and regenerate
+  all three distributions.
+
 ## v1.3.0 — December 3, 2026
 
 - Prepare legendary visits instead of rejecting an occupied road: show surprise,

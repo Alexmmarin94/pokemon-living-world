@@ -1,3 +1,5 @@
+import { largeSwimmer } from './cozy-profiles.js';
+import { wideWater } from './cozy-sites.js';
 import { facing, move, setState, depart } from './behaviour.js';
 import { distance } from './types.js';
 export const ROAD_CLEARANCE = 24;
@@ -64,12 +66,14 @@ export class SpecialArrival {
         this.request = request;
         this.path = path;
         this.anchor = anchor;
-        this.kind = request.id === 130 ? 'lake' : 'runner';
+        this.kind = request.id === 130 ? 'lake' : request.id >= 144 && request.id <= 146 ? 'sky' : 'runner';
     }
     blocks(p, w) {
-        return this.kind === 'runner' ? routeDistance(p, this.path) < ROAD_CLEARANCE : w.nav.isWater(p);
+        return this.kind === 'runner' ? routeDistance(p, this.path) < ROAD_CLEARANCE : this.kind === 'lake' && w.nav.isWater(p);
     }
     prepare(w) {
+        if (this.kind === 'sky')
+            return true;
         const ground = w.residents.filter(a => !a.flight && a.state !== 'hide');
         // Reserve amphibians' exits before swimmers choose their refuges.
         if (this.kind === 'lake')
@@ -98,7 +102,7 @@ export class SpecialArrival {
                     route = found;
                 }
                 else {
-                    route = search(w, a, 'water', p => slot(p) && p.y >= 96 && distance(p, this.anchor) >= 72, p => p.y < 88 || occupied(p), this.anchor) ?? [];
+                    route = search(w, a, 'water', p => slot(p) && p.y >= 96 && distance(p, this.anchor) >= 72, p => p.y < 88 || occupied(p) || largeSwimmer(a.species.id) && !wideWater(w, p), this.anchor) ?? [];
                     // If the shore is unreachable, sink in place instead of teleporting.
                     dive = !route.length;
                 }

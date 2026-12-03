@@ -1,3 +1,5 @@
+import { blossom, hollows } from './cozy-sites.js';
+import { drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js';
 import { Landscape } from './landscape.js';
 import { bubble } from './dialogue.js';
 import { branches } from './orchard.js';
@@ -43,22 +45,21 @@ export class Renderer {
         const [sx, sy, sw, sh] = rect;
         this.ctx.drawImage(this.assets.scenery, sx, sy, sw, sh, Math.round(x - sw / 2), Math.round(y - sh + 1), sw, sh);
     }
-    plant(p, t, w, wind, night) {
+    plant(p, t, w, wind) {
         const c = this.ctx, style = this.assets.map.atlas[p.visual ?? p.k];
         if (!style)
             return;
         const visitor = w.specials.active;
         if (visitor?.kind === 'runner' && visitor.actor.species.id === 245 && p.k.startsWith('grass'))
             wind += Math.max(0, 1 - Math.hypot(p.x - visitor.actor.x, p.y - visitor.actor.y) / 42) * .8;
+        wind += w.env.gustAt(p.x) * (.8 - w.env.current.rain * .52) * w.cfg.ambient;
         const osc = Math.sin(t * .75 + p.phase * .34) + .42 * Math.sin(t * .41 + p.phase);
         const dx = osc * wind > .52 ? 1 : osc * wind < -.80 ? -1 : 0;
         if (p.flower !== undefined) {
-            const { from, to, mix } = w.env.season.blend;
-            const blooms = { spring: .2, summer: 0, autumn: -.15, winter: -.35 };
-            const flowering = blooms[from] * (1 - mix) + blooms[to] * mix;
-            if ((p.flower % 13) / 13 > w.env.blooms + .28 + flowering)
+            const state = blossom(w, p.flower);
+            if (state === 'absent')
                 return;
-            if (night > .45 && (p.flower % 9) / 9 < night) {
+            if (state === 'closed') {
                 c.fillStyle = '#779564';
                 c.fillRect(p.x, p.y - 2, 1, 3);
                 c.fillStyle = '#c2b992';
@@ -68,6 +69,13 @@ export class Renderer {
         }
         const flexible = p.flower !== undefined || p.k.startsWith('grass') || p.k.startsWith('reeds') || p.k.startsWith('fern');
         this.landscape.tile(c, style.base, p.x + (flexible ? dx : 0), p.y, w);
+        if (p.k === 'tree' && hollows.some(h => h.x === p.x && h.y === p.y)) {
+            c.fillStyle = '#72705a';
+            c.fillRect(p.x - 2, p.y - 5, 5, 4);
+            c.fillStyle = '#38433a';
+            c.fillRect(p.x - 1, p.y - 4, 3, 3);
+            c.fillRect(p.x, p.y - 5, 1, 1);
+        }
         if (style.crown) {
             this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k !== 'cedar' && (p.x + p.y) % 5 < 3);
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
@@ -121,20 +129,23 @@ export class Renderer {
         const wet = w.nav.isWater(a) && a.lane !== 'air';
         const inFlight = a.lane === 'air' && a.state !== 'perch';
         const mythic = a.species.special === 'mythic';
+        const sleepingPose = a.state === 'sleep' && !w.specials.watching(a);
         const profile = a.species.special === 'leap' || a.mode === 'amphibious';
         let key;
-        if (inFlight)
+        if (a.dance)
+            key = a.shiny ? 'shinyDance' : 'dance';
+        else if (inFlight)
             key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
-        else if (wet && a.species.id === 129)
+        else if (wet && (a.species.id === 129 || a.species.primary))
             key = a.shiny ? 'shinySwim' : 'swim';
         else if (a.shiny)
-            key = a.state === 'sleep' ? 'shinySleep' : wet && profile || !a.path.length ? 'shinyIdle' : 'shiny';
+            key = sleepingPose ? 'shinySleep' : wet && profile || !a.path.length ? 'shinyIdle' : 'shiny';
         else if (mythic)
             key = 'idle';
         else if (wet)
             key = profile ? 'idle' : 'walk';
         else
-            key = a.state === 'sleep' ? 'sleep' : a.path.length ? 'walk' : 'idle';
+            key = sleepingPose ? 'sleep' : a.path.length ? 'walk' : 'idle';
         if (inFlight && !mythic && a.flight?.stop && a.age < .5)
             this.assets.get(a.species, a.shiny ? 'shiny' : 'idle');
         const art = this.assets.get(a.species, key);
@@ -145,7 +156,7 @@ export class Renderer {
         // must never affect body size. Scale only the finished scene in viewport().
         const prog = clamp(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
         const jump = a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
-        const hide = a.state === 'hide' ? 1 - prog : a.state === 'arrive' && a.lane !== 'air' ? prog : 1;
+        const hide = (a.shelterAlpha ?? 1) * (a.state === 'hide' ? 1 - prog : a.state === 'arrive' && a.lane !== 'air' ? prog : 1);
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * .68 : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
         const biteAge = a.total - a.timeLeft + f * .125;
         if (a.state === 'eat' && a.snack)
@@ -165,12 +176,16 @@ export class Renderer {
         const revealed = wet ? (1 - depth * .86) * hide : hide;
         if (revealed > .02 && depth < .88) {
             let frame = 0;
-            const hasIdle = (key === 'idle' || key === 'shinyIdle') && art.frame !== base;
+            const hasIdle = (key === 'idle' || key === 'shinyIdle' || a.dance) && art.frame !== base;
             const sleeping = key === 'sleep' || key === 'shinySleep';
             if (a.path.length || a.lane === 'air' && a.state !== 'perch') {
                 const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : a.gait * .38;
                 frame = Math.floor(v) % sheet.frames;
-                if (inFlight && !mythic && (t + a.phase) % 5.1 > 4.15)
+                if (inFlight && a.species.id === 334) {
+                    const flap = (a.age + f * .125) % 4.5;
+                    frame = flap < .82 ? Math.min(sheet.frames - 1, Math.floor(flap * 5)) : 0;
+                }
+                if (inFlight && !mythic && !a.species.primary && (t + a.phase) % 5.1 > 4.15)
                     frame = 0;
             }
             else if (hasIdle || (sleeping && sheet !== base)) {
@@ -182,6 +197,9 @@ export class Renderer {
             else if (a.state === 'social' || a.state === 'look')
                 frame = Math.floor((t + a.phase) * .8) % sheet.frames;
             let dir = sheet.dirs === 1 ? 0 : a.dir % sheet.dirs;
+            const sky = w.specials.active?.actor;
+            if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
+                dir = sky.x > a.x ? 3 : 5;
             if (wet) {
                 ({ dir, frame } = waterPose(a, sheet.dirs, sheet.frames, t));
                 if (a.species.special === 'leap' && sheet === base)
@@ -253,7 +271,7 @@ export class Renderer {
         const arrival = w.specials.arrival, request = arrival?.request ?? w.specials.queued;
         if (request) {
             const species = w.species.find(s => s.id === request.id);
-            for (const key of (request.id === 130 ? ['idle', 'shinyIdle', 'rearUp', 'shinyRearUp'] : ['walk', 'shiny']))
+            for (const key of (request.id === 130 ? ['idle', 'shinyIdle', 'rearUp', 'shinyRearUp'] : [144, 145, 146].includes(request.id) ? ['fly', 'shinyFly'] : ['walk', 'shiny']))
                 this.assets.get(species, key);
         }
         if (!arrival || arrival.kind !== 'lake' || w.specials.active)
@@ -279,18 +297,8 @@ export class Renderer {
         if (!v)
             return;
         const a = v.actor, c = this.ctx, age = v.age + f * .125;
-        if (v.kind === 'runner') {
+        if (v.kind !== 'lake') {
             this.resident(a, w, f, t);
-            const color = a.species.id === 243 ? '#ecd490' : a.species.id === 244 ? '#caa27c' : '#b6d6d3';
-            c.fillStyle = color;
-            const direction = a.dir * Math.PI / 4;
-            const x = a.prev.x + (a.x - a.prev.x) * f, y = a.prev.y + (a.y - a.prev.y) * f;
-            for (let i = 0; i < 5; i++) {
-                const phase = (age * 3 + i * .2) % 1;
-                c.globalAlpha = (1 - phase) * .55;
-                c.fillRect(Math.round(x - Math.sin(direction) * phase * 15 + Math.sin(i * 3) * 3), Math.round(y - Math.cos(direction) * phase * 15), i % 2 + 1, 1);
-            }
-            c.globalAlpha = 1;
             return;
         }
         const rise = age < 2 ? 0 : age < 5 ? (age - 2) / 3 : age < 7 ? 1 : age < 10 ? 1 - (age - 7) / 3 : 0;
@@ -369,13 +377,15 @@ export class Renderer {
         this.air.surface(c, w, at, sun.night);
         this.prelude(w, f);
         this.air.effects(c, w, false);
+        drawCozyGround(c, w, at, sun.night);
+        drawTrail(c, w, false, f, sun.night);
         const sort = [...w.residents, ...(w.specials.active ? [w.specials.active.actor] : [])].sort((a, b) => a.y - b.y);
         const drawActor = (a) => a.species.appearance === 'extraordinary' ? this.extraordinary(w, f, t) : this.resident(a, w, f, t);
         for (const a of sort) {
             if (a.species.id === 130)
                 continue;
             const wet = w.nav.isWater(a);
-            const m = a.state === 'hide' ? clamp(a.timeLeft / a.total, 0, 1) : 1;
+            const m = (a.shelterAlpha ?? 1) * (a.state === 'hide' ? clamp(a.timeLeft / a.total, 0, 1) : 1);
             const inclination = Math.sin((e.hour - 12) * Math.PI / 12);
             const extension = 1 + .24 * Math.abs(inclination) * (1 - sun.night);
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
@@ -399,7 +409,7 @@ export class Renderer {
         for (const p of this.props) {
             while (n < groundActors.length && groundActors[n].y < p.y)
                 drawActor(groundActors[n++]);
-            this.plant(p, at, w, wind, sun.night);
+            this.plant(p, at, w, wind);
         }
         while (n < groundActors.length)
             drawActor(groundActors[n++]);
@@ -413,10 +423,12 @@ export class Renderer {
             c.fillStyle = '#dca68a';
             c.fillRect(x, y - 3, 2, 1);
         }
+        drawTrail(c, w, true, f, sun.night);
         for (const a of sort)
             if (a.lane === 'air')
                 this.resident(a, w, f, t);
         this.air.finish(c, w, at, sun);
+        drawCozyAir(c, w, at);
         this.landscape.mist(c, w, at, true);
         this.landscape.details(c, w, at);
         this.air.effects(c, w, true);

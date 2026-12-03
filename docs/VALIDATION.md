@@ -1,5 +1,83 @@
 # Validation
 
+## The Cozy Clearing: v1.4.0
+
+The final static and standalone builds pass all 60 JavaScript tests and four
+Python tests. Browser checks cover Chromium and WebKit, including the browser
+and wallpaper entry points, visible controls, and both standalone files with
+network blocked. The separate WebKit gallery check decoded all 902 declared
+sprite sheets and rendered the 21 event and companion previews, the three new
+bird species in both directions and palettes, and the original meadow residents
+under matched scenery settings. The standalone viewer grew from about 4.94 MiB
+to 10.61 MiB. The native Plash app and a physical 7-inch display were not
+available for this verification.
+
+Simulation cases cover the 82 partner configurations, completion and release
+of the 15 companion demos, all six event types, berry reservation and reload,
+bird route margins, watch pauses and recovery, timers, solar migration and
+asset compatibility. Shiny selection remains independent at 1/2048 and only
+takes place when an individual is created. The approved Magikarp PNG hashes and
+navigation geometry match the previous release.
+
+Each profile ran for 72 simulated hours at the production step size. It kept the
+original lane caps and reached all 142 ordinary species plus Mew. All seven
+extraordinary species appeared across the runs. Special visits waited their
+turn and kept their minimum intervals.
+
+| Profile | Visits including Mew | Gyarados | Runners | Sky trio | Peak effect count | GC heap first / last / max (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Calm | 4072 | 36 | 6 | 6 | 5 | 6.78 / 7.48 / 7.50 |
+| Natural | 10115 | 35 | 6 | 6 | 9 | 7.60 / 7.71 / 7.75 |
+| Lively | 16151 | 35 | 6 | 6 | 12 | 7.78 / 7.77 / 7.86 |
+
+The [raw soak output](captures/cozy/soak.jsonl) records the seeds, special IDs and
+completion counts. Heap measurements are from the Node simulation after GC.
+
+### Identical-scene render comparisons
+
+[Raw measurements](captures/cozy/measurements.json) record 300 draw-only calls
+after warm-up at 1024 × 600 in WebKit. Each before/after pair uses the same four
+residents at identical coordinates, with matching time, weather and season.
+These timings use the browser's millisecond timer and exclude presentation
+and image loading. They do not measure display FPS, battery use or native Plash
+memory.
+
+| Scenario | Baseline P95 (ms) | Updated P95 (ms) |
+| --- | ---: | ---: |
+| Day | 2 | 3 |
+| Dusk | 3 | 4 |
+| Night | 1 | 3 |
+| Rain | 2 | 5 |
+| Spring | 2 | 2 |
+| Autumn | 1 | 3 |
+| Winter | 3 | 3 |
+
+### Contextual ecology sample
+
+The [six-seed test](../tests/cozy-ecology.mjs) compares the same roster with and
+without optional species weights and visit length bonuses, holding Natural
+population caps, weather and time fixed. The following counts are sampled once
+per simulated second over four hours per seed in each condition. The species
+sets are identified in the [raw counts](captures/cozy/ecology.json). Effects
+vary by species and seed, especially for infrequent visitors. The results
+measure these fixtures rather than a guarantee of how often any individual
+will visit.
+
+| Context | Arrivals control / enabled | Visible individual-seconds control / enabled |
+| --- | --- | --- |
+| Clear night | 174 / 234 | 21,235 / 22,248 |
+| Wet dusk | 140 / 149 | 23,868 / 31,701 |
+| Winter daylight | 47 / 49 | 7,859 / 9,718 |
+
+To recreate the gallery, run the browser capture script in the built checkout.
+It accepts a worktree containing the older built release as a baseline.
+
+```sh
+node tests/cozy-captures.mjs /tmp/cozy-before /path/to/v1.3.0 baseline
+node tests/cozy-captures.mjs /tmp/cozy-after
+python3 scripts/cozy_gallery.py /tmp/cozy-before /tmp/cozy-after
+```
+
 ## Coordinated special arrivals: v1.3.0
 
 All 52 JavaScript tests and four Python tests pass. New scenarios verify real

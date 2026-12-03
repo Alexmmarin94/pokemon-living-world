@@ -160,3 +160,9 @@ still requires scope selection and is not claimed as completed.
 ![A resident anticipates Entei and clears the road](captures/arrivals/road-warning.png)
 ![Entei crosses the reserved road](captures/arrivals/entei.png)
 ![The Special visits invitation filter](captures/fixes/special-invitations.png)
+
+## The Cozy Clearing expansion
+
+[v1.4.0](COZY_CLEARING.md) is a separate expansion with its own catalog,
+routines, sky visits and art direction. The pending behavior repertoire
+described above is an earlier brief with a separate set of IDs.

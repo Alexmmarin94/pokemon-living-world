@@ -73,9 +73,9 @@ export class Landscape {
             for (let x = left; x < left + width; x++) {
                 const d = this.water.at(x, y), rough = (Math.sin(x * .31 + y * .12) + Math.sin(y * .57)) * .8;
                 const n = d + rough;
-                base.fillStyle = n < 3 ? '#7dbdb8' : n < 7 ? '#68aebc' : n < 16 ? '#528fba' : '#4978b8';
+                base.fillStyle = n < 3 ? '#81b5a7' : n < 7 ? '#73a6a6' : n < 16 ? '#568e9f' : '#477c99';
                 if (n >= 16 && (x + y * 3) % 23 === 0)
-                    base.fillStyle = '#4b7fbd';
+                    base.fillStyle = '#4f849c';
                 base.fillRect(x, y, 1, 1);
             }
         for (let i = 0; i < 1200 && this.shallows.length < 100; i++) {
@@ -191,7 +191,7 @@ export class Landscape {
         c.clip(this.clip);
         c.globalAlpha = .75 * (1 - rain * .5);
         for (let y = 0; y < 300; y += 4) {
-            const dx = Math.round(Math.sin(t * .25 + y * .14));
+            const dx = Math.round(Math.sin(t * .25 + y * .14) * (1 + w.env.gustAt(386) * .70));
             c.drawImage(this.floor, 0, y, 512, 4, dx, y, 512, 4);
         }
         for (let y = 0; y < 300; y += 2) {

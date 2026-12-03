@@ -15,8 +15,8 @@ function arrive(w) {
     for(let i=0;i<320&&!w.specials.active;i++)w.step(STEP,stamp+w.time*1000);
     assert.ok(w.specials.active,'The reserved scene must become ready');return w.specials.active;
 }
-test('All 65 species have genuine shiny resources and no normal-palette fallback',()=>{
-    assert.equal(species.length,65);
+test('All 150 species have genuine shiny resources and no normal-palette fallback',()=>{
+    assert.equal(species.length,150);
     for(const s of species) {
         assert.ok(pack[s.art].shiny,s.name);
         for(const key of ['shiny','shinyIdle','shinySleep','shinyFly','shinySwim','shinyRearUp']) {

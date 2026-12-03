@@ -7,10 +7,10 @@ from pixels import Bitmap
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public/art"
 W, H, CELL = 512, 300, 8
-GRASS, MINT, LIGHT, SHADOW = "73c5a4","41b483","a4d5c5","18a46a"
-SAND, WARM, PALE = "decd83","d5b46a","eee6a4"
+GRASS, MINT, LIGHT, SHADOW = "8bb997","74a785","aec6a2","58906e"
+SAND, WARM, PALE = "d9c99a","c5b581","e9dcb6"
 CLAY = ["523948","69455a","895b55","a37168","c29281","deb4a4","f0cfb8"]
-LEAF = dict(K="384c23",d="395d18",b="398b31",g="83c562",l="b4ff83",h="ceff94",
+LEAF = dict(K="304c43",d="405d4b",b="557c57",g="78985d",l="a2b579",h="bdc390",
             o="413931",s="705557",a="a4625a")
 ground = Bitmap(W,H,GRASS)
 mask = [bytearray(b"g"*W) for _ in range(H)]
@@ -73,7 +73,8 @@ for x,y in trail:
     if (a,b) in [(1,12),(10,3),(12,4),(5,15)]:col=WARM
     if (a,b) in [(10,2),(11,3),(3,11),(4,10)]:col=PALE
     if d<4 and (x+y)%2==0:col=GRASS if d==1 else WARM
-    if d==1 and (x+y)%2:col="bdbd83"
+    if d==1 and (x+y)%2:col="b8b894"
+    if d<3 and math.sin(x*.29)+math.sin(y*.30)>1.4:col=MINT if d==1 else WARM
     ground.pixel(x,y,col)
     mask[y][x]=ord("p")
 
@@ -88,12 +89,12 @@ for y in range(H):
             if north<5:
                 col=CLAY[1 if north==4 else 3+int((x+2*y)%5==2)]
             elif edge<=1:col="837176"
-            elif edge==2 or north==5:col="bdcde6"
-            elif edge<5 or north<=8:col="39529c" if north<9 else "415abd"
+            elif edge==2 or north==5:col="9fbabb"
+            elif edge<5 or north<=8:col="39529c" if north<9 else "527e9d"
             else:
                 stripe=(x-y+round(1.3*math.sin(y*0.39)))%24
                 crest=(x+2*y)%48<30
-                col="6a83d5" if crest and stripe==0 else "5b73d5" if stripe<2 else "526ad5"
+                col="709aa9" if crest and stripe==0 else "608caa" if stripe<2 else "547e9e"
             ground.pixel(x,y,col)
         elif any((x+dx,y+dy) in pool for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]):
             ground.pixel(x,y,"59734f" if (x+y)%4 else SHADOW)
@@ -170,7 +171,7 @@ tuft=chart([".d....dd....d..","..b..dbg...db.d","..dbdbgd..bgdb.","dd.dbgg..bgdb
             ".ghdgggd.bbbdd.","..gldbbdgbggbgd","d..gd.d.dgbd..b","bd..dbgebdd.dbd",
             "gbd.dleb..dbgdl",".dbgbdblddgdbgg","..bdgggd.bggbd.","ddgebddddbddd..",
             "dggbd.dgbdggegd","bd....bbddgbd..","......dd..dd..."],
-            dict(d="18563c",b="157442",g="279c50",l="6cca60",e="41b483",h="82d56f"))
+            dict(d="315e4b",b="3c7353",g="508a5f",l="89ab72",e="6fa27c",h="a5bb81"))
 frame("grass",tuft);frame("reeds",tuft)
 grass_zones=[]
 def patch(x,y,n,m,cut=(),edge=False):
@@ -284,7 +285,9 @@ for d in reversed(range(3)):
 block(*deck,"b")
 ground.rect(*deck,"5b4549")
 for x in range(278,325,4):
-    ground.rect(x,139,3,14,"d9a363");ground.rect(x,139,1,13,"f6ce87")
+    shade = ["c49a69","bd946c","c9a175","c9a06a"][(x//4)%4]
+    ground.rect(x,139,3,14,shade);ground.rect(x,139,1,13,"e3bf8a")
+    ground.rect(x+1,144+(x//4)%4,1,3,"b18d65")
     for y in [141,150]:ground.pixel(x+1,y,"976343")
 for x in [278,326]:
     ground.rect(x-2,137,4,4,"694a48");ground.rect(x-1,137,3,2,"ffdc9b")
@@ -329,6 +332,16 @@ for y in range(12,H-8,19):
         if chr(mask[y][x])!="g" or (x*7+y*13)%5>1:continue
         ground.pixel(x,y,MINT);ground.pixel(x+1,y-1,LIGHT)
         ground.pixel(x+3,y+1,MINT)
+# Irregular moss and shade follow the banks and the existing tree masses.
+for y in range(H):
+    for x in range(W):
+        if mask[y][x] != ord("g"):continue
+        side = min(x, W-x, (y+15)*1.3, (H-y+11)*1.5)
+        drift = math.sin(x*.057)+math.sin(y*.101)+math.sin((y+x)*.113)*.5
+        if side < (22 + drift*6) and (x*7+y*13+(x//4)*(y//7)*3)%29 < 11:
+            ground.pixel(x,y,"739e85")
+        elif drift > 1.65 and (x*11+y*7)%29<3:
+            ground.pixel(x,y,"91b38c")
 # Pack scenery pieces with their roots aligned to the bottom center of each frame.
 atlas=Bitmap(512,256); entries={}; ax=ay=line_h=0
 for key,(base,crown) in frames.items():

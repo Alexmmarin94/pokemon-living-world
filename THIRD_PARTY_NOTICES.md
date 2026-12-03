@@ -85,3 +85,12 @@ References reviewed on December 2, 2026:
 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), and
 [GitHub's user-generated content terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content).
 Public hosting does not change the licenses of included third-party material.
+
+## Cozy Clearing additions
+
+The 606 added animation sheets use the pinned revision and contribution terms
+described above. See the [Cozy Clearing source ledger](docs/third-party/cozy-sprites.json)
+for one record per imported sheet, source checksum, author names, original
+license labels, and repacking notes. The new scenery colors and ambient effects
+are project code and generated artwork. The project remains an unofficial,
+noncommercial Pokémon wallpaper.

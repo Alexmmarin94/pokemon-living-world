@@ -1,6 +1,6 @@
 import { Random } from './random.js';
 import type { Point, Weather } from './types.js';
-export type EffectKind = 'ripple' | 'splash' | 'rustle' | 'heart' | 'note' | 'surprise' | 'question' | 'yawn' | 'petals' | 'fireflies' | 'meteor';
+export type EffectKind = 'admire' | 'glow' | 'snow' | 'leaf' | 'farewell' | 'ripple' | 'splash' | 'rustle' | 'heart' | 'note' | 'surprise' | 'question' | 'yawn' | 'petals' | 'fireflies' | 'meteor';
 export type Effect = Point & {
     kind: EffectKind;
     age: number;

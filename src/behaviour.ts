@@ -36,6 +36,8 @@ export type Resident = Point & {
     swimDir: 2 | 6;
     interaction?: 'bow' | 'play' | 'follow';
     speedFactor: number;
+    shelterAlpha?: number;
+    dance?: boolean;
 };
 export function setState(a: Resident, state: State, seconds: number) {
     a.state = state;
@@ -231,7 +233,7 @@ export function decide(a: Resident, nav: Navigation, e: Environment, fx: Effects
             if (travel(a, nav.nearest(a, 'land'), nav, 'swim'))
                 return;
         }
-        if (a.state !== 'surface' && r.next() < .14) {
+        if (a.state !== 'surface' && !s.abilities.includes('wade') && ![270, 131, 226].includes(s.id) && r.next() < .14) {
             setState(a, 'submerge', r.between(4, 9));
             a.path = swimPath(a, nav, r);
             return;

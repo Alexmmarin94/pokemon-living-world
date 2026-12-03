@@ -71,9 +71,9 @@ try {
     assert.match(await page.locator('#q-results').innerText(), /Mudkip/i);
     await page.getByRole('searchbox', { name: 'Search Pokémon' }).fill('');
     await page.getByRole('button', { name: 'Special visits', exact: true }).click();
-    for (const name of ['Gyarados','Mew','Raikou','Entei','Suicune'])
+    for (const name of ['Gyarados','Mew','Raikou','Entei','Suicune','Articuno','Zapdos','Moltres'])
         assert.ok(await page.locator('#q-results').getByRole('button',{name,exact:true}).isVisible());
-    assert.equal(await page.locator('#q-results button').count(),5);
+    assert.equal(await page.locator('#q-results button').count(),8);
     await page.screenshot({path:path.join(output,'special-invitations.png')});
     await page.locator('#q-results').getByRole('button',{name:'Entei',exact:true}).click();
     assert.ok(await page.locator('#quick').isHidden());

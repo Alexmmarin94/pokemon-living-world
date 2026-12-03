@@ -18,6 +18,8 @@ export type Species = {
     weather: string;
     social: number;
     special: string;
+    primary?: string;
+    flightMargin?: number;
     appearance?: 'extraordinary';
     abilities: string[];
     visit: [
@@ -52,6 +54,8 @@ export type SheetSet = {
     shinyRearUp?: Frame;
     swim?: Frame;
     shinySwim?: Frame;
+    dance?: Frame;
+    shinyDance?: Frame;
 };
 export type Sheets = Record<string, SheetSet>;
 export type Rect = [

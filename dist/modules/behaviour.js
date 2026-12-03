@@ -195,7 +195,7 @@ export function decide(a, nav, e, fx, r, others) {
             if (travel(a, nav.nearest(a, 'land'), nav, 'swim'))
                 return;
         }
-        if (a.state !== 'surface' && r.next() < .14) {
+        if (a.state !== 'surface' && !s.abilities.includes('wade') && ![270, 131, 226].includes(s.id) && r.next() < .14) {
             setState(a, 'submerge', r.between(4, 9));
             a.path = swimPath(a, nav, r);
             return;

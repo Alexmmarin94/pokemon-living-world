@@ -1,3 +1,6 @@
+import { CozyScenes } from './cozy-scenes.js';
+import { contextBias, largeSwimmer, residenceBonus } from './cozy-profiles.js';
+import { wideWater } from './cozy-sites.js';
 import { SpecialVisits } from './special-visits.js';
 import { Encounters } from './encounters.js';
 import { advanceFlight, beginFlight, planFlight } from './flight.js';
@@ -22,6 +25,7 @@ export class World {
     residents = [];
     shinyIds;
     specials;
+    cozy;
     time = 0;
     nextUid = 1;
     spawnIn;
@@ -50,6 +54,7 @@ export class World {
         if (saved?.habitat.shinyRandom !== undefined)
             this.shinyRandom.state = saved.habitat.shinyRandom;
         this.nav = new Navigation(map);
+        this.cozy = new CozyScenes(cfg.seed, saved?.habitat.cozy);
         this.specials = new SpecialVisits(cfg.seed, saved?.habitat.specials);
         this.spawner = new Spawner(species, rates);
         this.mew = species.find(s => s.special === 'mythic');
@@ -77,10 +82,10 @@ export class World {
         return 3600 + this.mewRandom.wait(47 * 3600);
     }
     snapshot() {
-        return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot() };
+        return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this) };
     }
     showMew() {
-        if (this.specials.busy || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
+        if (this.specials.busy || this.cozy.busy || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
             return false;
         this.mythicalVisits++;
         return true;
@@ -88,14 +93,17 @@ export class World {
     spawn(lane, initial = false, chosen, flock, land, guest = false) {
         if (this.specials.blocksArrival(lane))
             return;
-        if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && this.specials.busy)
+        if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && (this.specials.busy || this.cozy.busy))
             return;
         if (this.residents.filter(a => a.lane === lane).length >= caps(this.cfg)[lane] + (guest ? 2 : 0))
             return;
         const r = this.rng;
         const site = lane === 'land' ? r.pick(['grove', 'grove', 'grove', 'meadow', 'meadow', 'shore']) : undefined;
         const habitat = site ?? (lane === 'water' ? 'pond' : 'sky');
-        const s = chosen ?? this.spawner.pick(r, lane, this.env.hour, this.env.weather, this.time, this.residents, habitat);
+        const env = this.env, present = this.residents.map(a => a.species.id);
+        const context = { hour: env.hour, weather: env.weather, habitat, season: env.season.blend.from,
+            fullMoon: env.fullMoon, berries: env.berries.includes(1) };
+        const s = chosen ?? this.spawner.pick(r, lane, env.hour, env.weather, this.time, this.residents, habitat, candidate => contextBias(candidate.id, context, present));
         if (!s)
             return;
         let p = r.pick(site ? this.nav.entries[site] : this.nav.portals[lane]);
@@ -130,12 +138,25 @@ export class World {
                 }
             }
         }
+        if (lane === 'water' && largeSwimmer(s.id)) {
+            if (this.residents.some(a => largeSwimmer(a.species.id)))
+                return;
+            const candidates = [[388, 150], [405, 146], [417, 155], [386, 169]].map(([x, y]) => this.nav.nearest({ x, y }, 'water'));
+            const room = candidates.find(q => wideWater(this, q) && this.residents.every(a => a.flight || distance(a, q) > 24));
+            if (!room)
+                return;
+            p = room;
+        }
+        else if (lane === 'water' && s.abilities.includes('wade')) {
+            p = this.nav.nearest({ x: p.x < 390 ? 348 : 446, y: p.y < 147 ? 125 : 173 }, 'water');
+        }
         if (lane !== 'air' && this.specials.blocks(p, this))
             return;
         // Keep the old behavior RNG slot; color has its own independent sequence now.
-        if (![509, 590, 692, 714, 151].includes(s.id))
+        if (!s.primary && ![509, 590, 692, 714, 151].includes(s.id))
             r.next();
         const a = makeResident(this.nextUid++, s, lane, p, r, initial, this.rollShiny());
+        a.visitLeft *= residenceBonus(s.id);
         if (guest) {
             a.invited = true;
             a.socialLeft = 5;
@@ -147,7 +168,7 @@ export class World {
             }
         }
         if (lane === 'air')
-            beginFlight(a, flock ?? planFlight(a, this.map, r, this.cfg.speed, land));
+            beginFlight(a, flock ?? planFlight(a, this.map, r, this.cfg.speed, land, this.env.current.wind));
         this.residents.push(a);
         if (!guest)
             this.spawner.record(s, this.time);
@@ -197,6 +218,8 @@ export class World {
     react(p) {
         const hit = this.residents.slice().reverse().find(a => distance({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65) && !['hide', 'depart', 'arrive'].includes(a.state));
         if (hit) {
+            if (this.specials.watching(hit) || this.cozy.owns(hit) || this.specials.arrival?.retreats.has(hit.uid))
+                return;
             if (hit.flight) {
                 this.fx.add('note', { x: hit.x + 4, y: hit.y - hit.altitude - hit.species.size }, 1.2);
                 return;
@@ -263,7 +286,7 @@ export class World {
         this.quiet = Math.max(0, this.quiet - dt);
         this.calmIn -= dt;
         if (this.calmIn <= 0) {
-            this.quiet = r.between(90, 240);
+            this.quiet = r.between(30, 90);
             this.calmIn = r.between(600, 1800);
         }
         for (const [lane, s] of this.queue) {
@@ -276,7 +299,7 @@ export class World {
             const activity = lane === 'air' ? 1 - rain * .65 : lane === 'water' ? 1 + rain * .22 : 1 - rain * .08;
             this.spawnIn[lane] -= dt * this.cfg.spawns * activity;
             if (this.spawnIn[lane] <= 0) {
-                if (!this.quiet)
+                if (!this.quiet || r.next() < .32)
                     this.spawn(lane);
                 const mean = { land: 36, water: 66, air: 110 }[lane] / Math.max(.35, this.cfg.density);
                 this.spawnIn[lane] = mean * .32 + r.wait(mean * .68);
@@ -294,9 +317,10 @@ export class World {
             }
         }
         this.specials.step(this, dt);
+        this.cozy.step(this, dt, oldWeather);
         this.eventIn -= dt * this.cfg.events;
         if (this.eventIn <= 0) {
-            if (!this.quiet && !this.specials.busy)
+            if (!this.quiet && !this.specials.busy && !this.cozy.busy)
                 this.occasion();
             this.eventIn = 145 + r.wait(335);
         }
@@ -315,8 +339,12 @@ export class World {
             const a = this.residents[i];
             a.prev.x = a.x;
             a.prev.y = a.y;
+            if (this.specials.watching(a)) {
+                a.prevHeight = a.altitude;
+                continue;
+            }
             a.age += dt;
-            if (this.specials.control(a, this, dt))
+            if (this.specials.control(a, this, dt) || this.cozy.control(this, a, dt))
                 continue;
             a.visitLeft -= dt;
             a.timeLeft -= dt;
@@ -324,6 +352,8 @@ export class World {
             if (a.flight) {
                 if (advanceFlight(a))
                     this.residents.splice(i, 1);
+                else
+                    this.cozy.airMotion(this, a);
                 continue;
             }
             if (a.visitLeft <= 0 && !['depart', 'hide'].includes(a.state))

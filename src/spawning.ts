@@ -31,7 +31,7 @@ export class Spawner {
         if (this.recent.length > 14)
             this.recent.shift();
     }
-    pick(rng: Random, lane: Lane, hour: number, w: Weather, time: number, active: Population[], habitat?: string): Species | undefined {
+    pick(rng: Random, lane: Lane, hour: number, w: Weather, time: number, active: Population[], habitat?: string, bias?: (s: Species) => number): Species | undefined {
         const eligible = this.species.filter(s => s.special !== 'mythic' && s.appearance !== 'extraordinary' && fits(s, lane) && (!habitat || s.habitats.includes(habitat)) && periodWeight(s.period, hour) > 0 && time - (this.last.get(s.id) ?? -Infinity) >= s.cooldown);
         const groups = new Map<Rarity, Species[]>();
         for (const s of eligible) {
@@ -47,7 +47,7 @@ export class Spawner {
             const diversity = seen < 0 ? 1 : Math.max(.09, (this.recent.length - seen) / 15);
             const copies = active.filter(a => a.species.id === s.id).length;
             const neighbors = active.some(a => a.lane === lane && a.species.special === s.special);
-            return periodWeight(s.period, hour) * weatherWeight(s.weather, w) * diversity / (1 + copies * 5) * (neighbors ? 1 + .2 * s.social : 1);
+            return (bias?.(s) ?? 1) * periodWeight(s.period, hour) * weatherWeight(s.weather, w) * diversity / (1 + copies * 5) * (neighbors ? 1 + .2 * s.social : 1);
         });
     }
 }

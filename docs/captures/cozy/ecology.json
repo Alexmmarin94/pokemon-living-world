@@ -1,0 +1,133 @@
+[
+  {
+    "label": "Clear night",
+    "totals": {
+      "control": {
+        "120": {
+          "arrivals": 38,
+          "visibleSeconds": 13907
+        },
+        "170": {
+          "arrivals": 13,
+          "visibleSeconds": 1953
+        },
+        "171": {
+          "arrivals": 12,
+          "visibleSeconds": 1885
+        },
+        "197": {
+          "arrivals": 13,
+          "visibleSeconds": 2297
+        },
+        "313": {
+          "arrivals": 47,
+          "visibleSeconds": 572
+        },
+        "314": {
+          "arrivals": 51,
+          "visibleSeconds": 621
+        }
+      },
+      "current": {
+        "120": {
+          "arrivals": 37,
+          "visibleSeconds": 6191
+        },
+        "170": {
+          "arrivals": 28,
+          "visibleSeconds": 4990
+        },
+        "171": {
+          "arrivals": 26,
+          "visibleSeconds": 4321
+        },
+        "197": {
+          "arrivals": 26,
+          "visibleSeconds": 5347
+        },
+        "313": {
+          "arrivals": 62,
+          "visibleSeconds": 744
+        },
+        "314": {
+          "arrivals": 55,
+          "visibleSeconds": 655
+        }
+      }
+    }
+  },
+  {
+    "label": "Wet dusk",
+    "totals": {
+      "control": {
+        "186": {
+          "arrivals": 9,
+          "visibleSeconds": 1568
+        },
+        "270": {
+          "arrivals": 91,
+          "visibleSeconds": 15540
+        },
+        "271": {
+          "arrivals": 15,
+          "visibleSeconds": 2611
+        },
+        "272": {
+          "arrivals": 25,
+          "visibleSeconds": 4149
+        }
+      },
+      "current": {
+        "186": {
+          "arrivals": 13,
+          "visibleSeconds": 2698
+        },
+        "270": {
+          "arrivals": 93,
+          "visibleSeconds": 20116
+        },
+        "271": {
+          "arrivals": 18,
+          "visibleSeconds": 3815
+        },
+        "272": {
+          "arrivals": 25,
+          "visibleSeconds": 5072
+        }
+      }
+    }
+  },
+  {
+    "label": "Winter daylight",
+    "totals": {
+      "control": {
+        "86": {
+          "arrivals": 15,
+          "visibleSeconds": 2454
+        },
+        "363": {
+          "arrivals": 22,
+          "visibleSeconds": 3597
+        },
+        "471": {
+          "arrivals": 10,
+          "visibleSeconds": 1808
+        }
+      },
+      "current": {
+        "86": {
+          "arrivals": 18,
+          "visibleSeconds": 3424
+        },
+        "363": {
+          "arrivals": 20,
+          "visibleSeconds": 4059
+        },
+        "471": {
+          "arrivals": 11,
+          "visibleSeconds": 2235
+        }
+      }
+    }
+  }
+]

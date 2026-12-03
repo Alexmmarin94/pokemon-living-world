@@ -88,11 +88,11 @@ export class Encounters {
             }
             return false;
         }
-        if (w.specials.busy) return false;
+        if (w.specials.busy || w.cozy.busy) return false;
         const rate = clamp(cfg.density, .48, 1.35);
         // Reserve a quiet interval after every conversation. A long lull can
         // invite two nearby visitors to approach, but never teleports them.
-        if (w.quiet || !cfg.density || this.lastEnd && t - this.lastEnd < 40 / rate)
+        if (!cfg.density || this.lastEnd && t - this.lastEnd < (w.quiet ? 68 : 40) / rate)
             return false;
         const gap = this.lastEnd ? 95 : 32;
         const nearby = cfg.events > 0 && t >= this.probeAfter && (occasion || t - this.lastEnd >= gap / rate);
@@ -101,11 +101,11 @@ export class Encounters {
         const group = w.residents;
         for (let i = 0; i < group.length; i++) {
             const a = group[i];
-            if (!available(a))
+            if (!available(a) || w.cozy.owns(a))
                 continue;
             for (let j = i + 1; j < group.length; j++) {
                 const b = group[j];
-                if (!available(b))
+                if (!available(b) || w.cozy.owns(b))
                     continue;
                 const d = distance(a, b);
                 if (d > (nearby ? 112 : 30))
