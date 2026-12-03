@@ -62,6 +62,13 @@ HTML files are retained in English. A personal sheet's `CREDITS.txt` is also
 included when a local build embeds it. Author names and original license labels
 are preserved without translation.
 
+The visual/special-visit expansion adds genuine Gyarados Idle/RearUp, legendary
+Walk poses, and the missing shiny resources from that same pinned revision.
+These were trimmed and repacked without resizing or recoloring. See the
+[per-sheet provenance record](docs/third-party/expansion-sprites.json) and updated
+[credit tables](docs/third-party/CREDITS-SpriteCollab.md) for original source
+hashes, actions, authors, and license labels. Existing Magikarp art is unchanged.
+
 ## Development tools
 
 TypeScript (Apache-2.0), Vite (MIT), and Playwright (Apache-2.0) are development

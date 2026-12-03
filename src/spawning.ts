@@ -32,7 +32,7 @@ export class Spawner {
             this.recent.shift();
     }
     pick(rng: Random, lane: Lane, hour: number, w: Weather, time: number, active: Population[], habitat?: string): Species | undefined {
-        const eligible = this.species.filter(s => s.special !== 'mythic' && fits(s, lane) && (!habitat || s.habitats.includes(habitat)) && periodWeight(s.period, hour) > 0 && time - (this.last.get(s.id) ?? -Infinity) >= s.cooldown);
+        const eligible = this.species.filter(s => s.special !== 'mythic' && s.appearance !== 'extraordinary' && fits(s, lane) && (!habitat || s.habitats.includes(habitat)) && periodWeight(s.period, hour) > 0 && time - (this.last.get(s.id) ?? -Infinity) >= s.cooldown);
         const groups = new Map<Rarity, Species[]>();
         for (const s of eligible) {
             const group = groups.get(s.rarity) ?? [];

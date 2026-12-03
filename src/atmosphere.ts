@@ -1,4 +1,5 @@
-import { Daylight, daylight } from './daylight.js';
+import type { Landscape } from './landscape.js';
+import { Daylight, daylight, mask } from './daylight.js';
 import { Random } from './random.js';
 import { clamp, type MapData } from './types.js';
 import type { World } from './world.js';
@@ -35,8 +36,9 @@ export class Atmosphere {
     }[];
     private daylight: Daylight;
     private vignette: CanvasGradient;
-    private lamplight: CanvasGradient;
-    constructor(ctx: Ctx, map: MapData, seed: number) {
+    private lamplight: HTMLCanvasElement;
+    private moonlight: HTMLCanvasElement;
+    constructor(ctx: Ctx, map: MapData, seed: number, private landscape: Landscape) {
         const r = new Random((seed ^ 88213) >>> 0);
         this.motes = Array.from({ length: 64 }, () => ({ x: r.between(0, 512), y: r.between(0, 300), k: r.between(0, 100) }));
         this.waves = [];
@@ -46,14 +48,19 @@ export class Atmosphere {
                 this.waves.push({ x, y, k: r.between(0, 100) });
         }
         this.daylight = new Daylight(seed);
-        this.lamplight = ctx.createRadialGradient(325, 129, 0, 325, 129, 32);
-        this.lamplight.addColorStop(0, 'rgba(255,219,122,.74)');
-        this.lamplight.addColorStop(.30, 'rgba(255,185,89,.35)');
-        this.lamplight.addColorStop(1, 'rgba(254,152,83,0)');
+        this.lamplight = mask(66, 66, '#ffd38c', (x,y) => Math.max(0, 1-Math.hypot(x-33,y-33)/32)**2*.70);
+        this.moonlight = mask(90, 42, '#b9c9de', (x,y) => Math.max(0, 1-((x-45)/44)**2-((y-21)/20)**2)*.18);
         this.vignette = ctx.createRadialGradient(246, 132, 90, 246, 132, 325);
         this.vignette.addColorStop(0, 'rgba(23,51,57,0)');
         this.vignette.addColorStop(.68, 'rgba(23,51,57,.025)');
         this.vignette.addColorStop(1, 'rgba(23,51,57,.045)');
+    }
+    groundLight(c: Ctx, w: World, t: number) {
+        this.daylight.ground(c, w, t);
+        const night=light(w.env.hour).night, clear=(1-w.env.current.cloud)*(1-w.env.current.rain);
+        if(night>0) {
+            c.globalAlpha=night*clear;c.drawImage(this.moonlight,172,159);c.drawImage(this.moonlight,61,104);c.globalAlpha=1;
+        }
     }
     surface(c: Ctx, w: World, t: number, night: number) {
         const amp = w.cfg.ambient;
@@ -62,8 +69,11 @@ export class Atmosphere {
         const { cloud, rain, fog } = env.current;
         const shine = daylight(env.hour, cloud, rain, fog, amp).sun;
         const strip = 365 + (env.hour - 12) * 7 + 6 * Math.sin(t * .068);
+        c.save(); c.clip(this.landscape.clip);
         for (const q of this.waves) {
-            const s = Math.sin(t * .47 + q.k + Math.sin(q.y * .036 + t * .09));
+            const depth = this.landscape.water.at(q.x, q.y);
+            const flow = q.y > 208 || q.y < 76;
+            const s = Math.sin(t * (flow ? .75 : depth < 8 ? .36 : .47) + q.k + Math.sin(q.y * .036 + t * .09));
             if (s < .17)
                 continue;
             c.globalAlpha = clamp((s - .12) * .48 * visible, 0, 1);
@@ -82,6 +92,7 @@ export class Atmosphere {
             }
         }
         c.globalAlpha = 1;
+        c.restore();
         const [fx, fy, fw, fh] = w.map.waterfall;
         for (let j = 0; j < fw; j++) {
             const px = fx + j - Math.floor(fw / 2), shift = (t * (4 + j % 3) + j * 5) % 11;
@@ -90,6 +101,7 @@ export class Atmosphere {
             dots(c, j % 3 ? '#dee6ee' : '#bdcde6', px, fy + shift + 2, 1, 3 + j % 3);
             dots(c, j % 2 ? '#dee6ee' : '#acc5e6', px, fy + fh - 1 + Math.sin(t * 1.6 + j) * 1.4, 2, 2);
         }
+        c.save();c.clip(this.landscape.clip);
         if (night > .45 && env.current.cloud < .7) {
             for (let i = 0; i < 10; i++) {
                 const p = this.waves[i * 3];
@@ -102,6 +114,11 @@ export class Atmosphere {
             }
             c.globalAlpha = 1;
         }
+        if (night > .15) for (const p of this.waves) {
+            const distance=Math.abs(p.x-389-(p.y-150)*.12),crest=Math.sin(t*.47+p.k+Math.sin(p.y*.036+t*.09));
+            if(distance<18 && crest>.3){c.globalAlpha=night*(1-cloud)*(1-rain)*(1-fog)*(crest-.3)*.65;dots(c,'#d0dce5',p.x,p.y,5);}
+        }
+        c.restore();
     }
     finish(c: Ctx, w: World, t: number, l: ReturnType<typeof light>) {
         const e = w.env, ambient = w.cfg.ambient, rain = e.current.rain, wind = e.wind();
@@ -134,25 +151,14 @@ export class Atmosphere {
         const lamp = clamp(l.night * 2.4, 0, 1);
         if (lamp > 0) {
             c.globalAlpha = lamp * (.94 + .06 * Math.sin(t * .93));
-            c.fillStyle = this.lamplight;
-            c.fillRect(293, 97, 65, 65);
+            c.drawImage(this.lamplight, 292, 96);
             dots(c, '#ffecae', 324, 128, 3, 3);
-            for (let i = 0; i < 6; i++) {
-                c.globalAlpha = lamp * (.60 - i * .07);
-                dots(c, '#ffd390', 324 + Math.sin(t * .83 + i) * 2, 158 + 2 * i, 3 + i % 2);
+            c.save();c.clip(this.landscape.clip);
+            for (let i = 0; i < 12; i++) {
+                c.globalAlpha = lamp * (.60 - i * .04) * (1-rain*.5);
+                dots(c, '#ffd390', 324 + Math.sin(t * .47 + i * .29) * 2, 158 + 2 * i, 3 + i % 2);
             }
-            c.globalAlpha = 1;
-        }
-        if (e.current.fog > .01) {
-            c.globalAlpha = e.current.fog * .22;
-            c.fillStyle = '#e2e7d5';
-            c.fillRect(0, 0, 512, 300);
-            for (let i = 0; i < 4; i++) {
-                const p = this.motes[i];
-                c.globalAlpha = e.current.fog * .07;
-                c.fillRect(Math.round((p.x + t * .7) % 650) - 140, Math.round(p.y / 2 + i * 25), 135, 2);
-            }
-            c.globalAlpha = 1;
+            c.restore();c.globalAlpha = 1;
         }
         for (let i = 0; i < Math.floor(19 * ambient); i++) {
             const p = this.motes[i];
@@ -192,6 +198,7 @@ export class Atmosphere {
                 dots(c, '#d5e7ff', x, y, 1, 3);
                 dots(c, '#d5e7ff', x - 1, y - 3, 1, 3);
             }
+            c.save();c.clip(this.landscape.clip);
             for (let i = 0; i < Math.ceil(rain * 11 * ambient); i++) {
                 const p = this.waves[i * 5], f = (t * .65 + p.k) % 1;
                 if (f > .65)
@@ -199,6 +206,7 @@ export class Atmosphere {
                 c.globalAlpha = (.65 - f) * .64;
                 this.ring(c, p.x, p.y, 1 + f * 7, '#c9e5d7');
             }
+            c.restore();
         }
         c.globalAlpha = 1;
     }
@@ -215,6 +223,7 @@ export class Atmosphere {
         }
     }
     effects(c: Ctx, w: World, front: boolean) {
+        c.save();if(!front)c.clip(this.landscape.clip);
         for (const v of w.fx.items) {
             const f = v.age / v.life, x = v.x, y = v.y;
             const water = v.kind === 'ripple' || v.kind === 'splash';
@@ -249,7 +258,7 @@ export class Atmosphere {
             }
             else {
                 const icons: Record<string, string[]> = {
-                    heart: ['0110110', '1111111', '0111110', '0011100', '0001000'], note: ['00111', '00101', '00100', '11100', '11000'], question: ['0110', '1001', '0010', '0100', '0000', '0100'], yawn: ['111', '010', '111']
+                    surprise: ['1','1','1','0','1'], heart: ['0110110', '1111111', '0111110', '0011100', '0001000'], note: ['00111', '00101', '00100', '11100', '11000'], question: ['0110', '1001', '0010', '0100', '0000', '0100'], yawn: ['111', '010', '111']
                 };
                 const shape = icons[v.kind];
                 if (shape) {
@@ -279,5 +288,6 @@ export class Atmosphere {
             }
             c.globalAlpha = 1;
         }
+        c.restore();
     }
 }

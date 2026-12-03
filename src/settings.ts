@@ -16,6 +16,7 @@ export type Settings = {
     time: 'local' | 'fixed' | 'cycle';
     hour: number;
     cycleMinutes: number;
+    seasonDays: number;
     weather: Weather | 'auto';
     fps: number;
     seed: number;
@@ -23,10 +24,10 @@ export type Settings = {
     debug: boolean;
 };
 export const DEFAULTS: Settings = {
-    preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 4096, debug: false
+    preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
-    density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seed: [0, 4294967295], shinyChance: [0, 1]
+    density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
 };
 export function settings(raw: unknown, base: Settings = DEFAULTS): Settings {
     const c = { ...base };
@@ -52,6 +53,7 @@ export function settings(raw: unknown, base: Settings = DEFAULTS): Settings {
         c.fps = Number(r.fps);
     if (typeof r.debug === 'boolean' || ['0', '1'].includes(String(r.debug)))
         c.debug = r.debug === true || r.debug === '1';
+    if (c.shinyChance === 1 / 4096) c.shinyChance = 1 / 2048;
     return c;
 }
 export function fromURL(query: URLSearchParams, stored: unknown, randomSeed: number): Settings {
@@ -64,7 +66,10 @@ export function fromURL(query: URLSearchParams, stored: unknown, randomSeed: num
     }
     if (args.time === 'accelerated')
         args.time = 'cycle';
-    return settings(args, base);
+    const c = settings(args, base);
+    // Deliberate forced variants belong to isolated demos, never ordinary Plash links.
+    if (!args.preview || args.wallpaper === '1') c.shinyChance = 1 / 2048;
+    return c;
 }
 // A wallpaper link must reproduce the settings even in a different browser profile.
 export function wallpaperLink(c: Settings, base: string): string {
@@ -73,8 +78,8 @@ export function wallpaperLink(c: Settings, base: string): string {
     url.hash = '';
     const q = url.searchParams;
     q.set('wallpaper', '1');
-    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'shinyChance'] as const)
-        q.set(k, String(c[k]));
+    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'seasonDays', 'shinyChance'] as const)
+        q.set(k, String(k === 'shinyChance' ? 1 / 2048 : c[k]));
     for (const k of ['density', 'speed', 'spawns', 'events', 'ambient'] as const)
         if (c[k] !== PRESETS[c.preset][k])
             q.set(k, String(c[k]));

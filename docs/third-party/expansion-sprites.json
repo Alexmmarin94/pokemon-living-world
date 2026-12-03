@@ -1,0 +1,800 @@
+{
+  "revision": "ab98894edd19bd1a818308467807445d8554a5bf",
+  "sheets": [
+    {
+      "species": 130,
+      "name": "Gyarados",
+      "key": "walk",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/Walk-Anim.png",
+      "sha256": "7cee3a662c821e98b990151f96b5a7964b95d1a0495f3adbc90e3d1f610739a5",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 130,
+      "name": "Gyarados",
+      "key": "idle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/Idle-Anim.png",
+      "sha256": "53ee10e93d4fb40741a179d84d09273232039a213b6e6226b844247a17f1f427",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 130,
+      "name": "Gyarados",
+      "key": "sleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/Sleep-Anim.png",
+      "sha256": "ba3bcb78537eb715c1927b236c7781ef171609ae9242c036dcbe5e8326c6db6d",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 130,
+      "name": "Gyarados",
+      "key": "rearUp",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/RearUp-Anim.png",
+      "sha256": "9a03e3f0051fbd00f2702decef449fd2f572784dba891d21b149dfb80f81f8fe",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 130,
+      "name": "Gyarados",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/0000/0001/Walk-Anim.png",
+      "sha256": "c040ded56b1384c69f1154f5dbefd231b4c90cee65cce376627c1d50405ff5c7",
+      "credits": [
+        {
+          "author": "Noo",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,RearUp,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 130,
+      "name": "Gyarados",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/0000/0001/Idle-Anim.png",
+      "sha256": "4acd02436c3bf8639675c54c57526e126378fc2702a97effe66a6cc24d64fad1",
+      "credits": [
+        {
+          "author": "Noo",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,RearUp,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 130,
+      "name": "Gyarados",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/0000/0001/Sleep-Anim.png",
+      "sha256": "8eaf8f557a185d427470f7c53c67969573c3d27e767fc96ae2223d0ffde6f1ce",
+      "credits": [
+        {
+          "author": "Noo",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,RearUp,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 130,
+      "name": "Gyarados",
+      "key": "shinyRearUp",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/0000/0001/RearUp-Anim.png",
+      "sha256": "5323a10d22f9dab1df9f18963d0c9b032adcf277a75fa892cfe59e8695b56e23",
+      "credits": [
+        {
+          "author": "Noo",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,RearUp,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 243,
+      "name": "Raikou",
+      "key": "walk",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/Walk-Anim.png",
+      "sha256": "817bdc410353535cd4656312596d95db2d16e3b659861adfa87fa7958c19c51a",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shock,Swing,Double,Rotate,Hop,QuickStrike"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 243,
+      "name": "Raikou",
+      "key": "idle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/Idle-Anim.png",
+      "sha256": "76f1cb3ed29f46d70eb32ac1d7f00871e41a42f76efdb4ffa3cdd7bf09ef9806",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shock,Swing,Double,Rotate,Hop,QuickStrike"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 243,
+      "name": "Raikou",
+      "key": "sleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/Sleep-Anim.png",
+      "sha256": "018b4a59dc25a65eb7b59daf5fdc2c339566bb79a45d09574003e60d790cb719",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shock,Swing,Double,Rotate,Hop,QuickStrike"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 243,
+      "name": "Raikou",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/0000/0001/Walk-Anim.png",
+      "sha256": "78b4e68c578eda7aa7397587a4dda2a74000e98abf4b2cb46cd0ae377b96ff55",
+      "credits": [
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shock,Swing,Double,Rotate,Hop,QuickStrike"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 243,
+      "name": "Raikou",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/0000/0001/Idle-Anim.png",
+      "sha256": "5ab57f721185bc3424b79fb900947e4837dc93f317aa7bd06a8c55c3e3a9a5c5",
+      "credits": [
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shock,Swing,Double,Rotate,Hop,QuickStrike"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 243,
+      "name": "Raikou",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/0000/0001/Sleep-Anim.png",
+      "sha256": "0a0161e901fd5b853671b8e54de2e96a1ef08e407b93253437841b823ce2fe40",
+      "credits": [
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shock,Swing,Double,Rotate,Hop,QuickStrike"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 244,
+      "name": "Entei",
+      "key": "walk",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/Walk-Anim.png",
+      "sha256": "d6f29d53347ecd09eb59908dec1e36df1c3a72ae821641d8692da9d7e8e51182",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 244,
+      "name": "Entei",
+      "key": "idle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/Idle-Anim.png",
+      "sha256": "ad961a2b960bedbf2a608964e75f1fb7ce03eb3c2e6498984dca6297115713e6",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 244,
+      "name": "Entei",
+      "key": "sleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/Sleep-Anim.png",
+      "sha256": "c2852f7c43d6b2768622e5bfbd704d97591875dc49ca4d8da9b9268917afc51f",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 244,
+      "name": "Entei",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/0000/0001/Walk-Anim.png",
+      "sha256": "3dbfe6de89d5c8a7da33925d318120ba7498cfde71dd69af6b6a598378226a5f",
+      "credits": [
+        {
+          "author": "El_Pangoro_Parse",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,SpAttack,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 244,
+      "name": "Entei",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/0000/0001/Idle-Anim.png",
+      "sha256": "295d9b3453cb3d5e5b0749d32768d6109128a8d7853d5635df586146bb48ca77",
+      "credits": [
+        {
+          "author": "El_Pangoro_Parse",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,SpAttack,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 244,
+      "name": "Entei",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/0000/0001/Sleep-Anim.png",
+      "sha256": "f6934117d26faafe0dafe6987d2e121bac66896df7d126e21bd35f78d18e9365",
+      "credits": [
+        {
+          "author": "El_Pangoro_Parse",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "Emmuffin",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,SpAttack,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 245,
+      "name": "Suicune",
+      "key": "walk",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/Walk-Anim.png",
+      "sha256": "9ace8a767d7ea225ebba7e9624f1a46c456b8f4693ebaa8363e2f3656ca060a6",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,SpAttack,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 245,
+      "name": "Suicune",
+      "key": "idle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/Idle-Anim.png",
+      "sha256": "3ff451f131dd998aa70b918d5612062a1c2f9b5c874dd92d3ee88441b39355a2",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,SpAttack,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 245,
+      "name": "Suicune",
+      "key": "sleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/Sleep-Anim.png",
+      "sha256": "c43e8fb98a665f996a99cdd145ed20ccc9970b0514fd865b09fadf067dd3af71",
+      "credits": [
+        {
+          "author": "CHUNSOFT",
+          "record": "Unspecified",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,SpAttack,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 245,
+      "name": "Suicune",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/0000/0001/Walk-Anim.png",
+      "sha256": "482c7cc584ecb39523fd2dbd72ffffea0971147ec75847405033117181436c64",
+      "credits": [
+        {
+          "author": "Lovi",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,SpAttack,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 245,
+      "name": "Suicune",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/0000/0001/Idle-Anim.png",
+      "sha256": "8b5149bf456b82fc6dd91a1ad33d975f30e0c7900237775c2547690a2d829551",
+      "credits": [
+        {
+          "author": "Lovi",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,SpAttack,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 245,
+      "name": "Suicune",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/0000/0001/Sleep-Anim.png",
+      "sha256": "62f5601376f6d2b395d1987e7f156e76c41e321e5e6e4e45f633ffb6bd2ee969",
+      "credits": [
+        {
+          "author": "Lovi",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,SpAttack,RearUp,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 509,
+      "name": "Purrloin",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0509/0000/0001/Walk-Anim.png",
+      "sha256": "d05ffe34d5cf64c117665631b01a99b4d8c3c6e51067962b07bb0261d5155b14",
+      "credits": [
+        {
+          "author": "Morei",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,SpAttack,Rumble,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+        },
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_1",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Scratch,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 509,
+      "name": "Purrloin",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0509/0000/0001/Idle-Anim.png",
+      "sha256": "b0881f1ed3c76f5b6bf3b113af7f1b7f392e6fa2727573b57aef8a4281970294",
+      "credits": [
+        {
+          "author": "Morei",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,SpAttack,Rumble,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+        },
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_1",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Scratch,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 509,
+      "name": "Purrloin",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0509/0000/0001/Sleep-Anim.png",
+      "sha256": "6a9384c1127577e8bcfdeffa02cd90db9b7b70b1be9d8c6f11bee082e26ef448",
+      "credits": [
+        {
+          "author": "Morei",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,SpAttack,Rumble,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+        },
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_1",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Scratch,Rumble,SpAttack,Swing,Double,Rotate,Hop"
+        },
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 590,
+      "name": "Foongus",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/Walk-Anim.png",
+      "sha256": "6a2cc237680e50ea762595f6648b84ff166a5e23e3b3d6fd4338c405482d923a",
+      "credits": [
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Shake,Twirl,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 590,
+      "name": "Foongus",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/Idle-Anim.png",
+      "sha256": "407ad48137fe43f6539505364de551126172f602617353bd9ff8adfdad4a45ba",
+      "credits": [
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Shake,Twirl,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 590,
+      "name": "Foongus",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/Sleep-Anim.png",
+      "sha256": "1c2783a94787e8ac4868548e224294c78091a6042ae38911a286eec5c0fcb224",
+      "credits": [
+        {
+          "author": "ShyStarryRain",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Shake,Twirl,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 692,
+      "name": "Clauncher",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0692/0000/0001/Walk-Anim.png",
+      "sha256": "959505684d9ed0645f880e2d82513ec7fb317429df6f7b8f4e2ebf430f45646f",
+      "credits": [
+        {
+          "author": "G\u301c",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Appeal,Rumble,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 692,
+      "name": "Clauncher",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0692/0000/0001/Idle-Anim.png",
+      "sha256": "c09141a3ff67cb7b5265dfbae94b286c55b1013e47c1ab086e606f9454e720a4",
+      "credits": [
+        {
+          "author": "G\u301c",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Appeal,Rumble,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 692,
+      "name": "Clauncher",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0692/0000/0001/Sleep-Anim.png",
+      "sha256": "5f7c76cdbb3e04f06f23e1b2ca30ae42b4edcc913767cdb223afa599f7112bc9",
+      "credits": [
+        {
+          "author": "G\u301c",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Appeal,Rumble,Swing,Double,Rotate,Hop"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 714,
+      "name": "Noibat",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0714/0000/0001/Walk-Anim.png",
+      "sha256": "75f802abd7dd0619bbe2cce0eec5fef7d2206dcbb0a1d6aa22bc0435670f423d",
+      "credits": [
+        {
+          "author": "Noo",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,Nod,Eat,Fainted,EventSleep,Wake,Tumble,Pose,Pull,Pain,Float,DeepBreath,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+        },
+        {
+          "author": "G\u301c",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "Caitemis",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "baronessfaron",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "baronessfaron",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Wake,Eat,Tumble,Pose,Pull,Pain,DeepBreath,Nod,Sit,LookUp,Sink,Trip,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 714,
+      "name": "Noibat",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0714/0000/0001/Idle-Anim.png",
+      "sha256": "af590bc8bdadcc474402bc7711883ea168ae9277869301985940dd26a3098f0a",
+      "credits": [
+        {
+          "author": "Noo",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,Nod,Eat,Fainted,EventSleep,Wake,Tumble,Pose,Pull,Pain,Float,DeepBreath,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+        },
+        {
+          "author": "G\u301c",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "Caitemis",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "baronessfaron",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "baronessfaron",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Wake,Eat,Tumble,Pose,Pull,Pain,DeepBreath,Nod,Sit,LookUp,Sink,Trip,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 714,
+      "name": "Noibat",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0714/0000/0001/Sleep-Anim.png",
+      "sha256": "31a329e990411e3504595a0b64fb85f103bd4f3715d2f19bce0e48f531646426",
+      "credits": [
+        {
+          "author": "Noo",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,Nod,Eat,Fainted,EventSleep,Wake,Tumble,Pose,Pull,Pain,Float,DeepBreath,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+        },
+        {
+          "author": "G\u301c",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "Caitemis",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "baronessfaron",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "baronessfaron",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Wake,Eat,Tumble,Pose,Pull,Pain,DeepBreath,Nod,Sit,LookUp,Sink,Trip,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 714,
+      "name": "Noibat",
+      "key": "shinyFly",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0714/0000/0001/Float-Anim.png",
+      "sha256": "468c6b388599f83af28a06eed17e6955164b9ef2cf0626ce0a206fc9a2a410ad",
+      "credits": [
+        {
+          "author": "Noo",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,Nod,Eat,Fainted,EventSleep,Wake,Tumble,Pose,Pull,Pain,Float,DeepBreath,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+        },
+        {
+          "author": "Noo",
+          "record": "PMDCollab_1",
+          "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "G\u301c",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "Caitemis",
+          "record": "PMDCollab_2",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        },
+        {
+          "author": "baronessfaron",
+          "record": "CC_BY-NC_4",
+          "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,Hover,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Fainted"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 151,
+      "name": "Mew",
+      "key": "shiny",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0151/0000/0001/Walk-Anim.png",
+      "sha256": "2140e8398a4f4c1300721087b9f3625738012b8b67e5267be6a704ecaf3fdf44",
+      "credits": [
+        {
+          "author": "Anonymous",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,Twirl,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+        },
+        {
+          "author": "Emboarger",
+          "record": "CC_BY-NC_4",
+          "actions": "Walk,Hurt,Swing,Double,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 151,
+      "name": "Mew",
+      "key": "shinyIdle",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0151/0000/0001/Idle-Anim.png",
+      "sha256": "0c783ed1a67330b1d54a5ff8c4188dfb94ded5a4c4c8f19c7389a596f7a2020b",
+      "credits": [
+        {
+          "author": "Anonymous",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,Twirl,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 151,
+      "name": "Mew",
+      "key": "shinySleep",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0151/0000/0001/Sleep-Anim.png",
+      "sha256": "47b8a3f571ee8a828958733e9a3da38539ce813dd99594443a79a807062c57b9",
+      "credits": [
+        {
+          "author": "Anonymous",
+          "record": "PMDCollab_1",
+          "actions": "Walk,Attack,Strike,Shoot,Twirl,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    },
+    {
+      "species": 151,
+      "name": "Mew",
+      "key": "shinyFly",
+      "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0151/0000/0001/Float-Anim.png",
+      "sha256": "2dc7625e7a5524de500f4e8f4d752c6c6cc6f6b271b872a63639482823d5f0d5",
+      "credits": [
+        {
+          "author": "Emboarger",
+          "record": "CC_BY-NC_4",
+          "actions": "Walk,Hurt,Swing,Double,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+        }
+      ],
+      "modification": "Transparent margins trimmed; pixels and colors preserved."
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { clamp } from './types.js';
 import { Random } from './random.js';
 // Paint once, using short horizontal runs. Edges occupy whole map pixels
 // and use a handful of light levels, even on a Retina display.
-function mask(width, height, color, strength) {
+export function mask(width, height, color, strength) {
     const el = document.createElement('canvas');
     el.width = width;
     el.height = height;
@@ -69,12 +69,9 @@ export class Daylight {
             return edge * clamp(slivers + leaves, 0, 1);
         });
     }
-    draw(c, w, t, drift) {
-        const env = w.env;
-        const { cloud, rain, fog } = env.current;
+    ground(c, w, t) {
+        const env = w.env, { cloud, rain, fog } = env.current;
         const l = daylight(env.hour, cloud, rain, fog, w.cfg.ambient);
-        if (!l.sun && !l.shade)
-            return;
         const swing = 4 * Math.sin(t * .081), angle = (env.hour - 12) * 2;
         c.globalCompositeOperation = 'screen';
         c.globalAlpha = l.sun * .33 * (.87 + .13 * Math.sin(t * .20));
@@ -84,6 +81,14 @@ export class Daylight {
         c.globalAlpha = l.sun * .25;
         c.drawImage(this.glade, Math.round(227 + angle + swing), 12);
         c.globalCompositeOperation = 'source-over';
+        c.globalAlpha = 1;
+    }
+    draw(c, w, t, drift) {
+        const env = w.env;
+        const { cloud, rain, fog } = env.current;
+        const l = daylight(env.hour, cloud, rain, fog, w.cfg.ambient);
+        if (!l.sun && !l.shade)
+            return;
         const travel = t * 4.4 + drift * 3;
         for (let i = 0; i < this.clouds.length; i++) {
             const image = this.clouds[i];

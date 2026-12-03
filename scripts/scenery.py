@@ -300,6 +300,35 @@ lantern.rect(2,2,5,1,"96805c")
 lantern.rect(4,0,1,2,"544f43")
 frame("lantern",lantern)
 place("lantern",325,139)
+# Original crown variants retain the same trunk, support, and collision identity.
+for key, count in [("tree", 3), ("cedar", 2)]:
+    base, original = frames[key]
+    for variant in range(1, count+1):
+        crown = Bitmap(original.w, original.h)
+        crown.data[:] = original.data
+        for y in range(original.h):
+            for x in range(original.w):
+                index = (y*original.w+x)*4
+                shade = bytes(original.data[index:index+4]).hex()[:6]
+                if not original.data[index+3]: continue
+                group = ((x//3)*13+(y//3)*7+variant*19)%11
+                replacements = {LEAF["g"]: LEAF["b"] if group<3 else LEAF["l"],
+                                LEAF["l"]: LEAF["g"], LEAF["b"]: LEAF["d"] if group<3 else LEAF["g"]}
+                if group<4 and shade in replacements: crown.pixel(x,y,replacements[shade])
+                # Shift a few leaf-tip pixels without changing the root or footprint.
+                if variant==2 and y<5 and x%7==3 and shade==LEAF["l"]: crown.pixel(x,y,LEAF["g"])
+        frame(key+str(variant),base,crown)
+for p in props:
+    if p["k"] in ("tree","cedar"):
+        count=4 if p["k"]=="tree" else 3
+        variant=(p["x"]*7+p["y"]*11)//9%count
+        if variant:p["visual"]=p["k"]+str(variant)
+# Sparse moss and grass clusters use the existing material palette.
+for y in range(12,H-8,19):
+    for x in range(9,W-8,23):
+        if chr(mask[y][x])!="g" or (x*7+y*13)%5>1:continue
+        ground.pixel(x,y,MINT);ground.pixel(x+1,y-1,LIGHT)
+        ground.pixel(x+3,y+1,MINT)
 # Pack scenery pieces with their roots aligned to the bottom center of each frame.
 atlas=Bitmap(512,256); entries={}; ax=ay=line_h=0
 for key,(base,crown) in frames.items():

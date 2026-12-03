@@ -39,7 +39,7 @@ test('Wallpaper links preserve custom settings in another browser profile', () =
     assert.equal(link.searchParams.has('settings'), false);
     assert.equal(link.searchParams.has('debug'), false);
     const other = settings({ preset: 'lively', time: 'local', speed: 1.5, seed: 123 });
-    assert.deepEqual(fromURL(link.searchParams, other, 8), active);
+    assert.deepEqual(fromURL(link.searchParams, other, 8), { ...active, shinyChance: 1 / 2048 });
 });
 test('Wind displacement does not jump when settings change after a long session', () => {
     const opts = cfg({ weather: 'breeze' }), environment = new Environment(new Random(8), opts, stamp);
@@ -62,7 +62,7 @@ test('Every eligible species has matching local directional pixel sheets', () =>
             assert.equal(png.readUInt32BE(16), f.w * f.frames);
             assert.equal(png.readUInt32BE(20), f.h * f.dirs);
         }
-        assert.ok(s.special === 'mythic' ? s.visit[1] <= 12 : s.visit[0] >= 60 && s.visit[1] <= 300);
+        assert.ok(s.special === 'mythic' || s.appearance === 'extraordinary' ? s.visit[1] <= 12 : s.visit[0] >= 60 && s.visit[1] <= 300);
         assert.ok(s.speed > 0);
     }
     assert.ok(shiny.size > 25);
@@ -339,7 +339,7 @@ test('Every species keeps its native pixels through walking, resting and water o
             a.depth = state === 'submerge' ? .5 : .21;
             if (state === 'walk')
                 a.path = [pos];
-            Renderer.prototype.resident.call({ ctx, assets }, a, w, .25, 12);
+            Renderer.prototype.resident.call({ ctx, assets, landscape: { reflectActor() {} } }, a, w, .25, 12);
         }
     }
     assert.equal(calls, species.length * 6);
@@ -457,7 +457,7 @@ test('A natural crossing triggers reciprocal play and the pair leaves the intera
 test('All lake species keep valid profile poses, including shiny variants', async () => {
     const { waterPose } = await import('../dist/modules/swimming.js');
     const w = create();
-    const swimmers = species.filter(s => s.abilities.includes('swim'));
+    const swimmers = species.filter(s => s.abilities.includes('swim') && s.appearance !== 'extraordinary');
     assert.equal(swimmers.length, 16);
     for (const s of swimmers) {
         const set = pack[s.art];
@@ -592,7 +592,7 @@ test('A preset applies immediately without changing time, weather, crop or Mew',
     assert.equal(cfg.preset, 'lively');
 });
 test('Visitor search matches names and padded IDs and offers both habitats to amphibians', () => {
-    assert.equal(visitors(species, 'all', '').length, 61);
+    assert.equal(visitors(species, 'all', '').length, 65);
     assert.equal(visitors(species, 'water', '#0129')[0].name, 'Magikarp');
     assert.equal(visitors(species, 'land', 'MaGiKarP').length, 0);
     assert.equal(visitors(species, 'land', 'mud').some(s => s.id === 258), true);

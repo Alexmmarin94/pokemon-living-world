@@ -1,0 +1,128 @@
+# Landscape and extraordinary visits
+
+Version 1.2.0 implements the eight visual themes and the extraordinary-visit and
+universal-shiny portions of the December 3 expansion request. The separate
+behavior catalog and proposed Magikarp replacement are pending, as detailed below.
+The original approved world remains available at `v1.0.0`.
+
+## Landscape
+
+| Request | Implementation |
+| --- | --- |
+| V01: lake depth | Cached shallow/deep water colors, visible stones and plants, one-pixel refraction, caustics and local waves. |
+| V02: reflections | Fragmented shoreline, dock and nearby actor reflections clipped to visible water; narrow lamp and moon reflections. |
+| V03: shadows | Solar direction and length for landscape objects, strongest in clear weather; existing contact shadows remain. |
+| V04: lighting | Local canopy light, warm dawn/dusk edges, moon patches and a stepped pixel lamp glow. |
+| V05: wetness | Persistent wetness, three small puddles, wet foliage, drying drips and morning dew. Heavy rain soaks the ground in about 50 seconds; drying takes several active minutes. |
+| V06: mist | Three cached local shapes, separate depth layers, bounded opacity and damp morning mist. |
+| V07: variety | Four large-tree crowns and three small-tree variants, sparse moss, reeds and lily pads. Semantic tree types, supports and navigation are preserved. |
+| V08: seasons | Summer first, five real days per season, transition during the final day, persisted phase and smooth catch-up after reopening. |
+
+The logical scene remains 512 × 300, with native sprite pixels and a fixed camera.
+The approved map layout, collision grid, water boundaries, perches, crops and
+ordinary actor positions are unchanged by render-only work. Rendering uses its
+own randomness; masks and image readback are prepared once, not every frame.
+
+Seasons do not run on the 36-minute day/night clock. `seasonDays=5` controls their
+real-day duration (1–90 supported). A backwards wall clock cannot rewind a
+season. On reopening, scenery blends toward the elapsed seasonal phase without
+generating missed visits. Wetness resumes from its stored value and dries during
+active simulation; it does not fast-forward a backlog of rain effects.
+
+## Gyarados and the running legends
+
+Gyarados reserves one clear lake footprint and performs a 12-second sequence:
+submerged shadow, emergence, genuine RearUp pose for a silent roar, descent and
+fading rings. It never uses the ordinary swimmer lottery. Nearby residents look
+toward it, with at most three brief surprise symbols; swimmers can retreat along
+valid short routes. No ordinary visitor is removed to make room.
+
+Raikou, Entei and Suicune share a timer. One is chosen uniformly for each natural
+visit and follows the entire stepped road from outside one edge to outside the
+other. Its feet remain on the road through the corners. The visible crossing
+lasts about 4–5 seconds, with native directional poses, interpolated positions
+and small species-specific trails. Suicune briefly stirs nearby grass.
+
+After a valid natural Gyarados visit, at least two active hours must elapse;
+after a running legend, at least twelve active hours must elapse for the trio.
+Small random delays and occupied routes can extend those waits. First visits
+start at deterministic random offsets within their initial intervals. Saved
+clocks survive reload and pause while inactive, with `events=0` or `density=0`.
+Those controls also cancel an ongoing special scene. Manual invitations perform
+the same sequence without resetting either natural clock.
+
+The two systems share one temporary actor outside ordinary population caps.
+They wait for conversations and Mew, and block new scenes until they finish.
+Mew retains its separate clock averaging 48 active hours. There is no second
+Suicune lake scene, no audio, and no camera shake or screen flash.
+
+## Universal shiny variants
+
+All 65 species have one independent Bernoulli draw per created individual at
+exactly `1/2048`. This includes initial residents, natural arrivals, flock members,
+manual invitations, Mew and the new visitors. The separate random sequence is
+saved, and the result stays fixed throughout the visit. Failed placement attempts
+do not create an individual or consume a shiny roll.
+
+Normal runtime and generated Plash links normalize older `1/4096` settings to
+`1/2048`. Isolated demos can use `shinyChance=0` or `1` for visual inspection.
+Shiny fallbacks never select a normal-palette sheet. Genuine missing resources
+for Purrloin, Foongus, Clauncher, Noibat and Mew, plus the four new species, are
+included with [per-sheet provenance](third-party/expansion-sprites.json) and
+[author/license credits](third-party/CREDITS-SpriteCollab.md).
+
+![Red Gyarados above the lake](captures/expansion/gyarados-shiny.png)
+![Shiny Suicune passing an observer on the road](captures/expansion/suicune-shiny.png)
+
+## Reproducible demos
+
+Append these parameters to the [live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)
+or a local HTTP build. These viewer demos never write ordinary saved progress.
+`wallpaper=1` ignores preview and season-demo parameters.
+
+| Demo | Query |
+| --- | --- |
+| Gyarados | `?preview=gyarados&time=13&weather=clear&seed=5200` |
+| Red Gyarados | `?preview=gyarados&shinyChance=1&time=13&weather=clear&seed=5200` |
+| Raikou / Entei / Suicune | `?preview=legendary-run&species=243&time=13&weather=clear&seed=5200` (use 244 or 245) |
+| Reverse the crossing | Add `&direction=north` to the legendary demo. |
+| Wet ground | `?preview=wetland&time=13&weather=clear&seed=5200` |
+| Autumn | `?season=autumn&time=13&weather=clear&seed=5200` (also spring, summer, winter) |
+
+Reload a special demo to replay it. The isolated special demo clears its initial
+population to ensure an unobstructed scene; normal invitations never do this.
+
+## Visual comparisons
+
+These are real WebKit renders at 1024 × 600, using seed 5200, fixed time/weather
+and identical simulation steps. All ten before/after cases retained identical
+ordinary residents, coordinates and states. See the [measurements](captures/expansion/measurements.json)
+and [validation report](VALIDATION.md).
+
+| Baseline | Updated |
+| --- | --- |
+| ![Original daylight scene](captures/expansion/before-day.png) | ![Updated daylight scene](captures/expansion/day.png) |
+| ![Original night scene](captures/expansion/before-night.png) | ![Updated night scene](captures/expansion/night.png) |
+| ![Original rainy scene](captures/expansion/before-rain.png) | ![Updated rainy scene](captures/expansion/rain.png) |
+
+![Autumn with Pokémon present](captures/expansion/autumn.png)
+![Persistent puddles after rain](captures/expansion/after-rain.png)
+
+## Pending work
+
+The behavior document is a repertoire of 122 individual behaviors, 74 interactions
+and 32 events, plus optional future species. It calls for selecting a first batch.
+No B/I/E catalog IDs are claimed as implemented in this release. Existing ordinary
+behaviors and conversations remain in place. The selected scope is still needed
+before that independent batch starts; its suggested order is orchard, water,
+night, flowers, Noibat/Applin, climbing, social play, then rare lake events.
+
+The Magikarp proposal references `Magikarp-Swim-Assets.zip`, a comparison image,
+and an animation preview. These resources were not supplied with the three design
+documents. Its specification explicitly requires visual approval before replacing
+the art and confirmation before removal. Existing normal and shiny swim sheets
+therefore remain unchanged. The next step is to receive and inspect that package,
+present its real render for approval, and then integrate only the approved result.
+
+The larger behavior catalog and Magikarp proposal must not be reported as completed
+merely because this visual/special-visit release has shipped.

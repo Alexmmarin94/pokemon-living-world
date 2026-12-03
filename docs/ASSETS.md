@@ -16,7 +16,8 @@ are catalog reference data, not a rescaling rule.
 
 ## Provenance
 
-There are 60 regular species, 56 shiny variants, and Mew. The directional sheets
+There are 60 regular species, Mew, and four extraordinary visitors, with shiny
+resources for all 65 species. The directional sheets
 use the Pokémon Mystery Dungeon style and come from
 [SpriteCollab revision ab98894edd19bd1a818308467807445d8554a5bf](https://github.com/PMDCollab/SpriteCollab/tree/ab98894edd19bd1a818308467807445d8554a5bf).
 For 19 species, shiny contributions were recolored to approximate normal palettes.
@@ -29,7 +30,8 @@ for the distinction between original code, landscape, data, characters, and spri
 The [catalog](../public/art/species.json) defines habitats, rarity, activity
 periods, abilities, sociability, and visit timing. Category
 [weights](../public/art/ecology.json) are 65, 25, 8, 1.8, and 0.2 across eligible
-rarity categories. Mew uses a separate timer rather than this lottery.
+rarity categories. Mew and the four extraordinary visitors use separate timers
+rather than this lottery.
 
 For a new species, first create a catalog entry with a unique Pokédex `id` and
 matching string `art` key. To replace a species, keep its existing entry.
@@ -46,7 +48,7 @@ keeps supplied credits, writes custom images, and updates `overrides.json` witho
 overwriting the original sheets. Rebuild both standalone and HTTP versions.
 
 Manual manifests can also define `fly`, `shinyFly`, `shinyIdle`, `swim`, and
-`shinySwim`. See [pack.json](../public/local-assets/residents/pack.json) for frame
+`shinySwim`, `shinySleep`, `rearUp`, and `shinyRearUp`. See [pack.json](../public/local-assets/residents/pack.json) for frame
 sizes, directions, timing, and anchors. PNG dimensions must match the declared
 grid. Follow the [extension recipe](EXTENDING.md#recipe-1-add-a-pokémon) to
 register new species in the base pack and update the tests.
@@ -77,3 +79,15 @@ the same packaged assets over HTTPS.
 New personal imports under `custom/` are initially ignored by Git, but a build
 may embed them in tracked outputs. Review their conditions and attribution before
 publishing a new build. Keep such customizations backed up separately.
+
+## Expansion provenance
+
+Gyarados uses genuine Idle and RearUp poses; the three legendary runners use
+genuine directional Walk poses at native pixel size. Mew's blue variant uses
+Float, as does shiny Noibat. Missing shiny Walk/Idle/Sleep resources for Purrloin,
+Foongus, and Clauncher were imported from the same pinned revision. These sheets
+were trimmed and repacked without resizing, rotation, or palette replacement.
+Per-sheet hashes, source actions, dimensions, and author/license records are in
+[expansion-sprites.json](third-party/expansion-sprites.json). Their full credit
+tables are embedded in both offline builds. Existing Magikarp art is unchanged;
+a replacement awaits the supplied proposal and visual approval.

@@ -1,5 +1,67 @@
 # Validation
 
+## Landscape and extraordinary visits: v1.2.0
+
+Node.js 24 installation, TypeScript/static/offline builds, all 43 JavaScript
+tests, all four Python tests, and the complete WebKit browser suite passed.
+New checks cover the unchanged navigation geometry and support points, clipped
+water mask, solar direction, persistent wetness, real-day seasons, legacy saves,
+all 65 shiny variants, independent shiny draws, special clocks, disabled events,
+manual invitations, blocked routes, both crossing directions, and native pixels.
+
+Browser checks render Gyarados at emergence, roar and descent in both palettes;
+all three legends in both directions and palettes; and the five previously
+missing shiny variants. They also exercise the real demo entry points and verify
+that demos do not overwrite ordinary saved progress. The previous controls,
+responsive corner gear, and offline HTML checks remain enabled. Screenshots
+were visually inspected for anatomy, size, waterline, layering and legibility.
+Chromium runs the full browser suite in GitHub Actions.
+
+The 72-hour simulation was repeated for each profile after the final engine
+changes. Ordinary population limits, one exceptional actor, effect bounds, safe
+scene exclusion, and minimum natural intervals held for these seeds. All 61
+original species and all seven weather states appeared. Across the three runs,
+all four new species also appeared; one particular seed need not select every
+legend among its six opportunities.
+
+| Profile | Seed | Ordinary/Mew visits | Conversations | Mew | Gyarados | Running legends | Peak effects | GC heap first / last / max (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Calm | 4100 | 3710 | 372 | 2 | 36 | 6 | 4 | 5.80 / 6.04 / 6.12 |
+| Natural | 4101 | 9493 | 1594 | 1 | 35 | 6 | 7 | 6.14 / 6.25 / 6.30 |
+| Lively | 4102 | 15631 | 2668 | 1 | 35 | 6 | 6 | 6.28 / 6.34 / 6.39 |
+
+### Rendering measurements
+
+`tests/visual.mjs` measures 300 draw-only calls after 30 warm-up calls per scene,
+at logical 512 × 300 with a 1024 × 600 WebKit viewport. Seed 5200, initial time,
+weather, simulation steps and actor states are fixed. All ten before/after
+comparisons retain identical actor IDs, positions and states. See the
+[raw results](captures/expansion/measurements.json) and
+[populated comparison gallery](EXPANSION.md#visual-comparisons).
+
+| Scene | Median (ms) | P95 (ms) |
+| --- | ---: | ---: |
+| Day | 2 | 2 |
+| Dusk | 1 | 2 |
+| Night | 1 | 1 |
+| Rain | 1 | 2 |
+| Damp dawn | 1 | 2 |
+| Mist | 1 | 1 |
+| After rain | 1 | 2 |
+| Spring / Autumn / Winter | 1 | 1 |
+
+The measured draw P95 remains below the 8 ms target. Timer resolution is about
+1 ms; these numbers exclude simulation, image decoding, compositing, presentation
+and power use. WebKit does not expose `performance.memory` here, so no browser
+heap claim is made. The table above measures the Node simulation heap after GC;
+render caches and effect counts are bounded separately. Clock tests verify the
+same simulation progress at configured 15, 30 and 60 FPS. Sustained display FPS,
+battery consumption and native Plash memory still need measurement on the target
+Mac; draw-only timings are not substitutes for those measurements.
+
+The complete separate B/I/E behavior catalog and the proposed Magikarp replacement
+are pending and are not covered by this release's completion claims.
+
 ## Settings corner fix: v1.1.1
 
 The build, all 32 JavaScript tests, four Python tests, and the complete WebKit
@@ -36,7 +98,7 @@ npx playwright install chromium
 npm run test:browser -- chromium
 ```
 
-The JavaScript suite has 32 tests and the Python suite has four. Browser checks
+At v1.1.0, the JavaScript suite had 32 tests and the Python suite had four. Browser checks
 cover local HTTP, canvas animation, settings, profile persistence, visitor search,
 wallpaper mode, and both standalone HTML files with HTTP requests blocked.
 Current remote results are recorded in

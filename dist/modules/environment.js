@@ -1,3 +1,5 @@
+import { cleanSpecial } from './special-visits.js';
+import { Seasons, cleanSeason, surfaceWetness } from './seasons.js';
 import { Orchard, validCrop } from './orchard.js';
 import { clamp } from './types.js';
 import { WEATHERS } from './settings.js';
@@ -20,8 +22,11 @@ export function cleanHabitat(raw) {
         ![r.blooms, r.mushrooms, r.weatherLeft, r.cycleHour].every(Number.isFinite) || !WEATHERS.includes(r.weather))
         return;
     return {
+        wetness: Number.isFinite(r.wetness) ? clamp(r.wetness, 0, 1) : 0, season: cleanSeason(r.season),
         crops: Array.isArray(r.crops) && r.crops.length === 2 && r.crops.every(validCrop) ? r.crops.map(c => ({ ...c })) : undefined,
         berries: r.berries.slice(0, 2).map(x => clamp(x, 0, 1)), blooms: clamp(r.blooms, 0, 1), mushrooms: clamp(r.mushrooms, 0, 1),
+        specials: cleanSpecial(r.specials),
+        shinyRandom: Number.isSafeInteger(r.shinyRandom) ? r.shinyRandom >>> 0 : undefined,
         mewRandom: Number.isSafeInteger(r.mewRandom) ? r.mewRandom >>> 0 : undefined,
         mewLeft: Number.isFinite(r.mewLeft) ? Math.max(0, r.mewLeft) : undefined, weather: r.weather, weatherLeft: clamp(r.weatherLeft, 0, 480), cycleHour: ((r.cycleHour % 24) + 24) % 24
     };
@@ -48,6 +53,8 @@ export function weatherWeight(pref, w) {
 }
 export class Environment {
     rng;
+    wetness;
+    season;
     weather;
     autoWeather;
     previousValues;
@@ -74,6 +81,8 @@ export class Environment {
     windDistance = 0;
     constructor(rng, cfg, stamp, state, offlineSeconds = 0) {
         this.rng = rng;
+        this.wetness = state?.wetness ?? 0;
+        this.season = new Seasons(stamp, cfg.seasonDays, state?.season);
         this.autoWeather = state?.weather ?? rng.pick(['clear', 'clear', 'partly-cloudy', 'breeze', 'mist']);
         this.weather = cfg.weather === 'auto' ? this.autoWeather : cfg.weather;
         this.previousTarget = this.weather;
@@ -95,6 +104,7 @@ export class Environment {
     }
     step(dt, cfg, stamp) {
         this.elapsed += dt;
+        this.season.step(dt, stamp, cfg.seasonDays);
         if (cfg.time === 'cycle')
             this.cycleHour = (this.cycleHour + dt * 24 / (60 * cfg.cycleMinutes)) % 24;
         this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : this.cycleHour;
@@ -118,6 +128,7 @@ export class Environment {
         const t = this.blend * this.blend * (3 - 2 * this.blend);
         for (const key of ['cloud', 'rain', 'wind', 'fog'])
             this.current[key] = this.previousValues[key] + (sky[target][key] - this.previousValues[key]) * t;
+        this.wetness = surfaceWetness(this.wetness, dt, this.current.rain, this.current.wind, this.hour > 7 && this.hour < 19 ? 1 - this.current.cloud : 0);
         this.gust = Math.max(0, this.gust - dt / 12);
         // Integrating velocity prevents a change of wind from moving a whole day's distance at once.
         this.animationTime += cfg.ambient * dt;
@@ -132,6 +143,7 @@ export class Environment {
     }
     snapshot() {
         return {
+            wetness: this.wetness, season: this.season.snapshot(),
             berries: this.berries.slice(), crops: this.orchard.crops.map(c => ({ ...c })), blooms: this.blooms, mushrooms: this.mushrooms, weather: this.autoWeather, weatherLeft: this.weatherLeft, cycleHour: this.cycleHour
         };
     }

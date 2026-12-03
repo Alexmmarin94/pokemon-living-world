@@ -18,6 +18,7 @@ export type Species = {
     weather: string;
     social: number;
     special: string;
+    appearance?: 'extraordinary';
     abilities: string[];
     visit: [
         number,
@@ -45,6 +46,9 @@ export type SheetSet = {
     fly?: Frame;
     shinyFly?: Frame;
     shinyIdle?: Frame;
+    shinySleep?: Frame;
+    rearUp?: Frame;
+    shinyRearUp?: Frame;
     swim?: Frame;
     shinySwim?: Frame;
 };
@@ -57,6 +61,7 @@ export type Rect = [
 ];
 export type Prop = Point & {
     k: string;
+    visual?: string;
 };
 export type MapData = {
     width: number;

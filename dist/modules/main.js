@@ -1,3 +1,4 @@
+import { SEASONS } from './seasons.js';
 import { orchardPreview } from './preview.js';
 import { Assets } from './assets.js';
 import { fromURL } from './settings.js';
@@ -18,7 +19,8 @@ async function start() {
     }
     catch { /* A private web view may disable persistence. */
     }
-    const preview = wallpaper ? null : query.get('preview');
+    const seasonPreview = !wallpaper && SEASONS.includes(query.get('season')) ? query.get('season') : undefined;
+    const preview = wallpaper ? null : query.get('preview') ?? (seasonPreview ? 'season' : null);
     const prefs = readPrefs(storage);
     let cfg = fromURL(query, preview ? undefined : prefs, launchSeed);
     if (!preview && prefs?.seed === undefined)
@@ -29,8 +31,18 @@ async function start() {
         cfg.seed = 6954;
     const saved = preview ? undefined : readHabitat(storage, cfg.seed, Date.now());
     let world = new World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
+    if (seasonPreview)
+        world.env.season.preview = seasonPreview;
+    if (preview === 'wetland')
+        world.env.wetness = 1;
     if (preview === 'orchard')
         orchardPreview(world);
+    if (preview === 'gyarados' || preview === 'legendary-run') {
+        const id = preview === 'gyarados' ? 130 : [243, 244, 245].includes(Number(query.get('species'))) ? Number(query.get('species')) : 243;
+        // Clear only the isolated demonstration, never the saved world.
+        world.residents.length = 0;
+        world.specials.start(world, id, false, query.get('direction') === 'north');
+    }
     if (preview === 'mew')
         world.showMew();
     if (preview === 'flight')
@@ -40,9 +52,13 @@ async function start() {
         for (let i = 0; i < 70 / STEP; i++)
             world.step(STEP, i * STEP * 1000);
     let renderer = new Renderer(canvas, assets, cfg.seed);
-    const warm = () => Promise.all(world.residents.map(async (a) => {
+    const warm = () => Promise.all([...world.residents, ...(world.specials.active ? [world.specials.active.actor] : [])].map(async (a) => {
         await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
-        if (a.flight && !a.flight.mythical)
+        if (a.species.id === 130)
+            await assets.ready(a.species, a.shiny ? 'shinyRearUp' : 'rearUp');
+        if (a.shiny)
+            await assets.ready(a.species, 'shinyIdle');
+        if (a.flight)
             await assets.ready(a.species, a.shiny ? 'shinyFly' : 'fly');
         if (a.species.id === 129)
             await assets.ready(a.species, a.shiny ? 'shinySwim' : 'swim');

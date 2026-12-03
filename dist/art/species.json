@@ -964,7 +964,7 @@
   },
   {
     "id": 669,
-    "name": "Flabébé",
+    "name": "Flab\u00e9b\u00e9",
     "heightDm": 1,
     "source": "collab",
     "habitats": [
@@ -1588,5 +1588,109 @@
     ],
     "cooldown": 3600,
     "art": "151"
+  },
+  {
+    "id": 130,
+    "name": "Gyarados",
+    "heightDm": 65,
+    "source": "SpriteCollab",
+    "habitats": [
+      "pond"
+    ],
+    "rarity": "exceptional",
+    "size": 64,
+    "speed": 1,
+    "period": "any",
+    "weather": "any",
+    "social": 0,
+    "special": "lake",
+    "appearance": "extraordinary",
+    "abilities": [
+      "swim"
+    ],
+    "visit": [
+      12,
+      12
+    ],
+    "cooldown": 7200,
+    "art": "130"
+  },
+  {
+    "id": 243,
+    "name": "Raikou",
+    "heightDm": 19,
+    "source": "SpriteCollab",
+    "habitats": [
+      "meadow"
+    ],
+    "rarity": "exceptional",
+    "size": 33,
+    "speed": 100,
+    "period": "any",
+    "weather": "any",
+    "social": 0,
+    "special": "runner",
+    "appearance": "extraordinary",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      5,
+      5
+    ],
+    "cooldown": 43200,
+    "art": "243"
+  },
+  {
+    "id": 244,
+    "name": "Entei",
+    "heightDm": 21,
+    "source": "SpriteCollab",
+    "habitats": [
+      "meadow"
+    ],
+    "rarity": "exceptional",
+    "size": 33,
+    "speed": 100,
+    "period": "any",
+    "weather": "any",
+    "social": 0,
+    "special": "runner",
+    "appearance": "extraordinary",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      5,
+      5
+    ],
+    "cooldown": 43200,
+    "art": "244"
+  },
+  {
+    "id": 245,
+    "name": "Suicune",
+    "heightDm": 20,
+    "source": "SpriteCollab",
+    "habitats": [
+      "meadow"
+    ],
+    "rarity": "exceptional",
+    "size": 33,
+    "speed": 100,
+    "period": "any",
+    "weather": "any",
+    "social": 0,
+    "special": "runner",
+    "appearance": "extraordinary",
+    "abilities": [
+      "walk"
+    ],
+    "visit": [
+      5,
+      5
+    ],
+    "cooldown": 43200,
+    "art": "245"
   }
 ]

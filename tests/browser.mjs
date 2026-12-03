@@ -1,3 +1,4 @@
+import { specialBrowser } from './special-browser.mjs';
 // Optional real-browser check. The output path is printed when every assertion passes.
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -159,6 +160,7 @@ try {
     } finally {
         await offline.close();
     }
+    await specialBrowser(browser, base, output, errors);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     console.log('Browser checks passed. Captures: ' + output);

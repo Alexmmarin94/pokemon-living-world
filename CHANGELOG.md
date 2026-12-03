@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.2.0 — December 3, 2026
+
+- Add layered lake depth, fragmented reflections, solar shadows, local lighting,
+  persistent wetness, localized mist, varied trees, and five-real-day seasons.
+- Add Gyarados lake visits and shared-timer Raikou/Entei/Suicune path crossings,
+  with safe spacing, nearby reactions, pause/reload compatibility, and demos.
+- Give all 65 species an independent 1/2048 shiny chance and matching resources;
+  retain each individual's palette through all states and preserve Mew's clock.
+- Keep native sprite pixels, map navigation, ordinary population limits, silence,
+  and all three distributions. Record new sheet provenance and validation.
+- Leave the separate behavior catalog pending selection. Preserve Magikarp's
+  current art pending its proposed asset package and explicit visual approval.
+
 ## v1.1.1 — December 2, 2026
 
 - Anchor the settings gear inside the visible map instead of the window’s green margins.

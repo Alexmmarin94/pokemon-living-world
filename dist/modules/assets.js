@@ -67,10 +67,9 @@ export class Assets {
     }
     frames(s, key) {
         const orig = this.pack[s.art], custom = this.custom[s.art];
-        const candidates = key === 'swim' || key === 'shinySwim' ? [custom?.[key], orig?.[key], orig?.swim] :
-            key === 'shiny' || key === 'shinyFly' || key === 'shinyIdle'
-                ? [custom?.[key], custom?.shiny, orig?.[key], orig?.shiny, custom?.walk, orig?.walk]
-                : [custom?.[key], custom?.walk, orig?.[key], orig?.walk];
+        const shiny = key.startsWith('shiny');
+        const candidates = shiny ? [custom?.[key], orig?.[key], custom?.shiny, orig?.shiny] :
+            [custom?.[key], orig?.[key], custom?.walk, orig?.walk];
         return candidates.filter((f) => !!f && validFrame(f) && !this.broken.has(f.file));
     }
     get(s, key) {
@@ -106,7 +105,8 @@ export class Assets {
             if (this.cache.size >= 42)
                 this.cache.delete(this.cache.keys().next().value);
             this.cache.set(f.file, { image, frame: f });
-        }).catch(() => {
+        }).catch(error => {
+            console.error('Sprite asset failed to load:', f.file, error);
             this.broken.add(f.file);
         }).finally(() => this.loading.delete(f.file));
         this.loading.set(f.file, job);

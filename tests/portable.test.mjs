@@ -17,11 +17,14 @@ test('The portable entry point runs offline and hides every control in wallpaper
             const png = Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
             this.naturalWidth = png.readUInt32BE(16);
             this.naturalHeight = png.readUInt32BE(20);
+            this.width = this.naturalWidth; this.height = this.naturalHeight;
             loaded.push(png.length);
             queueMicrotask(() => this.onload?.());
         }
     }
     const ctx = {
+        save() {}, restore() {}, translate() {}, transform() {}, clip() {},
+        getImageData(x,y,w,h) { return { data: new Uint8ClampedArray(w*h*4) }; }, putImageData() {},
         imageSmoothingEnabled: true, drawImage() {
             draws++;
         }, fillRect() {
@@ -50,6 +53,7 @@ test('The portable entry point runs offline and hides every control in wallpaper
         } };
     const sandbox = {
         window: win, document: doc, performance, crypto: webcrypto, Image: LocalImage,
+        Path2D: class { rect() {} },
         location: { search: '?wallpaper=1&debug=1&settings=1&time=12&seed=13' }, URL, URLSearchParams,
         requestAnimationFrame: fn => callbacks.push(fn), fetch: () => {
             throw Error('Unexpected fetch from portable build');

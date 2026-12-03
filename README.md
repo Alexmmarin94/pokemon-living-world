@@ -1,6 +1,6 @@
 # Pokémon Living World — The Clearing
 
-![Pikachu, Torchic, Magikarp and other Pokémon in the clearing](docs/captures/daylight.png)
+![Pokémon beside the lake and trees in the updated clearing](docs/captures/expansion/day.png)
 
 A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
 relaxing visual companion during work, study, or other desktop sessions. Pokémon
@@ -60,7 +60,7 @@ application and a physical 7-inch display still need an on-device check.
 ## Use it in a browser
 
 Click **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)**.
-It starts immediately with all 61 Pokémon available and no installation.
+It starts immediately with all 65 Pokémon available and no installation.
 Press **A** for quick settings, or **S** for advanced settings. In advanced settings,
 copy the **Plash URL** to carry your chosen profile, time, weather, and other
 options into Plash.
@@ -94,18 +94,27 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
 
 ## What happens in the clearing
 
-- **61 species:** 60 regular visitors, 56 available shiny variants, and rare visits
-  from Mew. Fish swim upright, amphibians move between land and water, and flying
+- **65 species:** 60 regular visitors, Mew, Gyarados, Raikou, Entei, and Suicune.
+  Every individual has an independent **1/2048** shiny chance; all 65 species
+  have matching shiny resources. Fish swim upright, amphibians move between land and water, and flying
   Pokémon cross the scene or briefly perch in trees.
 - **Occasional conversations:** two nearby Pokémon approach, face each other,
   and take turns replying in pixel speech bubbles for about ten seconds.
 - **Growing berries:** two trees each grow three berries through several stages.
   Visitors eat them one at a time; the next harvest changes variety. Rain speeds
   growth, and some growth continues while the world is closed.
-- **Light and weather:** a full day lasts 36 minutes by default. Clouds, wind,
-  reflections, rain, mist, and the dock light change the atmosphere.
+- **Light and weather:** a full day lasts 36 minutes by default. Shallow and deep
+  water, fragmented reflections, moving shadows, local mist, and the dock light
+  change the atmosphere. Rain leaves puddles that dry gradually.
+- **Slow seasons:** summer comes first; each season lasts five real days, with
+  a gradual transition during its last day. Seasons continue while closed and
+  gently catch up when reopened, independently of the 36-minute day.
 - **Rare events:** Mew crosses in seconds, on a separate timer averaging 48 hours
-  of active running time. Inviting Mew manually does not reset that timer.
+  of active running time. Gyarados surfaces for about 12 seconds after roughly
+  two active hours; one of Raikou, Entei, or Suicune crosses the entire path in
+  4–5 seconds after roughly twelve active hours shared by the trio. Safe spacing
+  can delay a visit. Manual invitations preserve the natural timers. These scenes
+  remain silent; they never overlap one another or a conversation.
 
 ![Torchic and Eevee exchanging hearts, with a Pokémon swimming nearby](docs/captures/encounter.png)
 
@@ -124,8 +133,22 @@ accelerates ripening; normal growth takes several minutes.
 | Lively | 7 | 4 | 3 | 1.17× |
 
 These are natural population limits, including hidden, submerged, and departing
-visitors. Manual invitations allow two extra places and one waiting visit per
+visitors. Gyarados and the running legend explicitly share one temporary place
+outside these ordinary limits. Manual invitations allow two extra places and one waiting visit per
 habitat. The population adjusts gradually when the profile changes.
+
+### Special visits and seasonal previews
+
+![Gyarados emerging from the lake beside a small swimmer](docs/captures/expansion/gyarados.png)
+
+[Watch Gyarados](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=gyarados&time=13&weather=clear&seed=5200) ·
+[Watch Suicune cross the path](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=legendary-run&species=245&time=13&weather=clear&seed=5200) ·
+[Preview autumn](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=autumn&time=13&weather=clear&seed=5200)
+
+Reload a special-visit demo to replay it. Add `&shinyChance=1` to an isolated demo
+for its shiny variant, or `&direction=north` to reverse a legendary's route.
+Normal browsing and Plash always use 1/2048. Demo progress never changes your
+saved wallpaper. [Expansion details and remaining work](docs/EXPANSION.md).
 
 ### Landscape without Pokémon
 
@@ -137,7 +160,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.1.1.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.2.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -168,9 +191,9 @@ Nothing in the project installs a background service automatically.
 
 ## Saved progress and URL options
 
-Settings, berries, flowers, mushrooms, automatic weather, cycle phase, and Mew's
-remaining wait are saved in local browser storage when available. Visits restart
-on reload. Returning from sleep recovers at most four hours of growth and cycle
+Settings, berries, flowers, mushrooms, wetness, seasons, automatic weather, cycle
+phase, shiny randomness, and all special-visit timers are saved in local browser storage when available. Visits restart
+on reload. Special-visit timers pause while closed; seasons use elapsed real time. Returning from sleep recovers at most four hours of growth and cycle
 progress. The hosted website, local files, local server, and Plash can have
 separate storage; moving between them does not transfer your saved world.
 
@@ -185,7 +208,9 @@ separate storage; moving between them does not transfer your saved world.
 | `fps` / `seed` | 15, 30, or 60 FPS; integer seed from 0 to 4294967295. |
 | `density` / `speed` / `spawns` | Population 0–1.8; speed 0.3–1.8; arrival rate 0.1–2. |
 | `events` / `ambient` | Event frequency 0–3; ambient motion 0–1.6. |
-| `shinyChance` | Chance per eligible visit, 0–1; default 1/4096. |
+| `seasonDays` | Real days per season, 1–90; default 5. |
+| `shinyChance` | Exactly 1/2048 in normal use. Isolated demos accept 0–1 for inspection. |
+| `season` | Isolated viewer preview: `spring`, `summer`, `autumn`, or `winter`; ignored in wallpaper mode. |
 | `debug` | `1`, in the viewer only. |
 
 Use a decimal point in URLs. **Reset world** restores the environment for the

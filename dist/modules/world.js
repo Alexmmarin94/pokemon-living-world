@@ -1,3 +1,4 @@
+import { SpecialVisits } from './special-visits.js';
 import { Encounters } from './encounters.js';
 import { advanceFlight, beginFlight, planFlight } from './flight.js';
 import { clamp, distance } from './types.js';
@@ -20,6 +21,7 @@ export class World {
     fx = new Effects();
     residents = [];
     shinyIds;
+    specials;
     time = 0;
     nextUid = 1;
     spawnIn;
@@ -35,6 +37,7 @@ export class World {
     meetings = 0;
     mythicalVisits = 0;
     mewIn;
+    shinyRandom;
     mewRandom;
     mew;
     pendingFlock;
@@ -43,7 +46,11 @@ export class World {
         this.species = species;
         this.cfg = cfg;
         this.rng = new Random(cfg.seed);
+        this.shinyRandom = new Random((cfg.seed ^ 0x37a4d912) >>> 0);
+        if (saved?.habitat.shinyRandom !== undefined)
+            this.shinyRandom.state = saved.habitat.shinyRandom;
         this.nav = new Navigation(map);
+        this.specials = new SpecialVisits(cfg.seed, saved?.habitat.specials);
         this.spawner = new Spawner(species, rates);
         this.mew = species.find(s => s.special === 'mythic');
         this.mewRandom = new Random((cfg.seed ^ 0x85ebca6b) >>> 0);
@@ -64,20 +71,23 @@ export class World {
         if (cap.water)
             this.spawn('water', true);
     }
+    rollShiny() { return this.shinyRandom.next() < this.cfg.shinyChance; }
     nextMew() {
         // Independent of the accelerated clock. No catch-up or missed visits while asleep.
         return 3600 + this.mewRandom.wait(47 * 3600);
     }
     snapshot() {
-        return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state };
+        return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot() };
     }
     showMew() {
-        if (this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
+        if (this.specials.active || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
             return false;
         this.mythicalVisits++;
         return true;
     }
     spawn(lane, initial = false, chosen, flock, land, guest = false) {
+        if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && this.specials.active)
+            return;
         if (this.residents.filter(a => a.lane === lane).length >= caps(this.cfg)[lane] + (guest ? 2 : 0))
             return;
         const r = this.rng;
@@ -118,7 +128,12 @@ export class World {
                 }
             }
         }
-        const a = makeResident(this.nextUid++, s, lane, p, r, initial, this.shinyIds.has(s.id) && r.next() < this.cfg.shinyChance);
+        if (lane !== 'air' && this.specials.blocks(p))
+            return;
+        // Keep the old behavior RNG slot; color has its own independent sequence now.
+        if (![509, 590, 692, 714, 151].includes(s.id))
+            r.next();
+        const a = makeResident(this.nextUid++, s, lane, p, r, initial, this.rollShiny());
         if (guest) {
             a.invited = true;
             a.socialLeft = 5;
@@ -141,6 +156,8 @@ export class World {
         const s = this.species.find(s => s.id === id);
         if (!s || !fits(s, lane) || !['land', 'air', 'water'].includes(lane))
             return 'invalid';
+        if (s.appearance === 'extraordinary')
+            return this.specials.start(this, id) ? 'arriving' : 'occupied';
         if (s.special === 'mythic' && this.residents.some(a => a.species.id === id))
             return 'here';
         if (this.queue.has(lane))
@@ -271,9 +288,10 @@ export class World {
                     this.pendingFlock = undefined;
             }
         }
+        this.specials.step(this, dt);
         this.eventIn -= dt * this.cfg.events;
         if (this.eventIn <= 0) {
-            if (!this.quiet)
+            if (!this.quiet && !this.specials.active)
                 this.occasion();
             this.eventIn = 145 + r.wait(335);
         }
@@ -284,7 +302,8 @@ export class World {
         }
         this.socialIn -= dt;
         if (this.socialIn <= 0) {
-            this.encounters.update(this);
+            if (!this.specials.active)
+                this.encounters.update(this);
             this.socialIn = .5;
         }
         for (let i = this.residents.length - 1; i >= 0; i--) {
@@ -305,6 +324,10 @@ export class World {
             if (a.state === 'hide' && a.timeLeft <= 0) {
                 this.residents.splice(i, 1);
                 continue;
+            }
+            if (a.path.length && this.specials.active && this.specials.blocks(a.path[0]) && !this.specials.blocks(a)) {
+                a.path = [];
+                setState(a, 'look', 2);
             }
             if (a.path.length) {
                 move(a, dt, a.species.speed * a.speedFactor * this.cfg.speed * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1));

@@ -13,7 +13,8 @@ for (const [idx, preset] of ['ultra-chill', 'natural', 'lively'].entries()) {
     const cfg = settings({ seed: 4100 + idx, time: 'cycle', cycleMinutes: 36, preset });
     const w = new World(map, species, cfg, 0, shinies), limits = caps(cfg), seen = new Set(), climates = new Set();
     const peak = { land: 0, water: 0, air: 0, effects: 0 };
-    const heap = [];
+    const heap = [], specialSeen = new Set();
+    let lastLake=-Infinity,lastRunner=-Infinity,lastSpecial;
     for (let hour = 1; hour <= hours; hour++) {
         for (let i = 0; i < 3600 / STEP; i++) {
             w.step(STEP, (w.time + STEP) * 1000);
@@ -26,6 +27,16 @@ for (const [idx, preset] of ['ultra-chill', 'natural', 'lively'].entries()) {
                 for (const lane of ['land', 'water', 'air']) {
                     assert.ok(n[lane] <= limits[lane]);
                     peak[lane] = Math.max(peak[lane], n[lane]);
+                }
+                const special=w.specials.active;
+                if(special) {
+                    specialSeen.add(special.actor.species.id);
+                    assert.ok(!w.residents.some(a=>a.species.special==='mythic'||a.state==='social'));
+                    if(special.actor.uid!==lastSpecial) {
+                        if(special.kind==='lake'){assert.ok(w.time-lastLake>=7200);lastLake=w.time;}
+                        else {assert.ok(w.time-lastRunner>=43200);lastRunner=w.time;}
+                        lastSpecial=special.actor.uid;
+                    }
                 }
                 assert.ok(w.fx.items.length <= EFFECT_LIMIT);
                 peak.effects = Math.max(peak.effects, w.fx.items.length);
@@ -42,6 +53,7 @@ for (const [idx, preset] of ['ultra-chill', 'natural', 'lively'].entries()) {
     console.log(JSON.stringify({
         profile: preset, hours, seed: cfg.seed, visits: w.spawnCount, species: seen.size, climates: climates.size,
         events: w.eventCount, meetings: w.meetings, mythicalVisits: w.mythicalVisits, changes: w.weatherChanges, berriesEaten: w.env.orchard.bites, harvests: w.env.orchard.crops.map(c=>c.round),
+        specialVisits: { gyarados: w.specials.naturalLake, legendary: w.specials.naturalRunners, species: [...specialSeen] },
         peak, heapMiB: heap.length ? { first: mib(heap[0]), last: mib(heap.at(-1)), max: mib(Math.max(...heap)) } : null
     }));
 }

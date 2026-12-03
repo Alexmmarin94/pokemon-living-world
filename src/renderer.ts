@@ -1,3 +1,4 @@
+import { Landscape } from './landscape.js';
 import { bubble } from './dialogue.js';
 import { branches } from './orchard.js';
 import { waterPose } from './swimming.js';
@@ -21,6 +22,7 @@ export function viewport(width: number, height: number, dpr: number) {
 export class Renderer {
     readonly ctx: CanvasRenderingContext2D;
     readonly air: Atmosphere;
+    readonly landscape: Landscape;
     private props: SceneryProp[];
     constructor(readonly canvas: HTMLCanvasElement, readonly assets: Assets, seed: number) {
         canvas.width = 512;
@@ -30,7 +32,8 @@ export class Renderer {
             throw Error('Canvas 2D is unavailable.');
         this.ctx = c;
         this.ctx.imageSmoothingEnabled = false;
-        this.air = new Atmosphere(c, assets.map, seed);
+        this.landscape = new Landscape(assets, seed);
+        this.air = new Atmosphere(c, assets.map, seed, this.landscape);
         const m = assets.map;
         this.props = [...m.props.map(p => ({ ...p, phase: (p.x * 11 + p.y * 7) % 91, berry: m.berries.findIndex(([x, y]) => x === p.x && y === p.y) })),
             ...m.flowers.map(([x, y, n], i) => ({ x, y, k: 'flower' + n, phase: (x * 3 + y * 7) % 83, berry: -1, flower: i }))].sort((a, b) => a.y - b.y);
@@ -45,13 +48,19 @@ export class Renderer {
         this.ctx.drawImage(this.assets.scenery, sx, sy, sw, sh, Math.round(x - sw / 2), Math.round(y - sh + 1), sw, sh);
     }
     private plant(p: SceneryProp, t: number, w: World, wind: number, night: number) {
-        const c = this.ctx, style = this.assets.map.atlas[p.k];
+        const c = this.ctx, style = this.assets.map.atlas[p.visual ?? p.k];
         if (!style)
             return;
+        const visitor = w.specials.active;
+        if (visitor?.kind === 'runner' && visitor.actor.species.id === 245 && p.k.startsWith('grass'))
+            wind += Math.max(0, 1 - Math.hypot(p.x - visitor.actor.x, p.y - visitor.actor.y) / 42) * .8;
         const osc = Math.sin(t * .75 + p.phase * .34) + .42 * Math.sin(t * .41 + p.phase);
         const dx = osc * wind > .52 ? 1 : osc * wind < -.80 ? -1 : 0;
         if (p.flower !== undefined) {
-            if ((p.flower % 13) / 13 > w.env.blooms + .28)
+            const { from, to, mix } = w.env.season.blend;
+            const blooms = { spring: .2, summer: 0, autumn: -.15, winter: -.35 };
+            const flowering = blooms[from] * (1 - mix) + blooms[to] * mix;
+            if ((p.flower % 13) / 13 > w.env.blooms + .28 + flowering)
                 return;
             if (night > .45 && (p.flower % 9) / 9 < night) {
                 c.fillStyle = '#779564';
@@ -62,9 +71,11 @@ export class Renderer {
             }
         }
         const flexible = p.flower !== undefined || p.k.startsWith('grass') || p.k.startsWith('reeds') || p.k.startsWith('fern');
-        this.tile(style.base, p.x + (flexible ? dx : 0), p.y);
-        if (style.crown)
-            this.tile(style.crown, p.x + dx, p.y);
+        this.landscape.tile(c, style.base, p.x + (flexible ? dx : 0), p.y, w);
+        if (style.crown) {
+            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k !== 'cedar' && (p.x + p.y) % 5 < 3);
+            this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
+        }
         if (p.berry >= 0) {
             for (let slot = 0; slot < branches.length; slot++) {
                 const key = w.env.orchard.tile(p.berry, slot);
@@ -116,12 +127,12 @@ export class Renderer {
         const mythic = a.species.special === 'mythic';
         const profile = a.species.special === 'leap' || a.mode === 'amphibious';
         let key: keyof SheetSet;
-        if (inFlight && !mythic)
-            key = a.shiny ? 'shinyFly' : 'fly';
+        if (inFlight)
+            key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
         else if (wet && a.species.id === 129)
             key = a.shiny ? 'shinySwim' : 'swim';
         else if (a.shiny)
-            key = wet && profile ? 'shinyIdle' : 'shiny';
+            key = a.state === 'sleep' ? 'shinySleep' : wet && profile || !a.path.length ? 'shinyIdle' : 'shiny';
         else if (mythic)
             key = 'idle';
         else if (wet)
@@ -158,16 +169,17 @@ export class Renderer {
         const revealed = wet ? (1 - depth * .86) * hide : hide;
         if (revealed > .02 && depth < .88) {
             let frame = 0;
-            const hasIdle = key === 'idle' && art.frame !== base;
+            const hasIdle = (key === 'idle' || key === 'shinyIdle') && art.frame !== base;
+            const sleeping = key === 'sleep' || key === 'shinySleep';
             if (a.path.length || a.lane === 'air' && a.state !== 'perch') {
                 const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : a.gait * .38;
                 frame = Math.floor(v) % sheet.frames;
                 if (inFlight && !mythic && (t + a.phase) % 5.1 > 4.15)
                     frame = 0;
             }
-            else if (hasIdle || (key === 'sleep' && sheet !== base)) {
+            else if (hasIdle || (sleeping && sheet !== base)) {
                 const duration = sheet.durations.reduce((sum, z) => sum + z, 0);
-                let phase = (t * (key === 'sleep' ? 6 : 8) + a.phase) % duration;
+                let phase = (t * (sleeping ? 6 : 8) + a.phase) % duration;
                 while (frame < sheet.frames - 1 && phase >= sheet.durations[frame])
                     phase -= sheet.durations[frame++];
             }
@@ -227,6 +239,8 @@ export class Renderer {
                     }
                 }
             }
+            if (!wet && (!inFlight || altitude < 14))
+                this.landscape.reflectActor(c, w, art, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, entryY, opacity, t);
             c.globalAlpha = opacity;
             c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, sheet.w, h);
             if (wet && cut > 0 && depth < .46 && h < sheet.h) {
@@ -239,16 +253,105 @@ export class Renderer {
                 this.feeding(a, w, biteAge, footY);
         }
     }
+    private extraordinary(w: World, f: number, t: number) {
+        const v = w.specials.active;
+        if (!v)
+            return;
+        const a = v.actor, c = this.ctx, age = v.age + f * .125;
+        if (v.kind === 'runner') {
+            this.resident(a, w, f, t);
+            const color = a.species.id === 243 ? '#ecd490' : a.species.id === 244 ? '#caa27c' : '#b6d6d3';
+            c.fillStyle = color;
+            const direction = a.dir * Math.PI / 4;
+            const x = a.prev.x + (a.x - a.prev.x) * f, y = a.prev.y + (a.y - a.prev.y) * f;
+            for (let i = 0; i < 5; i++) {
+                const phase = (age * 3 + i * .2) % 1;
+                c.globalAlpha = (1 - phase) * .55;
+                c.fillRect(Math.round(x - Math.sin(direction) * phase * 15 + Math.sin(i * 3) * 3), Math.round(y - Math.cos(direction) * phase * 15), i % 2 + 1, 1);
+            }
+            c.globalAlpha = 1;
+            return;
+        }
+        const rise = age < 2 ? 0 : age < 5 ? (age - 2) / 3 : age < 7 ? 1 : age < 10 ? 1 - (age - 7) / 3 : 0;
+        c.save();
+        c.clip(this.landscape.clip);
+        c.globalAlpha = Math.min(1, age / 2) * Math.max(0, 1 - Math.max(0, age - 8) / 4) * .35;
+        c.fillStyle = '#253e68';
+        for (let y = -7; y <= 7; y++) {
+            const half = Math.round(32 * Math.sqrt(1 - (y / 8) ** 2));
+            c.fillRect(Math.round(a.x) - half, Math.round(a.y) + y, half * 2, 1);
+        }
+        for (let i = 0; i < 3; i++) {
+            const phase = (age * .45 + i / 3) % 1;
+            c.globalAlpha = (1 - phase) * .6 * Math.min(1, age / 2) * Math.min(1, (12 - age) / 2);
+            this.air.ring(c, a.x, a.y, 12 + phase * 37, '#c7e0d1');
+        }
+        if (age < 3)
+            for (let i = 0; i < 5; i++) {
+                const phase = (age * .8 + i * .23) % 1;
+                c.globalAlpha = (1 - phase) * .55;
+                c.fillStyle = '#c1d9d3';
+                c.fillRect(Math.round(a.x + Math.sin(i * 2.7) * 17), Math.round(a.y - phase * 12), 2, 2);
+            }
+        c.restore();
+        const roar = age >= 5 && age < 7;
+        if (roar) {
+            c.save();
+            c.clip(this.landscape.clip);
+            c.fillStyle = '#d1e6d9';
+            for (const sign of [-1, 1]) {
+                const phase = ((age - 5) * 1.6) % 1;
+                c.globalAlpha = (1 - phase) * .75;
+                c.fillRect(Math.round(a.x + sign * (23 + phase * 9)), Math.round(a.y - Math.sin(phase * Math.PI) * 6), 2, 2);
+            }
+            c.restore();
+        }
+        const key = roar ? (a.shiny ? 'shinyRearUp' : 'rearUp') : (a.shiny ? 'shinyIdle' : 'idle');
+        const art = this.assets.get(a.species, key);
+        if (!art || rise <= 0)
+            return;
+        const sheet = art.frame, dir = sheet.dirs === 1 ? 0 : 1;
+        const duration = sheet.durations.reduce((sum, n) => sum + n, 0);
+        let phase = roar ? (age - 5) / 2 * duration : (age * 8) % duration, frame = 0;
+        while (frame < sheet.frames - 1 && phase >= sheet.durations[frame])
+            phase -= sheet.durations[frame++];
+        const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
+        const x = Math.round(a.x - sheet.anchorX), y = Math.round(a.y - sole + (1 - rise) * (sole + 1));
+        c.save();
+        c.beginPath();
+        c.rect(0, 0, 512, Math.round(a.y + 2));
+        c.clip();
+        c.globalAlpha = .95;
+        c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, sheet.h, x, y, sheet.w, sheet.h);
+        c.restore();
+        c.save();
+        c.clip(this.landscape.clip);
+        if (roar)
+            for (let i = 0; i < 7; i++) {
+                const phase = ((age - 5) * 1.5 + i * .17) % 1;
+                c.globalAlpha = (1 - phase) * .65;
+                c.fillStyle = '#e2e8d2';
+                c.fillRect(Math.round(a.x + Math.sin(i * 3) * 26), Math.round(a.y - Math.sin(phase * Math.PI) * 9), 1, 2);
+            }
+        c.restore();
+    }
     draw(w: World, f: number) {
         const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient;
         const sun = light(e.hour), wind = (.36 + e.wind() * .72) * w.cfg.ambient;
         c.globalAlpha = 1;
         c.globalCompositeOperation = 'source-over';
-        c.drawImage(this.assets.ground, 0, 0);
+        this.landscape.ground(c, w);
+        this.landscape.surface(c, w, at);
+        this.landscape.shadows(c, w);
+        this.landscape.moisture(c, w, at);
+        this.air.groundLight(c, w, at);
         this.air.surface(c, w, at, sun.night);
         this.air.effects(c, w, false);
-        const sort = w.residents.slice().sort((a, b) => a.y - b.y);
+        const sort = [...w.residents, ...(w.specials.active ? [w.specials.active.actor] : [])].sort((a, b) => a.y - b.y);
+        const drawActor = (a: Resident) => a.species.appearance === 'extraordinary' ? this.extraordinary(w, f, t) : this.resident(a, w, f, t);
         for (const a of sort) {
+            if (a.species.id === 130)
+                continue;
             const wet = w.nav.isWater(a);
             const m = a.state === 'hide' ? clamp(a.timeLeft / a.total, 0, 1) : 1;
             const inclination = Math.sin((e.hour - 12) * Math.PI / 12);
@@ -268,15 +371,16 @@ export class Renderer {
                 c.globalAlpha = 1;
             }
         }
+        this.landscape.mist(c, w, at, false);
         const groundActors = sort.filter(a => a.lane !== 'air');
         let n = 0;
         for (const p of this.props) {
             while (n < groundActors.length && groundActors[n].y < p.y)
-                this.resident(groundActors[n++], w, f, t);
+                drawActor(groundActors[n++]);
             this.plant(p, at, w, wind, sun.night);
         }
         while (n < groundActors.length)
-            this.resident(groundActors[n++], w, f, t);
+            drawActor(groundActors[n++]);
         const fungi = [[51, 120], [116, 73], [252, 81], [228, 267], [74, 184], [283, 58], [309, 251], [453, 242]];
         for (let i = 0; i < Math.floor(e.mushrooms * fungi.length); i++) {
             const [x, y] = fungi[i];
@@ -291,6 +395,8 @@ export class Renderer {
             if (a.lane === 'air')
                 this.resident(a, w, f, t);
         this.air.finish(c, w, at, sun);
+        this.landscape.mist(c, w, at, true);
+        this.landscape.details(c, w, at);
         this.air.effects(c, w, true);
         for (const a of sort) {
             if (a.state !== 'social' || !sort.some(b => b.uid === a.partner && b.partner === a.uid && b.state === 'social'))

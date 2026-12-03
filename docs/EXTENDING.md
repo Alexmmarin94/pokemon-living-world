@@ -39,6 +39,8 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | `src/behaviour.ts`, `navigation.ts` | Resident states and obstacle-aware movement. |
 | `src/spawning.ts`, `swimming.ts`, `flight.ts` | Eligible arrivals, water poses, and airborne paths. |
 | `src/encounters.ts`, `dialogue.ts` | Pair selection, approach, conversational turns, and speech bubbles. |
+| `src/special-visits.ts` | Independent active-time clocks, safe scene reservations, Gyarados and legendary routes. |
+| `src/landscape.ts`, `water.ts`, `seasons.ts` | Cached visual masks and atlases, wetness, five-real-day seasons and isolated previews. |
 | `src/orchard.ts`, `environment.ts` | Crops, weather, clock, and persistent environment state. |
 | `src/renderer.ts`, `daylight.ts`, `atmosphere.ts`, `events.ts` | Depth order, pixels, lighting, water, and effects. |
 | `src/ui.ts`, `quick.ts`, `icons.ts` | Advanced settings, quick controls, and the visitor picker. |
@@ -94,7 +96,8 @@ Here is Pikachu's existing catalog entry, with its current values:
    ```
 
    `AnimData.xml` and `Walk-Anim.png` are required; Idle and Sleep are optional.
-   Omit `--shiny` if no shiny folder exists. The importer validates and trims the
+   A distributed species must have a reviewed shiny counterpart; do not omit it
+   from the universal 1/2048 selection. The importer validates and trims the
    sheets, copies them to `local-assets/custom/`, and updates
    `public/local-assets/overrides.json`. It also updates `dist/` if a build exists.
    It neither adds catalog entries nor downloads images.
@@ -118,7 +121,7 @@ Here is Pikachu's existing catalog entry, with its current values:
    seeds and time settings for comparisons.
 
 `tests/world.test.mjs` checks every sheet against `pack.json`. It also currently
-expects **61 species** and **16 swimmers**. Update those counts deliberately when
+expects **65 species** and **16 ordinary swimmers**. Update those counts deliberately when
 extending the catalog, while preserving all sheet, orientation, and picker
 coverage. Add tests for genuinely new capabilities; do not skip missing assets.
 
@@ -211,3 +214,33 @@ Do not overwrite newer code with an old ZIP. Keep personal `custom/` sheets,
 `overrides.json`, credits, and added catalog/manifest records together when
 moving customizations. Browser and Plash progress lives in their local storage,
 not in Git or a ZIP; a new computer starts a separate world.
+
+## Landscape and extraordinary visits
+
+Read [EXPANSION.md](EXPANSION.md) for completed features, demo parameters, and
+pending scope. Keep `Prop.k` as the semantic navigation/support identity;
+`Prop.visual` only selects a crown variant. Render-only randomness belongs to
+`Landscape`, never the population RNG. Cache image readback during construction;
+do not call `getImageData()` inside a frame. Seasons use real timestamps, while
+special timers use simulation steps only. Do not fast-forward visits after sleep.
+
+New extraordinary actors use `appearance: "extraordinary"`, remain outside the
+ordinary lottery, and reserve one shared transient place. Check paths and space
+before creating the actor or consuming a shiny roll. Preserve natural timers on
+manual invitations. A scene must wait for conversations and Mew to finish.
+
+`World.rollShiny()` owns the independent, persisted shiny sequence. Never test
+asset availability to remove a species from the lottery. Supply matching variants
+and fail explicitly on broken assets. Shiny pose fallbacks must stay shiny.
+Legacy ordinary RNG draws are retained for the original 56 eligible species so
+this refactor does not independently reorder existing arrivals.
+
+The expansion importer accepts an already downloaded, pinned SpriteCollab tree:
+
+```sh
+python3 scripts/import_expansion_sprites.py /path/to/SpriteCollab
+```
+
+It records per-sheet source hashes, transformations, and author/license records
+in `docs/third-party/expansion-sprites.json`. Review that record and both credits
+copies before rebuilding. No build or runtime operation downloads new art.

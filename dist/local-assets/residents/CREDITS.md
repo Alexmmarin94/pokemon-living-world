@@ -4,7 +4,7 @@ Pokémon characters belong to their respective rights holders. SpriteCollab cont
 
 [SpriteCollab, revision ab98894edd19](https://github.com/PMDCollab/SpriteCollab/tree/ab98894edd19bd1a818308467807445d8554a5bf). [Contribution and official-sprite policy](https://github.com/PMDCollab/SpriteCollab#submission-and-use-policy) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The original record labels are preserved below.
 
-Sheets were trimmed around their transparent margins and repacked. For the 19 species marked “Adapted palette”, the source is a shiny contribution based on Chunsoft frames. Silhouettes and proportions are preserved. A custom color mapping, recorded in palettes.json, approximates the normal colors. Mew appears only in pink. Where included, shiny walking animations retain their source colors.
+Sheets were trimmed around their transparent margins and repacked. For the 19 species marked “Adapted palette”, the source is a shiny contribution based on Chunsoft frames. Silhouettes and proportions are preserved. A custom color mapping, recorded in palettes.json, approximates the normal colors. Mew now includes its genuine blue shiny variant. Where included, shiny walking animations retain their source colors.
 
 | Species | Animation | Authors and record | Source |
 |---|---|---|---|
@@ -205,3 +205,56 @@ Each species links to its original sheets and contribution history. Their condit
 Magikarp's swimming sheets adapt the left-facing Idle profile from the contribution cited above. The outline, fin, mouth, and whiskers were redrawn and the tail animated. The profile is mirrored horizontally to change direction. Both normal and shiny palettes are adaptations. The original Idle sheets are retained separately. Other swimmers use selected side-facing frames from their credited sheets.
 
 The trees, berry growth stages, and moving light and shadow masks are original graphics created for the clearing.
+
+## Additional poses, complete shiny coverage, and special visitors
+
+These sheets use the same pinned SpriteCollab revision and submission/use policy.
+Only transparent margins were trimmed. Original pixels and palettes are preserved.
+Original author records, including `Unspecified`, are retained; they are not MIT
+licenses. Contributor permissions do not relicense Pokémon or Chunsoft artwork.
+
+| Species | Pose | Authors and source record | Source |
+| --- | --- | --- | --- |
+| Gyarados | walk | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/Walk-Anim.png) |
+| Gyarados | idle | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/Idle-Anim.png) |
+| Gyarados | sleep | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/Sleep-Anim.png) |
+| Gyarados | rearUp | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/RearUp-Anim.png) |
+| Gyarados | shiny | Noo (CC_BY-NC_4); Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/0000/0001/Walk-Anim.png) |
+| Gyarados | shinyIdle | Noo (CC_BY-NC_4); Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/0000/0001/Idle-Anim.png) |
+| Gyarados | shinySleep | Noo (CC_BY-NC_4); Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/0000/0001/Sleep-Anim.png) |
+| Gyarados | shinyRearUp | Noo (CC_BY-NC_4); Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0130/0000/0001/RearUp-Anim.png) |
+| Raikou | walk | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/Walk-Anim.png) |
+| Raikou | idle | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/Idle-Anim.png) |
+| Raikou | sleep | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/Sleep-Anim.png) |
+| Raikou | shiny | Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/0000/0001/Walk-Anim.png) |
+| Raikou | shinyIdle | Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/0000/0001/Idle-Anim.png) |
+| Raikou | shinySleep | Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0243/0000/0001/Sleep-Anim.png) |
+| Entei | walk | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/Walk-Anim.png) |
+| Entei | idle | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/Idle-Anim.png) |
+| Entei | sleep | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/Sleep-Anim.png) |
+| Entei | shiny | El_Pangoro_Parse (CC_BY-NC_4); Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/0000/0001/Walk-Anim.png) |
+| Entei | shinyIdle | El_Pangoro_Parse (CC_BY-NC_4); Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/0000/0001/Idle-Anim.png) |
+| Entei | shinySleep | El_Pangoro_Parse (CC_BY-NC_4); Emmuffin (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0244/0000/0001/Sleep-Anim.png) |
+| Suicune | walk | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/Walk-Anim.png) |
+| Suicune | idle | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/Idle-Anim.png) |
+| Suicune | sleep | CHUNSOFT (Unspecified) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/Sleep-Anim.png) |
+| Suicune | shiny | Lovi (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/0000/0001/Walk-Anim.png) |
+| Suicune | shinyIdle | Lovi (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/0000/0001/Idle-Anim.png) |
+| Suicune | shinySleep | Lovi (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0245/0000/0001/Sleep-Anim.png) |
+| Purrloin | shiny | Morei (PMDCollab_1); ShyStarryRain (PMDCollab_1); ShyStarryRain (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0509/0000/0001/Walk-Anim.png) |
+| Purrloin | shinyIdle | Morei (PMDCollab_1); ShyStarryRain (PMDCollab_1); ShyStarryRain (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0509/0000/0001/Idle-Anim.png) |
+| Purrloin | shinySleep | Morei (PMDCollab_1); ShyStarryRain (PMDCollab_1); ShyStarryRain (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0509/0000/0001/Sleep-Anim.png) |
+| Foongus | shiny | ShyStarryRain (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/Walk-Anim.png) |
+| Foongus | shinyIdle | ShyStarryRain (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/Idle-Anim.png) |
+| Foongus | shinySleep | ShyStarryRain (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/Sleep-Anim.png) |
+| Clauncher | shiny | G〜 (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0692/0000/0001/Walk-Anim.png) |
+| Clauncher | shinyIdle | G〜 (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0692/0000/0001/Idle-Anim.png) |
+| Clauncher | shinySleep | G〜 (PMDCollab_2) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0692/0000/0001/Sleep-Anim.png) |
+| Noibat | shiny | Noo (PMDCollab_1); G〜 (PMDCollab_2); Caitemis (PMDCollab_2); baronessfaron (CC_BY-NC_4); baronessfaron (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0714/0000/0001/Walk-Anim.png) |
+| Noibat | shinyIdle | Noo (PMDCollab_1); G〜 (PMDCollab_2); Caitemis (PMDCollab_2); baronessfaron (CC_BY-NC_4); baronessfaron (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0714/0000/0001/Idle-Anim.png) |
+| Noibat | shinySleep | Noo (PMDCollab_1); G〜 (PMDCollab_2); Caitemis (PMDCollab_2); baronessfaron (CC_BY-NC_4); baronessfaron (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0714/0000/0001/Sleep-Anim.png) |
+| Noibat | shinyFly | Noo (PMDCollab_1); Noo (PMDCollab_1); G〜 (PMDCollab_2); Caitemis (PMDCollab_2); baronessfaron (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0714/0000/0001/Float-Anim.png) |
+| Mew | shiny | Anonymous (PMDCollab_1); Emboarger (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0151/0000/0001/Walk-Anim.png) |
+| Mew | shinyIdle | Anonymous (PMDCollab_1) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0151/0000/0001/Idle-Anim.png) |
+| Mew | shinySleep | Anonymous (PMDCollab_1) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0151/0000/0001/Sleep-Anim.png) |
+| Mew | shinyFly | Emboarger (CC_BY-NC_4) | [Sheet](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0151/0000/0001/Float-Anim.png) |
