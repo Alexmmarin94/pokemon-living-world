@@ -56,6 +56,12 @@ test('Specials are excluded from ordinary generation and preserve natural timers
         assert.equal(new Spawner([s]).pick(w.rng,s.id===130?'water':'land',12,'clear',0,[]),undefined);
         assert.equal(w.spawn(s.id===130?'water':'land',false,s),undefined);
     }
+    for(const id of [243,244,245]) {
+        const visit=empty(create()),clock=visit.specials.runnerLeft;
+        assert.equal(visit.invite(id,'land'),'arriving');
+        assert.equal(visit.specials.active.actor.species.id,id);
+        assert.equal(visit.specials.runnerLeft,clock);
+    }
     const timers=w.specials.snapshot(),mew=w.mewIn;
     assert.equal(w.invite(130,'water'),'arriving');
     assert.equal(w.specials.lakeLeft,timers.lakeLeft);assert.equal(w.specials.runnerLeft,timers.runnerLeft);assert.equal(w.mewIn,mew);
@@ -107,4 +113,20 @@ test('Blocked scenes wait without consuming shiny rolls or moving residents',()=
     const shiny=a.shiny;
     for(let i=0;i<96;i++){w.specials.step(w,STEP);assert.equal(a.shiny,shiny);}
     assert.equal(w.specials.active,undefined);
+});
+
+test('Gyarados faces the meadow and nearby residents react to emergence and roar',()=>{
+    const w=empty(create());
+    const observer=w.spawn('land',true,species.find(s=>s.id===25));
+    Object.assign(observer,{x:280,y:161,prev:{x:280,y:161},path:[],state:'idle',timeLeft:100,visitLeft:100});
+    const far=w.spawn('land',true,species.find(s=>s.id===133));
+    Object.assign(far,{x:45,y:200,prev:{x:45,y:200},path:[],state:'idle',timeLeft:100,visitLeft:100});
+    assert.ok(w.specials.start(w,130));
+    assert.equal(w.specials.active.actor.dir,7);
+    for(let i=0;i<20;i++){w.fx.step(STEP);w.specials.step(w,STEP);}
+    assert.equal(observer.state,'look');assert.ok([1,2].includes(observer.dir));
+    assert.equal(far.state,'idle');assert.equal(w.fx.items.filter(e=>e.kind==='surprise').length,1);
+    for(let i=0;i<20;i++){w.fx.step(STEP);w.specials.step(w,STEP);}
+    assert.equal(w.specials.active.roared,true);
+    assert.equal(w.fx.items.filter(e=>e.kind==='surprise').length,1,'The roar gets a fresh, bounded reaction after the first fades');
 });

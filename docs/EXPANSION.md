@@ -2,7 +2,8 @@
 
 Version 1.2.0 implements the eight visual themes and the extraordinary-visit and
 universal-shiny portions of the December 3 expansion request. The separate
-behavior catalog and proposed Magikarp replacement are pending, as detailed below.
+behavior catalog remains pending. Version 1.2.1 integrates the subsequently supplied
+Magikarp proposal, improves Gyarados reactions and adds the Special visits filter.
 The original approved world remains available at `v1.0.0`.
 
 ## Landscape
@@ -34,7 +35,7 @@ active simulation; it does not fast-forward a backlog of rain effects.
 Gyarados reserves one clear lake footprint and performs a 12-second sequence:
 submerged shadow, emergence, genuine RearUp pose for a silent roar, descent and
 fading rings. It never uses the ordinary swimmer lottery. Nearby residents look
-toward it, with at most three brief surprise symbols; swimmers can retreat along
+toward it, with at most three brief surprise symbols per reaction phase; swimmers can retreat along
 valid short routes. No ordinary visitor is removed to make room.
 
 Raikou, Entei and Suicune share a timer. One is chosen uniformly for each natural
@@ -50,6 +51,10 @@ start at deterministic random offsets within their initial intervals. Saved
 clocks survive reload and pause while inactive, with `events=0` or `density=0`.
 Those controls also cancel an ongoing special scene. Manual invitations perform
 the same sequence without resetting either natural clock.
+
+In v1.2.1, Gyarados faces southwest toward the meadow. Residents on the nearby
+meadow react during emergence and again at the roar; more distant residents
+continue normally. The demo includes deliberately placed observers.
 
 The two systems share one temporary actor outside ordinary population caps.
 They wait for conversations and Mew, and block new scenes until they finish.
@@ -90,7 +95,10 @@ or a local HTTP build. These viewer demos never write ordinary saved progress.
 | Autumn | `?season=autumn&time=13&weather=clear&seed=5200` (also spring, summer, winter) |
 
 Reload a special demo to replay it. The isolated special demo clears its initial
-population to ensure an unobstructed scene; normal invitations never do this.
+population to ensure an unobstructed scene and the Gyarados demo adds two observers;
+normal invitations never do this. Open **Invite a Pokémon → Special visits**
+to find Gyarados, Mew, Raikou, Entei and Suicune together. Name and Pokédex search
+and the ordinary habitat filters still work.
 
 ## Visual comparisons
 
@@ -117,12 +125,13 @@ behaviors and conversations remain in place. The selected scope is still needed
 before that independent batch starts; its suggested order is orchard, water,
 night, flowers, Noibat/Applin, climbing, social play, then rare lake events.
 
-The Magikarp proposal references `Magikarp-Swim-Assets.zip`, a comparison image,
-and an animation preview. These resources were not supplied with the three design
-documents. Its specification explicitly requires visual approval before replacing
-the art and confirmation before removal. Existing normal and shiny swim sheets
-therefore remain unchanged. The next step is to receive and inspect that package,
-present its real render for approval, and then integrate only the approved result.
+## Updated art and invitations
 
-The larger behavior catalog and Magikarp proposal must not be reported as completed
-merely because this visual/special-visit release has shipped.
+The Magikarp package was supplied after v1.2.0 and its selected upright normal
+and shiny sheets are now integrated in v1.2.1. See [asset details](ASSETS.md) and
+[provenance](third-party/magikarp-swim.json). The larger B/I/E behavior catalog
+still requires scope selection and is not claimed as completed.
+
+![Supplied Magikarp art rendered in both directions and palettes](captures/fixes/magikarp-swim.png)
+![Gyarados facing the meadow while residents react](captures/fixes/gyarados-reaction.png)
+![The Special visits invitation filter](captures/fixes/special-invitations.png)

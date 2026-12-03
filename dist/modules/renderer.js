@@ -192,7 +192,7 @@ export class Renderer {
             const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
             const anchor = inFlight ? sheet.anchorY : sole;
             // Clip at the waterline and keep a faint view of the fin below it.
-            const surfaceCut = a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17);
+            const surfaceCut = sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
@@ -306,7 +306,7 @@ export class Renderer {
         const art = this.assets.get(a.species, key);
         if (!art || rise <= 0)
             return;
-        const sheet = art.frame, dir = sheet.dirs === 1 ? 0 : 1;
+        const sheet = art.frame, dir = sheet.dirs === 1 ? 0 : a.dir % sheet.dirs;
         const duration = sheet.durations.reduce((sum, n) => sum + n, 0);
         let phase = roar ? (age - 5) / 2 * duration : (age * 8) % duration, frame = 0;
         while (frame < sheet.frames - 1 && phase >= sheet.durations[frame])

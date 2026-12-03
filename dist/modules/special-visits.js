@@ -76,13 +76,13 @@ export class SpecialVisits {
             position = path[0];
         }
         const actor = makeResident(this.uid--, species, kind === 'lake' ? 'water' : 'land', position, this.rng, true, w.rollShiny());
-        actor.dir = kind === 'lake' ? 1 : 0;
+        actor.dir = kind === 'lake' ? 7 : 0;
         actor.path = path.slice(1);
         actor.state = kind === 'lake' ? 'surface' : 'walk';
         actor.depth = 0;
         actor.altitude = 0;
         const length = path.reduce((sum, p, i) => sum + (i ? distance(p, path[i - 1]) : 0), 0);
-        this.active = { actor, age: 0, kind, natural, seen: new Set(), symbols: 0, speed: length / 5.15, path };
+        this.active = { actor, age: 0, kind, natural, seen: new Set(), symbols: 0, roared: false, speed: length / 5.15, path };
         if (natural) {
             if (kind === 'lake') {
                 this.lakeLeft = GYARADOS_INTERVAL + this.rng.between(0, 120);
@@ -131,8 +131,16 @@ export class SpecialVisits {
         }
         if (v.kind === 'lake' && v.age < 2)
             return;
+        // React again to the roar, after the emergence symbols have faded.
+        if (v.kind === 'lake' && v.age >= 5 && !v.roared) {
+            v.roared = true;
+            v.seen.clear();
+            v.symbols = 0;
+        }
+        if (v.kind === 'lake' && v.age >= 8)
+            return;
         for (const observer of w.residents) {
-            if (v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' || distance(a, observer) > 76)
+            if (v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' || distance(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
                 continue;
             v.seen.add(observer.uid);
             observer.path = [];

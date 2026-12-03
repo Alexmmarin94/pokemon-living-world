@@ -52,10 +52,13 @@ Sheets were trimmed around transparent margins and repacked. For 19 species,
 shiny contributions based on Chunsoft frames were recolored toward normal
 palettes; `public/local-assets/residents/palettes.json` records those mappings.
 Flight sheets use selected and aligned frames from the credited actions.
-Magikarp's swimming sheets adapt its credited left-facing Idle pose: outline,
-fin, mouth, and whiskers were redrawn, the tail animated, and the profile mirrored
-for the opposite direction. Both palette variants are adaptations. Other
-swimmers use selected side-facing poses. See the credits table for exact sources.
+Magikarp's swimming sheets were replaced in v1.2.1 with the upright adaptation
+supplied by the project owner, based on the official Pokémon HOME render and
+Emerald/SpriteCollab palette references. They are derived pixel artwork, not
+original GBA sheets. The full source links, reference blob IDs, modifications
+and rights attribution are in the credit table; [integration hashes](docs/third-party/magikarp-swim.json)
+identify the supplied PNGs. No new art license is asserted. Other swimmers use
+selected side-facing poses from their credited sheets.
 
 The pack's notices and the `<template id="asset-credits">` in both standalone
 HTML files are retained in English. A personal sheet's `CREDITS.txt` is also
@@ -67,7 +70,7 @@ Walk poses, and the missing shiny resources from that same pinned revision.
 These were trimmed and repacked without resizing or recoloring. See the
 [per-sheet provenance record](docs/third-party/expansion-sprites.json) and updated
 [credit tables](docs/third-party/CREDITS-SpriteCollab.md) for original source
-hashes, actions, authors, and license labels. Existing Magikarp art is unchanged.
+hashes, actions, authors, and license labels. The later Magikarp replacement is credited above.
 
 ## Development tools
 

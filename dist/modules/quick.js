@@ -6,7 +6,7 @@ const hours = [['auto', 'Cycle', 'auto'], ['6.5', 'Dawn', 'dawn'], ['13', 'Day',
 const weather = [['auto', 'Auto'], ['clear', 'Sun'], ['partly-cloudy', 'Partly cloudy'], ['overcast', 'Cloudy'],
     ['breeze', 'Breeze'], ['drizzle', 'Drizzle'], ['rain', 'Rain'], ['mist', 'Mist']];
 const activity = [['ultra-chill', 'Calm'], ['natural', 'Natural'], ['lively', 'Lively']];
-const habitats = [['all', 'All'], ['land', 'Meadow'], ['water', 'Lake'], ['air', 'Sky']];
+const habitats = [['all', 'All'], ['land', 'Meadow'], ['water', 'Lake'], ['air', 'Sky'], ['special', 'Special visits']];
 const likes = [25, 133, 255, 252, 258, 129];
 function rank(id) {
     return likes.includes(id) ? likes.indexOf(id) : id === 151 ? 9 : 8;
@@ -18,7 +18,7 @@ export function laneFor(s, filter) {
 }
 export function visitors(list, filter, search) {
     const text = search.trim().toLowerCase().replace(/^#0*|^0+/, '');
-    return list.filter(s => (filter === 'all' || fits(s, filter)) &&
+    return list.filter(s => (filter === 'all' || (filter === 'special' ? s.appearance === 'extraordinary' || s.special === 'mythic' : fits(s, filter))) &&
         (!text || s.name.toLowerCase().includes(text) || String(s.id) === text))
         .sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name));
 }
@@ -168,7 +168,11 @@ export function quickPanel(assets, get, change, invite, advanced) {
         const lane = laneFor(s, filter);
         const result = invite(s, lane);
         if (result === 'occupied' || result === 'invalid') {
-            el('q-status').textContent = result === 'occupied' ? 'A visitor is on the way. Try again in a few seconds.' : 'Choose another habitat.';
+            el('q-status').textContent = result === 'invalid' ? 'Choose another habitat.' :
+                s.appearance === 'extraordinary' ? (get().events <= 0 || get().density <= 0 ?
+                    'Enable Pokémon and events before inviting a special visitor.' :
+                    'This visit needs a clear path or lake and no other scene. Try again shortly.') :
+                    'A visitor is on the way. Try again in a few seconds.';
             return;
         }
         const label = result === 'waiting' ? 'As soon as there is room' : result === 'here' ? 'Already in the clearing' : habitats.find(h => h[0] === lane)[1];

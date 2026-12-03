@@ -651,3 +651,21 @@ test('Aquatic visitors face each other, answer in a bubble, and resume swimming'
     assert.notEqual(a.state, 'social');
     assert.notEqual(b.state, 'social');
 });
+
+test('Per-sheet immersion preserves legacy sheets and rejects invalid waterlines',()=>{
+    const sheet=pack['129'].swim;
+    assert.equal(sheet.surfaceCut,7);assert.equal(sheet.h,28);
+    assert.ok(validFrame({...sheet,surfaceCut:undefined}));
+    for(const surfaceCut of [-1,27,1.5,NaN,Infinity,'7'])assert.equal(validFrame({...sheet,surfaceCut}),false);
+    assert.equal(pack['129'].shinySwim.surfaceCut,7);
+});
+
+test('Special visits are discoverable by filter, name and Pokédex number',()=>{
+    assert.deepEqual(visitors(species,'special','').map(s=>s.id).sort((a,b)=>a-b),[130,151,243,244,245]);
+    for(const id of [243,244,245]) {
+        const s=species.find(s=>s.id===id);
+        assert.equal(visitors(species,'special',s.name)[0].id,id);
+        assert.equal(visitors(species,'all','#0'+id)[0].id,id);
+        assert.equal(laneFor(s,'special'),'land');
+    }
+});

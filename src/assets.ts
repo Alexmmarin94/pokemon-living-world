@@ -37,6 +37,7 @@ export type Drawing = {
 export function validFrame(f: Frame): boolean {
     return !!f && typeof f.file === 'string' && safePath(f.file) && f.file.startsWith('local-assets/') && [f.w, f.h, f.frames, f.dirs, f.anchorX, f.anchorY].every(Number.isFinite) &&
         [f.w, f.h, f.frames, f.dirs].every(Number.isInteger) && f.w > 0 && f.w <= 256 && f.h > 0 && f.h <= 256 && f.frames > 0 && f.frames <= 64 && [1, 8].includes(f.dirs) &&
+        (f.surfaceCut === undefined || Number.isInteger(f.surfaceCut) && f.surfaceCut >= 0 && f.surfaceCut <= f.anchorY) &&
         (!f.feet || Array.isArray(f.feet) && f.feet.length === f.frames * f.dirs) &&
         Array.isArray(f.durations) && f.durations.length === f.frames && f.durations.every(d => Number.isFinite(d) && d > 0);
 }

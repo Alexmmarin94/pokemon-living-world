@@ -256,6 +256,17 @@ export class Atmosphere {
                     dots(c, fire ? '#f8eca8' : r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, fire ? 1 : 2);
                 }
             }
+            else if (v.kind === 'surprise') {
+                // A small high-contrast bubble stays legible above ears and fins.
+                c.globalAlpha = Math.min(1, f * 12, (1 - f) * 6);
+                const left = Math.round(x) - 5, top = Math.round(y - 8 - f * 2);
+                dots(c, '#40505b', left + 1, top, 9, 12);
+                dots(c, '#40505b', left, top + 1, 11, 10);
+                dots(c, '#fff5d5', left + 1, top + 1, 9, 10);
+                dots(c, '#40505b', left + 5, top + 12, 2, 1);
+                dots(c, '#40505b', left + 4, top + 3, 2, 4);
+                dots(c, '#40505b', left + 4, top + 8, 2, 1);
+            }
             else if (v.kind === 'meteor') {
                 c.globalAlpha = Math.sin(f * Math.PI) * .8;
                 for (let i = 0; i < 8; i++)

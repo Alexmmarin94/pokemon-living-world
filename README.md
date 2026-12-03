@@ -1,6 +1,6 @@
 # Pokémon Living World — The Clearing
 
-![Pokémon beside the lake and trees in the updated clearing](docs/captures/expansion/day.png)
+![Pokémon beside the lake and trees in the updated clearing](docs/captures/fixes/day.png)
 
 A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
 relaxing visual companion during work, study, or other desktop sessions. Pokémon
@@ -24,7 +24,8 @@ The 512 × 300 scene scales to exactly twice its logical size there, making the
 pixel art particularly crisp. It also adapts to other screen sizes.
 
 Pokémon characters and names belong to their respective rights holders. Sprite
-art is credited to Chunsoft and the individual SpriteCollab contributors.
+art is credited to Chunsoft and the individual SpriteCollab contributors;
+Magikarp uses a project adaptation of the official Pokémon HOME pose.
 This is an unofficial fan project. [Full credits and licenses](THIRD_PARTY_NOTICES.md).
 
 ## Use it in Plash — no download or local server
@@ -79,7 +80,7 @@ on that same computer.** It is not a public address and needs no translation.
 | Activity | Choose **Calm**, **Natural**, or **Lively**. |
 | Time | Choose Dawn, Day, Dusk, or Night; **Cycle** restores the moving clock. |
 | Weather | Choose a weather type; **Auto** restores changing weather. |
-| Invite a Pokémon | Search by name or Pokédex number, or filter by Meadow, Lake, or Sky. |
+| Invite a Pokémon | Search by name or Pokédex number, or filter by Meadow, Lake, Sky, or **Special visits**. |
 | Advanced settings | **S**, comma, a long press on the scenery, or **More settings** in the browser viewer. |
 | React to the scene | Click a Pokémon, the water, or the grass. |
 
@@ -139,7 +140,7 @@ habitat. The population adjusts gradually when the profile changes.
 
 ### Special visits and seasonal previews
 
-![Gyarados emerging from the lake beside a small swimmer](docs/captures/expansion/gyarados.png)
+![Gyarados emerging from the lake beside a small swimmer](docs/captures/fixes/gyarados-reaction.png)
 
 [Watch Gyarados](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=gyarados&time=13&weather=clear&seed=5200) ·
 [Watch Suicune cross the path](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=legendary-run&species=245&time=13&weather=clear&seed=5200) ·
@@ -160,7 +161,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.2.0.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.2.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

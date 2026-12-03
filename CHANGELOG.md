@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.2.1 — December 3, 2026
+
+- Integrate the supplied upright Magikarp normal/shiny swimming sheets, retaining
+  their pixels, tail animation, native scale and existing movement. Add validated
+  per-sheet immersion and updated provenance/credits.
+- Face Gyarados toward the meadow; let nearby land residents notice its emergence
+  and react again to the roar, with bounded symbols and valid swimmer retreats.
+- Add Special visits to the invitation filters so all three running legends,
+  Gyarados and Mew are easy to find. Add observers to the isolated Gyarados demo.
+- Confirm the reattached visual brief is identical to the already implemented one.
+
 ## v1.2.0 — December 3, 2026
 
 - Add layered lake depth, fragmented reflections, solar shadows, local lighting,

@@ -24,6 +24,10 @@ export async function specialBrowser(browser,base,output,errors) {
                 const world=new World(assets.map,assets.species,cfg,1796299200000,new Set(assets.species.map(s=>s.id)));
                 world.residents.length=0;
                 const observer=world.spawn(id===130?'water':'land',true,assets.species.find(s=>s.id===(id===130?258:25)));
+                if(id===130) {
+                    const land=world.spawn('land',true,assets.species.find(s=>s.id===25));
+                    Object.assign(land,{x:280,y:161,prev:{x:280,y:161},path:[],state:'idle',timeLeft:20});
+                }
                 if(observer){observer.x=observer.prev.x=id===130?446:202;observer.y=observer.prev.y=id===130?174:112;observer.path=[];observer.timeLeft=20;}
                 if(!world.specials.start(world,id,false,north))throw Error('Special preview could not start');
                 const actor=world.specials.active.actor;
@@ -60,6 +64,30 @@ export async function specialBrowser(browser,base,output,errors) {
                 const renderer=new Renderer(document.querySelector('canvas'),assets,cfg.seed);renderer.resize();renderer.draw(world,0);
             },id);
             await page.screenshot({path:path.join(output,`${id}-shiny.png`)});
+        }
+        // Render the supplied swim sheets in both directions and palettes.
+        await page.goto(base+'/special-capture.html');
+        await page.evaluate(async ()=>{
+            const [{Assets},{World},{Renderer},{settings}]=await Promise.all([import('/modules/assets.js'),import('/modules/world.js'),import('/modules/renderer.js'),import('/modules/settings.js')]);
+            const assets=await Assets.load(),cfg=settings({seed:5200,density:1.8,time:'fixed',hour:13,weather:'clear',shinyChance:0});
+            const world=new World(assets.map,assets.species,cfg,1796299200000,new Set(assets.species.map(s=>s.id)));
+            world.residents.length=0;
+            const species=assets.species.find(s=>s.id===129);
+            for(const shiny of [false,true])for(const dir of [6,2]) {
+                const actor=world.spawn('water',true,species),x=dir===6?375:430,y=shiny?185:135;
+                Object.assign(actor,{x,y,prev:{x,y},dir,swimDir:dir,shiny,depth:.21,phase:0,age:3,state:'swim',path:[{x:x+(dir===6?-16:16),y}]});
+            }
+            for(const key of ['swim','shinySwim'])await assets.ready(species,key);
+            const renderer=new Renderer(document.querySelector('canvas'),assets,cfg.seed);renderer.resize();
+            window.capture={world,renderer};renderer.draw(world,0);
+        });
+        for(const [state,depth,timeLeft,total] of [['swim',.21,5,5],['leap',0,.5,1],['submerge',.7,5,5]]) {
+            await page.evaluate(({state,depth,timeLeft,total})=>{
+                const {world,renderer}=window.capture;
+                for(const actor of world.residents)Object.assign(actor,{state,depth,timeLeft,total});
+                renderer.draw(world,0);
+            },{state,depth,timeLeft,total});
+            await page.screenshot({path:path.join(output,'magikarp-'+state+'.png')});
         }
     } finally {await page.close();}
 }

@@ -69,6 +69,12 @@ try {
     await page.getByRole('button', { name: 'Invite a Pokémon', exact: true }).click();
     await page.getByRole('searchbox', { name: 'Search Pokémon' }).fill('0258');
     assert.match(await page.locator('#q-results').innerText(), /Mudkip/i);
+    await page.getByRole('searchbox', { name: 'Search Pokémon' }).fill('');
+    await page.getByRole('button', { name: 'Special visits', exact: true }).click();
+    for (const name of ['Gyarados','Mew','Raikou','Entei','Suicune'])
+        assert.ok(await page.locator('#q-results').getByRole('button',{name,exact:true}).isVisible());
+    assert.equal(await page.locator('#q-results button').count(),5);
+    await page.screenshot({path:path.join(output,'special-invitations.png')});
     await page.keyboard.press('Escape');
     await page.goto(base + '/?wallpaper=1');
     await page.locator('canvas[data-ready="true"]').waitFor();

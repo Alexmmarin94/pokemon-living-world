@@ -89,5 +89,13 @@ Foongus, and Clauncher were imported from the same pinned revision. These sheets
 were trimmed and repacked without resizing, rotation, or palette replacement.
 Per-sheet hashes, source actions, dimensions, and author/license records are in
 [expansion-sprites.json](third-party/expansion-sprites.json). Their full credit
-tables are embedded in both offline builds. Existing Magikarp art is unchanged;
-a replacement awaits the supplied proposal and visual approval.
+tables are embedded in both offline builds.
+
+In v1.2.1, the owner supplied the selected upright Magikarp proposal for integration.
+Its normal and shiny swim PNGs are preserved byte for byte: eight directions,
+four 27 × 28 frames, anchor (13, 26), with only the tail changing. `surfaceCut: 7`
+sets its immersion; `Frame.surfaceCut` is optional and must be an integer from
+zero through `anchorY`. Other sheets retain their previous defaults. Routes,
+water poses, jumps and dive logic remain unchanged. The quick-settings portrait
+uses the same swim sheet. Source references are in the credits and exact input
+hashes in [magikarp-swim.json](third-party/magikarp-swim.json).

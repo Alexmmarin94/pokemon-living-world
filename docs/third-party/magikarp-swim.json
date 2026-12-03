@@ -1,0 +1,10 @@
+{
+  "supplied": "2026-12-03",
+  "archive": "Magikarp-Swim-Assets.zip",
+  "archiveSha256": "994c896898f432f7d4251ddf81677f2fd6476452b006241f5df37676e6dea006",
+  "integration": "PNG bytes unchanged; supplied frame metadata adds surfaceCut=7.",
+  "sheets": {
+    "129-swim.png": "409619254bbb5d1574f823bb4f371e59dfb25c22ffc9d94fe2a1f7c5b5571fa6",
+    "129-shinySwim.png": "d0dbdead400f5b789e4b0b1f43b81a5f6b7b18b63f32b7143025809789687d8a"
+  }
+}

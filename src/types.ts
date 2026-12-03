@@ -36,6 +36,7 @@ export type Frame = {
     anchorX: number;
     anchorY: number;
     feet?: number[];
+    surfaceCut?: number;
     durations: number[];
 };
 export type SheetSet = {

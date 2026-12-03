@@ -1,5 +1,36 @@
 # Validation
 
+## Magikarp and special-visit fixes: v1.2.1
+
+The supplied normal/shiny swimming PNGs are byte-identical to their uploaded
+counterparts. The existing pixel test verifies mirrored east/west poses, an
+unchanging body/head and three distinct tail poses in both palettes. New tests
+check the optional per-sheet immersion bound, westward Gyarados orientation,
+nearby meadow reactions at emergence and roar, and discoverability/invitation
+of each running legend. The reattached visual brief has the same SHA-256 as the
+original brief used for v1.2.0; it introduces no additional visual requests.
+
+All 46 JavaScript tests and four Python tests passed. WebKit exercised the
+invitation filter, all special palettes and directions, both offline builds,
+and the new Magikarp sheets swimming, leaping and diving in both directions.
+Real 1024 × 600 captures were reviewed for anatomy, waterline, orientation,
+legible surprise bubbles and the five-item Special visits filter. Chromium runs
+the same suite in CI. Native Plash and physical display checks remain on-device.
+
+The 72-hour-per-profile run passed with ordinary population limits intact,
+no overlapping special visits, bounded effects and stable simulation memory:
+
+| Profile | Visits | Gyarados | Running legends | Peak effects | GC heap first / last / max (MiB) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Calm | 3739 | 36 | 6 | 5 | 5.80 / 6.06 / 6.11 |
+| Natural | 9577 | 35 | 6 | 6 | 6.16 / 6.23 / 6.28 |
+| Lively | 15187 | 35 | 6 | 6 | 6.28 / 6.33 / 6.41 |
+
+See the [current screenshots](EXPANSION.md#updated-art-and-invitations) and
+[Magikarp input hashes](third-party/magikarp-swim.json). Existing timers, shiny
+probability, navigation and ordinary movement rules remain unchanged. The wider
+reaction range intentionally changes what nearby residents do during Gyarados.
+
 ## Landscape and extraordinary visits: v1.2.0
 
 Node.js 24 installation, TypeScript/static/offline builds, all 43 JavaScript
