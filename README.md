@@ -111,10 +111,15 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
   a gradual transition during its last day. Seasons continue while closed and
   gently catch up when reopened, independently of the 36-minute day.
 - **Rare events:** Mew crosses in seconds, on a separate timer averaging 48 hours
-  of active running time. Gyarados surfaces for about 12 seconds after roughly
-  two active hours; one of Raikou, Entei, or Suicune crosses the entire path in
-  4–5 seconds after roughly twelve active hours shared by the trio. Safe spacing
-  can delay a visit. Manual invitations preserve the natural timers. These scenes
+  of active running time. Gyarados gives a shadow warning, then emerges, silently
+  roars and descends over about ten seconds after roughly two active hours. One
+  of Raikou, Entei, or Suicune crosses the entire path in
+  4–5 seconds after roughly twelve active hours shared by the trio. Before it runs,
+  residents show surprise and those on the road hurry to nearby safe spaces.
+  Gyarados warns lake residents with a large shadow: fish retreat or dive, while
+  amphibians hurry onto dry ground or the dock. Each visitor waits until its
+  space is clear, and residents resume afterward. Manual invitations use the same
+  sequence and preserve the natural timers. These scenes
   remain silent; they never overlap one another or a conversation.
 
 ![Torchic and Eevee exchanging hearts, with a Pokémon swimming nearby](docs/captures/encounter.png)
@@ -140,11 +145,17 @@ habitat. The population adjusts gradually when the profile changes.
 
 ### Special visits and seasonal previews
 
-![Gyarados emerging from the lake beside a small swimmer](docs/captures/fixes/gyarados-reaction.png)
+![Lake residents notice the shadow before Gyarados emerges](docs/captures/arrivals/lake-warning.png)
+
+![Gyarados faces the meadow after residents make room](docs/captures/arrivals/gyarados.png)
 
 [Watch Gyarados](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=gyarados&time=13&weather=clear&seed=5200) ·
 [Watch Suicune cross the path](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=legendary-run&species=245&time=13&weather=clear&seed=5200) ·
 [Preview autumn](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=autumn&time=13&weather=clear&seed=5200)
+
+Open **Invite a Pokémon → Special visits** to request the same arrival in your
+world. One additional special visit can wait its turn if a scene is already
+underway. The legendary runs from top to bottom by default, facing the viewer.
 
 Reload a special-visit demo to replay it. Add `&shinyChance=1` to an isolated demo
 for its shiny variant, or `&direction=north` to reverse a legendary's route.
@@ -161,7 +172,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.2.1.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.3.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

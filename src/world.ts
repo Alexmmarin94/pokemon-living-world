@@ -10,7 +10,7 @@ import { fits, Spawner, type RATES } from './spawning.js';
 import { Effects, occasion } from './events.js';
 import { decide, depart, makeResident, move, setState, type Resident } from './behaviour.js';
 export const STEP = .125;
-export type InviteResult = 'arriving' | 'waiting' | 'occupied' | 'here' | 'invalid';
+export type InviteResult = 'arriving' | 'waiting' | 'occupied' | 'here' | 'invalid' | 'preparing';
 export class World {
     readonly rng: Random;
     readonly nav: Navigation;
@@ -82,13 +82,14 @@ export class World {
         return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot() };
     }
     showMew() {
-        if (this.specials.active || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
+        if (this.specials.busy || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
             return false;
         this.mythicalVisits++;
         return true;
     }
     spawn(lane: Lane, initial = false, chosen?: Species, flock?: Flight, land?: boolean, guest = false): Resident | undefined {
-        if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && this.specials.active) return;
+        if (this.specials.blocksArrival(lane)) return;
+        if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && this.specials.busy) return;
         if (this.residents.filter(a => a.lane === lane).length >= caps(this.cfg)[lane] + (guest ? 2 : 0))
             return;
         const r = this.rng;
@@ -129,7 +130,7 @@ export class World {
                 }
             }
         }
-        if (lane !== 'air' && this.specials.blocks(p)) return;
+        if (lane !== 'air' && this.specials.blocks(p, this)) return;
         // Keep the old behavior RNG slot; color has its own independent sequence now.
         if (![509,590,692,714,151].includes(s.id)) r.next();
         const a = makeResident(this.nextUid++, s, lane, p, r, initial, this.rollShiny());
@@ -155,7 +156,10 @@ export class World {
         const s = this.species.find(s => s.id === id);
         if (!s || !fits(s, lane) || !['land', 'air', 'water'].includes(lane))
             return 'invalid';
-        if (s.appearance === 'extraordinary') return this.specials.start(this,id) ? 'arriving' : 'occupied';
+        if (s.appearance === 'extraordinary') {
+            if (this.specials.active?.actor.species.id === id) return 'here';
+            return this.specials.start(this,id) ? 'preparing' : 'occupied';
+        }
         if (s.special === 'mythic' && this.residents.some(a => a.species.id === id))
             return 'here';
         if (this.queue.has(lane))
@@ -289,7 +293,7 @@ export class World {
         this.specials.step(this, dt);
         this.eventIn -= dt * this.cfg.events;
         if (this.eventIn <= 0) {
-            if (!this.quiet && !this.specials.active)
+            if (!this.quiet && !this.specials.busy)
                 this.occasion();
             this.eventIn = 145 + r.wait(335);
         }
@@ -300,7 +304,7 @@ export class World {
         }
         this.socialIn -= dt;
         if (this.socialIn <= 0) {
-            if (!this.specials.active) this.encounters.update(this);
+            if (!this.specials.sceneLocked) this.encounters.update(this);
             this.socialIn = .5;
         }
         for (let i = this.residents.length - 1; i >= 0; i--) {
@@ -308,6 +312,7 @@ export class World {
             a.prev.x = a.x;
             a.prev.y = a.y;
             a.age += dt;
+            if (this.specials.control(a, this, dt)) continue;
             a.visitLeft -= dt;
             a.timeLeft -= dt;
             a.socialLeft -= dt;
@@ -322,7 +327,7 @@ export class World {
                 this.residents.splice(i, 1);
                 continue;
             }
-            if (a.path.length && this.specials.active && this.specials.blocks(a.path[0]) && !this.specials.blocks(a)) {
+            if (a.path.length && this.specials.sceneLocked && this.specials.blocks(a.path[0], this) && !this.specials.blocks(a, this)) {
                 a.path = [];setState(a,'look',2);
             }
             if (a.path.length) {

@@ -4,7 +4,8 @@ Version 1.2.0 implements the eight visual themes and the extraordinary-visit and
 universal-shiny portions of the December 3 expansion request. The separate
 behavior catalog remains pending. Version 1.2.1 integrates the subsequently supplied
 Magikarp proposal, improves Gyarados reactions and adds the Special visits filter.
-The original approved world remains available at `v1.0.0`.
+Version 1.3.0 adds coordinated warnings and evacuations for both natural and
+invited special visitors. The original approved world remains available at `v1.0.0`.
 
 ## Landscape
 
@@ -32,25 +33,45 @@ active simulation; it does not fast-forward a backlog of rain effects.
 
 ## Gyarados and the running legends
 
-Gyarados reserves one clear lake footprint and performs a 12-second sequence:
-submerged shadow, emergence, genuine RearUp pose for a silent roar, descent and
-fading rings. It never uses the ordinary swimmer lottery. Nearby residents look
-toward it, with at most three brief surprise symbols per reaction phase; swimmers can retreat along
-valid short routes. No ordinary visitor is removed to make room.
+A large shadow appears in the lake before Gyarados arrives. All visible lake
+residents show a surprise symbol, pause for one second, and then hurry away.
+Fish take a reachable route toward the farthest safe water slot; those without
+a safe escape submerge in place. Amphibians get priority for the nearest dry
+land or dock exit and never dive as an evacuation fallback. Gyarados waits
+until every retreat is complete and its central footprint is clear. The warning
+lasts at least two seconds and can grow longer while residents move.
+
+It then emerges facing the meadow, uses its genuine RearUp pose for a silent
+roar, descends and leaves fading rings over about ten seconds. Nearby meadow
+residents react to emergence and the roar. Lake residents wait safely throughout;
+afterward the same individuals resume normal behavior, including resurfacing.
+They are never deleted or teleported to make room.
 
 Raikou, Entei and Suicune share a timer. One is chosen uniformly for each natural
 visit and follows the entire stepped road from outside one edge to outside the
 other. Its feet remain on the road through the corners. The visible crossing
 lasts about 4–5 seconds, with native directional poses, interpolated positions
-and small species-specific trails. Suicune briefly stirs nearby grass.
+and small species-specific trails. Suicune briefly stirs nearby grass. Before
+entry, all visible residents show surprise. Road residents run to separate,
+reachable nearby slots outside the road; ground residents hold their places
+until the runner leaves. New ground arrivals wait too. Flying visitors keep
+flying. The default route is top to bottom so the visitor faces the viewer on
+vertical stretches. The runner cannot start while any ground resident still
+blocks the route.
 
 After a valid natural Gyarados visit, at least two active hours must elapse;
 after a running legend, at least twelve active hours must elapse for the trio.
-Small random delays and occupied routes can extend those waits. First visits
+Small random delays and scene preparation can extend those waits. First visits
 start at deterministic random offsets within their initial intervals. Saved
 clocks survive reload and pause while inactive, with `events=0` or `density=0`.
 Those controls also cancel an ongoing special scene. Manual invitations perform
-the same sequence without resetting either natural clock.
+the same sequence without resetting either natural clock. **Invite a Pokémon →
+Special visits** accepts the request and shows “Preparing the path” or “Making
+room in the lake.” One additional request may wait behind the current special
+scene; repeat requests for the same visitor do not create duplicates. Requests
+waiting for a conversation or Mew, and preparations interrupted by a reload,
+are saved and prepared again on reopening. A visit already running is not
+replayed. A natural clock resets only once its actual visitor begins.
 
 In v1.2.1, Gyarados faces southwest toward the meadow. Residents on the nearby
 meadow react during emergence and again at the roar; more distant residents
@@ -94,9 +115,10 @@ or a local HTTP build. These viewer demos never write ordinary saved progress.
 | Wet ground | `?preview=wetland&time=13&weather=clear&seed=5200` |
 | Autumn | `?season=autumn&time=13&weather=clear&seed=5200` (also spring, summer, winter) |
 
-Reload a special demo to replay it. The isolated special demo clears its initial
-population to ensure an unobstructed scene and the Gyarados demo adds two observers;
-normal invitations never do this. Open **Invite a Pokémon → Special visits**
+Reload a special demo to replay it. Isolated demos replace their initial
+population with road blockers or lake residents so the warning and retreat can
+be seen immediately. Normal invitations preserve the existing population.
+Open **Invite a Pokémon → Special visits**
 to find Gyarados, Mew, Raikou, Entei and Suicune together. Name and Pokédex search
 and the ordinary habitat filters still work.
 
@@ -133,5 +155,8 @@ and shiny sheets are now integrated in v1.2.1. See [asset details](ASSETS.md) an
 still requires scope selection and is not claimed as completed.
 
 ![Supplied Magikarp art rendered in both directions and palettes](captures/fixes/magikarp-swim.png)
-![Gyarados facing the meadow while residents react](captures/fixes/gyarados-reaction.png)
+![Lake residents react to the growing shadow](captures/arrivals/lake-warning.png)
+![Gyarados after the lake residents have moved aside](captures/arrivals/gyarados.png)
+![A resident anticipates Entei and clears the road](captures/arrivals/road-warning.png)
+![Entei crosses the reserved road](captures/arrivals/entei.png)
 ![The Special visits invitation filter](captures/fixes/special-invitations.png)

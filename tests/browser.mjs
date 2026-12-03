@@ -75,6 +75,15 @@ try {
         assert.ok(await page.locator('#q-results').getByRole('button',{name,exact:true}).isVisible());
     assert.equal(await page.locator('#q-results button').count(),5);
     await page.screenshot({path:path.join(output,'special-invitations.png')});
+    await page.locator('#q-results').getByRole('button',{name:'Entei',exact:true}).click();
+    assert.ok(await page.locator('#quick').isHidden());
+    assert.equal(await page.locator('#quick-notice').innerText(),'Entei · Preparing the path');
+    await page.keyboard.press('a');
+    await page.getByRole('button', { name: 'Invite a Pokémon', exact: true }).click();
+    await page.getByRole('button', { name: 'Special visits', exact: true }).click();
+    await page.locator('#q-results').getByRole('button',{name:'Gyarados',exact:true}).click();
+    assert.ok(await page.locator('#quick').isHidden());
+    assert.equal(await page.locator('#quick-notice').innerText(),'Gyarados · Making room in the lake');
     await page.keyboard.press('Escape');
     await page.goto(base + '/?wallpaper=1');
     await page.locator('canvas[data-ready="true"]').waitFor();

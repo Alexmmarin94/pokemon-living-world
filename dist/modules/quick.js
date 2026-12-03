@@ -171,17 +171,17 @@ export function quickPanel(assets, get, change, invite, advanced) {
             el('q-status').textContent = result === 'invalid' ? 'Choose another habitat.' :
                 s.appearance === 'extraordinary' ? (get().events <= 0 || get().density <= 0 ?
                     'Enable Pokémon and events before inviting a special visitor.' :
-                    'This visit needs a clear path or lake and no other scene. Try again shortly.') :
+                    'Another special visit is already waiting. Try again after it arrives.') :
                     'A visitor is on the way. Try again in a few seconds.';
             return;
         }
-        const label = result === 'waiting' ? 'As soon as there is room' : result === 'here' ? 'Already in the clearing' : habitats.find(h => h[0] === lane)[1];
+        const label = result === 'preparing' ? (s.id === 130 ? 'Making room in the lake' : 'Preparing the path') : result === 'waiting' ? 'As soon as there is room' : result === 'here' ? 'Already in the clearing' : habitats.find(h => h[0] === lane)[1];
         toast.textContent = s.name + ' · ' + label;
         toast.hidden = false;
         window.clearTimeout(timer);
         timer = window.setTimeout(() => {
             toast.hidden = true;
-        }, result === 'waiting' ? 3800 : 2100);
+        }, result === 'waiting' || result === 'preparing' ? 3800 : 2100);
         exit();
     }
     function list() {

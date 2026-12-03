@@ -41,11 +41,17 @@ async function start() {
         world.residents.length = 0;
         if (id === 130) {
             // Deliberate observers make the isolated demo show the real reaction.
-            for (const [speciesId, lane, x, y] of [[25, 'land', 280, 161], [258, 'water', 446, 174]] as const) {
+            for (const [speciesId, lane, x, y] of [[25, 'land', 280, 161], [258, 'water', 420, 174], [129, 'water', 390, 155]] as const) {
                 const observer = world.spawn(lane, true, assets.species.find(s => s.id === speciesId));
                 if (!observer) continue;
                 const point = world.nav.nearest({x, y}, observer.mode);
                 Object.assign(observer, point, {prev: {...point}, path: [], state: 'idle', timeLeft: 20});
+            }
+        }
+        if (id !== 130) {
+            for (const [speciesId, x, y] of [[25,224,40],[133,176,120],[255,128,236]]) {
+                const observer=world.spawn('land',true,assets.species.find(s=>s.id===speciesId));
+                if (observer) Object.assign(observer,{x,y,prev:{x,y},path:[],state:'idle',timeLeft:20});
             }
         }
         world.specials.start(world, id, false, query.get('direction') === 'north');

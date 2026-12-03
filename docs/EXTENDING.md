@@ -39,7 +39,8 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | `src/behaviour.ts`, `navigation.ts` | Resident states and obstacle-aware movement. |
 | `src/spawning.ts`, `swimming.ts`, `flight.ts` | Eligible arrivals, water poses, and airborne paths. |
 | `src/encounters.ts`, `dialogue.ts` | Pair selection, approach, conversational turns, and speech bubbles. |
-| `src/special-visits.ts` | Independent active-time clocks, safe scene reservations, Gyarados and legendary routes. |
+| `src/special-visits.ts` | Independent active-time clocks, a bounded request queue, Gyarados and legendary routes. |
+| `src/special-arrival.ts` | Warning, reachable retreat slots, scene reservations and release of the original residents. |
 | `src/landscape.ts`, `water.ts`, `seasons.ts` | Cached visual masks and atlases, wetness, five-real-day seasons and isolated previews. |
 | `src/orchard.ts`, `environment.ts` | Crops, weather, clock, and persistent environment state. |
 | `src/renderer.ts`, `daylight.ts`, `atmosphere.ts`, `events.ts` | Depth order, pixels, lighting, water, and effects. |
@@ -228,6 +229,15 @@ New extraordinary actors use `appearance: "extraordinary"`, remain outside the
 ordinary lottery, and reserve one shared transient place. Check paths and space
 before creating the actor or consuming a shiny roll. Preserve natural timers on
 manual invitations. A scene must wait for conversations and Mew to finish.
+`SpecialVisits.start()` accepts a request; it does not immediately create an actor.
+Keep warning, clearing and running phases separate. `SpecialArrival` plans
+cardinal grid routes once per attempt, reserves distinct goals, and moves actors
+through the existing `move()` function. Give amphibians priority for dry exits;
+only pure swimmers may use the submerge fallback. Wait for every retreat before
+entry, reserve the scene against newcomers, and pause participants' lifetimes
+until release. Never teleport or replace residents. A stalled preparation must
+release everyone before retrying. Persist only the pending request, not transient
+actor references; older saves without a request remain valid.
 
 `World.rollShiny()` owns the independent, persisted shiny sequence. Never test
 asset availability to remove a species from the lottery. Supply matching variants

@@ -1371,6 +1371,8 @@ class Encounters {
             }
             return false;
         }
+        if (w.specials.busy)
+            return false;
         const rate = (0, types_js_1.clamp)(cfg.density, .48, 1.35);
         // Reserve a quiet interval after every conversation. A long lull can
         // invite two nearby visitors to approach, but never teleports them.
@@ -2125,12 +2127,19 @@ async function start() {
         world.residents.length = 0;
         if (id === 130) {
             // Deliberate observers make the isolated demo show the real reaction.
-            for (const [speciesId, lane, x, y] of [[25, 'land', 280, 161], [258, 'water', 446, 174]]) {
+            for (const [speciesId, lane, x, y] of [[25, 'land', 280, 161], [258, 'water', 420, 174], [129, 'water', 390, 155]]) {
                 const observer = world.spawn(lane, true, assets.species.find(s => s.id === speciesId));
                 if (!observer)
                     continue;
                 const point = world.nav.nearest({ x, y }, observer.mode);
                 Object.assign(observer, point, { prev: { ...point }, path: [], state: 'idle', timeLeft: 20 });
+            }
+        }
+        if (id !== 130) {
+            for (const [speciesId, x, y] of [[25, 224, 40], [133, 176, 120], [255, 128, 236]]) {
+                const observer = world.spawn('land', true, assets.species.find(s => s.id === speciesId));
+                if (observer)
+                    Object.assign(observer, { x, y, prev: { x, y }, path: [], state: 'idle', timeLeft: 20 });
             }
         }
         world.specials.start(world, id, false, query.get('direction') === 'north');
@@ -2766,17 +2775,17 @@ function quickPanel(assets, get, change, invite, advanced) {
             el('q-status').textContent = result === 'invalid' ? 'Choose another habitat.' :
                 s.appearance === 'extraordinary' ? (get().events <= 0 || get().density <= 0 ?
                     'Enable Pokémon and events before inviting a special visitor.' :
-                    'This visit needs a clear path or lake and no other scene. Try again shortly.') :
+                    'Another special visit is already waiting. Try again after it arrives.') :
                     'A visitor is on the way. Try again in a few seconds.';
             return;
         }
-        const label = result === 'waiting' ? 'As soon as there is room' : result === 'here' ? 'Already in the clearing' : habitats.find(h => h[0] === lane)[1];
+        const label = result === 'preparing' ? (s.id === 130 ? 'Making room in the lake' : 'Preparing the path') : result === 'waiting' ? 'As soon as there is room' : result === 'here' ? 'Already in the clearing' : habitats.find(h => h[0] === lane)[1];
         toast.textContent = s.name + ' · ' + label;
         toast.hidden = false;
         window.clearTimeout(timer);
         timer = window.setTimeout(() => {
             toast.hidden = true;
-        }, result === 'waiting' ? 3800 : 2100);
+        }, result === 'waiting' || result === 'preparing' ? 3800 : 2100);
         exit();
     }
     function list() {
@@ -3163,6 +3172,31 @@ class Renderer {
                 this.feeding(a, w, biteAge, footY);
         }
     }
+    prelude(w, f) {
+        const arrival = w.specials.arrival, request = arrival?.request ?? w.specials.queued;
+        if (request) {
+            const species = w.species.find(s => s.id === request.id);
+            for (const key of (request.id === 130 ? ['idle', 'shinyIdle', 'rearUp', 'shinyRearUp'] : ['walk', 'shiny']))
+                this.assets.get(species, key);
+        }
+        if (!arrival || arrival.kind !== 'lake' || w.specials.active)
+            return;
+        const c = this.ctx, { x, y } = arrival.anchor, age = arrival.age + f * .125;
+        c.save();
+        c.clip(this.landscape.clip);
+        c.globalAlpha = Math.min(1, age / 1.6) * .35;
+        c.fillStyle = '#253e68';
+        for (let row = -7; row <= 7; row++) {
+            const half = Math.round(32 * Math.sqrt(1 - (row / 8) ** 2));
+            c.fillRect(Math.round(x) - half, Math.round(y) + row, half * 2, 1);
+        }
+        for (let i = 0; i < 3; i++) {
+            const phase = (age * .45 + i / 3) % 1;
+            c.globalAlpha = (1 - phase) * .45 * Math.min(1, age);
+            this.air.ring(c, x, y, 12 + phase * 37, '#c7e0d1');
+        }
+        c.restore();
+    }
     extraordinary(w, f, t) {
         const v = w.specials.active;
         if (!v)
@@ -3256,6 +3290,7 @@ class Renderer {
         this.landscape.moisture(c, w, at);
         this.air.groundLight(c, w, at);
         this.air.surface(c, w, at, sun.night);
+        this.prelude(w, f);
         this.air.effects(c, w, false);
         const sort = [...w.residents, ...(w.specials.active ? [w.specials.active.actor] : [])].sort((a, b) => a.y - b.y);
         const drawActor = (a) => a.species.appearance === 'extraordinary' ? this.extraordinary(w, f, t) : this.resident(a, w, f, t);
@@ -3526,13 +3561,204 @@ class Spawner {
 exports.Spawner = Spawner;
 
 },
+"./special-arrival.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.SpecialArrival = exports.ROAD_CLEARANCE = void 0;
+exports.routeDistance = routeDistance;
+const behaviour_js_1 = require("./behaviour.js");
+const types_js_1 = require("./types.js");
+exports.ROAD_CLEARANCE = 24;
+// Cardinal BFS chooses the nearest reachable slot without cutting obstacle corners.
+function search(w, actor, mode, accept, avoid, farFrom) {
+    const nav = w.nav, start = nav.index(actor);
+    if (!nav.can(start, mode))
+        return;
+    const previous = new Int32Array(nav.count).fill(-1), queue = new Int32Array(nav.count);
+    previous[start] = start;
+    queue[0] = start;
+    let read = 0, write = 1, best = -1, score = -Infinity;
+    while (read < write) {
+        const index = queue[read++], p = nav.point(index);
+        if (index !== start && accept(p)) {
+            if (!farFrom) {
+                best = index;
+                break;
+            }
+            const d = (0, types_js_1.distance)(p, farFrom);
+            if (d > score) {
+                score = d;
+                best = index;
+            }
+        }
+        const x = index % nav.width, y = Math.floor(index / nav.width);
+        for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) {
+            const xx = x + dx, yy = y + dy;
+            if (xx < 0 || xx >= nav.width || yy < 0 || yy >= nav.height)
+                continue;
+            const next = yy * nav.width + xx, q = nav.point(next);
+            if (previous[next] !== -1 || !nav.can(next, mode) || avoid(q))
+                continue;
+            previous[next] = index;
+            queue[write++] = next;
+        }
+    }
+    if (best < 0)
+        return;
+    const path = [];
+    for (let i = best; i !== start; i = previous[i])
+        path.push(nav.point(i));
+    path.push(nav.point(start));
+    return path.reverse();
+}
+function routeDistance(p, path) {
+    let nearest = Infinity;
+    for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1], b = path[i], dx = b.x - a.x, dy = b.y - a.y;
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+        nearest = Math.min(nearest, Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy));
+    }
+    return nearest;
+}
+class SpecialArrival {
+    request;
+    path;
+    anchor;
+    phase = 'warning';
+    age = 0;
+    retreats = new Map();
+    kind;
+    constructor(request, path, anchor) {
+        this.request = request;
+        this.path = path;
+        this.anchor = anchor;
+        this.kind = request.id === 130 ? 'lake' : 'runner';
+    }
+    blocks(p, w) {
+        return this.kind === 'runner' ? routeDistance(p, this.path) < exports.ROAD_CLEARANCE : w.nav.isWater(p);
+    }
+    prepare(w) {
+        const ground = w.residents.filter(a => !a.flight && a.state !== 'hide');
+        // Reserve amphibians' exits before swimmers choose their refuges.
+        if (this.kind === 'lake')
+            ground.sort((a, b) => Number(b.mode === 'amphibious') - Number(a.mode === 'amphibious'));
+        const targets = [], routes = [];
+        for (const a of ground) {
+            const wet = w.nav.isWater(a);
+            if (this.kind === 'lake' && !wet)
+                continue;
+            let route = [], dive = false;
+            const occupied = (p) => ground.some(b => b !== a && (0, types_js_1.distance)(b, p) < 12) || routes.some(q => (0, types_js_1.distance)(q, p) < 8);
+            const slot = (p) => p.x >= 12 && p.x <= 500 && p.y >= 12 && p.y <= 284 &&
+                targets.every(q => (0, types_js_1.distance)(q, p) >= 20) && ground.every(b => b === a || (0, types_js_1.distance)(b, p) >= 18);
+            if (this.kind === 'runner' && routeDistance(a, this.path) < exports.ROAD_CLEARANCE) {
+                const found = search(w, a, 'land', p => slot(p) && routeDistance(p, this.path) >= exports.ROAD_CLEARANCE + 4 &&
+                    w.map.grid[Math.floor(p.y / w.map.cell)][Math.floor(p.x / w.map.cell)] !== 'p', occupied);
+                if (!found)
+                    return false; // Wait for a real exit; never move through another resident.
+                route = found;
+            }
+            else if (this.kind === 'lake') {
+                if (a.mode === 'amphibious') {
+                    const found = search(w, a, 'amphibious', p => slot(p) && !w.nav.isWater(p) && w.nav.can(w.nav.index(p), 'land'), occupied);
+                    if (!found)
+                        return false;
+                    route = found;
+                }
+                else {
+                    route = search(w, a, 'water', p => slot(p) && p.y >= 96 && (0, types_js_1.distance)(p, this.anchor) >= 72, p => p.y < 88 || occupied(p), this.anchor) ?? [];
+                    // If the shore is unreachable, sink in place instead of teleporting.
+                    dive = !route.length;
+                }
+            }
+            const goal = route.at(-1) ?? { x: a.x, y: a.y };
+            targets.push(goal);
+            routes.push(...route);
+            this.retreats.set(a.uid, { actor: a, route, goal, dive, departing: a.state === 'depart' });
+        }
+        for (const a of w.residents) {
+            if (a.state === 'hide' || a.depth > .8 || a.x < 0 || a.x > 512 || a.y < 0 || a.y > 300)
+                continue;
+            if (this.kind === 'lake' && !w.nav.isWater(a))
+                continue;
+            w.fx.add('surprise', { x: a.x, y: a.y - a.altitude - a.species.size - 5 }, 2.1);
+        }
+        for (const { actor: a } of this.retreats.values()) {
+            a.path = [];
+            a.partner = undefined;
+            a.berry = undefined;
+            a.snack = undefined;
+            (0, behaviour_js_1.facing)(a, this.kind === 'lake' ? this.anchor : this.path[0]);
+            (0, behaviour_js_1.setState)(a, 'look', 2);
+        }
+        return true;
+    }
+    step(dt) {
+        this.age += dt;
+        if (this.phase === 'warning' && this.age >= 1) {
+            this.phase = 'clearing';
+            for (const plan of this.retreats.values())
+                plan.actor.path = plan.route;
+        }
+    }
+    control(a, w, dt) {
+        const plan = this.retreats.get(a.uid);
+        if (!plan)
+            return false;
+        if (a.state === 'depart') {
+            plan.departing = true;
+            a.path = this.phase === 'clearing' ? plan.route : [];
+        }
+        // This short scene pauses the visitor's lifetime. Movement still uses native poses.
+        if (this.phase === 'warning')
+            return true;
+        if (a.path.length && this.phase === 'clearing') {
+            (0, behaviour_js_1.setState)(a, w.nav.isWater(a) ? 'swim' : 'walk', 2);
+            (0, behaviour_js_1.move)(a, dt, 46);
+        }
+        else {
+            (0, behaviour_js_1.setState)(a, plan.dive ? 'submerge' : 'look', 2);
+            (0, behaviour_js_1.facing)(a, w.specials.active?.actor ?? (this.kind === 'lake' ? this.anchor : this.path[0]));
+        }
+        const depth = plan.dive && !a.path.length ? .95 : w.nav.isWater(a) ? .21 : 0;
+        a.depth += Math.max(-dt * .7, Math.min(dt * .7, depth - a.depth));
+        return true;
+    }
+    ready(w) {
+        if (this.phase !== 'clearing' || this.age < 2)
+            return false;
+        for (const plan of this.retreats.values()) {
+            if (!w.residents.includes(plan.actor))
+                continue;
+            if (plan.actor.path.length || plan.dive && plan.actor.depth < .85)
+                return false;
+        }
+        return !w.residents.some(a => !a.flight && (this.kind === 'runner' ? routeDistance(a, this.path) < exports.ROAD_CLEARANCE :
+            w.nav.isWater(a) && (0, types_js_1.distance)(a, this.anchor) < 60 && a.depth < .85));
+    }
+    release(w) {
+        for (const { actor: a, departing } of this.retreats.values()) {
+            if (!w.residents.includes(a))
+                continue;
+            a.path = [];
+            if (departing || a.state === 'depart' || w.cfg.density <= 0)
+                (0, behaviour_js_1.depart)(a, w.nav, w.rng);
+            else
+                (0, behaviour_js_1.setState)(a, a.depth > .6 ? 'surface' : 'look', 1.5);
+        }
+        this.retreats.clear();
+    }
+}
+exports.SpecialArrival = SpecialArrival;
+
+},
 "./special-visits.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SpecialVisits = exports.LEGENDARY_INTERVAL = exports.GYARADOS_INTERVAL = void 0;
+exports.SpecialVisits = exports.pathDistance = exports.LEGENDARY_INTERVAL = exports.GYARADOS_INTERVAL = void 0;
 exports.cleanSpecial = cleanSpecial;
 exports.legendaryPath = legendaryPath;
-exports.pathDistance = pathDistance;
+const special_arrival_js_1 = require("./special-arrival.js");
 const random_js_1 = require("./random.js");
 const behaviour_js_1 = require("./behaviour.js");
 const types_js_1 = require("./types.js");
@@ -3543,30 +3769,27 @@ function cleanSpecial(raw) {
     const s = raw;
     if (![s.lakeLeft, s.runnerLeft].every(n => Number.isFinite(n) && n >= 0) || !Number.isSafeInteger(s.random))
         return;
-    return { lakeLeft: Math.min(s.lakeLeft, exports.GYARADOS_INTERVAL + 180), runnerLeft: Math.min(s.runnerLeft, exports.LEGENDARY_INTERVAL + 300), random: s.random >>> 0 };
+    return { lakeLeft: Math.min(s.lakeLeft, exports.GYARADOS_INTERVAL + 180), runnerLeft: Math.min(s.runnerLeft, exports.LEGENDARY_INTERVAL + 300), random: s.random >>> 0, request: s.request && [130, 243, 244, 245].includes(s.request.id) && typeof s.request.natural === 'boolean' && typeof s.request.north === 'boolean' ? { ...s.request } : undefined };
 }
 function legendaryPath(north = false) {
     const route = [[224, -40], [224, 72], [216, 80], [184, 80], [176, 88], [176, 184], [168, 192], [136, 192], [128, 200], [128, 340]].map(([x, y]) => ({ x, y }));
     return north ? route.reverse() : route;
 }
-function pathDistance(point, path) {
-    let nearest = Infinity;
-    for (let i = 1; i < path.length; i++) {
-        const a = path[i - 1], b = path[i], dx = b.x - a.x, dy = b.y - a.y;
-        const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy)));
-        nearest = Math.min(nearest, Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy));
-    }
-    return nearest;
-}
+var special_arrival_js_2 = require("./special-arrival.js");
+Object.defineProperty(exports, "pathDistance", { enumerable: true, get: function () { return special_arrival_js_2.routeDistance; } });
 class SpecialVisits {
     rng;
     lakeLeft;
     runnerLeft;
     active;
+    arrival;
+    queued;
     naturalLake = 0;
     naturalRunners = 0;
     retry = 0;
     uid = -1;
+    get busy() { return !!(this.active || this.arrival || this.queued); }
+    get sceneLocked() { return !!(this.active || this.arrival); }
     constructor(seed, saved) {
         this.rng = new random_js_1.Random((seed ^ 0x528ade71) >>> 0);
         this.lakeLeft = this.rng.between(30, exports.GYARADOS_INTERVAL);
@@ -3575,49 +3798,72 @@ class SpecialVisits {
             this.lakeLeft = saved.lakeLeft;
             this.runnerLeft = saved.runnerLeft;
             this.rng.state = saved.random;
+            this.queued = saved.request;
         }
     }
-    snapshot() { return { lakeLeft: Math.max(0, this.lakeLeft), runnerLeft: Math.max(0, this.runnerLeft), random: this.rng.state }; }
-    start(w, id, natural = false, north) {
-        if (this.active || w.cfg.density <= 0 || w.cfg.events <= 0 || w.residents.some(a => a.species.special === 'mythic' || a.state === 'social' || a.state === 'approach'))
+    snapshot() {
+        return { lakeLeft: Math.max(0, this.lakeLeft), runnerLeft: Math.max(0, this.runnerLeft), random: this.rng.state,
+            request: this.queued ?? (!this.active ? this.arrival?.request : undefined) };
+    }
+    start(w, id, natural = false, north = false) {
+        if (w.cfg.density <= 0 || w.cfg.events <= 0 || !w.species.some(s => s.id === id && s.appearance === 'extraordinary'))
             return false;
-        const species = w.species.find(s => s.id === id && s.appearance === 'extraordinary');
-        if (!species)
+        if (this.active?.actor.species.id === id || this.arrival?.request.id === id || this.queued?.id === id)
+            return true;
+        if (this.queued || natural && this.busy)
             return false;
-        let position = { x: 390, y: 155 }, path = [], kind = id === 130 ? 'lake' : 'runner';
-        if (kind === 'lake') {
-            // Reserve a real, clear footprint; never remove a swimmer to make room.
-            const candidates = [{ x: 390, y: 155 }, { x: 387, y: 137 }, { x: 409, y: 157 }];
-            const found = candidates.find(p => [-32, -16, 0, 16, 32].every(dx => [-12, 0, 12].every(dy => w.nav.isWater({ x: p.x + dx, y: p.y + dy }) && w.nav.can(w.nav.index({ x: p.x + dx, y: p.y + dy }), 'water'))) &&
-                w.residents.every(a => a.lane === 'air' || (0, types_js_1.distance)(a, p) > 48));
-            if (!found)
-                return false;
-            position = found;
+        this.queued = { id, natural, north };
+        this.retry = 0;
+        this.prepare(w);
+        return true;
+    }
+    prepare(w) {
+        if (!this.queued || this.active || this.arrival || this.retry > 0 ||
+            w.residents.some(a => a.species.special === 'mythic' || a.state === 'social' || a.state === 'approach'))
+            return;
+        const request = this.queued, path = legendaryPath(request.north);
+        let anchor = { x: 390, y: 155 };
+        if (request.id === 130) {
+            const found = [{ x: 390, y: 155 }, { x: 387, y: 137 }, { x: 409, y: 157 }].find(p => [-32, -16, 0, 16, 32].every(dx => [-12, 0, 12].every(dy => w.nav.isWater({ x: p.x + dx, y: p.y + dy }) && w.nav.can(w.nav.index({ x: p.x + dx, y: p.y + dy }), 'water'))));
+            if (!found) {
+                this.retry = 2;
+                return;
+            }
+            anchor = found;
         }
         else {
-            path = legendaryPath(north ?? this.rng.next() < .5);
             for (let i = 1; i < path.length; i++) {
                 const a = path[i - 1], b = path[i], steps = Math.ceil((0, types_js_1.distance)(a, b));
                 for (let j = 0; j <= steps; j++) {
                     const x = a.x + (b.x - a.x) * j / steps, y = a.y + (b.y - a.y) * j / steps;
-                    if (y < 0 || y >= 300)
-                        continue;
-                    if (w.map.grid[Math.floor(y / w.map.cell)]?.[Math.floor(x / w.map.cell)] !== 'p')
-                        return false;
+                    if (y >= 0 && y < 300 && w.map.grid[Math.floor(y / w.map.cell)]?.[Math.floor(x / w.map.cell)] !== 'p') {
+                        this.retry = 2;
+                        return;
+                    }
                 }
             }
-            if (w.residents.some(a => a.lane !== 'air' && pathDistance(a, path) < 22))
-                return false;
-            position = path[0];
+            anchor = path[0];
         }
-        const actor = (0, behaviour_js_1.makeResident)(this.uid--, species, kind === 'lake' ? 'water' : 'land', position, this.rng, true, w.rollShiny());
-        actor.dir = kind === 'lake' ? 7 : 0;
-        actor.path = path.slice(1);
+        const arrival = new special_arrival_js_1.SpecialArrival(request, path, anchor);
+        if (!arrival.prepare(w)) {
+            this.retry = 2;
+            return;
+        }
+        this.arrival = arrival;
+        this.queued = undefined;
+    }
+    begin(w) {
+        const arrival = this.arrival, { id, natural } = arrival.request;
+        const species = w.species.find(s => s.id === id), kind = arrival.kind;
+        const actor = (0, behaviour_js_1.makeResident)(this.uid--, species, kind === 'lake' ? 'water' : 'land', arrival.anchor, this.rng, true, w.rollShiny());
+        actor.dir = kind === 'lake' ? 7 : arrival.request.north ? 4 : 0;
+        actor.path = kind === 'runner' ? arrival.path.slice(1) : [];
         actor.state = kind === 'lake' ? 'surface' : 'walk';
         actor.depth = 0;
         actor.altitude = 0;
-        const length = path.reduce((sum, p, i) => sum + (i ? (0, types_js_1.distance)(p, path[i - 1]) : 0), 0);
-        this.active = { actor, age: 0, kind, natural, seen: new Set(), symbols: 0, roared: false, speed: length / 5.15, path };
+        const length = arrival.path.reduce((sum, p, i) => sum + (i ? (0, types_js_1.distance)(p, arrival.path[i - 1]) : 0), 0);
+        this.active = { actor, age: kind === 'lake' ? 2 : 0, kind, natural, seen: new Set(), symbols: 0, roared: false, speed: length / 5.15, path: arrival.path };
+        arrival.phase = 'running';
         if (natural) {
             if (kind === 'lake') {
                 this.lakeLeft = exports.GYARADOS_INTERVAL + this.rng.between(0, 120);
@@ -3628,28 +3874,37 @@ class SpecialVisits {
                 this.naturalRunners++;
             }
         }
-        return true;
     }
-    blocks(p) {
-        const v = this.active;
-        if (!v)
-            return false;
-        return v.kind === 'lake' ? (0, types_js_1.distance)(p, v.actor) < 48 : pathDistance(p, v.path) < 19;
-    }
+    blocks(p, w) { return this.arrival?.blocks(p, w) ?? false; }
+    blocksArrival(lane) { return !!this.arrival && (this.arrival.kind === 'runner' ? lane !== 'air' : lane === 'water'); }
+    control(a, w, dt) { return this.arrival?.control(a, w, dt) ?? false; }
+    release(w) { this.arrival?.release(w); this.arrival = undefined; this.active = undefined; }
     step(w, dt) {
         if (w.cfg.events <= 0 || w.cfg.density <= 0) {
-            this.active = undefined;
+            this.release(w);
+            this.queued = undefined;
             return;
         }
         this.lakeLeft = Math.max(0, this.lakeLeft - dt);
         this.runnerLeft = Math.max(0, this.runnerLeft - dt);
         this.retry = Math.max(0, this.retry - dt);
-        if (!this.active && this.retry <= 0) {
+        if (!this.busy && this.retry <= 0) {
             if (this.lakeLeft <= 0)
                 this.start(w, 130, true);
-            if (!this.active && this.runnerLeft <= 0)
+            else if (this.runnerLeft <= 0)
                 this.start(w, [243, 244, 245][this.rng.int(3)], true);
-            this.retry = 8;
+        }
+        this.prepare(w);
+        if (this.arrival && !this.active) {
+            this.arrival.step(dt);
+            if (this.arrival.ready(w))
+                this.begin(w);
+            else if (this.arrival.age > 15) {
+                // Release a stalled evacuation and retry later; never force a crossing.
+                this.queued ??= this.arrival.request;
+                this.release(w);
+                this.retry = 3;
+            }
         }
         const v = this.active;
         if (!v)
@@ -3661,9 +3916,11 @@ class SpecialVisits {
         if (v.kind === 'runner')
             (0, behaviour_js_1.move)(a, dt, v.speed);
         if ((v.kind === 'runner' && !a.path.length) || v.age >= 12) {
-            this.active = undefined;
+            this.release(w);
             return;
         }
+        if (v.kind !== 'lake')
+            return;
         if (v.kind === 'lake' && v.age < 2)
             return;
         // React again to the roar, after the emergence symbols have faded.
@@ -3675,7 +3932,7 @@ class SpecialVisits {
         if (v.kind === 'lake' && v.age >= 8)
             return;
         for (const observer of w.residents) {
-            if (v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' || (0, types_js_1.distance)(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
+            if (this.arrival?.retreats.has(observer.uid) || v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' || (0, types_js_1.distance)(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
                 continue;
             v.seen.add(observer.uid);
             observer.path = [];
@@ -4032,13 +4289,15 @@ class World {
         return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot() };
     }
     showMew() {
-        if (this.specials.active || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
+        if (this.specials.busy || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
             return false;
         this.mythicalVisits++;
         return true;
     }
     spawn(lane, initial = false, chosen, flock, land, guest = false) {
-        if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && this.specials.active)
+        if (this.specials.blocksArrival(lane))
+            return;
+        if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && this.specials.busy)
             return;
         if (this.residents.filter(a => a.lane === lane).length >= (0, settings_js_1.caps)(this.cfg)[lane] + (guest ? 2 : 0))
             return;
@@ -4080,7 +4339,7 @@ class World {
                 }
             }
         }
-        if (lane !== 'air' && this.specials.blocks(p))
+        if (lane !== 'air' && this.specials.blocks(p, this))
             return;
         // Keep the old behavior RNG slot; color has its own independent sequence now.
         if (![509, 590, 692, 714, 151].includes(s.id))
@@ -4108,8 +4367,11 @@ class World {
         const s = this.species.find(s => s.id === id);
         if (!s || !(0, spawning_js_1.fits)(s, lane) || !['land', 'air', 'water'].includes(lane))
             return 'invalid';
-        if (s.appearance === 'extraordinary')
-            return this.specials.start(this, id) ? 'arriving' : 'occupied';
+        if (s.appearance === 'extraordinary') {
+            if (this.specials.active?.actor.species.id === id)
+                return 'here';
+            return this.specials.start(this, id) ? 'preparing' : 'occupied';
+        }
         if (s.special === 'mythic' && this.residents.some(a => a.species.id === id))
             return 'here';
         if (this.queue.has(lane))
@@ -4243,7 +4505,7 @@ class World {
         this.specials.step(this, dt);
         this.eventIn -= dt * this.cfg.events;
         if (this.eventIn <= 0) {
-            if (!this.quiet && !this.specials.active)
+            if (!this.quiet && !this.specials.busy)
                 this.occasion();
             this.eventIn = 145 + r.wait(335);
         }
@@ -4254,7 +4516,7 @@ class World {
         }
         this.socialIn -= dt;
         if (this.socialIn <= 0) {
-            if (!this.specials.active)
+            if (!this.specials.sceneLocked)
                 this.encounters.update(this);
             this.socialIn = .5;
         }
@@ -4263,6 +4525,8 @@ class World {
             a.prev.x = a.x;
             a.prev.y = a.y;
             a.age += dt;
+            if (this.specials.control(a, this, dt))
+                continue;
             a.visitLeft -= dt;
             a.timeLeft -= dt;
             a.socialLeft -= dt;
@@ -4277,7 +4541,7 @@ class World {
                 this.residents.splice(i, 1);
                 continue;
             }
-            if (a.path.length && this.specials.active && this.specials.blocks(a.path[0]) && !this.specials.blocks(a)) {
+            if (a.path.length && this.specials.sceneLocked && this.specials.blocks(a.path[0], this) && !this.specials.blocks(a, this)) {
                 a.path = [];
                 (0, behaviour_js_1.setState)(a, 'look', 2);
             }

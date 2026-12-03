@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.0 — December 3, 2026
+
+- Prepare legendary visits instead of rejecting an occupied road: show surprise,
+  move blockers to nearby safe slots, then cross the full road facing forward.
+- Introduce Gyarados with a large lake shadow and coordinated retreat. Fish flee
+  or submerge; amphibians rush to dry ground or the dock. Wait for clearance,
+  then restore the original residents' normal behavior after the visit.
+- Use the same sequence for natural and manual arrivals, preserve natural clocks
+  on invitations, and retain one waiting special request across reloads.
+- Update invitation feedback, populated demos, screenshots and extension guidance.
+
 ## v1.2.1 — December 3, 2026
 
 - Integrate the supplied upright Magikarp normal/shiny swimming sheets, retaining

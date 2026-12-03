@@ -1,5 +1,35 @@
 # Validation
 
+## Coordinated special arrivals: v1.3.0
+
+All 52 JavaScript tests and four Python tests pass. New scenarios verify real
+movement to distinct off-road slots, clearance before entry, surprise warnings,
+fish retreat and submerge fallback, amphibian dry exits, release of the original
+residents, one waiting request, duplicate invitations, reloads and cancellation.
+A separate 72-case matrix covers natural and invited visits across three
+profiles, twelve seeds and both kinds of special visitor. Shiny draws happen
+only when the extraordinary actor is created; invitations preserve natural clocks.
+
+WebKit passes the full suite, including actual Entei and Gyarados menu clicks,
+new invitation feedback, warning/retreat captures, both legendary directions and
+palettes, Gyarados stages, offline builds and responsive controls. Captures wait
+for all referenced sprite sheets to load. Chromium runs the same suite in CI.
+Native Plash and physical display checks remain on-device.
+
+The final 72-hour simulation per profile keeps ordinary population limits,
+scene exclusion and natural intervals intact:
+
+| Profile | Visits | Gyarados | Running legends | Peak effects | GC heap first / last / max (MiB) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Calm | 3733 | 36 | 6 | 6 | 5.86 / 6.19 / 6.23 |
+| Natural | 9582 | 35 | 6 | 7 | 6.30 / 6.33 / 6.41 |
+| Lively | 15619 | 35 | 6 | 12 | 6.39 / 6.40 / 6.46 |
+
+Each profile sees all 61 original species and seven weather states. All four
+extraordinary species appear across the three runs. These are deterministic
+simulation checks, not measurements of browser memory or native Plash power use.
+See the [arrival screenshots and behavior](EXPANSION.md#gyarados-and-the-running-legends).
+
 ## Magikarp and special-visit fixes: v1.2.1
 
 The supplied normal/shiny swimming PNGs are byte-identical to their uploaded

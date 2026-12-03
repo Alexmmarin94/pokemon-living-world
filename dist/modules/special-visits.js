@@ -1,3 +1,4 @@
+import { SpecialArrival } from './special-arrival.js';
 import { Random } from './random.js';
 import { makeResident, move, facing, setState } from './behaviour.js';
 import { distance } from './types.js';
@@ -8,30 +9,26 @@ export function cleanSpecial(raw) {
     const s = raw;
     if (![s.lakeLeft, s.runnerLeft].every(n => Number.isFinite(n) && n >= 0) || !Number.isSafeInteger(s.random))
         return;
-    return { lakeLeft: Math.min(s.lakeLeft, GYARADOS_INTERVAL + 180), runnerLeft: Math.min(s.runnerLeft, LEGENDARY_INTERVAL + 300), random: s.random >>> 0 };
+    return { lakeLeft: Math.min(s.lakeLeft, GYARADOS_INTERVAL + 180), runnerLeft: Math.min(s.runnerLeft, LEGENDARY_INTERVAL + 300), random: s.random >>> 0, request: s.request && [130, 243, 244, 245].includes(s.request.id) && typeof s.request.natural === 'boolean' && typeof s.request.north === 'boolean' ? { ...s.request } : undefined };
 }
 export function legendaryPath(north = false) {
     const route = [[224, -40], [224, 72], [216, 80], [184, 80], [176, 88], [176, 184], [168, 192], [136, 192], [128, 200], [128, 340]].map(([x, y]) => ({ x, y }));
     return north ? route.reverse() : route;
 }
-export function pathDistance(point, path) {
-    let nearest = Infinity;
-    for (let i = 1; i < path.length; i++) {
-        const a = path[i - 1], b = path[i], dx = b.x - a.x, dy = b.y - a.y;
-        const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy)));
-        nearest = Math.min(nearest, Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy));
-    }
-    return nearest;
-}
+export { routeDistance as pathDistance } from './special-arrival.js';
 export class SpecialVisits {
     rng;
     lakeLeft;
     runnerLeft;
     active;
+    arrival;
+    queued;
     naturalLake = 0;
     naturalRunners = 0;
     retry = 0;
     uid = -1;
+    get busy() { return !!(this.active || this.arrival || this.queued); }
+    get sceneLocked() { return !!(this.active || this.arrival); }
     constructor(seed, saved) {
         this.rng = new Random((seed ^ 0x528ade71) >>> 0);
         this.lakeLeft = this.rng.between(30, GYARADOS_INTERVAL);
@@ -40,49 +37,72 @@ export class SpecialVisits {
             this.lakeLeft = saved.lakeLeft;
             this.runnerLeft = saved.runnerLeft;
             this.rng.state = saved.random;
+            this.queued = saved.request;
         }
     }
-    snapshot() { return { lakeLeft: Math.max(0, this.lakeLeft), runnerLeft: Math.max(0, this.runnerLeft), random: this.rng.state }; }
-    start(w, id, natural = false, north) {
-        if (this.active || w.cfg.density <= 0 || w.cfg.events <= 0 || w.residents.some(a => a.species.special === 'mythic' || a.state === 'social' || a.state === 'approach'))
+    snapshot() {
+        return { lakeLeft: Math.max(0, this.lakeLeft), runnerLeft: Math.max(0, this.runnerLeft), random: this.rng.state,
+            request: this.queued ?? (!this.active ? this.arrival?.request : undefined) };
+    }
+    start(w, id, natural = false, north = false) {
+        if (w.cfg.density <= 0 || w.cfg.events <= 0 || !w.species.some(s => s.id === id && s.appearance === 'extraordinary'))
             return false;
-        const species = w.species.find(s => s.id === id && s.appearance === 'extraordinary');
-        if (!species)
+        if (this.active?.actor.species.id === id || this.arrival?.request.id === id || this.queued?.id === id)
+            return true;
+        if (this.queued || natural && this.busy)
             return false;
-        let position = { x: 390, y: 155 }, path = [], kind = id === 130 ? 'lake' : 'runner';
-        if (kind === 'lake') {
-            // Reserve a real, clear footprint; never remove a swimmer to make room.
-            const candidates = [{ x: 390, y: 155 }, { x: 387, y: 137 }, { x: 409, y: 157 }];
-            const found = candidates.find(p => [-32, -16, 0, 16, 32].every(dx => [-12, 0, 12].every(dy => w.nav.isWater({ x: p.x + dx, y: p.y + dy }) && w.nav.can(w.nav.index({ x: p.x + dx, y: p.y + dy }), 'water'))) &&
-                w.residents.every(a => a.lane === 'air' || distance(a, p) > 48));
-            if (!found)
-                return false;
-            position = found;
+        this.queued = { id, natural, north };
+        this.retry = 0;
+        this.prepare(w);
+        return true;
+    }
+    prepare(w) {
+        if (!this.queued || this.active || this.arrival || this.retry > 0 ||
+            w.residents.some(a => a.species.special === 'mythic' || a.state === 'social' || a.state === 'approach'))
+            return;
+        const request = this.queued, path = legendaryPath(request.north);
+        let anchor = { x: 390, y: 155 };
+        if (request.id === 130) {
+            const found = [{ x: 390, y: 155 }, { x: 387, y: 137 }, { x: 409, y: 157 }].find(p => [-32, -16, 0, 16, 32].every(dx => [-12, 0, 12].every(dy => w.nav.isWater({ x: p.x + dx, y: p.y + dy }) && w.nav.can(w.nav.index({ x: p.x + dx, y: p.y + dy }), 'water'))));
+            if (!found) {
+                this.retry = 2;
+                return;
+            }
+            anchor = found;
         }
         else {
-            path = legendaryPath(north ?? this.rng.next() < .5);
             for (let i = 1; i < path.length; i++) {
                 const a = path[i - 1], b = path[i], steps = Math.ceil(distance(a, b));
                 for (let j = 0; j <= steps; j++) {
                     const x = a.x + (b.x - a.x) * j / steps, y = a.y + (b.y - a.y) * j / steps;
-                    if (y < 0 || y >= 300)
-                        continue;
-                    if (w.map.grid[Math.floor(y / w.map.cell)]?.[Math.floor(x / w.map.cell)] !== 'p')
-                        return false;
+                    if (y >= 0 && y < 300 && w.map.grid[Math.floor(y / w.map.cell)]?.[Math.floor(x / w.map.cell)] !== 'p') {
+                        this.retry = 2;
+                        return;
+                    }
                 }
             }
-            if (w.residents.some(a => a.lane !== 'air' && pathDistance(a, path) < 22))
-                return false;
-            position = path[0];
+            anchor = path[0];
         }
-        const actor = makeResident(this.uid--, species, kind === 'lake' ? 'water' : 'land', position, this.rng, true, w.rollShiny());
-        actor.dir = kind === 'lake' ? 7 : 0;
-        actor.path = path.slice(1);
+        const arrival = new SpecialArrival(request, path, anchor);
+        if (!arrival.prepare(w)) {
+            this.retry = 2;
+            return;
+        }
+        this.arrival = arrival;
+        this.queued = undefined;
+    }
+    begin(w) {
+        const arrival = this.arrival, { id, natural } = arrival.request;
+        const species = w.species.find(s => s.id === id), kind = arrival.kind;
+        const actor = makeResident(this.uid--, species, kind === 'lake' ? 'water' : 'land', arrival.anchor, this.rng, true, w.rollShiny());
+        actor.dir = kind === 'lake' ? 7 : arrival.request.north ? 4 : 0;
+        actor.path = kind === 'runner' ? arrival.path.slice(1) : [];
         actor.state = kind === 'lake' ? 'surface' : 'walk';
         actor.depth = 0;
         actor.altitude = 0;
-        const length = path.reduce((sum, p, i) => sum + (i ? distance(p, path[i - 1]) : 0), 0);
-        this.active = { actor, age: 0, kind, natural, seen: new Set(), symbols: 0, roared: false, speed: length / 5.15, path };
+        const length = arrival.path.reduce((sum, p, i) => sum + (i ? distance(p, arrival.path[i - 1]) : 0), 0);
+        this.active = { actor, age: kind === 'lake' ? 2 : 0, kind, natural, seen: new Set(), symbols: 0, roared: false, speed: length / 5.15, path: arrival.path };
+        arrival.phase = 'running';
         if (natural) {
             if (kind === 'lake') {
                 this.lakeLeft = GYARADOS_INTERVAL + this.rng.between(0, 120);
@@ -93,28 +113,37 @@ export class SpecialVisits {
                 this.naturalRunners++;
             }
         }
-        return true;
     }
-    blocks(p) {
-        const v = this.active;
-        if (!v)
-            return false;
-        return v.kind === 'lake' ? distance(p, v.actor) < 48 : pathDistance(p, v.path) < 19;
-    }
+    blocks(p, w) { return this.arrival?.blocks(p, w) ?? false; }
+    blocksArrival(lane) { return !!this.arrival && (this.arrival.kind === 'runner' ? lane !== 'air' : lane === 'water'); }
+    control(a, w, dt) { return this.arrival?.control(a, w, dt) ?? false; }
+    release(w) { this.arrival?.release(w); this.arrival = undefined; this.active = undefined; }
     step(w, dt) {
         if (w.cfg.events <= 0 || w.cfg.density <= 0) {
-            this.active = undefined;
+            this.release(w);
+            this.queued = undefined;
             return;
         }
         this.lakeLeft = Math.max(0, this.lakeLeft - dt);
         this.runnerLeft = Math.max(0, this.runnerLeft - dt);
         this.retry = Math.max(0, this.retry - dt);
-        if (!this.active && this.retry <= 0) {
+        if (!this.busy && this.retry <= 0) {
             if (this.lakeLeft <= 0)
                 this.start(w, 130, true);
-            if (!this.active && this.runnerLeft <= 0)
+            else if (this.runnerLeft <= 0)
                 this.start(w, [243, 244, 245][this.rng.int(3)], true);
-            this.retry = 8;
+        }
+        this.prepare(w);
+        if (this.arrival && !this.active) {
+            this.arrival.step(dt);
+            if (this.arrival.ready(w))
+                this.begin(w);
+            else if (this.arrival.age > 15) {
+                // Release a stalled evacuation and retry later; never force a crossing.
+                this.queued ??= this.arrival.request;
+                this.release(w);
+                this.retry = 3;
+            }
         }
         const v = this.active;
         if (!v)
@@ -126,9 +155,11 @@ export class SpecialVisits {
         if (v.kind === 'runner')
             move(a, dt, v.speed);
         if ((v.kind === 'runner' && !a.path.length) || v.age >= 12) {
-            this.active = undefined;
+            this.release(w);
             return;
         }
+        if (v.kind !== 'lake')
+            return;
         if (v.kind === 'lake' && v.age < 2)
             return;
         // React again to the roar, after the emergence symbols have faded.
@@ -140,7 +171,7 @@ export class SpecialVisits {
         if (v.kind === 'lake' && v.age >= 8)
             return;
         for (const observer of w.residents) {
-            if (v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' || distance(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
+            if (this.arrival?.retreats.has(observer.uid) || v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' || distance(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
                 continue;
             v.seen.add(observer.uid);
             observer.path = [];

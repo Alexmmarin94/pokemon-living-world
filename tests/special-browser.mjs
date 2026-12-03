@@ -25,18 +25,34 @@ export async function specialBrowser(browser,base,output,errors) {
                 world.residents.length=0;
                 const observer=world.spawn(id===130?'water':'land',true,assets.species.find(s=>s.id===(id===130?258:25)));
                 if(id===130) {
+                    const fish=world.spawn('water',true,assets.species.find(s=>s.id===129));
+                    Object.assign(fish,{x:390,y:155,prev:{x:390,y:155},path:[],state:'idle',timeLeft:20});
                     const land=world.spawn('land',true,assets.species.find(s=>s.id===25));
                     Object.assign(land,{x:280,y:161,prev:{x:280,y:161},path:[],state:'idle',timeLeft:20});
                 }
-                if(observer){observer.x=observer.prev.x=id===130?446:202;observer.y=observer.prev.y=id===130?174:112;observer.path=[];observer.timeLeft=20;}
+                if(observer){observer.x=observer.prev.x=id===130?420:176;observer.y=observer.prev.y=id===130?174:120;observer.path=[];observer.timeLeft=20;}
                 if(!world.specials.start(world,id,false,north))throw Error('Special preview could not start');
-                const actor=world.specials.active.actor;
-                for(const a of [actor,...world.residents])for(const key of ['walk','idle','shiny','shinyIdle','rearUp','shinyRearUp'])await assets.ready(a.species,key);
+                const actorSpecies=assets.species.find(s=>s.id===id);
+                for(const a of [{species:actorSpecies},...world.residents])for(const key of ['walk','idle','swim','shinySwim','shiny','shinyIdle','rearUp','shinyRearUp'])await assets.ready(a.species,key);
                 const renderer=new Renderer(document.querySelector('canvas'),assets,cfg.seed);renderer.resize();
-                window.capture={world,renderer,actor};renderer.draw(world,0);
+                window.capture={world,renderer};renderer.draw(world,0);
             },{id,shiny,north});
-            let previous=0;
-            for(const seconds of (id===130?[1,4,6,9,11,12.5]:[1,2.5,4,5.5])) {
+            for(const tick of [0.5,1.5]) {
+                await page.evaluate(tick=>{
+                    const {world,renderer}=window.capture;
+                    while(world.time<tick)world.step(.125,1796299200000+world.time*1000);
+                    renderer.draw(world,0);
+                },tick);
+                if(!shiny&&!north)await page.screenshot({path:path.join(output,`${id}-preparation-${tick}.png`)});
+            }
+            let previous=await page.evaluate(()=>{
+                const {world,renderer}=window.capture;
+                for(let i=0;i<240&&!world.specials.active;i++)world.step(.125,1796299200000+world.time*1000);
+                if(!world.specials.active)throw Error('Preparation did not clear the scene');
+                window.capture.actor=world.specials.active.actor;renderer.draw(world,0);
+                return world.specials.active.age;
+            });
+            for(const seconds of (id===130?[4,6,9,11,12.5]:[1,2.5,4,5.5])) {
                 const result=await page.evaluate(({seconds,previous})=>{
                     const {world,renderer,actor}=window.capture;
                     for(let i=0;i<Math.round((seconds-previous)/.125);i++)world.step(.125,1796299200000+world.time*1000);

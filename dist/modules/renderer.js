@@ -249,6 +249,31 @@ export class Renderer {
                 this.feeding(a, w, biteAge, footY);
         }
     }
+    prelude(w, f) {
+        const arrival = w.specials.arrival, request = arrival?.request ?? w.specials.queued;
+        if (request) {
+            const species = w.species.find(s => s.id === request.id);
+            for (const key of (request.id === 130 ? ['idle', 'shinyIdle', 'rearUp', 'shinyRearUp'] : ['walk', 'shiny']))
+                this.assets.get(species, key);
+        }
+        if (!arrival || arrival.kind !== 'lake' || w.specials.active)
+            return;
+        const c = this.ctx, { x, y } = arrival.anchor, age = arrival.age + f * .125;
+        c.save();
+        c.clip(this.landscape.clip);
+        c.globalAlpha = Math.min(1, age / 1.6) * .35;
+        c.fillStyle = '#253e68';
+        for (let row = -7; row <= 7; row++) {
+            const half = Math.round(32 * Math.sqrt(1 - (row / 8) ** 2));
+            c.fillRect(Math.round(x) - half, Math.round(y) + row, half * 2, 1);
+        }
+        for (let i = 0; i < 3; i++) {
+            const phase = (age * .45 + i / 3) % 1;
+            c.globalAlpha = (1 - phase) * .45 * Math.min(1, age);
+            this.air.ring(c, x, y, 12 + phase * 37, '#c7e0d1');
+        }
+        c.restore();
+    }
     extraordinary(w, f, t) {
         const v = w.specials.active;
         if (!v)
@@ -342,6 +367,7 @@ export class Renderer {
         this.landscape.moisture(c, w, at);
         this.air.groundLight(c, w, at);
         this.air.surface(c, w, at, sun.night);
+        this.prelude(w, f);
         this.air.effects(c, w, false);
         const sort = [...w.residents, ...(w.specials.active ? [w.specials.active.actor] : [])].sort((a, b) => a.y - b.y);
         const drawActor = (a) => a.species.appearance === 'extraordinary' ? this.extraordinary(w, f, t) : this.resident(a, w, f, t);
