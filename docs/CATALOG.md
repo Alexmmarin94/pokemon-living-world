@@ -1,5 +1,9 @@
 # The 150-species catalog
 
+Each resident has a stable signature ID. Follow its demo link for its selected
+habits, or browse the named scenes and group choreography.
+[Signature index](SIGNATURE_BEHAVIORS.md#resident-index)
+
 Every visitor uses a single Pokédex ID, one native pixel scale and an independent
 1/2048 shiny roll. The table counts a species once under its primary habitat. Lake
 and meadow invitations both work for amphibians. Entry resources and exact file

@@ -4,6 +4,7 @@ export class Navigation {
     width;
     height;
     count;
+    lakeSouthLimit;
     points = { land: [], water: [], air: [], amphibious: [] };
     entries;
     portals;
@@ -12,6 +13,13 @@ export class Navigation {
         this.width = map.grid[0].length;
         this.height = map.grid.length;
         this.count = this.width * this.height;
+        const outlet = map.props.filter(p => p.k === 'rock' && p.y > map.height * .75 &&
+            map.water[p.y]?.some(([left, right]) => right - left < 6 * map.cell && p.x >= left && p.x <= right))
+            .sort((a, b) => b.y - a.y)[0];
+        const rockHeight = map.atlas.rock?.base[3] ?? 10;
+        const top = outlet ? outlet.y - rockHeight + 1 + Math.max(0, map.rockRows?.findIndex(row => row !== null) ?? 0) : Infinity;
+        // A cell is usable only when its whole wet extent clears the north face.
+        this.lakeSouthLimit = outlet ? Math.floor((top - 5) / map.cell) * map.cell : Infinity;
         for (let i = 0; i < this.count; i++) {
             const p = this.point(i);
             for (const mode of ['land', 'water', 'amphibious'])
@@ -35,6 +43,14 @@ export class Navigation {
         return { x: (i % this.width + .5) * this.map.cell, y: Math.min(this.map.height - 1, (Math.floor(i / this.width) + .5) * this.map.cell) };
     }
     can(i, mode) {
+        if (!this.terrain(i, mode))
+            return false;
+        if (mode === 'air' || mode === 'land' || (Math.floor(i / this.width) + 1) * this.map.cell <= this.lakeSouthLimit)
+            return true;
+        const row = Math.floor(i / this.width), tile = this.map.grid[row][i % this.width];
+        return tile !== 'w' && tile !== 's';
+    }
+    terrain(i, mode) {
         if (i < 0 || i >= this.count)
             return false;
         const c = this.map.grid[Math.floor(i / this.width)][i % this.width];
@@ -70,10 +86,23 @@ export class Navigation {
         return this.nearest(p, mode);
     }
     route(start, end, mode) {
+        return this.trace(start, end, mode, false);
+    }
+    outsideLake(p) {
+        return p.y >= this.lakeSouthLimit && this.isWater(p);
+    }
+    returnToLake(p) {
+        if (!this.outsideLake(p))
+            return [];
+        const shore = this.nearest({ x: p.x, y: this.lakeSouthLimit - this.map.cell / 2 }, 'water');
+        return this.trace(p, shore, 'water', true);
+    }
+    trace(start, end, mode, returning) {
         if (mode === 'air')
             return [{ ...end }];
+        const can = (i) => returning ? this.terrain(i, mode) : this.can(i, mode);
         const a = this.index(start), b = this.index(end);
-        if (!this.can(a, mode) || !this.can(b, mode) || a === b)
+        if (!can(a) || !this.can(b, mode) || a === b)
             return [];
         const prev = new Int32Array(this.count).fill(-1), q = new Int32Array(this.count);
         q[0] = a;
@@ -87,9 +116,9 @@ export class Navigation {
                 if (xx < 0 || xx >= this.width || yy < 0 || yy >= this.height)
                     continue;
                 const n = yy * this.width + xx;
-                if (prev[n] !== -1 || !this.can(n, mode))
+                if (prev[n] !== -1 || !can(n))
                     continue;
-                if (dx && dy && (!this.can(y * this.width + xx, mode) || !this.can(yy * this.width + x, mode)))
+                if (dx && dy && (!can(y * this.width + xx) || !can(yy * this.width + x)))
                     continue;
                 prev[n] = idx;
                 q[write++] = n;

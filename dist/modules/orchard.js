@@ -9,16 +9,20 @@ export function validCrop(c) {
 }
 export class Orchard {
     seed;
+    neighbors;
     crops;
     growth;
     previewSeconds = 0;
     bites = 0;
-    constructor(seed, growth, crops) {
+    constructor(seed, growth, crops, count = 2, neighbors = [1, 0, 3, 2]) {
         this.seed = seed;
-        this.growth = growth?.slice(0, 2) ?? [.86, 1];
+        this.neighbors = neighbors;
+        const stagger = new Random((seed ^ 0xa53cd9e1) >>> 0);
+        const start = [.86, 1, stagger.between(.35, .50), stagger.between(.62, .78)];
+        this.growth = Array.from({ length: count }, (_, i) => growth?.[i] ?? start[i] ?? .33);
         this.crops = this.growth.map((_, i) => {
             const c = crops?.[i];
-            return validCrop(c) ? { ...c, picked: this.growth[i] === 1 ? c.picked : 0 } : { kind: i, picked: 0, round: 0 };
+            return validCrop(c) ? { ...c, picked: this.growth[i] === 1 ? c.picked : 0 } : { kind: i % cultivars.length, picked: 0, round: 0 };
         });
     }
     // A seeded duration of five to eight minutes; keep the same rate across reloads.
@@ -72,7 +76,7 @@ export class Orchard {
             c.round = (c.round + 1) >>> 0;
             // The new crop always differs from the last one and from its neighbour.
             const r = new Random((this.seed ^ Math.imul(c.round, 0x85ebca77) ^ Math.imul(i, 0x9e3779b1)) >>> 0);
-            const choices = cultivars.map((_, k) => k).filter(k => k !== c.kind && k !== this.crops[1 - i]?.kind);
+            const choices = cultivars.map((_, k) => k).filter(k => k !== c.kind && k !== this.crops[this.neighbors[i]]?.kind);
             c.kind = r.pick(choices);
         }
         return snack;

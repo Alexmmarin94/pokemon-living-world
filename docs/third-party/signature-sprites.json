@@ -1,0 +1,2154 @@
+[
+  {
+    "id": 7,
+    "clip": "Withdraw",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0007/Withdraw-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0007/credits.txt",
+    "sha256": "ff2a133047cd162fb775b1c8881889cf97afd34e1986441052432bf668754b6c",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Withdraw,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 7,
+    "clip": "Withdraw",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0007/0000/0001/Withdraw-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0007/0000/0001/credits.txt",
+    "sha256": "ef221c21f61bb713b11df4e1c296f9e6c5ff7ce890e979266073cd2f0702a7c8",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "credits": [
+      {
+        "author": "SilverDeoxys563",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Withdraw,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      },
+      {
+        "author": "ShyStarryRain",
+        "record": "CC_BY-NC_4",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Withdraw,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 25,
+    "clip": "Eat",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/Eat-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/credits.txt",
+    "sha256": "328694d3d8428668988ef7c3489e9201cca275965c8835ada1e325038fa8c858",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,QuickStrike,Shoot,Shock,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 25,
+    "clip": "Eat",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/0000/0001/Eat-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/0000/0001/credits.txt",
+    "sha256": "1327e4231ffe2352161fe0dc858bdc96e78fc7a27b7b3af2fdd51774e991c5a6",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "credits": [
+      {
+        "author": "SilverDeoxys563",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,QuickStrike,Shoot,Shock,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 25,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/credits.txt",
+    "sha256": "ca7e65e112645402160faa07788342db1c8b687fc5b8bc6e8766ef8019b46308",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,QuickStrike,Shoot,Shock,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 25,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/0000/0001/credits.txt",
+    "sha256": "2af8eab84d9dc0d2ecfed9ea800c2ca352433aee4658dbf211e93b74f0fe4c3d",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "SilverDeoxys563",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,QuickStrike,Shoot,Shock,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 37,
+    "clip": "RearUp",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/credits.txt",
+    "sha256": "bd064b98712b2e01960d84f60560b3cf0ebda1fd262d0986d3000639ed71a488",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,SpAttack,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 37,
+    "clip": "RearUp",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/0000/0001/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/0000/0001/credits.txt",
+    "sha256": "e20da1f6a3c88986adfcdf01bb3e57ac0d170764d7c27b3e662007f3f47847fa",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,SpAttack,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 37,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/credits.txt",
+    "sha256": "6c7be19f1c080c573bb530c292b1e7c4d4ae3c813ca7301f24018b9bc3977026",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,SpAttack,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 37,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/0000/0001/credits.txt",
+    "sha256": "4a1562292823c407af7c4d1c8aca45f52de61d1b8cc965e8ce6013aad2e5f64c",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,SpAttack,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 39,
+    "clip": "DeepBreath",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0039/DeepBreath-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0039/credits.txt",
+    "sha256": "17b98e4fcfff38372e649c2546119e1d5839f0ef1a8d14a039c6080bad4a76be",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "credits": [
+      {
+        "author": "JFain",
+        "record": "CC_BY-NC_4",
+        "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 39,
+    "clip": "DeepBreath",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0039/0000/0001/DeepBreath-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0039/0000/0001/credits.txt",
+    "sha256": "66ecde0035e2103ad561a81c2f7b165ea7d8ecb197c5238e84440db429184558",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "CC_BY-NC_4",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Slam,Withdraw,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 54,
+    "clip": "Pose",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0054/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0054/credits.txt",
+    "sha256": "e8abad87b0da93c02c0cd1470cb9900e24140c482c83702449be0dbd3a7fb5d7",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,MultiScratch,Twirl,Swing,Double,Rotate,Hop,Pose"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 54,
+    "clip": "Pose",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0054/0000/0001/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0054/0000/0001/credits.txt",
+    "sha256": "49245e2667621419409883d0367224ea3f90511af63b79c2c18630451e58623f",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,MultiScratch,Twirl,Swing,Double,Rotate,Hop,Pose"
+      },
+      {
+        "author": "ShyStarryRain",
+        "record": "CC_BY-NC_4",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,MultiScratch,Swing,Double,Rotate,Hop,Pose"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 133,
+    "clip": "TailWhip",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/TailWhip-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/credits.txt",
+    "sha256": "4a7fd6122d18cc20ecf517252bcbaf6b89814571b2696fcc04ab434df9bb9c58",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,TailWhip,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 133,
+    "clip": "TailWhip",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/0000/0001/TailWhip-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/0000/0001/credits.txt",
+    "sha256": "3ce2cdce5d3079fe3c3798db4621d84d99eb13a03a04c6922ee8143c51d86161",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,TailWhip,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      },
+      {
+        "author": "baronessfaron",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,TailWhip,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 133,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/credits.txt",
+    "sha256": "8dbdf0b6b55146674782cb29241b7b1bc46c985f2fe70d3f454f43f595a896cf",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,TailWhip,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 133,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/0000/0001/credits.txt",
+    "sha256": "d7c158d47f5e3257facfc8bb749243ba084516fb2a2d6cbe421539ce2c1a65d0",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,TailWhip,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      },
+      {
+        "author": "baronessfaron",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,TailWhip,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 161,
+    "clip": "RearUp",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0161/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0161/credits.txt",
+    "sha256": "1eac24aa32e384ddfd21bdd09da1adcc5454b1f62c9166ab132f9ecab327ab2d",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 161,
+    "clip": "RearUp",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0161/0000/0001/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0161/0000/0001/credits.txt",
+    "sha256": "88c200239bc91cf52f0b43a0a5c324b75787433621187b21fb4df5d9aa544786",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 172,
+    "clip": "Appeal",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0172/Appeal-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0172/credits.txt",
+    "sha256": "5623f6acf54c2d04279db5dac23217a2494d71af86c3ec1e2fd7eced70cb1494",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,QuickStrike,Shock,Sing,Appeal,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 172,
+    "clip": "Appeal",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0172/0000/0001/Appeal-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0172/0000/0001/credits.txt",
+    "sha256": "64ec7d5f04e25750f36bab444f5fddc39983c18ba10efd12c3a065d2350089c3",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,QuickStrike,Shock,Sing,Appeal,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 186,
+    "clip": "RearUp",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0186/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0186/credits.txt",
+    "sha256": "8e6dd4366fb8836abe50248072ed068ce9924f3f6e48ebef4ad3429be61f0f73",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 186,
+    "clip": "RearUp",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0186/0000/0001/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0186/0000/0001/credits.txt",
+    "sha256": "5be870b29db46349a6c2dd386f8151891fb295e4e37a60bf228fccba6187d21b",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "credits": [
+      {
+        "author": "Tacocoa",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 197,
+    "clip": "Emit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0197/Withdraw-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0197/credits.txt",
+    "sha256": "3a1a57f4e8448a190c4730c25c5f7af57083956c3de382597348411bf4603857",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Attack,Charge,Double,Hop,Hurt,Idle,Rotate,Shoot,Sleep,Swing,Walk,Withdraw"
+      },
+      {
+        "author": "JFain",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Charge,Cringe,DeepBreath,Double,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Swing,Trip,Tumble,TumbleBack,Wake,Walk,Withdraw"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Charge,Cringe,DeepBreath,Double,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LookUp,LostBalance,Nod,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Swing,Trip,Tumble,TumbleBack,Wake,Walk,Withdraw"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 197,
+    "clip": "Emit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0197/0000/0001/Withdraw-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0197/0000/0001/credits.txt",
+    "sha256": "433c69b1b26321a6a1ed560e44271f8cc2203db9e18633fc76d22ccb089424b0",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "CC_BY-NC_4",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Emit,Withdraw,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 255,
+    "clip": "Shake",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/Shake-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/credits.txt",
+    "sha256": "6e3de84f7fa8a68a88185c368f442e4d017c654c28cc7042840571286f3c502b",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Dance,Shake,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 255,
+    "clip": "Shake",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/0000/0001/Shake-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/0000/0001/credits.txt",
+    "sha256": "4cf11a5abcebd2468defe10f9f2b92e43169cd8bfd18ec30986ee2a9565e5c5e",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "credits": [
+      {
+        "author": "Moo",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Dance,Shake,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 255,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/credits.txt",
+    "sha256": "8b7faf784108bc6febed88e0d920c9bdb360ff8ead9e2823f1fedcf1851412e0",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Dance,Shake,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 255,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/0000/0001/credits.txt",
+    "sha256": "0012af97b5edea752ebe420ce81e697a2dfa8fa963fc5a5ba1ad2d5c33d66bf8",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Moo",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Dance,Shake,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 272,
+    "clip": "Emit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0272/Emit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0272/credits.txt",
+    "sha256": "4a8226b4d0b1994c37ebf7173059dc85ec484492f8e422a9a6f32f4d2157f49e",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Emit,Swing,Double,Rotate,Hop,QuickStrike"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 272,
+    "clip": "Emit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0272/0000/0001/Emit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0272/0000/0001/credits.txt",
+    "sha256": "092199ec22e395a4c526a5f8ec811592ae80f742008e63fd651a8434a8feee20",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "credits": [
+      {
+        "author": "Morei",
+        "record": "PMDCollab_2",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Emit,Swing,Double,Rotate,Hop,QuickStrike"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 273,
+    "clip": "Withdraw",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0273/Withdraw-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0273/credits.txt",
+    "sha256": "ccc17a33588b92acbc0c71e35fd47020667464e3517c17fb090d886147c71fdf",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Withdraw,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 273,
+    "clip": "Withdraw",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0273/0000/0001/Withdraw-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0273/0000/0001/credits.txt",
+    "sha256": "214b0bfb900c53a9b33f03e206b36cfe6202c2b1d383cfab7f46f95414591f04",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "credits": [
+      {
+        "author": "Moo",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Withdraw,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 311,
+    "clip": "Pose",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0311/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0311/credits.txt",
+    "sha256": "6e5cc5e38b0a63ad2e502cd22255e280aa56554224aaf1c48332fbb1b2fd78fb",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "baronessfaron",
+        "record": "CC_BY-NC_4",
+        "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 311,
+    "clip": "Pose",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0311/0000/0001/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0311/0000/0001/credits.txt",
+    "sha256": "af95066443f54e2919534fd7048f51da2dff16f984c14eaf2a14215ea9c8d14b",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "CC_BY-NC_4",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shock,Swing,Double,Rotate,Hop,QuickStrike,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 312,
+    "clip": "Pose",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0312/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0312/credits.txt",
+    "sha256": "c4238b11c44e6262f89d0a7f13a6e4eaae91946de9816ecfc9273f7306b666ad",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "baronessfaron",
+        "record": "CC_BY-NC_4",
+        "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 312,
+    "clip": "Pose",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0312/0000/0001/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0312/0000/0001/credits.txt",
+    "sha256": "f4e008f95251933d624092e2d104365f49284e8af1c3f7877484a6920958c242",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "baronessfaron",
+        "record": "CC_BY-NC_4",
+        "actions": "Shock,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 333,
+    "clip": "DeepBreath",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0333/DeepBreath-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0333/credits.txt",
+    "sha256": "2ca5db0f499f710906b11d6ecea37564bbe63771ca8ba8d94a47acc0de390485",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "CC_BY-NC_4",
+        "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 333,
+    "clip": "DeepBreath",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0333/0000/0001/DeepBreath-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0333/0000/0001/credits.txt",
+    "sha256": "61f24a3ea6876b439c3cdb9c9a21671443b6ef76a0672105d14dd5dacd854d6e",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "CC_BY-NC_4",
+        "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 363,
+    "clip": "RearUp",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0363/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0363/credits.txt",
+    "sha256": "223e0052eee873e66da8fa598bbab3b37c88ce9e5c4de2eb21bf702d0be88211",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,SpAttack,Rumble,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 363,
+    "clip": "RearUp",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0363/0000/0001/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0363/0000/0001/credits.txt",
+    "sha256": "fa9238fba1e52ac43e9187799a5723e031bfc8858dda370c5bb74cb90b172f26",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "credits": [
+      {
+        "author": "Tacocoa",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,SpAttack,Rumble,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 393,
+    "clip": "Trip",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/Trip-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/credits.txt",
+    "sha256": "6c3c2ca226df9d855df6f3c75385e9726ead6af72b2d8f0cc17ea71f184ff4f9",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 393,
+    "clip": "Trip",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/Trip-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/credits.txt",
+    "sha256": "bd7d0973b2993347ee6c41a037c9a5c8958f2f82dbbc6ca9e3870b471a4692a2",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 393,
+    "clip": "Wake",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/Wake-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/credits.txt",
+    "sha256": "35e3c79aeb73dbb380177cdfee7cec68562e6ad8ddc37549647a3883f2471fbe",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 393,
+    "clip": "Wake",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/Wake-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/credits.txt",
+    "sha256": "427ae34ae0f935abcd2457370a1d59e043061d2de4a85f68c4c0a1689e433895",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 393,
+    "clip": "Pose",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/credits.txt",
+    "sha256": "0c3ac5a45d64e46c5577e44e6aee5b90ee17a7722753584cb19a7a34560ee423",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 393,
+    "clip": "Pose",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/credits.txt",
+    "sha256": "8ea6c22ba88687cfcdbe87a886af578184d4b91e150c0967febbdd16633d4b66",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 393,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/credits.txt",
+    "sha256": "1d961aae1a4f5e978659cc3f86958ce989eccb7b68e0aa98fe45d16043d400fb",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 393,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/credits.txt",
+    "sha256": "b96f5931a90d4efc35c512833f13af5bfd4814b89ad30cb87c3397a808735bc6",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 406,
+    "clip": "Pose",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0406/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0406/credits.txt",
+    "sha256": "1077754a35548dbee6b6b5ad6a5e5981166f481d635e758acaf256471d8efed4",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "Uni",
+        "record": "CC_BY-NC_4",
+        "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 406,
+    "clip": "Pose",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0406/0000/0001/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0406/0000/0001/credits.txt",
+    "sha256": "d31f33282bc6347446a43d033dd41583538074c7d663f0f58cf26ed6d8f59e8e",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "Uni",
+        "record": "CC_BY-NC_4",
+        "actions": "Sleep,Hurt,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 501,
+    "clip": "Pose",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0501/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0501/credits.txt",
+    "sha256": "8fe9a362c43df0d1495ad7d2dde6ad55049b9db5c2b4175fea152f7f683a7c4c",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Twirl,Shoot,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      },
+      {
+        "author": "◥θ┴θ◤",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 501,
+    "clip": "Pose",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0501/0000/0001/Pose-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0501/0000/0001/credits.txt",
+    "sha256": "ca6da221b19c07a2575c18fd68e6bf50863d9ed731cd7c29ab98617ef350fa2d",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Twirl,Shoot,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 590,
+    "clip": "Shake",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/Shake-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/credits.txt",
+    "sha256": "a44436250d058b61e66b43a76591f2f622becaa01c2d99e148667ad792019992",
+    "frames": [
+      0,
+      3,
+      5,
+      6
+    ],
+    "credits": [
+      {
+        "author": "JFain",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Shake,Twirl,Swing,Double,Rotate,Hop"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 590,
+    "clip": "Shake",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/Shake-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/credits.txt",
+    "sha256": "8030d907b4dbc6671e093e0eed72b34b4569e46e592d72dc258bc50afbba59ce",
+    "frames": [
+      0,
+      3,
+      5,
+      6
+    ],
+    "credits": [
+      {
+        "author": "ShyStarryRain",
+        "record": "PMDCollab_2",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Shake,Twirl,Swing,Double,Rotate,Hop"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 653,
+    "clip": "Eat",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/Eat-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/credits.txt",
+    "sha256": "7a865596a6ef9971126b268fc7ca91cc60178bb6d00e368209b7d72a02f4dcff",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Charge,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Wake,Walk"
+      },
+      {
+        "author": "XModxGodX",
+        "record": "PMDCollab_1",
+        "actions": "Eat,Nod,Pain"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Eat,LookUp,Pose,Pull,Sit,Walk"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 653,
+    "clip": "Eat",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/0000/0001/Eat-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/0000/0001/credits.txt",
+    "sha256": "1866bacf005bd75cd2a7deaa1778584e9f24f86110f611f8fcecf7d0d47d45cb",
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "XModxGodX",
+        "record": "PMDCollab_1",
+        "actions": "Eat,Nod"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Eat,LookUp,Pose,Pull,Sit,Walk"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 653,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/credits.txt",
+    "sha256": "146fbe03a42cf5aa970545896350de8742c1eff91a20a6abbccade7710006651",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Charge,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Wake,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Eat,LookUp,Pose,Pull,Sit,Walk"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 653,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/0000/0001/credits.txt",
+    "sha256": "8d3df1255380a0a493fbc970970215d069c8bc7752261119a2a63f2486e9b2b0",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Trip,Tumble,TumbleBack,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Eat,LookUp,Pose,Pull,Sit,Walk"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 722,
+    "clip": "Shake",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0722/Shake-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0722/credits.txt",
+    "sha256": "a5e07aa837b33ab7c91e3047c2975e5099ae78b3c0633cf512ec86d1864bbb5c",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "credits": [
+      {
+        "author": "Reimu\\_needs\\_$$$",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Dance,Shake,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shake,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 722,
+    "clip": "Shake",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0722/0000/0001/Shake-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0722/0000/0001/credits.txt",
+    "sha256": "71fa1a3fed2d0bddfd4ca6fa2a37d51a9369cd474415c002763298c728d5cd4d",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "credits": [
+      {
+        "author": "XModxGodX",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Dance,Shake,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shake,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 831,
+    "clip": "Tumble",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0831/Tumble-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0831/credits.txt",
+    "sha256": "bee783bc8d48d5d224ef8aa3dfd6f958c085ab9e5208319a917e72a247efebff",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "credits": [
+      {
+        "author": "JFain",
+        "record": "PMDCollab_1",
+        "actions": "Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Sink,Sit,Trip,Tumble,TumbleBack,Wake"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 831,
+    "clip": "Tumble",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0831/0000/0001/Tumble-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0831/0000/0001/credits.txt",
+    "sha256": "1b99a1a9917ed97bd59edbd2de4933a8b31b008aa3ecef679eebd23b9ec39b37",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "credits": [
+      {
+        "author": "Emboarger",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Shoot,Sink,Sit,Stomp,Trip,Tumble,TumbleBack,Wake"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 840,
+    "clip": "Special0",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/Special0-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/credits.txt",
+    "sha256": "493919e9fa8352305ecce9d240ed7376ab06d5f420fce051d2b1f62e0df641b9",
+    "frames": [
+      0
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Twirl,Rumble,SpAttack,RearUp,Swing,Double,Rotate,Hop,Special0"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Special0"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Special0"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 840,
+    "clip": "Special0",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/0000/0001/Special0-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/0000/0001/credits.txt",
+    "sha256": "302adf87085e9dfd827750ec7b6d24b2046139e1a364bdd6c2ea0e60aa04bcff",
+    "frames": [
+      0
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Twirl,Rumble,SpAttack,RearUp,Swing,Double,Rotate,Hop,Special0"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Special0"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Special0"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 840,
+    "clip": "RearUp",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/credits.txt",
+    "sha256": "9af1cb33e49616b4222b18cd6696c3977b92220624d8ee8dd68014d35a21628f",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Twirl,Rumble,SpAttack,RearUp,Swing,Double,Rotate,Hop,Special0"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Special0"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 840,
+    "clip": "RearUp",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/0000/0001/RearUp-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/0000/0001/credits.txt",
+    "sha256": "92fd2e1a2f5cdc86c575e7088064dc5c33066387911e68634a82d91c13727bae",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Twirl,Rumble,SpAttack,RearUp,Swing,Double,Rotate,Hop,Special0"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint,Special0"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 4,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0004/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0004/credits.txt",
+    "sha256": "114f2a8b1fc5ec122f335580eae0562a1cc67af32e6f5c8c765a96e6f8d56128",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Kick,Shoot,Strike,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 4,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0004/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0004/0000/0001/credits.txt",
+    "sha256": "850d023820becfe0d603450cd587323b640d9813fe10a74c92c0651e8368cf4d",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "ShyStarryRain",
+        "record": "CC_BY-NC_4",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Kick,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 155,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0155/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0155/credits.txt",
+    "sha256": "137b2a2bb8285dd65705d971b793e229092bf4df1a4bc22c5fd3ea67faceb7ea",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,Twirl,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 155,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0155/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0155/0000/0001/credits.txt",
+    "sha256": "ae6a9609d90a2be4c3eae7d493df74e4f6df9dc027bc7052dcc5fbb36c93f61d",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "lokatts",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Twirl,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 179,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0179/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0179/credits.txt",
+    "sha256": "e90a8ca2fb8ff0b18c4b264d88cc31a90e60f0cc5ab652fab6e9bbab89ff3d23",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Attack,Charge,Cringe,DeepBreath,Double,Eat,Emit,EventSleep,Faint,Float,Head,HitGround,Hop,Hurt,Idle,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Rotate,Shoot,Sink,Sit,Sleep,Swing,Trip,Tumble,TumbleBack,Wake,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 179,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0179/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0179/0000/0001/credits.txt",
+    "sha256": "a329857cfa6d34885d8086a5ddec432ec87a604dc80c50eaad33141de25f3ddd",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Sink,Sit,Trip,Tumble,TumbleBack,Wake,Hurt,Idle,Walk"
+      },
+      {
+        "author": "Emmuffin",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Emit,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 390,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0390/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0390/credits.txt",
+    "sha256": "043bd2027c114a8e50c56ef1a84c2d5d18450ab81d6d54ea73d006051b92d9c8",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,MultiStrike,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 390,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0390/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0390/0000/0001/credits.txt",
+    "sha256": "d04a021cb182277c3d0a0b4f6e1956e6e7cdd2d2c7a618245fe966d2e5690c8a",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Lovi",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,MultiStrike,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 403,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0403/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0403/credits.txt",
+    "sha256": "a51efd88759cac22820ab17e2a899c432f8b0b22a70f101f0e017445d6405fcd",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "CHUNSOFT",
+        "record": "Unspecified",
+        "actions": "Walk,Attack,Strike,Shoot,TailWhip,Shake,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 403,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0403/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0403/0000/0001/credits.txt",
+    "sha256": "547849c085b58f6b87a536d9ccdc58683dacf4afcaff31f65bdc9146c1daf57a",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Reppamon",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,TailWhip,Shake,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 427,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0427/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0427/credits.txt",
+    "sha256": "39f3fdd021154c6c5212ba0f50c4d07b04e4d5e86b88838b025be8bd3f2734f8",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "JFain",
+        "record": "PMDCollab_1",
+        "actions": "EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 427,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0427/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0427/0000/0001/credits.txt",
+    "sha256": "228fffbb22df18735ab0d6b3f80e4603ab776991992ff3f4909268333ce6edbc",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "ShyStarryRain",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Dance,Swing,Double,Rotate,Hop,QuickStrike,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 744,
+    "clip": "Sit",
+    "palette": "normal",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0744/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0744/credits.txt",
+    "sha256": "f6cdaaa84e15ed238a06f83f466802a9790f9da0ab7319b19bad2c7f419dbaf7",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "JFain",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,TailWhip,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      },
+      {
+        "author": "baronessfaron",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shake,Appeal,TailWhip,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  },
+  {
+    "id": 744,
+    "clip": "Sit",
+    "palette": "shiny",
+    "source": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0744/0000/0001/Sit-Anim.png",
+    "creditsSource": "https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0744/0000/0001/credits.txt",
+    "sha256": "c7bf98216019763b0c47eaaaa08f5534bcd55108fdc8dc8dc58a66dbcb9cff1c",
+    "frames": [
+      0,
+      1,
+      2
+    ],
+    "credits": [
+      {
+        "author": "Vendily",
+        "record": "PMDCollab_1",
+        "actions": "Walk,Attack,Strike,Shoot,Appeal,TailWhip,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,Faint,HitGround"
+      },
+      {
+        "author": "ShyStarryRain",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,TailWhip,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      },
+      {
+        "author": "baronessfaron",
+        "record": "PMDCollab_1",
+        "actions": "Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Shake,Appeal,TailWhip,Swing,Double,Rotate,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint"
+      }
+    ],
+    "changes": "Transparent margins trimmed. Pixels and original frame offsets preserved."
+  }
+]

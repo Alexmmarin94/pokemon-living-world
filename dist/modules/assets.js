@@ -39,10 +39,11 @@ export class Assets {
     ground;
     scenery;
     rates;
+    gestures;
     cache = new Map();
     loading = new Map();
     broken = new Set();
-    constructor(map, species, pack, custom, ground, scenery, rates) {
+    constructor(map, species, pack, custom, ground, scenery, rates, gestures) {
         this.map = map;
         this.species = species;
         this.pack = pack;
@@ -50,11 +51,12 @@ export class Assets {
         this.ground = ground;
         this.scenery = scenery;
         this.rates = rates;
+        this.gestures = gestures;
     }
     static async load() {
-        const [map, species, pack, custom, ground, scenery, ecology] = await Promise.all([json('art/map.json'), json('art/species.json'),
-            json('local-assets/residents/pack.json'), json('local-assets/overrides.json').catch(() => ({})), picture('art/ground.png'), picture('art/scenery.png'), json('art/ecology.json')]);
-        return new Assets(map, species, pack, custom && typeof custom === 'object' ? custom : {}, ground, scenery, rarityRates(ecology.rarity));
+        const [map, species, pack, custom, ground, scenery, ecology, gestures] = await Promise.all([json('art/map.json'), json('art/species.json'),
+            json('local-assets/residents/pack.json'), json('local-assets/overrides.json').catch(() => ({})), picture('art/ground.png'), picture('art/scenery.png'), json('art/ecology.json'), json('local-assets/residents/gestures.json').catch(() => ({}))]);
+        return new Assets(map, species, pack, custom && typeof custom === 'object' ? custom : {}, ground, scenery, rarityRates(ecology.rarity), gestures ?? {});
     }
     reference(s) {
         return this.frames(s, 'walk')[0];
@@ -87,6 +89,22 @@ export class Assets {
         }
         return undefined;
     }
+    gesture(s, key, shiny, direction) {
+        const clip = this.gestures[s.id]?.[key];
+        if (!clip?.directions?.includes(direction))
+            return;
+        const frame = shiny ? clip.shiny : clip.normal;
+        if (!validFrame(frame))
+            return;
+        const art = this.cache.get(frame.file);
+        if (!art) {
+            void this.prepare(frame);
+            return;
+        }
+        this.cache.delete(frame.file);
+        this.cache.set(frame.file, art);
+        return art;
+    }
     async ready(s, key = 'walk') {
         for (const f of this.frames(s, key)) {
             await this.prepare(f);
@@ -103,7 +121,7 @@ export class Assets {
         const job = picture(f.file).then(image => {
             if (image.naturalWidth !== f.w * f.frames || image.naturalHeight !== f.h * f.dirs)
                 throw Error('Sprite sheet dimensions differ from its manifest.');
-            if (this.cache.size >= 42)
+            if (this.cache.size >= 52)
                 this.cache.delete(this.cache.keys().next().value);
             this.cache.set(f.file, { image, frame: f });
         }).catch(error => {

@@ -1,4 +1,5 @@
 import { meet } from './behaviour.js';
+import { signaturePreview } from './signature-preview.js';
 import { cozyPreview, previewResident } from './cozy-preview.js';
 import { SEASONS } from './seasons.js';
 import { solarPhase } from './environment.js';
@@ -23,7 +24,18 @@ async function start() {
     catch { /* A private web view may disable persistence. */
     }
     const seasonPreview = !wallpaper && SEASONS.includes(query.get('season')) ? query.get('season') : undefined;
-    const preview = wallpaper ? null : query.get('preview') ?? (seasonPreview ? 'season' : null);
+    let preview = wallpaper ? null : query.get('preview') ?? (seasonPreview ? 'season' : null);
+    if (preview === 'signature') {
+        const id = Number(query.get('species'));
+        if (id === 130)
+            preview = 'gyarados';
+        if ([144, 145, 146].includes(id))
+            preview = 'legendary-flight';
+        if (id === 151)
+            preview = 'mew';
+        if ([243, 244, 245].includes(id))
+            preview = 'legendary-run';
+    }
     const prefs = readPrefs(storage);
     let cfg = fromURL(query, preview ? undefined : prefs, launchSeed);
     if (!preview && prefs?.seed === undefined)
@@ -39,6 +51,14 @@ async function start() {
     }
     if (preview?.startsWith('cozy') && !query.has('weather'))
         cfg = { ...cfg, weather: 'clear' };
+    if (preview?.startsWith('signature')) {
+        const scene = query.get('scene')?.toUpperCase() ?? query.get('action')?.toUpperCase();
+        const dark = ['P-03', 'P-22', 'P-25', 'P-28', 'G-19', 'G-27'].includes(scene ?? '');
+        if (!query.has('time'))
+            cfg = { ...cfg, time: 'fixed', hour: dark ? 22 : 14 };
+        if (!query.has('weather'))
+            cfg = { ...cfg, weather: scene === 'P-16' || scene === 'G-06' || scene === 'G-25' ? 'rain' : 'clear' };
+    }
     const saved = preview ? undefined : readHabitat(storage, cfg.seed, Date.now());
     let world = new World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
     if (seasonPreview)
@@ -53,7 +73,7 @@ async function start() {
         world.residents.length = 0;
         if (id === 130) {
             // Deliberate observers make the isolated demo show the real reaction.
-            for (const [speciesId, lane, x, y] of [[25, 'land', 280, 161], [258, 'water', 420, 174], [129, 'water', 390, 155]]) {
+            for (const [speciesId, lane, x, y] of [[25, 'land', 280, 161], [258, 'water', 420, 174], [129, 'water', 390, 192], [118, 'water', 380, 149]]) {
                 const observer = world.spawn(lane, true, assets.species.find(s => s.id === speciesId));
                 if (!observer)
                     continue;
@@ -78,8 +98,10 @@ async function start() {
         previewResident(world, 270, 392, 171, 'water');
         world.specials.start(world, id, false, false, query.get('direction') === 'west');
     }
-    if (preview)
+    if (preview) {
         cozyPreview(world, preview, query);
+        signaturePreview(world, preview, query);
+    }
     if (preview === 'mew')
         world.showMew();
     if (preview === 'flight')

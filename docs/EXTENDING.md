@@ -1,5 +1,20 @@
 # Extending Pokémon Living World
 
+## Extend a signature
+
+Add habitat-appropriate groups and timed beats in `src/signatures.ts`. Shared
+beat handling in `src/signature-phases.ts` controls facing, changes of pose, and
+small environmental effects. `CozyScenes` reserves routes and resources,
+runs the phases, and releases them on completion or interruption. Use the same
+entry point for isolated fixtures in `src/signature-preview.ts`.
+
+Use `tests/signature-frequency.mjs` to compare natural cadence across several
+seeds. Record opportunities by habitat and available partners before changing
+timers. Preserve the existing clocks for extraordinary visits and use
+`Navigation.lakeSouthLimit` for water routes near the channel. Berry stages
+and harvested slots belong to each tree’s entry in the existing save.
+[Signature catalog and live demos](SIGNATURE_BEHAVIORS.md)
+
 The complete original release is preserved at `v1.0.0`. The English website and
 interface are introduced in `v1.1.0`. Read [AGENTS.md](../AGENTS.md), the
 [README](../README.md), and [asset notices](../THIRD_PARTY_NOTICES.md) first.

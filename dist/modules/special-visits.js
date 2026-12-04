@@ -6,6 +6,10 @@ import { distance } from './types.js';
 export const GYARADOS_INTERVAL = 7200, LEGENDARY_INTERVAL = 43200;
 export const SKY_INTERVAL = LEGENDARY_INTERVAL;
 export const SKY_IDS = [144, 145, 146];
+const echoSpecies = {
+    144: [86, 87, 471], 145: [25, 135, 403, 595], 146: [4, 37, 136, 155, 255, 390, 653],
+    243: [25, 135, 403, 595], 244: [4, 37, 136, 155, 255, 390, 653], 245: [7, 54, 133, 134, 194, 258]
+};
 const SPECIAL_IDS = [130, 243, 244, 245, ...SKY_IDS];
 export function cleanSpecial(raw) {
     if (!raw || typeof raw !== 'object')
@@ -150,6 +154,19 @@ export class SpecialVisits {
         this.active = undefined;
         this.watchers.clear();
     }
+    echo(w, v) {
+        const ids = echoSpecies[v.actor.species.id] ?? [];
+        const witness = w.residents.find(a => ids.includes(a.species.id) && !a.flight && !a.path.length &&
+            ['idle', 'look', 'rest', 'surface'].includes(a.state) && !w.cozy.owns(a) &&
+            (v.kind === 'sky' ? this.watchers.has(a.uid) : v.path.slice(1, -1).some(p => distance(a, p) < 70)));
+        if (!witness)
+            return;
+        if (v.kind === 'runner' && w.nav.isWater(witness))
+            return;
+        setState(witness, w.nav.isWater(witness) ? 'surface' : 'look', 2.4);
+        if (v.actor.species.id === 145 || v.actor.species.id === 243)
+            w.fx.add('spark', { x: witness.x, y: witness.y - witness.species.size * .73 }, 1.6);
+    }
     admire(w) {
         for (const a of w.residents) {
             if (a.flight && a.state !== 'perch' || a.state === 'hide' || a.state === 'arrive' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
@@ -203,6 +220,7 @@ export class SpecialVisits {
         a.age = v.age;
         if (v.kind === 'sky') {
             if (advanceFlight(a)) {
+                this.echo(w, v);
                 this.release(w);
                 return;
             }
@@ -219,6 +237,8 @@ export class SpecialVisits {
                 this.trail.shift();
         }
         if ((v.kind === 'runner' && !a.path.length) || v.kind === 'lake' && v.age >= 12) {
+            if (v.kind === 'runner')
+                this.echo(w, v);
             this.release(w);
             return;
         }

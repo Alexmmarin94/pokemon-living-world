@@ -1,5 +1,17 @@
 # Graphics and visitors
 
+## Optional gesture sheets
+
+`public/local-assets/residents/gestures.json` contains 41 normal/shiny pairs.
+The manifest records pixel dimensions, delays, anchors and supported compass
+directions. Sit faces north and has one row. The importer adds transparent
+padding for stable anchors and retains the original native pixels and palettes.
+The runtime checks sheet dimensions, preserves the resident’s current palette
+and uses ordinary movement if a matching gesture is missing. Run
+`scripts/import_signature_sprites.py` with the pinned SpriteCollab source
+checkout when updating these clips.
+[Per-clip provenance](third-party/signature-sprites.json)
+
 ## Terrain and scale
 
 The scene combines ground, depth-sorted objects, water, and lighting.

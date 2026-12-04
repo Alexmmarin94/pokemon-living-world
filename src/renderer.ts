@@ -151,7 +151,11 @@ export class Renderer {
             key = sleepingPose ? 'sleep' : a.path.length ? 'walk' : 'idle';
         if (inFlight && !mythic && a.flight?.stop && a.age < .5)
             this.assets.get(a.species, a.shiny ? 'shiny' : 'idle');
-        const art = this.assets.get(a.species, key);
+        const gesture = !wet && !inFlight && !a.path.length && !w.specials.watching(a) ? a.gesture : undefined;
+        const elapsed = gesture ? a.age - gesture.started : 0;
+        const extra = gesture && elapsed < gesture.duration ?
+            this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
+        const art = extra ?? this.assets.get(a.species, key);
         if (!art)
             return;
         const sheet = art.frame, base = this.assets.reference(a.species) ?? sheet;
@@ -208,7 +212,14 @@ export class Renderer {
                 if (a.species.special === 'leap' && sheet === base)
                     frame = 0;
             }
-            if (a.state === 'perch')
+            if (extra && gesture) {
+                const end = Math.min(gesture.hold ?? sheet.frames - 1, sheet.frames - 1);
+                const length = sheet.durations.slice(0, end + 1).reduce((sum, d) => sum + d, 0);
+                let phase = elapsed * 18;
+                frame = 0;
+                while (frame < end && phase >= sheet.durations[frame]) phase -= sheet.durations[frame++];
+                if (gesture.hold !== undefined && elapsed >= 1.15 && length > 20) frame = end;
+            } else if (a.state === 'perch')
                 frame = 0;
             const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
             const anchor = inFlight ? sheet.anchorY : sole;

@@ -37,7 +37,9 @@ export type Resident = Point & {
     interaction?: 'bow' | 'play' | 'follow';
     speedFactor: number;
     shelterAlpha?: number;
+    returningToLake?: boolean;
     dance?: boolean;
+    gesture?: { key: string; started: number; duration: number; hold?: number };
 };
 export function setState(a: Resident, state: State, seconds: number) {
     a.state = state;
@@ -148,16 +150,24 @@ export function meet(a: Resident, b: Resident, _fx: Effects, r: Random) {
 export function visitTree(a: Resident, i: number, nav: Navigation) {
     if (a.mode === 'water' || a.flight || nav.isWater(a))
         return false;
-    const [x, y] = nav.map.berries[i];
-    const goal = { x: x + (i === 0 ? -14 : 14), y: y + 8 };
-    if (!nav.can(nav.index(goal), 'land'))
-        return false;
-    if (distance(a, goal) < 5) {
-        a.path = [];
-        setState(a, 'idle', .4);
+    const tree = nav.map.berries[i];
+    if (!tree) return false;
+    const [x, y] = tree;
+    const offsets = i === 0 ? [[-14, 8], [14, 8], [0, 16], [14, -4], [-14, -4]] :
+        [[14, 8], [-14, 8], [0, 16], [14, -4], [-14, -4]];
+    let best: Point[] | undefined;
+    let length = Infinity;
+    for (const [dx, dy] of offsets) {
+        const goal = { x: x + dx, y: y + dy };
+        if (!nav.can(nav.index(goal), 'land') || nav.isWater(goal)) continue;
+        const path = nav.route(a, goal, 'land');
+        if (!path.length && distance(a, goal) >= 5) continue;
+        const distanceToTree = path.reduce((d, p, k) => d + distance(p, k ? path[k - 1] : a), 0);
+        if (distanceToTree < length) { best = path; length = distanceToTree; }
     }
-    else if (!travel(a, goal, nav, 'walk'))
-        return false;
+    if (!best) return false;
+    a.path = best;
+    setState(a, best.length ? 'walk' : 'idle', best.length ? 9999 : .4);
     a.berry = i;
     return true;
 }

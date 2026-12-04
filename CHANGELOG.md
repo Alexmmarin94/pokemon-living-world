@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.5.0 — December 4, 2026
+
+- Give the 142 ordinary residents context-aware signatures, add 31 named moments
+  and share 30 reusable routines. Nearby companions can respond in their own
+  poses, and the scheduler gives recent actions and casts time before repeating.
+- Add 41 matching pairs of native gesture sheets, including 13 back-facing
+  sitting poses, and credit their SpriteCollab artists.
+- Bring residents together at the campfire and two berry groves. The fire kindles
+  and fades in stages, and new saves track the independent harvests of four trees.
+- End swim routes north of the channel stone. Gyarados waits for clear water and
+  the original lake residents resume in staggered order. Give extraordinary
+  visitors small contextual finishing details.
+- Publish the isolated demonstrations, full scene recordings and cadence checks.
+
 ## v1.4.1 — December 3, 2026
 
 - Fit the water mask to the painted stone outlines and shade their contact with

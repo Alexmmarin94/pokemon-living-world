@@ -257,6 +257,21 @@ export class Atmosphere {
                     dots(c, color, x + Math.sin(i * 3.14 + v.age) * (i + 1) * 2.5, y + (snow ? f * 7 : -f * 3) + i * 2, i === 0 ? 2 : 1);
                 }
             }
+            else if (v.kind === 'spark' || v.kind === 'dream' || v.kind === 'sonar') {
+                const spark = v.kind === 'spark', echo = v.kind === 'sonar';
+                c.globalAlpha = Math.sin(f * Math.PI) * .68;
+                if (echo) {
+                    const d = 2 + f * 5;
+                    dots(c, '#dad9ba', x - d, y - 2, 1, 4);
+                    dots(c, '#dad9ba', x + d, y - 2, 1, 4);
+                }
+                else {
+                    const color = spark ? '#f6df91' : '#cbbde1';
+                    dots(c, color, x - 4 - f * 5, y + 2 - f * 3, 2, 1);
+                    dots(c, color, x + 3 + f * 4, y - f * 6, 1, 2);
+                    dots(c, color, x, y - 2 - f * 5, 1);
+                }
+            }
             else if (v.kind === 'surprise') {
                 // A small high-contrast bubble stays legible above ears and fins.
                 c.globalAlpha = Math.min(1, f * 12, (1 - f) * 6);

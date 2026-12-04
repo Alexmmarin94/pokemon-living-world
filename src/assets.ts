@@ -41,18 +41,19 @@ export function validFrame(f: Frame): boolean {
         (!f.feet || Array.isArray(f.feet) && f.feet.length === f.frames * f.dirs) &&
         Array.isArray(f.durations) && f.durations.length === f.frames && f.durations.every(d => Number.isFinite(d) && d > 0);
 }
+type Gestures = Partial<Record<number, Record<string, {normal: Frame; shiny: Frame; directions: number[]}>>>;
 export class Assets {
     private cache = new Map<string, Drawing>();
     private loading = new Map<string, Promise<void>>();
     private broken = new Set<string>();
-    private constructor(readonly map: MapData, readonly species: Species[], readonly pack: Sheets, readonly custom: Partial<Sheets>, readonly ground: HTMLImageElement, readonly scenery: HTMLImageElement, readonly rates: typeof RATES) {
+    private constructor(readonly map: MapData, readonly species: Species[], readonly pack: Sheets, readonly custom: Partial<Sheets>, readonly ground: HTMLImageElement, readonly scenery: HTMLImageElement, readonly rates: typeof RATES, readonly gestures: Gestures) {
     }
     static async load() {
-        const [map, species, pack, custom, ground, scenery, ecology] = await Promise.all([json<MapData>('art/map.json'), json<Species[]>('art/species.json'),
+        const [map, species, pack, custom, ground, scenery, ecology, gestures] = await Promise.all([json<MapData>('art/map.json'), json<Species[]>('art/species.json'),
             json<Sheets>('local-assets/residents/pack.json'), json<Partial<Sheets>>('local-assets/overrides.json').catch(() => ({})), picture('art/ground.png'), picture('art/scenery.png'), json<{
                 rarity: unknown;
-            }>('art/ecology.json')]);
-        return new Assets(map, species, pack, custom && typeof custom === 'object' ? custom : {}, ground, scenery, rarityRates(ecology.rarity));
+            }>('art/ecology.json'), json<Gestures>('local-assets/residents/gestures.json').catch(() => ({}))]);
+        return new Assets(map, species, pack, custom && typeof custom === 'object' ? custom : {}, ground, scenery, rarityRates(ecology.rarity), gestures ?? {});
     }
     reference(s: Species) {
         return this.frames(s, 'walk')[0];
@@ -85,6 +86,17 @@ export class Assets {
         }
         return undefined;
     }
+    gesture(s: Species, key: string, shiny: boolean, direction: number): Drawing | undefined {
+        const clip = this.gestures[s.id]?.[key];
+        if (!clip?.directions?.includes(direction)) return;
+        const frame = shiny ? clip.shiny : clip.normal;
+        if (!validFrame(frame)) return;
+        const art = this.cache.get(frame.file);
+        if (!art) { void this.prepare(frame); return; }
+        this.cache.delete(frame.file);
+        this.cache.set(frame.file, art);
+        return art;
+    }
     async ready(s: Species, key: keyof SheetSet = 'walk') {
         for (const f of this.frames(s, key)) {
             await this.prepare(f);
@@ -101,7 +113,7 @@ export class Assets {
         const job = picture(f.file).then(image => {
             if (image.naturalWidth !== f.w * f.frames || image.naturalHeight !== f.h * f.dirs)
                 throw Error('Sprite sheet dimensions differ from its manifest.');
-            if (this.cache.size >= 42)
+            if (this.cache.size >= 52)
                 this.cache.delete(this.cache.keys().next().value!);
             this.cache.set(f.file, { image, frame: f });
         }).catch(error => {

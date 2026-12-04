@@ -1,5 +1,56 @@
 # Validation
 
+## Signature behaviors: v1.5.0
+
+A 96-hour seeded sample used the normal simulation with no invitations or
+fixture casts. It covered three Calm seeds, six Natural seeds and three Lively
+seeds for eight active hours each. Medians in the table are medians across the
+per-seed results. A shared scene was counted when its actors finished
+approaching and began the interaction.
+
+| Profile | Hours | Signature routines per hour | Median gap | Shared scenes per hour | Median gap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Calm | 24 | 29.2 | 1 min 55 sec | 4.5 | 11 min 5 sec |
+| Natural | 48 | 71.6 | 50 sec | 16.4 | 3 min 32 sec |
+| Lively | 24 | 109.9 | 32 sec | 27.5 | 2 min 15 sec |
+
+In Natural, the median per-seed 90th percentile for the gap between signatures
+was 69 seconds. For shared scenes it was 5 minutes 19 seconds. The 785 shared
+scenes used 48 different scene IDs. The two most common accounted for 22% of
+starts. Before this update, the two most common authored pair IDs accounted
+for 42% of those pairs across the same Natural seeds. Ordinary conversations
+are counted separately. The older build also had regular coarse behavior
+markers, so its counts and the new signature-phase completions measure
+different things.
+
+Context matters in practice. For Applin, the Natural sample saw about 17 minutes
+with a visible, available lead and ten completed apple reveals. A valid,
+nearby Noibat pairing was absent from those sampled seconds. Piplup had about
+50 lead-opportunity minutes, three minutes with a named partner close by,
+38 completed moments and two starts with that partner. Opportunities are
+sampled once per second as a context check. Route and slot validation can
+narrow them further. Thirty of the 31 named moments appeared in the Natural
+sample, and all 31 appeared across the three profiles. Espeon’s wet-weather
+moment was absent in the Natural sample. Every named moment was exercised in
+a separate fixture.
+
+The 72-hour-per-profile soak checks population ceilings, weather, event and
+trail limits, shed objects and rare visit clocks. The four trees each
+completed independent harvests. The JavaScript and Python suites cover
+the legacy orchard migration, wet channel path recovery, optional sprite
+dimensions, campfire hosts and cleanup, normal/shiny palettes, and offline
+and wallpaper modes. Browser coverage includes special arrivals and trail
+pixels in Chromium and WebKit. A native Plash install and a physical
+7-inch display remain on-device checks.
+
+```bash
+node tests/signature-frequency.mjs
+node --expose-gc tests/soak.mjs 72
+node tests/signature-captures.mjs /tmp/signature-captures chromium
+```
+
+[Scene recordings and resident demos](SIGNATURE_BEHAVIORS.md)
+
 ## Lake stones and legendary trails: v1.4.1
 
 The scenery geometry hash still matches the approved map. The water mask

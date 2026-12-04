@@ -1,5 +1,10 @@
 # The Cozy Clearing
 
+The signature behavior gallery shows the later native poses, grouped scenes,
+expanded orchard, full campfire and updated Gyarados retreat. This guide retains
+the original Cozy Clearing demos and event IDs.
+[Signature behavior gallery](SIGNATURE_BEHAVIORS.md)
+
 Version 1.4.0 expands the original clearing to 150 Pokémon. The same lake,
 waterfall, road, dock lantern, and orchard are available in the browser and
 in Plash. Daylight, weather, the seasons, berry growth and conversations keep

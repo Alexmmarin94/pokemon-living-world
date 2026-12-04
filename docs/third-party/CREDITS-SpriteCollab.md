@@ -871,3 +871,92 @@ Pinned SpriteCollab sheets. Original author records and license labels are prese
 | Moltres | [shinyIdle](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0146/0000/0001/Idle-Anim.png) | Emmuffin (CC_BY-NC_4) |
 | Moltres | [shinySleep](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0146/0000/0001/Sleep-Anim.png) | Emmuffin (CC_BY-NC_4) |
 | Moltres | [shinyFly](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0146/0000/0001/Walk-Anim.png) | Emmuffin (CC_BY-NC_4) |
+
+## Signature gesture sheets
+
+Pinned SpriteCollab sources. See the per-variant credits below.
+
+| Pokédex ID | Sheet | Authors and records |
+| --- | --- | --- |
+| 0007 | [Withdraw (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0007/Withdraw-Anim.png) | CHUNSOFT (Unspecified) |
+| 0007 | [Withdraw (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0007/0000/0001/Withdraw-Anim.png) | SilverDeoxys563 (PMDCollab_1), ShyStarryRain (CC_BY-NC_4) |
+| 0025 | [Eat (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/Eat-Anim.png) | CHUNSOFT (Unspecified) |
+| 0025 | [Eat (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/0000/0001/Eat-Anim.png) | SilverDeoxys563 (PMDCollab_1) |
+| 0025 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0025 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0025/0000/0001/Sit-Anim.png) | SilverDeoxys563 (PMDCollab_1) |
+| 0037 | [RearUp (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/RearUp-Anim.png) | CHUNSOFT (Unspecified) |
+| 0037 | [RearUp (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/0000/0001/RearUp-Anim.png) | Lovi (PMDCollab_1) |
+| 0037 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0037 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0037/0000/0001/Sit-Anim.png) | Lovi (PMDCollab_1) |
+| 0039 | [DeepBreath (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0039/DeepBreath-Anim.png) | JFain (CC_BY-NC_4) |
+| 0039 | [DeepBreath (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0039/0000/0001/DeepBreath-Anim.png) | Emmuffin (CC_BY-NC_4) |
+| 0054 | [Pose (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0054/Pose-Anim.png) | CHUNSOFT (Unspecified) |
+| 0054 | [Pose (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0054/0000/0001/Pose-Anim.png) |  (PMDCollab_1), ShyStarryRain (CC_BY-NC_4) |
+| 0133 | [TailWhip (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/TailWhip-Anim.png) | CHUNSOFT (Unspecified) |
+| 0133 | [TailWhip (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/0000/0001/TailWhip-Anim.png) | Lovi (PMDCollab_1), baronessfaron (PMDCollab_1) |
+| 0133 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0133 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0133/0000/0001/Sit-Anim.png) | Lovi (PMDCollab_1), baronessfaron (PMDCollab_1) |
+| 0161 | [RearUp (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0161/RearUp-Anim.png) | CHUNSOFT (Unspecified) |
+| 0161 | [RearUp (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0161/0000/0001/RearUp-Anim.png) | Lovi (PMDCollab_1) |
+| 0172 | [Appeal (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0172/Appeal-Anim.png) | CHUNSOFT (Unspecified) |
+| 0172 | [Appeal (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0172/0000/0001/Appeal-Anim.png) | Lovi (PMDCollab_1) |
+| 0186 | [RearUp (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0186/RearUp-Anim.png) | CHUNSOFT (Unspecified) |
+| 0186 | [RearUp (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0186/0000/0001/RearUp-Anim.png) | Tacocoa (PMDCollab_1) |
+| 0197 | [Emit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0197/Withdraw-Anim.png) | CHUNSOFT (Unspecified), JFain (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0197 | [Emit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0197/0000/0001/Withdraw-Anim.png) | Emmuffin (CC_BY-NC_4) |
+| 0255 | [Shake (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/Shake-Anim.png) | CHUNSOFT (Unspecified) |
+| 0255 | [Shake (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/0000/0001/Shake-Anim.png) | Moo (PMDCollab_1) |
+| 0255 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0255 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0255/0000/0001/Sit-Anim.png) | Moo (PMDCollab_1) |
+| 0272 | [Emit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0272/Emit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0272 | [Emit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0272/0000/0001/Emit-Anim.png) | Morei (PMDCollab_2) |
+| 0273 | [Withdraw (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0273/Withdraw-Anim.png) | CHUNSOFT (Unspecified) |
+| 0273 | [Withdraw (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0273/0000/0001/Withdraw-Anim.png) | Moo (PMDCollab_1) |
+| 0311 | [Pose (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0311/Pose-Anim.png) | baronessfaron (CC_BY-NC_4) |
+| 0311 | [Pose (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0311/0000/0001/Pose-Anim.png) | Emmuffin (CC_BY-NC_4) |
+| 0312 | [Pose (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0312/Pose-Anim.png) | baronessfaron (CC_BY-NC_4) |
+| 0312 | [Pose (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0312/0000/0001/Pose-Anim.png) | baronessfaron (CC_BY-NC_4) |
+| 0333 | [DeepBreath (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0333/DeepBreath-Anim.png) | Emmuffin (CC_BY-NC_4) |
+| 0333 | [DeepBreath (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0333/0000/0001/DeepBreath-Anim.png) | Emmuffin (CC_BY-NC_4) |
+| 0363 | [RearUp (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0363/RearUp-Anim.png) | CHUNSOFT (Unspecified) |
+| 0363 | [RearUp (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0363/0000/0001/RearUp-Anim.png) | Tacocoa (PMDCollab_1) |
+| 0393 | [Trip (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/Trip-Anim.png) | CHUNSOFT (Unspecified) |
+| 0393 | [Trip (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/Trip-Anim.png) | Lovi (PMDCollab_1) |
+| 0393 | [Wake (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/Wake-Anim.png) | CHUNSOFT (Unspecified) |
+| 0393 | [Wake (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/Wake-Anim.png) | Lovi (PMDCollab_1) |
+| 0393 | [Pose (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/Pose-Anim.png) | CHUNSOFT (Unspecified) |
+| 0393 | [Pose (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/Pose-Anim.png) | Lovi (PMDCollab_1) |
+| 0393 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0393 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0393/0000/0001/Sit-Anim.png) | Lovi (PMDCollab_1) |
+| 0406 | [Pose (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0406/Pose-Anim.png) | Uni (CC_BY-NC_4) |
+| 0406 | [Pose (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0406/0000/0001/Pose-Anim.png) | Uni (CC_BY-NC_4) |
+| 0501 | [Pose (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0501/Pose-Anim.png) | Emmuffin (PMDCollab_1), ◥θ┴θ◤ (PMDCollab_1) |
+| 0501 | [Pose (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0501/0000/0001/Pose-Anim.png) | Emmuffin (PMDCollab_1) |
+| 0590 | [Shake (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/Shake-Anim.png) | JFain (PMDCollab_1) |
+| 0590 | [Shake (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0590/0000/0001/Shake-Anim.png) | ShyStarryRain (PMDCollab_2) |
+| 0653 | [Eat (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/Eat-Anim.png) | Emmuffin (PMDCollab_1), XModxGodX (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0653 | [Eat (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/0000/0001/Eat-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), XModxGodX (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0653 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/Sit-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0653 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0653/0000/0001/Sit-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0722 | [Shake (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0722/Shake-Anim.png) | Reimu\_needs\_$$$ (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0722 | [Shake (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0722/0000/0001/Shake-Anim.png) | XModxGodX (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0831 | [Tumble (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0831/Tumble-Anim.png) | JFain (PMDCollab_1) |
+| 0831 | [Tumble (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0831/0000/0001/Tumble-Anim.png) | Emboarger (PMDCollab_1) |
+| 0840 | [Special0 (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/Special0-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0840 | [Special0 (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/0000/0001/Special0-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0840 | [RearUp (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/RearUp-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0840 | [RearUp (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0840/0000/0001/RearUp-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0004 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0004/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0004 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0004/0000/0001/Sit-Anim.png) | ShyStarryRain (CC_BY-NC_4) |
+| 0155 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0155/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0155 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0155/0000/0001/Sit-Anim.png) | lokatts (PMDCollab_1) |
+| 0179 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0179/Sit-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0179 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0179/0000/0001/Sit-Anim.png) | Emmuffin (PMDCollab_1), Emmuffin (PMDCollab_1) |
+| 0390 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0390/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0390 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0390/0000/0001/Sit-Anim.png) | Lovi (PMDCollab_1) |
+| 0403 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0403/Sit-Anim.png) | CHUNSOFT (Unspecified) |
+| 0403 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0403/0000/0001/Sit-Anim.png) | Reppamon (PMDCollab_1) |
+| 0427 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0427/Sit-Anim.png) | JFain (PMDCollab_1) |
+| 0427 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0427/0000/0001/Sit-Anim.png) | ShyStarryRain (PMDCollab_1) |
+| 0744 | [Sit (normal)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0744/Sit-Anim.png) | JFain (PMDCollab_1), baronessfaron (PMDCollab_1) |
+| 0744 | [Sit (shiny)](https://github.com/PMDCollab/SpriteCollab/blob/ab98894edd19bd1a818308467807445d8554a5bf/sprite/0744/0000/0001/Sit-Anim.png) | Vendily (PMDCollab_1), ShyStarryRain (PMDCollab_1), baronessfaron (PMDCollab_1) |

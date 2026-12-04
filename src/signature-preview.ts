@@ -1,0 +1,126 @@
+import { previewAir, previewResident } from './cozy-preview.js';
+import { advanceFlight, beginFlight } from './flight.js';
+import { groups, moments, type GroupId, type MomentId } from './signatures.js';
+import type { Lane, Point } from './types.js';
+import type { World } from './world.js';
+
+type Placement = [id: number, x: number, y: number, lane: Lane];
+const at = (id: number, lane: Lane, x?: number, y?: number): Placement =>
+    [id, x ?? (lane === 'water' ? 376 : 226), y ?? 168, lane];
+const land = (id: number, x?: number, y?: number) => at(id, 'land', x, y);
+const water = (id: number, x?: number, y?: number) => at(id, 'water', x, y);
+const air = (id: number, x?: number, y?: number) => at(id, 'air', x, y);
+const fixtures: Record<MomentId, Placement[]> = {
+    'P-01': [land(25, 68, 208), land(172, 91, 211)],
+    'P-02': [land(311, 221), land(312, 246)],
+    'P-03': [air(314, 209, 157), air(313, 184, 169)],
+    'P-04': [land(840, 68, 207), air(714, 100, 160)],
+    'P-05': [land(590, 205, 151), land(43, 239, 150)],
+    'P-06': [land(161, 226, 204), land(161, 257, 204)],
+    'P-07': [land(79, 300, 168), water(90, 348, 166)],
+    'P-08': [water(270, 351, 173), land(595, 312, 172)],
+    'P-09': [land(39, 219, 170), land(517, 247, 155), land(446, 261, 184)],
+    'P-10': [land(186, 302, 169), water(60, 349, 172)],
+    'P-11': [land(272, 312, 174), water(271, 354, 159), water(270, 374, 179)],
+    'P-12': [land(393, 304, 171), land(311, 277, 162)],
+    'P-13': [water(751, 367, 151), water(751, 411, 168)],
+    'P-14': [land(831, 219, 177), land(179, 250, 168)],
+    'P-15': [water(226, 384, 135), water(458, 417, 155), water(223, 387, 178)],
+    'P-16': [land(196, 243, 218), land(133, 264, 204)],
+    'P-17': [air(333, 207, 142), air(334, 172, 160)],
+    'P-18': [land(399, 280, 172), land(400, 309, 180)],
+    'P-19': [land(509, 221, 175), land(827, 248, 172)],
+    'P-20': [water(134, 341, 167), land(133, 301, 172)],
+    'P-21': [land(595, 217, 168), land(403, 243, 175)],
+    'P-22': [air(163, 205, 143), air(722, 172, 147)],
+    'P-23': [land(280, 231, 173), land(700, 202, 177)],
+    'P-24': [land(273, 233, 220), land(43, 258, 214)],
+    'P-25': [land(197, 300, 162), water(170, 348, 163)],
+    'P-26': [land(7, 304, 170), water(656, 348, 160)],
+    'P-27': [land(501, 299, 174), water(341, 344, 164)],
+    'P-28': [land(35, 261, 172), land(35, 294, 160)],
+    'P-29': [air(334, 211, 153), air(333, 177, 174)],
+    'P-30': [water(746, 369, 150), water(746, 415, 162)],
+    'P-31': [water(129, 393, 215), water(129, 401, 178)]
+};
+const samples: Readonly<Partial<Record<GroupId, Placement[]>>> = {
+    'G-01': [land(827, 229, 174), land(767, 253, 170)],
+    'G-02': [land(25, 68, 208), land(417, 89, 215)],
+    'G-03': fixtures['P-06'], 'G-04': [land(427, 229), land(831, 249, 176)],
+    'G-05': [land(43, 230), land(406, 259, 171)],
+    'G-06': fixtures['P-16'], 'G-07': [land(255, 202, 168), land(133, 249, 175)],
+    'G-08': fixtures['P-02'], 'G-09': fixtures['P-09'],
+    'G-10': [land(152, 306, 119), air(267, 290, 133)],
+    'G-11': fixtures['P-29'], 'G-12': [air(187, 191, 157), air(189, 168, 172)],
+    'G-13': [air(722, 159, 147), land(161, 197, 149)],
+    'G-14': fixtures['P-31'], 'G-15': fixtures['P-30'], 'G-16': fixtures['P-13'],
+    'G-17': [water(7, 363, 170), water(258, 393, 168)],
+    'G-18': fixtures['P-07'], 'G-19': [water(170, 378, 160), water(171, 408, 172)],
+    'G-20': fixtures['P-18'], 'G-21': [land(304, 232, 209), land(831, 265, 205)], 'G-22': fixtures['P-23']
+};
+const gathering: Readonly<Partial<Record<GroupId, Placement[]>>> = {
+    'G-23': [land(4, 201, 168), land(133, 245, 180), land(25, 217, 205)],
+    'G-24': [land(25, 62, 209), land(417, 104, 214)],
+    'G-25': [land(133, 247, 218), land(831, 270, 221)],
+    'G-26': [land(54, 300, 169), water(258, 343, 167)],
+    'G-27': [land(197, 275, 164), land(133, 298, 173)],
+    'G-28': [land(273, 222, 169), land(43, 248, 178)],
+    'G-29': [land(152, 222, 169), land(133, 248, 178)],
+    'G-30': [land(161, 220, 170), land(831, 248, 178)]
+};
+
+export function signaturePreview(w: World, mode: string, query: URLSearchParams) {
+    if (!['signature', 'signature-pair', 'signature-orchard'].includes(mode)) return;
+    w.residents.length = 0;
+    const raw = query.get('scene')?.toUpperCase() ?? 'P-04';
+    const action = query.get('action')?.toUpperCase();
+    const id = Number(query.get('species')) || 161;
+    const key = Object.hasOwn(moments, raw) ? raw as MomentId : undefined;
+    const point = (query.get('grove') === 'lower' ? { x: 218, y: 271 } : { x: 66, y: 202 }) satisfies Point;
+    const orchard = mode === 'signature-orchard' || ['G-02', 'G-24'].includes(raw) || key === 'P-01' || id === 25 && mode === 'signature';
+    if (orchard) for (let i = 0; i < w.env.orchard.growth.length; i++) w.env.orchard.growth[i] = 1;
+    if (w.env.weather === 'rain') w.env.wetness = 1;
+    if (key === 'P-28') w.env.virtualDay = 0;
+    const species = w.species.find(s => s.id === id);
+    const lane = query.get('habitat') === 'water' ? 'water' : query.get('habitat') === 'land' ? 'land' :
+        species?.abilities.includes('fly') ? 'air' : species?.abilities.includes('swim') && !species.abilities.includes('walk') ? 'water' : 'land';
+    const group = Object.hasOwn(groups, raw) ? raw as GroupId : undefined;
+    const fallback = lane === 'land' ? land(id, id === 25 ? point.x : 232, id === 25 ? point.y + 8 : 178) : at(id, lane);
+    const soloFixture = key && moments[key].leads.includes(id) ? fixtures[key]?.[0] : undefined;
+    const cast = mode === 'signature' ? [soloFixture ?? fallback] :
+        mode === 'signature-orchard' || group === 'G-24' && query.get('grove') === 'lower' ?
+            [land(25, 201, 276), land(417, 265, 276)] :
+        key ? fixtures[key] : group ? gathering[group] ?? samples[group] ?? [] : [];
+    const actors = cast.flatMap(([n, x, y, medium]) => {
+        const a = previewResident(w, n, x, y, medium);
+        if (!a) return [];
+        if (medium === 'air' && n === 722) {
+            const branch = w.map.props.filter(p => p.k === 'tree')
+                .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+            if (branch) {
+                beginFlight(a, { from: { x: -55, y }, to: { x: 568, y },
+                    stop: { x: branch.x, y: branch.y }, first: 6, pause: 11, last: 9,
+                    height: 34, bend: 9, mythical: false });
+                a.age = 6.15;
+                advanceFlight(a);
+                a.prev = { x: a.x, y: a.y };
+            } else previewAir(a, x, y, 34);
+        } else if (medium === 'air') previewAir(a, x, y, 34);
+        if (w.cfg.shinyChance === 1) a.shiny = true;
+        return [a];
+    });
+    if (!actors.length) return;
+    if (mode === 'signature') {
+        w.cozy.startSignature(w, actors[0], action?.startsWith('P-') || action?.startsWith('G-') ? action : undefined);
+        return;
+    }
+    const scene = mode === 'signature-orchard' ? 'G-24' : group;
+    if (scene === 'G-30') actors[0].visitLeft = 34;
+    if (scene === 'G-23' || scene === 'G-07') return w.cozy.tryEvent(w, 'C-E06', true);
+    if (scene && gathering[scene]) return w.cozy.tryCommunity(w, scene);
+    if (key) return w.cozy.startMoment(w, actors, key);
+    if (group) {
+        const anchor = group === 'G-02' ? { x: 70, y: 207 } : undefined;
+        return w.cozy.startPair(w, actors, groups[group].style, group, anchor);
+    }
+}

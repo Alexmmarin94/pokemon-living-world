@@ -84,6 +84,7 @@ export class SpecialArrival {
             return true;
         const ground = w.residents.filter(a => !a.flight && a.state !== 'hide');
         // Reserve amphibians' exits before swimmers choose their refuges.
+        if (this.kind === 'lake' && ground.some(a => w.nav.outsideLake(a))) return false;
         if (this.kind === 'lake')
             ground.sort((a, b) => Number(b.mode === 'amphibious') - Number(a.mode === 'amphibious'));
         const targets: Point[] = [], routes: Point[] = [];
@@ -110,7 +111,12 @@ export class SpecialArrival {
                     route = found;
                 }
                 else {
-                    route = search(w, a, 'water', p => slot(p) && p.y >= 96 && distance(p, this.anchor) >= 72, p => p.y < 88 || occupied(p) || largeSwimmer(a.species.id) && !wideWater(w, p), this.anchor) ?? [];
+                    const large = largeSwimmer(a.species.id);
+                    const avoid = (p: Point) => p.y < 88 || occupied(p) || large && !wideWater(w, p);
+                    const safe = (p: Point) => slot(p) && p.y >= 96 && distance(p, this.anchor) >= 64;
+                    const mouth = (p: Point) => p.y >= w.nav.lakeSouthLimit - w.map.cell && p.x > 384 && p.x < 415;
+                    route = (large ? undefined : search(w, a, 'water', p => mouth(p) && safe(p), avoid))
+                        ?? search(w, a, 'water', safe, avoid, this.anchor) ?? [];
                     // If the shore is unreachable, sink in place instead of teleporting.
                     dive = !route.length;
                 }
@@ -181,14 +187,17 @@ export class SpecialArrival {
             w.nav.isWater(a) && distance(a, this.anchor) < 60 && a.depth < .85));
     }
     release(w: World) {
+        let resumed = 0;
         for (const { actor: a, departing } of this.retreats.values()) {
             if (!w.residents.includes(a))
                 continue;
             a.path = [];
             if (departing || a.state === 'depart' || w.cfg.density <= 0)
                 depart(a, w.nav, w.rng);
-            else
-                setState(a, a.depth > .6 ? 'surface' : 'look', 1.5);
+            else if (this.kind === 'lake' && this.phase === 'running' && w.nav.isWater(a)) {
+                if (a.y >= w.nav.lakeSouthLimit - 16) facing(a, this.anchor);
+                setState(a, 'surface', 1.2 + Math.min(resumed++, 4) * .55);
+            } else setState(a, a.depth > .6 ? 'surface' : 'look', 1.5);
         }
         this.retreats.clear();
     }

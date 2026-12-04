@@ -18,12 +18,12 @@ export function previewResident(w: World, id: number, x: number, y: number, pref
     }
     return a;
 }
-function previewAir(a: Resident, x: number, waterline: number) {
+export function previewAir(a: Resident, x: number, waterline: number, crossing = 24) {
     const west = x > 340, from = { x: west ? 572 : -60, y: waterline - 9 };
     const to = { x: west ? -60 : 572, y: waterline + 13 };
-    beginFlight(a, { from, to, first: 24, last: 0, pause: 0, height: 36, bend: 14, mythical: false });
+    beginFlight(a, { from, to, first: crossing, last: 0, pause: 0, height: 36, bend: 14, mythical: false });
     // Show the two independent flights already in progress, at their real phase.
-    a.age = Math.abs(x - from.x) / 632 * 24;
+    a.age = Math.abs(x - from.x) / 632 * crossing;
     advanceFlight(a);
     a.prev = { x: a.x, y: a.y };
 }

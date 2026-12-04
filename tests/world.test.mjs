@@ -489,7 +489,7 @@ test('All lake species keep valid profile poses, including shiny variants', asyn
 });
 test('Branches ripen gradually, lose one fruit per bite, and change kind after the last one', () => {
     const w = create(), o = w.env.orchard;
-    assert.equal(map.berries.length, 2);
+    assert.equal(map.berries.length, 4);
     const other = o.crops[1], seen = new Set();
     o.growth[0] = 0;
     for (let n = 0; n < 20; n++) {

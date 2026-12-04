@@ -11,8 +11,18 @@ import { settings } from '../dist/modules/settings.js';
 const map=JSON.parse(fs.readFileSync(new URL('../public/art/map.json',import.meta.url)));
 test('Visual improvements preserve the approved navigation, supports, and layout',()=>{
     const {grid,water,props,berries,grass,perches,deck,waterfall}=map;
-    const geometry={grid,water,props:props.map(({x,y,k})=>({x,y,k})),berries,grass,perches,deck,waterfall};
-    assert.equal(createHash('sha256').update(JSON.stringify(geometry)).digest('hex'),'229d411e1b653efa88f14c4a76d9f1379caaa6d5414fd742be9bbb6f13e248ac');
+    const newPlots = new Map([[32, [26, 27]], [33, [26, 27, 29, 30, 31]], [34, [29, 30, 31]]]);
+    const originalGrid = grid.map((row, y) => [...row].map((cell, x) => {
+        if (!newPlots.get(y)?.includes(x)) return cell;
+        assert.equal(cell, '#');
+        return 'g';
+    }).join(''));
+    assert.deepEqual(berries, [[58,196], [86,196], [216,268], [244,272]]);
+    const originalProps = props.filter(p => p.k !== 'berry' || !berries.slice(2).some(([x, y]) => p.x === x && p.y === y));
+    const geometry = { grid: originalGrid, water, props: originalProps.map(({ x, y, k }) => ({ x, y, k })),
+        berries: berries.slice(0, 2), grass, perches, deck, waterfall };
+    assert.equal(createHash('sha256').update(JSON.stringify(geometry)).digest('hex'),
+        '229d411e1b653efa88f14c4a76d9f1379caaa6d5414fd742be9bbb6f13e248ac');
     assert.equal(new Set(props.filter(p=>p.k==='tree').map(p=>p.visual??p.k)).size,4);
     assert.equal(new Set(props.filter(p=>p.k==='cedar').map(p=>p.visual??p.k)).size,3);
 });

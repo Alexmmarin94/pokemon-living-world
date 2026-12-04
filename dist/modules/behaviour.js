@@ -110,16 +110,31 @@ export function meet(a, b, _fx, r) {
 export function visitTree(a, i, nav) {
     if (a.mode === 'water' || a.flight || nav.isWater(a))
         return false;
-    const [x, y] = nav.map.berries[i];
-    const goal = { x: x + (i === 0 ? -14 : 14), y: y + 8 };
-    if (!nav.can(nav.index(goal), 'land'))
+    const tree = nav.map.berries[i];
+    if (!tree)
         return false;
-    if (distance(a, goal) < 5) {
-        a.path = [];
-        setState(a, 'idle', .4);
+    const [x, y] = tree;
+    const offsets = i === 0 ? [[-14, 8], [14, 8], [0, 16], [14, -4], [-14, -4]] :
+        [[14, 8], [-14, 8], [0, 16], [14, -4], [-14, -4]];
+    let best;
+    let length = Infinity;
+    for (const [dx, dy] of offsets) {
+        const goal = { x: x + dx, y: y + dy };
+        if (!nav.can(nav.index(goal), 'land') || nav.isWater(goal))
+            continue;
+        const path = nav.route(a, goal, 'land');
+        if (!path.length && distance(a, goal) >= 5)
+            continue;
+        const distanceToTree = path.reduce((d, p, k) => d + distance(p, k ? path[k - 1] : a), 0);
+        if (distanceToTree < length) {
+            best = path;
+            length = distanceToTree;
+        }
     }
-    else if (!travel(a, goal, nav, 'walk'))
+    if (!best)
         return false;
+    a.path = best;
+    setState(a, best.length ? 'walk' : 'idle', best.length ? 9999 : .4);
     a.berry = i;
     return true;
 }

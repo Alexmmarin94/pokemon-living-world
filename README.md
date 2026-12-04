@@ -1,6 +1,6 @@
 # Pokémon Living World — The Clearing
 
-![Pokémon beside the lake and trees in the updated clearing](docs/captures/lake-polish/day.png)
+![Pokémon around the lake and two berry groves](docs/captures/signatures/orchard-day.png)
 
 A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
 relaxing visual companion during work, study, or other desktop sessions. Pokémon
@@ -102,10 +102,12 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
   [Complete roster and routines](docs/CATALOG.md).
 - **Quiet routines:** familiar visitors return to particular shady spots and
   parts of the shore. Sometimes Pokémon share a berry, rest together, follow a
-  companion or say goodbye before leaving.
+  companion or say goodbye before leaving. Watch Sentret balance on its tail,
+  Piplup recover after a stumble, or a fire Pokémon gather guests around a
+  campfire. [Signature behaviors and live demos](docs/SIGNATURE_BEHAVIORS.md).
 - **Occasional conversations:** two nearby Pokémon approach, face each other,
   and take turns replying in pixel speech bubbles for about ten seconds.
-- **Growing berries:** two trees each grow three berries through several stages.
+- **Growing berries:** four trees in two groves each grow three berries through several stages.
   Visitors eat them one at a time; the next harvest changes variety. Rain speeds
   growth, and some growth continues while the world is closed.
 - **Light and weather:** a full day lasts 36 minutes by default. Shallow and deep
@@ -123,7 +125,8 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
   4–5 seconds after roughly twelve active hours shared by the trio. Before it runs,
   residents show surprise and those on the road hurry to nearby safe spaces.
   Gyarados warns lake residents with a large shadow: fish retreat or dive, while
-  amphibians hurry onto dry ground or the dock. Each visitor waits until its
+  amphibians hurry onto dry ground or the dock. Fish can wait just before
+  the channel stone, then return one by one. Each visitor waits until its
   space is clear, and residents resume afterward. Manual invitations use the same
   sequence and preserve the natural timers. Articuno, Zapdos and Moltres share
   their own twelve-hour clock. Residents below pause to watch the flyover,
@@ -193,9 +196,18 @@ These views show the same world with its population set to zero.
 ![The empty clearing at night, with the dock light reflected in the lake](docs/captures/lake-polish/night.png)
 ![Rain over the empty clearing](docs/captures/lake-polish/rain.png)
 
+## See the quiet moments
+
+![Pokémon settling around a campfire after dark](docs/captures/signatures/campfire.png)
+
+[Visit the campfire](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-23&seed=5200) ·
+[See Applin reveal itself](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-04&seed=5200) ·
+[Watch Piplup stumble and recover](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-12&seed=5200) ·
+[See the full gallery](docs/SIGNATURE_BEHAVIORS.md)
+
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.4.1.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.5.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

@@ -11,7 +11,7 @@ import { Environment } from './environment.js';
 import { caps } from './settings.js';
 import { fits, Spawner } from './spawning.js';
 import { Effects, occasion } from './events.js';
-import { decide, depart, makeResident, move, setState } from './behaviour.js';
+import { decide, depart, facing, makeResident, move, setState } from './behaviour.js';
 export const STEP = .125;
 export class World {
     map;
@@ -66,7 +66,7 @@ export class World {
                 this.mewRandom.state = saved.habitat.mewRandom;
         }
         this.shinyIds = shiny;
-        this.env = new Environment(new Random((cfg.seed ^ 0x9e3779b9) >>> 0), cfg, stamp, saved?.habitat, saved?.offline);
+        this.env = new Environment(new Random((cfg.seed ^ 0x9e3779b9) >>> 0), cfg, stamp, saved?.habitat, saved?.offline, map.berries);
         this.spawnIn = { land: this.rng.between(20, 58), water: this.rng.between(30, 75), air: this.rng.between(24, 65) };
         this.eventIn = this.rng.between(130, 460);
         this.calmIn = this.rng.between(450, 1320);
@@ -344,6 +344,18 @@ export class World {
                 continue;
             }
             a.age += dt;
+            if (!a.flight && this.nav.outsideLake(a)) {
+                if (!a.returningToLake) {
+                    a.path = this.nav.returnToLake(a);
+                    a.returningToLake = a.path.length > 0;
+                    if (a.returningToLake)
+                        setState(a, 'swim', 2);
+                }
+                if (a.returningToLake)
+                    move(a, dt, Math.max(8, a.species.speed));
+                continue;
+            }
+            a.returningToLake = false;
             if (this.specials.control(a, this, dt) || this.cozy.control(this, a, dt))
                 continue;
             a.visitLeft -= dt;
@@ -352,8 +364,18 @@ export class World {
             if (a.flight) {
                 if (advanceFlight(a))
                     this.residents.splice(i, 1);
+                else if (a.species.special === 'mythic' && a.flight.stop &&
+                    a.age >= a.flight.first && a.age < a.flight.first + a.flight.pause) {
+                    const witness = this.residents.find(b => b !== a && !b.flight && !b.path.length &&
+                        ['idle', 'look', 'rest'].includes(b.state) && distance(a, b) < 56);
+                    if (witness) {
+                        facing(a, witness);
+                        if (!this.cozy.owns(witness))
+                            facing(witness, a);
+                    }
+                }
                 else
-                    this.cozy.airMotion(this, a);
+                    this.cozy.airMotion(this, a, dt);
                 continue;
             }
             if (a.visitLeft <= 0 && !['depart', 'hide'].includes(a.state))
@@ -378,7 +400,7 @@ export class World {
                     else if (a.state === 'approach')
                         a.timeLeft = 25;
                     else if (a.berry !== undefined)
-                        decide(a, this.nav, this.env, this.fx, r, this.residents);
+                        this.decide(a);
                     else
                         setState(a, 'idle', this.nav.isWater(a) ? r.between(.45, 1.6) : r.between(3, 11));
                 }
@@ -388,7 +410,7 @@ export class World {
                     this.fx.add('splash', a, 1.1, 1.25);
                     this.fx.add('ripple', a, 2.6, 1.6);
                 }
-                decide(a, this.nav, this.env, this.fx, r, this.residents);
+                this.decide(a);
             }
             const submerge = a.state === 'submerge' || (a.state === 'hide' && this.nav.isWater(a));
             const targetDepth = submerge ? .94 : this.nav.isWater(a) && a.lane !== 'air' && a.state !== 'leap' ? .21 : 0;
@@ -401,6 +423,11 @@ export class World {
                 }
             }
         }
+    }
+    decide(a) {
+        decide(a, this.nav, this.env, this.fx, this.rng, this.residents);
+        if (a.state === 'eat' && a.snack)
+            this.cozy.ordinaryBite(this, a);
     }
     resume(gap) {
         this.env.settle(gap, this.cfg);

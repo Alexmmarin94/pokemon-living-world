@@ -53,7 +53,12 @@ export function drawTrail(c: Ctx, w: World, sky: boolean, f: number, night: numb
         if (bright && fade > .2) {
             c.globalAlpha = fade * .82;
             dot(c, x - 1, yy, light, 3);
-            dot(c, x, yy - 1, light, 1, 3);
+            if (p.id === 144 || p.id === 245) dot(c, x, yy - 2, light, 1, 4);
+            else if (p.id === 145 || p.id === 243) {
+                dot(c, x + 1, yy - 1, light, 2);
+                dot(c, x - 2, yy + 1, light, 2);
+            } else dot(c, x + 1, yy - 2, light);
+
         } else {
             dot(c, x, yy, light, 2);
         }
@@ -69,18 +74,20 @@ export function drawCozyGround(c: Ctx, w: World, t: number, night: number) {
         dot(c, x, y - 2, berries[g.kind], 3, 3);
         dot(c, x + 1, y - 3, '#92ad65', 2);
     }
-    const scene = w.cozy.scene;
-    if (scene && scene.cue > 0 && ['object', 'wood'].includes(scene.style)) {
-        const p = scene.players.find(p => !p.a.flight)?.a;
-        if (p) {
-            dot(c, p.x + 5, p.y + 2, '#8e8170', 5);
-            dot(c, p.x + 7, p.y + 1, '#b7a982', 2);
+    for (const p of w.cozy.objects) {
+        c.globalAlpha = .92;
+        if (p.kind === 'leaf') {
+            dot(c, p.x - 2, p.y, '#899f69', 5, 2);
+            dot(c, p.x - 1, p.y - 1, '#bac38b', 3, 1);
+        } else {
+            dot(c, p.x - 2, p.y, '#8e8170', p.kind === 'twig' ? 5 : 4);
+            dot(c, p.x, p.y - 1, '#b7a982', 2);
         }
     }
     const e = w.cozy.event;
-    if (e?.id === 'C-E06' && (!scene || scene.cue > 0)) {
+    if (e?.fire && e.fire.warmth > 0) {
         const { x, y } = e.origin;
-        const fade = Math.min(1, e.age / 3, (e.duration - e.age) / 4);
+        const fade = e.fire.warmth;
         for (let dy = -9; dy <= 9; dy += 2) {
             const half = Math.round(Math.sqrt(Math.max(0, 1 - (dy / 11) ** 2)) * 20);
             c.globalAlpha = fade * (.06 + night * .07);
@@ -89,10 +96,12 @@ export function drawCozyGround(c: Ctx, w: World, t: number, night: number) {
         c.globalAlpha = fade;
         dot(c, x - 5, y, '#6d6c5a', 11, 3);
         dot(c, x - 4, y - 1, '#be9c76', 9, 2);
-        dot(c, x - 3, y - 4, fire[0], 7, 4);
-        dot(c, x - 2, y - 6, fire[1], 5, 5);
-        dot(c, x, y - 7 - Math.round(Math.sin(t * 9)), fire[2], 2, 6);
-        dot(c, x + 1, y - 4, fire[3], 1, 3);
+        dot(c, x - 3, y - Math.ceil(fade * 4), fire[0], 7, Math.ceil(fade * 4));
+        if (fade > .36) {
+            dot(c, x - 2, y - Math.ceil(fade * 6), fire[1], 5, Math.ceil(fade * 5));
+            dot(c, x, y - Math.ceil(fade * (7 + Math.sin(t * 9))), fire[2], 2, Math.ceil(fade * 6));
+            dot(c, x + 1, y - Math.ceil(fade * 4), fire[3], 1, Math.ceil(fade * 3));
+        }
         for (let i = 0; i < 4; i++) {
             const p = (t * .86 + i / 4) % 1;
             c.globalAlpha = fade * (1 - p) * .55;

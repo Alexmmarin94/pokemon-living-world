@@ -205,8 +205,8 @@ for x,y,n,m,c in [(128,92,2,2,0),(44,110,3,1,0),(56,210,3,2,0),(148,254,1,2,1),
         for i in range(n):flowers.append([x+i*14,y+j*14,c])
 
 # Berry plots use a looser, ochre soil pattern on top of the grass tile.
-# Two low berry trees with separately animated crowns and ripening clusters.
-for x,y in [(58,196),(86,196)]:
+# Four low berry trees with separately animated crowns and ripening clusters.
+for x,y in [(58,196),(86,196),(216,268),(244,272)]:
     ground.rect(x-12,y-7,24,12,"825854")
     ground.rect(x-12,y-8,24,11,"aa7763")
     ground.rect(x-11,y-8,22,1,"ba8973")
@@ -217,6 +217,9 @@ for x,y in [(58,196),(86,196)]:
     place("berry",x,y)
     block(x-7,y-6,14,9)
     berries.append([x,y])
+    if len(berries)>2:
+        # Keep the new plots readable without removing their surrounding grass.
+        props[:] = [p for p in props if not (p["k"] == "grass" and abs(p["x"]-x)<13 and y-13<p["y"]<y+5)]
 
 leaves=chart([
 ".......dd...", "......dggddd", "....ddglhlgl", "...dgllglggb",

@@ -5,6 +5,11 @@ holders, including Nintendo, Game Freak, and Creatures. This is an unofficial
 fan project with no affiliation or endorsement. Sprite artwork is attributed
 to Chunsoft and the individual SpriteCollab contributors listed below.
 
+Optional normal and shiny gestures, including the back-facing sitting poses,
+retain the individual SpriteCollab artist records and source revision.
+[Gesture sheet provenance](docs/third-party/signature-sprites.json) ·
+[SpriteCollab credits](docs/third-party/CREDITS-SpriteCollab.md)
+
 ## Original code and documentation
 
 Original code and technical documentation are licensed under [MIT](LICENSE),

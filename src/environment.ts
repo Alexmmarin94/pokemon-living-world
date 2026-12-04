@@ -26,7 +26,7 @@ export type HabitatState = {
     wetness?: number;
     season?: SeasonState;
     berries: number[];
-    crops?: Crop[];
+    crops?: (Crop | undefined)[];
     blooms: number;
     mushrooms: number;
     weather: Weather;
@@ -43,13 +43,16 @@ export function cleanHabitat(raw: unknown): HabitatState | undefined {
     if (!raw || typeof raw !== 'object')
         return;
     const r = raw as HabitatState;
-    if (!Array.isArray(r.berries) || ![2, 3].includes(r.berries.length) || !r.berries.every(Number.isFinite) ||
+    if (!Array.isArray(r.berries) || ![2, 3, 4].includes(r.berries.length) || !r.berries.every(Number.isFinite) ||
         ![r.blooms, r.mushrooms, r.weatherLeft, r.cycleHour].every(Number.isFinite) || !WEATHERS.includes(r.weather))
         return;
+    const count = r.berries.length === 4 ? 4 : 2;
+    const crops = Array.isArray(r.crops) && r.crops.length >= count ?
+        Array.from({ length: count }, (_, i) => validCrop(r.crops![i]) ? { ...r.crops![i] } : undefined) : undefined;
     return {
         wetness: Number.isFinite(r.wetness) ? clamp(r.wetness!, 0, 1) : 0, season: cleanSeason(r.season),
-        crops: Array.isArray(r.crops) && r.crops.length === 2 && r.crops.every(validCrop) ? r.crops.map(c => ({ ...c })) : undefined,
-        berries: r.berries.slice(0, 2).map(x => clamp(x, 0, 1)), blooms: clamp(r.blooms, 0, 1), mushrooms: clamp(r.mushrooms, 0, 1),
+        crops,
+        berries: r.berries.slice(0, count).map(x => clamp(x, 0, 1)), blooms: clamp(r.blooms, 0, 1), mushrooms: clamp(r.mushrooms, 0, 1),
         specials: cleanSpecial(r.specials), cozy: cleanCozy(r.cozy),
         virtualDay: Number.isSafeInteger(r.virtualDay) ? (r.virtualDay! & 7) : undefined,
         shinyRandom: Number.isSafeInteger(r.shinyRandom) ? r.shinyRandom! >>> 0 : undefined,
@@ -142,7 +145,7 @@ export class Environment {
     elapsed = 0;
     animationTime = 0;
     windDistance = 0;
-    constructor(readonly rng: Random, cfg: Settings, stamp: number, state?: HabitatState, offlineSeconds = 0) {
+    constructor(readonly rng: Random, cfg: Settings, stamp: number, state?: HabitatState, offlineSeconds = 0, trees?: readonly [number, number][]) {
         this.wetness = state?.wetness ?? 0;
         this.season = new Seasons(stamp, cfg.seasonDays, state?.season);
         this.autoWeather = state?.weather ?? rng.pick(['clear', 'clear', 'partly-cloudy', 'breeze', 'mist'] as const);
@@ -154,7 +157,15 @@ export class Environment {
         this.cycleHour = state?.virtualDay === undefined ? solarPhase(state?.cycleHour ?? cfg.hour) : state.cycleHour;
         this.virtualDay = state?.virtualDay ?? 0;
         this.airRng = new Random((cfg.seed ^ 0x7d814cd3) >>> 0);
-        this.orchard = new Orchard(cfg.seed, state?.berries, state?.crops);
+        const neighbors = trees?.map(([x, y], i) => {
+            let neighbor = -1, best = Infinity;
+            trees.forEach(([xx, yy], j) => {
+                const d = Math.hypot(x - xx, y - yy);
+                if (j !== i && d < best) { best = d; neighbor = j; }
+            });
+            return neighbor;
+        });
+        this.orchard = new Orchard(cfg.seed, state?.berries, state?.crops, trees?.length, neighbors);
         this.blooms = state?.blooms ?? .60;
         this.mushrooms = state?.mushrooms ?? .15;
         this.settle(offlineSeconds, cfg);
