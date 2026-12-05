@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.2 — December 5, 2026
+
+- Let the recording player seek to a shared timestamp on hosts that serve the
+  full video for a byte-range request. [Jump to the pondside handoff](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/?profile=natural&t=243)
+
 ## v1.6.1 — December 5, 2026
 
 - Replace the cedar on the northwest bank with two working berry trees. A shared

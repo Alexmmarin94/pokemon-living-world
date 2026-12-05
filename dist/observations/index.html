@@ -9,7 +9,7 @@ a{color:#c6dfa0;text-underline-offset:.2em}h1{font-size:clamp(1.7rem,5vw,2.6rem)
 <h1>Watch the clearing</h1>
 <p>The five-minute Natural recording includes every quiet stretch at normal speed. The short excerpts show selected moments from fresh Natural sessions. Each recording is silent and shows the full 1024 × 600 view.</p>
 <nav aria-label="Current recordings"><a href="?profile=natural">Natural · five minutes</a><a href="?profile=meadow-run">A run around the fence</a><a href="?profile=lake-school">Two swimmers turn east</a><a href="?profile=pondside-harvest">A berry beside the dock</a></nav>
-<video aria-label="Recording of the clearing" controls playsinline preload="metadata" width="1024" height="600" src="natural.mp4"></video>
+<video aria-label="Recording of the clearing" controls playsinline preload="metadata" width="1024" height="600"></video>
 <p id="info">Natural · Seed 67081 · Minutes 4–9 · Continuous</p>
 <p><a id="direct" href="natural.mp4">Open the video file</a> · <a href="https://github.com/Alexmmarin94/pokemon-living-world/blob/main/docs/MEADOW_GALLERY.md">Recording notes</a></p>
 <h2>From v1.6.0</h2>
@@ -24,11 +24,36 @@ const recordings = {
     "lake-school": "Horsea and Luvdisc · Natural · Seed 67081 · Session 01:56–02:25 · Selected excerpt",
     "pondside-harvest": "Wooloo and Oshawott · Natural · Seed 67081 · Session 07:46–08:22 · Selected excerpt"
 };
-const requested = new URLSearchParams(location.search).get('profile');
+const query = new URLSearchParams(location.search);
+const requested = query.get('profile');
 const selected = Object.hasOwn(recordings, requested) ? requested : 'natural';
 const file = selected + '.mp4';
-document.querySelector('video').src = file;
+const video = document.querySelector('video');
+const start = Number(query.get('t'));
+if (Number.isFinite(start) && start > 0) {
+    video.addEventListener('loadedmetadata', () => {
+        video.currentTime = Math.min(start, video.duration);
+    }, {once: true});
+}
 document.querySelector('#direct').href = file;
 document.querySelector('#info').textContent = recordings[selected];
 document.querySelector('nav a[href="?profile=' + selected + '"]').setAttribute('aria-current', 'page');
+
+async function loadRecording() {
+    if (location.protocol !== 'file:') {
+        try {
+            const response = await fetch(file, {headers: {Range: 'bytes=0-0'}});
+            // Some static hosts send the entire movie even for a byte-range request.
+            // Keep that copy available to the native controls for seeks in either direction.
+            if (response.status === 200) {
+                video.src = URL.createObjectURL(await response.blob());
+                return;
+            }
+        } catch {
+            // The media element can still open the file directly.
+        }
+    }
+    video.src = file;
+}
+loadRecording();
 </script></body></html>

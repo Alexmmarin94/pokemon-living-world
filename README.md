@@ -110,7 +110,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.6.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.6.1)
+[v1.6.2 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.6.2)
 
 ## Returning neighbors and screen sizes
 
@@ -241,7 +241,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.6.1.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.6.2.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

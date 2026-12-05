@@ -50,3 +50,10 @@ canonical repository above, not directly in its generated JavaScript.
 A GitHub commit does not automatically republish the Site. Its CI validates code
 and builds; it does not deploy. Keep the public URL and this guide in sync if the
 hosting configuration changes.
+
+The recordings page supports links such as `observations/?profile=natural&t=243`.
+It checks for HTTP byte-range support before opening a movie. A host that
+returns the whole MP4 allows the player to seek in that downloaded copy.
+Run `node tests/observation-player.mjs chromium` and repeat with `webkit`
+when changing the host or player. The fixture checks both server responses
+and seeking in a local file.
