@@ -12,8 +12,9 @@ export type Observation = {
 };
 type Signal = { episode: number; family: string; kind: Stimulus; point: Point; source?: Resident; specific?: boolean };
 type Response = Signal & { actor: Resident; since: number; until: number; phase: 'notice' | 'approach' | 'wait';
-    next: number; destination?: Point; path: Point[]; reacted: boolean; familiar: boolean };
+    next: number; stepFrom?: Point; destination?: Point; path: Point[]; reacted: boolean; familiar: boolean };
 const receptive = new Set(['walk', 'swim', 'look', 'idle', 'surface', 'rest']);
+const distantSignal = (kind: Stimulus) => kind === 'call' || kind === 'light';
 const audible = new Set<Stimulus>(['call','stumble','weather']);
 const range: Record<Stimulus, number> = {
     stumble: 83, fruit: 72, call: 117, light: 111, ripple: 83, object: 69, rest: 62, step: 61,
@@ -59,10 +60,50 @@ function perceives(w: World, a: Resident, s: Signal) {
     return true;
 }
 
+// A first-time listener can approach a sound. At close range it instead
+// opens the sightline sideways. Use the same short physical route for a named
+// listener and for someone who happened to be walking past.
+export function listenerPath(w: World, a: Resident, point: Point, source?: Resident) {
+    if (a.flight) return;
+    const wet = w.nav.isWater(a), mode = wet ? 'water' : 'land';
+    const d = Math.max(1, distance(a,point));
+    const dx = (point.x-a.x)/d, dy = (point.y-a.y)/d;
+    const space = Math.max(18, (a.species.size+(source?.species.size ?? 15))*.48);
+    const side = source?.flight ? Math.sign(source.flight.to.x-source.flight.from.x) || 1 : a.x < point.x ? -1 : 1;
+    const toward = Math.min(26, d-space);
+    const probes = [
+        ...(toward >= 11 ? [{x:a.x+dx*toward,y:a.y+dy*toward}] : []),
+        {x:a.x+side*22,y:a.y+(a.y<point.y ? -7:7)},
+        {x:a.x-dy*21,y:a.y+dx*21},
+        {x:a.x+dy*21,y:a.y-dx*21}
+    ];
+    const others = w.residents.filter(b => b !== a && !b.flight);
+    for (const p of probes) {
+        const goal = w.nav.nearest(p,mode);
+        const length = distance(goal,a);
+        if (length < 11 || length > 37 || distance(goal,point) < space-4 || distance(goal,point)>d+26) continue;
+        if (others.some(b => distance(goal,b) < Math.max(13,(a.species.size+b.species.size)*.46))) continue;
+        // Don't finish a response behind a tree crown in front of it.
+        if (!wet && w.map.props.some(t => ['tree','cedar','berry'].includes(t.k) &&
+            t.y >= goal.y && t.y-goal.y < 24 && Math.abs(t.x-goal.x) < (t.k==='tree'?15:10))) continue;
+        const path = routeTo(w,a,goal,mode,6);
+        if (path?.length && path.every(q => others.every(b => distance(q,b)>=Math.min(11,distance(a,b))-.5))) return path;
+    }
+}
+
 export class Witnesses {
     readonly active = new Map<number, Response>();
     private readonly nextActor = new Map<number, number>();
     private nextSignal = 0;
+    preparingReply(time: number) {
+        for (const r of this.active.values()) if (time-r.since < 5 && distantSignal(r.kind)) return true;
+        return false;
+    }
+    listener(source: Resident, time: number) {
+        for (const r of this.active.values()) {
+            if (r.source===source && distantSignal(r.kind) && time-r.since < 3.2) return r;
+        }
+    }
     private choose(w: World, s: Signal) {
         const prefer = s.kind === 'ripple' ? 'G-17' : s.kind === 'fruit' ? 'G-02' :
             s.kind === 'light' ? 'G-08' : s.kind === 'call' ? 'G-13' : s.kind === 'rest' ? 'G-05' : 'G-01';
@@ -71,7 +112,11 @@ export class Witnesses {
             if (w.cozy.owns(a) || (this.nextActor.get(a.uid) ?? 0) > w.time || !perceives(w, a, s)) continue;
             const familiar = !!s.source && w.neighbors.familiar(a, s.source);
             const affinity = (familiar ? 22 : 0) + (identities[a.species.id]?.includes(prefer) ? 13 : 0);
-            const suitability = affinity + a.species.social * 14 - distance(a, s.point);
+            const d = distance(projected(a), s.source ? projected(s.source) : s.point);
+            const passing = s.source?.flight && s.source.state !== 'perch';
+            if (passing && d > 89) continue;
+            const oncoming = passing && Math.sign(a.x-s.point.x) === Math.sign(s.source!.flight!.to.x-s.source!.flight!.from.x);
+            const suitability = affinity + a.species.social * 14 - d + (oncoming ? 14 : 0);
             if (suitability > score) { best = a; score = suitability; }
         }
         return best;
@@ -79,11 +124,12 @@ export class Witnesses {
     offer(w: World, s: Signal) {
         if (w.cfg.events <= 0 || w.cfg.density <= 0 || w.specials.busy || w.time < this.nextSignal || this.active.size >= 2)
             return;
+        if (distantSignal(s.kind) && w.residents.some(a => ['social','approach'].includes(a.state) && distance(a,s.point)<105)) return;
         const actor = this.choose(w, s);
         if (!actor) return;
         const destination = actor.path.at(-1);
         const response: Response = { ...s, actor, destination: destination && { ...destination }, path: [],
-            since: w.time, until: w.time + 14, phase: 'notice', next: w.time + .6 + (actor.uid % 6) * .17,
+            since: w.time, until: w.time + 14, phase: 'notice', next: w.time + (s.source?.flight && s.source.state !== 'perch' ? .28 + (actor.uid % 3)*.10 : .57 + (actor.uid % 4)*.13),
             reacted: false, familiar: !!s.source && w.neighbors.familiar(actor, s.source) };
         this.active.set(actor.uid, response);
         this.nextSignal = w.time + (w.cfg.preset === 'ultra-chill' ? 16 : 9);
@@ -160,12 +206,14 @@ export class Witnesses {
                 this.trace(w, r, 'response');
             }
             r.phase = 'approach';
-            r.next = w.time + 1.4;
+            r.next = w.time + (distantSignal(r.kind) && r.source?.flight ? .38 : .95);
         } else if (r.phase === 'approach' && w.time >= r.next) {
             const d = distance(a, r.point);
             const space = Math.max(19, (a.species.size + (r.source?.species.size ?? 12)) * .51);
-            const moveToward = d > space + 6 && (r.familiar || !['light','call'].includes(r.kind));
-            if (moveToward) {
+            if (distantSignal(r.kind)) {
+                const route = listenerPath(w,a,r.point,r.source);
+                if (route) r.path = route;
+            } else if (d > space+6) {
                 const portion = Math.min(1 - space / d, 29 / d);
                 const anchor = { x: a.x + (r.point.x - a.x) * portion, y: a.y + (r.point.y - a.y) * portion };
                 const used = w.residents.filter(b => b !== a && !b.flight);
@@ -173,18 +221,28 @@ export class Witnesses {
                 if (next && distance(next.goal, a) <= 43 && distance(next.goal, r.point) >= space - 4)
                     r.path = next.path;
             }
-            const long = r.familiar || ['fruit','rest','weather','petal'].includes(r.kind);
+            const nearHome = a.home && distance(a.home,a)<36;
+            const long = r.familiar || ['fruit','rest','weather','petal'].includes(r.kind) ||
+                nearHome && r.kind === 'light' && !r.source?.flight;
             r.phase = 'wait';
-            r.until = w.time + Math.min(a.visitLeft - 1, long ? 31 + (a.uid % 12) : 5 + a.uid % 5);
-            if (r.path.length) { this.trace(w, r, 'route'); r.reacted = true; }
+            r.until = w.time + Math.min(a.visitLeft - 1, long ? 34 + (a.uid % 21) : (r.path.length ? 9 : 5) + a.uid % 5);
             a.path = r.path;
+            if (r.path.length) {
+                r.stepFrom = {x:a.x,y:a.y};
+                this.trace(w,r,'route');
+            }
             r.next = w.time;
         }
         if (r.phase === 'wait') {
             if (r.path.length) {
                 a.path = r.path;
                 setState(a, wet ? 'swim' : 'walk', 5);
-                move(a, dt, a.species.speed * w.cfg.speed);
+                move(a, dt, a.species.speed * w.cfg.speed * (r.kind === 'call' && r.source?.flight ? 1.13 : 1));
+                if (r.stepFrom && distance(a,r.stepFrom)>=3) {
+                    r.reacted = true;
+                    r.stepFrom = undefined;
+                    this.trace(w,r,'response','approached');
+                }
             } else if (w.time >= r.next) {
                 facing(a, r.source && w.residents.includes(r.source) && distance(a, r.source) < 70 ? r.source : r.point);
                 const rest = r.kind === 'rest' || r.kind === 'weather' || r.familiar;

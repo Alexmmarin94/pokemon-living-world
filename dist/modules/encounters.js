@@ -79,7 +79,7 @@ export class Encounters {
             }
             return false;
         }
-        if (w.specials.busy || w.cozy.busy)
+        if (w.specials.busy || w.cozy.busy || w.cozy.witnesses.preparingReply(t))
             return false;
         const rate = clamp(cfg.density, .48, 1.35);
         // Reserve a quiet interval after every conversation. A long lull can

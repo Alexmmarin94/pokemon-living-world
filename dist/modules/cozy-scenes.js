@@ -1,6 +1,8 @@
+import { offerPlaces } from './orchard-offer.js';
+import { clearOpening, lakeReply, lakeReplyLeg } from './water-replies.js';
 import { isExactCast } from './original-casts.js';
 import { dailyHabits, habitBeats, habitSite } from './daily-habits.js';
-import { Witnesses, stimulus } from './cozy-witnesses.js';
+import { Witnesses, listenerPath, stimulus } from './cozy-witnesses.js';
 import { branches } from './orchard.js';
 import { shared, groupAnchor, groupStep, lingering } from './shared-routines.js';
 import { weatherBeats, windfall, noticeWeather } from './meadow-weather.js';
@@ -101,6 +103,10 @@ export class CozyScenes {
     practiced = new Map();
     recent = new Map();
     castHistory = new Map();
+    performedTogether = new Map();
+    duet(id, a, b) {
+        return id + '/' + Math.min(a.uid, b.uid) + '/' + Math.max(a.uid, b.uid);
+    }
     airPrograms = new Map();
     scan = 0;
     hourCalled = -Infinity;
@@ -451,7 +457,7 @@ export class CozyScenes {
                 const used = w.residents.filter(b => b !== a && !airborne(b));
                 const target = findSlot(w, a, root, 'land', used, friend ? 30 : 11) ??
                     findSlot(w, a, { x: a.x + 18, y: a.y + 22 }, 'land', used, 11);
-                job.gift = { id: this.uid++, ...snack, x: w.nav.nearest(a, 'land').x,
+                job.gift = { id: this.uid++, ...snack, lifted: w.time, x: w.nav.nearest(a, 'land').x,
                     y: w.nav.nearest(a, 'land').y, left: 180, owner: a.uid, carrying: true };
                 this.gifts.push(job.gift);
                 job.path = target?.path ?? [];
@@ -473,8 +479,11 @@ export class CozyScenes {
         }
         if (job.stage === 4) {
             if (job.gift) {
-                job.gift.x = a.x;
-                job.gift.y = a.y;
+                const dx = a.dir > 0 && a.dir < 4 ? 1 : -1;
+                const patch = w.nav.nearest({ x: a.x + dx * 11, y: a.y + 3 }, 'land');
+                job.gift.x = patch.x;
+                job.gift.y = patch.y;
+                facing(a, patch);
                 job.gift.carrying = false;
                 job.gift.owner = job.program?.id === 'P-01' ? a.uid : undefined;
             }
@@ -588,6 +597,11 @@ export class CozyScenes {
             a.timeLeft -= dt;
             if (a.timeLeft <= 0)
                 setState(a, 'look', 3);
+        }
+        const held = this.scene?.gift;
+        if (held?.carrying && held.owner === a.uid) {
+            held.x = a.x;
+            held.y = a.y;
         }
         if (solo) {
             if (solo.gift?.carrying) {
@@ -716,6 +730,15 @@ export class CozyScenes {
                 players.push({ a, ...slot, tree });
                 continue;
             }
+            if (lakeReply(key)) {
+                const neighbors = [...strangers, ...actors.filter(b => b !== a && !airborne(b)), ...players.map(q => q.goal)];
+                const ownSide = key === 'G-18' ? w.nav.nearest(origin, wet ? 'water' : 'land') : undefined;
+                const opening = clearOpening(w, a, neighbors, ownSide);
+                if (!opening)
+                    return false;
+                players.push({ a, ...opening });
+                continue;
+            }
             if ((actInPlace || actors.some(b => b.flight) && key.startsWith('G-')) && (players.length > 0 || !anchor) && (!largeSwimmer(a.species.id) || wideWater(w, a))) {
                 // Witnesses first notice the initiator from their own side of the clearing.
                 players.push({ a, path: [], goal: { x: a.x, y: a.y } });
@@ -756,6 +779,13 @@ export class CozyScenes {
     }
     releasePair(w, scene, completed) {
         let consequence = false;
+        if (completed && scene.responded?.size && scene.players[1]) {
+            const key = this.duet(scene.program?.id ?? scene.id, scene.players[0].a, scene.players[1].a);
+            this.performedTogether.delete(key);
+            this.performedTogether.set(key, w.time);
+            if (this.performedTogether.size > 32)
+                this.performedTogether.delete(this.performedTogether.keys().next().value);
+        }
         this.leaveTrace(w, scene.object);
         for (const { a, resume } of scene.players) {
             a.gesture = undefined;
@@ -790,8 +820,10 @@ export class CozyScenes {
         if (completed && (consequence || scene.object || scene.gift))
             this.tracePair(w, scene, 'consequence');
         this.tracePair(w, scene, completed ? 'finish' : 'abort', undefined, completed ? undefined : 'interrupted');
-        if (scene.gift)
+        if (scene.gift) {
             scene.gift.owner = undefined;
+            scene.gift.carrying = false;
+        }
         if (completed) {
             this.completed.add(scene.id);
             if (scene.program && scene.program.id !== scene.id)
@@ -842,27 +874,18 @@ export class CozyScenes {
                     s.style === 'sentry' && a !== first);
                 setState(a, w.nav.isWater(a) ? 'surface' : sleep ? 'sleep' : 'look', s.seconds);
             }
-            if (s.style === 'gift' && s.id !== 'G-24') {
+            if (['G-02', 'G-24', 'P-01'].includes(s.id)) {
+                if (!this.offerFruit(w, s))
+                    return this.releasePair(w, s, false);
+            }
+            else if (s.style === 'gift')
                 this.sceneGift(w, s);
-                if (s.id === 'G-02' && !s.gift)
-                    return this.releasePair(w, s, false);
-            }
-            if (s.id === 'P-01' && !s.gift) {
-                const tree = this.trees(w, first).find(i => {
-                    const [x, y] = w.map.berries[i];
-                    return distance(first, { x, y }) <= 25;
-                });
-                const snack = tree === undefined || this.gifts.length >= 2 ? undefined : w.env.orchard.pick(tree, w.map.berries[tree]);
-                if (!snack)
-                    return this.releasePair(w, s, false);
-                const drop = w.nav.nearest({ x: first.x + 5, y: first.y + 3 }, 'land');
-                s.gift = { ...drop, id: this.uid++, ...snack, left: 180, owner: first.uid };
-                this.gifts.push(s.gift);
-            }
             if (s.style === 'fire' && this.event?.fire) {
                 this.event.fire.kindled = 0;
             }
         }
+        if (s.offer && this.presentFruit(w, s, dt))
+            return;
         const turn = Math.floor(s.age / 4) + 1;
         if (s.style === 'fire' && this.event?.fire) {
             this.stepFire(w, s, dt);
@@ -889,24 +912,32 @@ export class CozyScenes {
                     p.submerged = true;
                 if (beat.cue === 'surface')
                     p.submerged = false;
-                if (beat.cue === 'eat' && p.tree !== undefined) {
+                if (beat.cue === 'eat' && s.offer) {
+                    if (s.offer.eater !== p.a.uid)
+                        return;
+                    const gift = s.gift;
+                    if (!gift || gift.owner !== p.a.uid || distance(gift, p.a) > 23)
+                        return;
+                    const picked = this.removeGift(gift);
+                    if (!picked)
+                        return;
+                    facing(p.a, gift);
+                    this.snack(p.a, picked);
+                }
+                else if (beat.cue === 'eat' && p.tree !== undefined) {
                     const snack = w.env.orchard.pick(p.tree, w.map.berries[p.tree]);
                     p.a.berry = undefined;
                     if (snack)
                         this.snack(p.a, snack);
                 }
-                if (beat.cue === 'eat' && s.id === 'G-02' && s.gift && distance(s.gift, p.a) < 18) {
-                    const picked = this.removeGift(s.gift);
-                    if (picked)
-                        this.snack(p.a, picked);
-                }
-                if (beat.cue === 'eat' && s.id === 'P-01') {
-                    const kind = this.removeGift(s.gift);
-                    if (kind === undefined)
-                        return;
-                    this.snack(p.a, kind);
-                }
                 applyBeat(w, p.a, beat, other?.a);
+                if (s.id === 'G-13' && p !== s.players[0] && input.effect === 'note' && !p.a.flight && other) {
+                    const path = listenerPath(w, p.a, other.a, other.a);
+                    if (path) {
+                        p.path = path;
+                        p.goal = path.at(-1);
+                    }
+                }
                 if (s.id === 'G-20' && beat.role && s.object)
                     facing(p.a, s.object);
                 if (s.id === 'G-25' && s.age >= 15 && p === s.players[0] && w.env.current.rain < .25) {
@@ -932,7 +963,12 @@ export class CozyScenes {
                     const used = [...w.residents.filter(a => a !== p.a && !airborne(a)), ...s.players.filter(q => q !== p).map(q => q.goal)];
                     const anchor = s.id === 'G-30' && p === s.players[0] ?
                         w.nav.route(p.a, w.nav.portals[p.a.lane].slice().sort((a, b) => distance(p.a, a) - distance(p.a, b))[0], w.nav.isWater(p.a) ? 'water' : 'land').at(1) : s.id === 'G-28' ? s.object : undefined;
-                    const step = beat.motion ? directLeg(w, p, beat, used, s.origin, other, s.object, s.program.id) : nextStep(w, p.a, used, index, groupStep(w, s, p, beat) ?? anchor);
+                    const lake = lakeReply(s.program.id);
+                    const step = lake ? lakeReplyLeg(w, s.program.id, p.a, beat, other?.a, used) :
+                        beat.motion ? directLeg(w, p, beat, used, s.origin, other, s.object, s.program.id) :
+                            nextStep(w, p.a, used, index, groupStep(w, s, p, beat) ?? anchor);
+                    if (lake && step)
+                        p.pace = beat.pace ?? 1;
                     if (step) {
                         p.goal = step.goal;
                         p.path = step.path;
@@ -1001,6 +1037,74 @@ export class CozyScenes {
         if (s.age >= s.seconds)
             this.releasePair(w, s, true);
     }
+    offerFruit(w, s) {
+        const [giver, guest] = s.players;
+        if (!giver || !guest)
+            return false;
+        const donor = giver.a, visitor = guest.a, loose = s.gift;
+        const tree = giver.tree ?? this.trees(w, donor).find(i => {
+            const [x, y] = w.map.berries[i];
+            return distance(donor, { x, y }) <= 26;
+        });
+        if (!loose && (tree === undefined || this.gifts.length >= 2))
+            return false;
+        const places = offerPlaces(w, donor, visitor, loose ?? donor, !!loose);
+        if (!places)
+            return false;
+        if (!loose && tree !== undefined) {
+            const snack = w.env.orchard.pick(tree, w.map.berries[tree]);
+            if (!snack)
+                return false;
+            s.gift = { id: this.uid++, ...snack, x: donor.x, y: donor.y, left: 180, owner: donor.uid, carrying: true, lifted: w.time };
+            this.gifts.push(s.gift);
+        }
+        let eater = s.id === 'P-01' ? donor : visitor;
+        if (s.id === 'G-24' && guest.tree !== undefined) {
+            // The second diner is still at its own reserved branch. If it can
+            // eat there, the donor keeps the fruit it carries to the clearing.
+            const own = w.env.orchard.pick(guest.tree, w.map.berries[guest.tree]);
+            if (own) {
+                this.snack(visitor, own);
+                if (own.origin)
+                    facing(visitor, own.origin);
+                eater = donor;
+            }
+        }
+        giver.tree = guest.tree = undefined;
+        donor.berry = visitor.berry = undefined;
+        giver.path = places.carry;
+        donor.path = giver.path;
+        if (visitor.state !== 'eat')
+            facing(visitor, donor);
+        s.offer = { place: places.fruit, approach: places.approach, step: 'carry', hold: 0, eater: eater.uid };
+        return true;
+    }
+    presentFruit(w, s, dt) {
+        const o = s.offer, gift = s.gift, [giver, guest] = s.players;
+        if (o.step === 'carry') {
+            if (giver.path.length || guest.a.state === 'eat')
+                return true;
+            Object.assign(gift, o.place, { carrying: false, owner: o.eater });
+            facing(giver.a, gift);
+            facing(guest.a, gift);
+            o.step = 'display';
+        }
+        if (o.step === 'display') {
+            o.hold += dt;
+            if (o.hold < 3.25)
+                return true;
+            guest.path = o.approach;
+            guest.a.path = guest.path;
+            o.step = 'approach';
+        }
+        if (guest.path.length)
+            return true;
+        if (s.age === 0) {
+            facing(giver.a, gift);
+            facing(guest.a, gift);
+        }
+        return false;
+    }
     sceneGift(w, s) {
         const donor = s.players[0].a;
         if (this.gifts.length >= 2 || !collectors.includes(donor.species.id))
@@ -1055,6 +1159,18 @@ export class CozyScenes {
             }
         }
         const scene = this.scene;
+        const heard = this.witnesses.listener(a, w.time);
+        if (heard) {
+            if (a.state === 'perch')
+                facing(a, heard.actor);
+            else {
+                // Reach toward the listener without leaving the underlying
+                // edge-to-edge flight. The arc meets that plan at both ends.
+                const u = clamp((w.time - heard.since) / 3.2, 0, 1);
+                const side = Math.sign(heard.actor.y - heard.point.y + a.altitude);
+                a.y += 8 * side * Math.sin(Math.PI * u);
+            }
+        }
         const direction = scene?.players.find(p => p.a === a) ?? program;
         if (!direction?.offset || a.state === 'perch')
             return;
@@ -1104,6 +1220,9 @@ export class CozyScenes {
         const candidates = w.residents.filter(a => this.eligible(a, w, true));
         const options = [];
         const add = (id, weight, run, a, b) => {
+            const sameStory = a && b ? this.performedTogether.get(this.duet(id, a, b)) : undefined;
+            if (sameStory !== undefined && w.time - sameStory < 780)
+                return;
             const last = this.recent.get(id) ?? -Infinity;
             const cast = a && b ? [a.species.id, b.species.id].sort((a, b) => a - b).join('/') : undefined;
             const elapsed = cast ? w.time - (this.castHistory.get(cast) ?? -Infinity) : Infinity;
@@ -1156,7 +1275,8 @@ export class CozyScenes {
                             continue;
                         if (id === 'G-05' && (w.env.hour < 7 || w.env.hour > 18 || w.env.current.rain > .2))
                             continue;
-                        add(id, .91, () => this.startPair(w, [a, b], groups[id].style, id), a, b);
+                        const cast = id === 'G-13' && b.state === 'perch' ? [b, a] : [a, b];
+                        add(id, .91, () => this.startPair(w, cast, groups[id].style, id), a, b);
                     }
                 }
                 if (profile?.[3].includes(b.species.id) && profile[2] !== 'fire') {

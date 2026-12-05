@@ -120,3 +120,34 @@ test('A familiar onlooker can answer Piplup without becoming an original exact c
         assert.ok(responses.every(e=>e.exact===expected),species);
     }
 });
+
+test('Lake and shore replies keep separate silhouettes and include an observable approach, pause and second heading', () => {
+    for (const [id, before, arrived, held, leaving] of [
+        ['G-14',3.5,8.5,10,15], ['G-17',3,7.5,10.5,15.7], ['G-18',4,8,10,14.7],
+        ['P-08',4,9.5,12,16]
+    ]) {
+        const w=make(), rows=take(w,id);
+        const first=sample(rows,before,1), stop=sample(rows,arrived,1);
+        const rest=sample(rows,held,1), end=sample(rows,leaving,1);
+        assert.ok(distance(first,stop)>=12,id+' first physical reply');
+        assert.ok(distance(stop,rest)<1,id+' holds the response');
+        assert.ok(distance(rest,end)>=12,id+' second visible leg');
+        assert.ok((stop.x-first.x)*(end.x-rest.x)<0,id+' changes heading');
+        assert.ok(rows.every(r=>distance(r.actors[0],r.actors[1])>=14),id+' keeps space');
+        assert.ok(rows.every(r=>w.nav.isWater(r.actors[1])===w.nav.isWater(first)),id+' stays in its medium');
+    }
+});
+
+test('A shoreline response reserves open feet away from a bystander on the dock', () => {
+    const w=make(); w.residents.length=0;
+    const slowpoke=previewResident(w,79,315,148,'land');
+    const passerby=previewResident(w,133,315,148,'land');
+    const shellder=previewResident(w,90,339,164,'water');
+    assert.ok(distance(slowpoke,passerby)<1);
+    assert.ok(w.cozy.startPair(w,[slowpoke,shellder],'shore','G-18'));
+    const [ground,water]=w.cozy.scene.players;
+    assert.ok(ground.path.length);
+    assert.ok(distance(ground.goal,passerby)>=14);
+    assert.ok(distance(water.goal,ground.goal)>=16);
+    assert.ok(!w.nav.isWater(ground.goal) && w.nav.isWater(water.goal));
+});

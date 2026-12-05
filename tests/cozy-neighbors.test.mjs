@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { World, STEP } from '../dist/modules/world.js';
 import { settings } from '../dist/modules/settings.js';
-import { previewResident } from '../dist/modules/cozy-preview.js';
+import { previewAir, previewResident } from '../dist/modules/cozy-preview.js';
 import { cleanCozy } from '../dist/modules/cozy-scenes.js';
 import { branches } from '../dist/modules/orchard.js';
 import { signaturePreview } from '../dist/modules/signature-preview.js';
@@ -110,4 +110,33 @@ test('A workshop leaves one bounded, recoverable object while releasing both ind
     assert.equal(cleanCozy(w.cozy.snapshot(w)).traces[0].kind,trace.kind);
     until(w,()=>!w.cozy.traces.includes(trace),102);
     assert.equal(cleanCozy({...w.cozy.snapshot(w),traces:[{kind:'twig',x:Infinity,y:8,left:3}]}).traces.length,0);
+});
+
+
+test('An unfamiliar ground listener crosses a readable stretch after a passing call or a light, then resumes its old goal', () => {
+    for (const kind of ['call','light']) {
+        const w = create();
+        const source = previewResident(w, kind==='call' ? 16 : 170, 214, 166, kind==='call' ? 'air':'water');
+        // Use the actual edge-to-edge flight for the call. A near-bank light is
+        // stationary during the glance, just as a surfaced Lanturn can be.
+        if (kind==='call') previewAir(source,217,164,28);
+        else Object.assign(source,w.nav.nearest({x:342,y:169},'water'),{timeLeft:45});
+        const point = kind==='call' ? {x:244,y:170} : {x:308,y:180};
+        const actor = previewResident(w,133,point.x,point.y,'land');
+        actor.path = w.nav.route(actor, w.nav.nearest({x:actor.x-20,y:actor.y+9},'land'),'land');
+        const priorGoal = {...actor.path.at(-1)};
+        actor.state='walk';
+        const events=[];
+        w.cozy.observe=e=>events.push({...e,x:actor.x,y:actor.y});
+        assert.equal(w.neighbors.familiar(actor,source),false);
+        assert.ok(w.cozy.notice(w,source,kind,kind==='call'?'G-13':'G-19',source));
+        assert.equal(w.cozy.witnesses.preparingReply(w.time),true);
+        until(w,()=>events.some(e=>e.stage==='consequence'));
+        assert.ok(events.some(e=>e.stage==='response' && e.reason==='approached'));
+        const turn = events.find(e=>e.stage==='route');
+        assert.ok(turn && Math.hypot(actor.x-turn.x,actor.y-turn.y)>=11);
+        assert.ok(!w.nav.isWater(actor) && !w.cozy.witnesses.preparingReply(w.time+6));
+        until(w,()=>!w.cozy.witnesses.active.has(actor.uid));
+        assert.ok(actor.path.length && Math.hypot(actor.path.at(-1).x-priorGoal.x,actor.path.at(-1).y-priorGoal.y)<3);
+    }
 });

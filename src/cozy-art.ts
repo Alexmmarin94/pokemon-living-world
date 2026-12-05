@@ -67,14 +67,6 @@ export function drawTrail(c: Ctx, w: World, sky: boolean, f: number, night: numb
     c.globalAlpha = 1;
 }
 export function drawCozyGround(c: Ctx, w: World, t: number, night: number) {
-    for (const g of w.cozy.gifts) {
-        c.globalAlpha = Math.min(1, g.left / 5);
-        const holder = g.carrying ? w.residents.find(a => a.uid === g.owner) : undefined;
-        const x = g.x + (holder ? 8 : 0), y = g.y - (holder ? 8 : 0);
-        dot(c, x - 1, y - 1, '#5e5c4c', 4, 3);
-        dot(c, x, y - 2, berries[g.kind], 3, 3);
-        dot(c, x + 1, y - 3, '#92ad65', 2);
-    }
     for (const p of [...w.cozy.traces, ...w.cozy.objects]) {
         c.globalAlpha = .92;
         if (p.kind === 'leaf') {

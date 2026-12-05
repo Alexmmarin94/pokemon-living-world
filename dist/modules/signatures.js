@@ -278,9 +278,10 @@ export const moments = {
         ],
         scene: [
             { at: 0, cue: 'step', motion: 'shore', pace: 0.32 }, { at: 3, cue: 'surface' },
-            { at: 4.5, role: 1, cue: 'step', motion: 'near', pace: 0.63 },
-            { at: 8, role: 1, face: 'partner', cue: 'look' }, { at: 10, effect: 'ripple' },
-            { at: 13, role: 1, cue: 'step', motion: 'side', pace: 0.45 }, { at: 17, cue: 'rest' },
+            { at: 3.2, effect: 'ripple' }, { at: 4.2, role: 1, face: 'partner', cue: 'look' },
+            { at: 5.3, role: 1, cue: 'step', motion: 'near', pace: 0.8 },
+            { at: 9.5, role: 1, face: 'partner', cue: 'look' }, { at: 11, effect: 'ripple' },
+            { at: 13, role: 1, cue: 'step', motion: 'side', pace: 0.66 }, { at: 17, cue: 'rest' },
             { at: 18, role: 1, face: 'partner', cue: 'rest' }
         ]
     },

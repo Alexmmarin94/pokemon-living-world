@@ -276,6 +276,13 @@ export class Renderer {
                 c.drawImage(art.image, frame * sheet.w, dir * sheet.h + h, sheet.w, under, x, dy + h, sheet.w, under);
             }
             c.globalAlpha = 1;
+            const gift = w.cozy.gifts.find(g => g.carrying && g.owner === a.uid);
+            if (gift) {
+                const right = a.dir > 0 && a.dir < 4 || a.dir === 0;
+                const hand = { x: entryX + (right ? 1 : -1) * (a.species.size * .38 + 3), y: footY - a.species.size * .24 };
+                const branch = gift.origin ?? hand, lift = clamp((w.time - (gift.lifted ?? w.time - 2)) / .85, 0, 1);
+                this.tile(w.map.atlas['ripe' + gift.kind].base, branch.x + (hand.x - branch.x) * lift, branch.y + (hand.y - branch.y) * lift - 3 * Math.sin(lift * Math.PI));
+            }
             if (a.state === 'eat' && a.snack)
                 this.feeding(a, w, biteAge, footY);
         }
@@ -391,6 +398,14 @@ export class Renderer {
         this.prelude(w, f);
         this.air.effects(c, w, false);
         drawCozyGround(c, w, at, sun.night);
+        for (const gift of w.cozy.gifts)
+            if (!gift.carrying) {
+                c.globalAlpha = Math.min(1, gift.left / 5);
+                c.fillStyle = '#59684f';
+                c.fillRect(Math.round(gift.x) - 3, Math.round(gift.y), 7, 2);
+                this.tile(w.map.atlas['ripe' + gift.kind].base, gift.x, gift.y);
+                c.globalAlpha = 1;
+            }
         if (w.cozy.petal)
             groundPetal(c, w.cozy.petal, w);
         drawTrail(c, w, false, f, sun.night);
