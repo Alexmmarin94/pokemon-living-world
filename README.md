@@ -1,6 +1,6 @@
 # Pokémon Living World — The Clearing
 
-![Pokémon around the lake and two berry groves](docs/captures/signatures/orchard-day.png)
+![Pokémon in the clearing with the new pair of berry trees to the left of the pond](docs/captures/pondside/berry-trees.png)
 
 A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
 relaxing visual companion during work, study, or other desktop sessions. Pokémon
@@ -96,7 +96,23 @@ available; append `&controls=0` to hide them too. In Plash, enable **Browsing Mo
 to interact with the wallpaper. Changes in a separate browser window do not
 synchronize live with Plash. Explicit URL parameters are applied again on reload.
 
-## Neighbors and screens in v1.6.0
+## Things to watch for
+
+At the northwest corner of the pond, two berry trees grow between the bend in
+the path and the water. Each tree ripens on its own. Two visitors can pick a
+crop and leave a berry on the grass for the other to eat.
+
+Follow a pair on land for a few seconds. One can wait for a neighbor and lead
+it down the path. In a game of chase, the follower can take the lead on the
+return leg. Two visitors can also push a fallen leaf back and forth across
+the grass. In open water, look for two swimmers taking the same bend a
+moment apart.
+
+[Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
+[How often visitors act together](docs/JOINT_ACTIONS.md) ·
+[v1.6.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.6.1)
+
+## Returning neighbors and screen sizes
 
 A seed gives a few regular visitors a favorite corner. A returning neighbor can
 wait at a crossing for a familiar companion. Look for changes in direction or
@@ -108,11 +124,8 @@ surround. **Fill** enlarges the scene and lets you choose which area to keep in
 view. **Integer pixels** uses whole device-pixel steps on displays that have room.
 
 [Meet the regulars](docs/NEIGHBORS.md) ·
-[Watch five unedited minutes](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [Compare the same world on different screens](docs/DISPLAY.md) ·
-[Read the frequency and recurrence measurements](docs/LIVING_MEADOW_VALIDATION.md) ·
-[Engine commit d64f10c](https://github.com/Alexmmarin94/pokemon-living-world/commit/d64f10c7a98fe0991f83edfe4a30ef2260412db8) ·
-[Complete v1.6.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.6.0)
+[Read the v1.6.0 study of recurring visitors](docs/LIVING_MEADOW_VALIDATION.md)
 
 ## What happens in the clearing
 
@@ -128,7 +141,7 @@ view. **Integer pixels** uses whole device-pixel steps on displays that have roo
   campfire. [Signature behaviors and live demos](docs/SIGNATURE_BEHAVIORS.md).
 - **Occasional conversations:** two nearby Pokémon approach, face each other,
   and take turns replying in pixel speech bubbles for about ten seconds.
-- **Growing berries:** four trees in two groves each grow three berries through several stages.
+- **Growing berries:** six trees in three groves each grow three berries through several stages.
   Visitors eat them one at a time; the next harvest changes variety. Rain speeds
   growth, and some growth continues while the world is closed.
 - **Light and weather:** a full day lasts 36 minutes by default. Shallow and deep
@@ -155,7 +168,7 @@ view. **Integer pixels** uses whole device-pixel steps on displays that have roo
 - **Small events:** petals, fireflies, fish swimming together, moon watching,
   a mist rainbow and a temporary campfire occur when conditions align.
 
-![Torchic and Eevee exchanging hearts, with a Pokémon swimming nearby](docs/captures/lake-polish/encounter.png)
+![Torchic and Eevee exchange hearts beside the dock while Wooper swims nearby](docs/captures/pondside/encounter.png)
 
 [Watch a conversation](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&seed=6954&time=13&weather=clear) ·
 [Watch the berry harvest](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&time=13&weather=partly-cloudy&seed=5201) ·
@@ -184,9 +197,9 @@ habitat. The population adjusts gradually when the profile changes.
 [Browse the complete demo and comparison gallery](docs/COZY_CLEARING.md)
 
 
-![Lake residents notice the shadow before Gyarados emerges](docs/captures/lake-polish/lake-warning.png)
+![A shadow spreads across the lake as startled Magikarp and Mudkip swim away](docs/captures/pondside/lake-warning.png)
 
-![Gyarados faces the meadow after residents make room](docs/captures/lake-polish/gyarados.png)
+![Gyarados rises facing the meadow while Pikachu watches from the dock](docs/captures/pondside/gyarados.png)
 
 [Watch Gyarados](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=gyarados&time=13&weather=clear&seed=5200) ·
 [Watch Suicune cross the path](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=legendary-run&species=245&time=13&weather=clear&seed=5200) ·
@@ -195,7 +208,7 @@ habitat. The population adjusts gradually when the profile changes.
 The legendary trios leave short, translucent trails. Raikou and Zapdos leave
 yellow glints, Entei and Moltres red, and Suicune and Articuno blue.
 
-![Entei leaving a red trail on the road](docs/captures/lake-polish/trail-244.png)
+![Entei runs down the path with a faint red trail curving behind it](docs/captures/pondside/trail-244.png)
 
 [See all six trails](docs/COZY_CLEARING.md#legendary-trails)
 
@@ -214,12 +227,12 @@ saved wallpaper. [Expansion details and remaining work](docs/EXPANSION.md).
 You can also enjoy the scenery alone by adding `&density=0` to a wallpaper URL.
 These views show the same world with its population set to zero.
 
-![The empty clearing at night, with the dock light reflected in the lake](docs/captures/lake-polish/night.png)
-![Rain over the empty clearing](docs/captures/lake-polish/rain.png)
+![The empty clearing at night, with the dock lamp reflected in the lake](docs/captures/pondside/night.png)
+![Rain falls across the empty clearing and ripples the lake](docs/captures/pondside/rain.png)
 
 ## See the quiet moments
 
-![Pokémon settling around a campfire after dark](docs/captures/signatures/campfire.png)
+![Pikachu, Charmander and Eevee gather around a small campfire beside the dock after dark](docs/captures/pondside/campfire.png)
 
 [Visit the campfire](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-23&seed=5200) ·
 [See Applin reveal itself](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-04&seed=5200) ·
@@ -228,7 +241,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.6.0.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.6.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

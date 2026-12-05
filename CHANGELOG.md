@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.6.1 — December 5, 2026
+
+- Replace the cedar on the northwest bank with two working berry trees. A shared
+  harvest favors ripe fruit close to both visitors. Existing trees keep their
+  fruit, cultivars and harvest progress.
+- Give walkers and swimmers sustained routes with a partner. The second visitor
+  follows the first around a bend or leads the return trip during play. A pair
+  on the grass can send one leaf back and forth.
+- Compare encounters involving both bodies with ordinary conversations over
+  the same Natural seeds. [Frequency report](docs/JOINT_ACTIONS.md)
+
 ## v1.6.0 — December 5, 2026
 
 - Added seed-specific regular visitors, favorite places, remembered acquaintances and local reactions to events, objects and other residents.

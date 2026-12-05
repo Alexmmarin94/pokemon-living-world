@@ -1,5 +1,25 @@
 # Validation
 
+## Shared actions and the pondside grove in v1.6.1
+
+The Natural comparison counts an exchange between two visible residents
+or sustained joint movement. It measures ordinary conversations separately.
+The grove tests cover two local visitors picking real branches, eating the
+fruit and restoring older saves after the map change.
+[Frequency and examples](JOINT_ACTIONS.md) · [Harvest checks](../tests/orchard-offer.test.mjs)
+
+All 107 JavaScript tests and four Python tool tests passed for this release.
+Chromium and WebKit exercised the viewer, wallpaper, settings and offline
+builds. In 72 active hours per profile, the two pondside trees completed
+277 and 240 harvests in Ultra Chill, 451 and 430 in Natural, and 533 and
+508 in Lively. [Browser checks](../tests/browser.mjs) · [Endurance checks](../tests/soak.mjs)
+
+In the seven-resident Chromium drawing fixture, the largest p95 across daytime,
+night and rain was 2.3 ms on v1.6.0 and 3.1 ms on v1.6.1 when run on its own.
+A run alongside other browser jobs reached 8.5 ms. These timings describe the
+headless test machine. Native Plash, display power use and a physical 7-inch
+monitor were outside this test. [Performance fixture](../tests/meadow-performance.mjs)
+
 ## Neighbors and screens in v1.6.0
 
 [Natural frequency and recurrence](LIVING_MEADOW_VALIDATION.md) · [Unedited sessions and blind glances](MEADOW_GALLERY.md) · [Screen and control tests](DISPLAY.md) · [Build, offline and endurance checks](RELEASE_CHECKS.md)

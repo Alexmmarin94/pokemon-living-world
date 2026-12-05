@@ -2,6 +2,17 @@
 
 Leave Natural running for a while and look for the same Wooper resting in its cove after a swim, Eevee curling up under its root, or two former visitors making room for each other. A first-time visitor can strike up a conversation, too. The clearing keeps the individual identities behind the scenes.
 
+## When two residents do something together
+
+| Activity | What to watch |
+| --- | --- |
+| Follow-the-leader (G-04) | One resident breaks away across open grass. A second follows after seeing it move. They turn toward one another at the far end, then the second resident leads the return on a different angle. |
+| A walk to the fork (G-29) | A neighbor joins a resident already on its way somewhere. They take separate lanes and adjust their pace to each other. At the end of their shared stretch, each can resume its own destination. |
+| Passing a leaf (G-28) | The first resident walks to a small leaf. A nudge sends it skidding over the grass. The second meets it at the far end, waits for it to settle and sends it back. The leaf rests at the last place it reached and can be found again. |
+| Swimming in formation (G-15) | A swimmer sets the course and a second joins after a short delay, following it through the turn with visible water between their bodies. |
+
+The participants must already be present, with enough room and time to finish. A rocking leaf or a pair facing one another can happen independently. In a shared game the other resident changes what it is doing after the first one moves.
+
 ## Who stays
 
 Every ordinary arrival still passes the eligibility checks for habitat, time, rarity and recent visits. Within its selected rarity tier, the spawner favors a few species for the current six-hour part of the virtual day. The seed, weather, season and day vary the selection. Natural and Lively have room for up to three regulars at once, Ultra Chill for two. A lane with multiple places keeps one available for other visitors. Quiet stretches and unfamiliar faces are part of the rotation.

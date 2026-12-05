@@ -1,23 +1,26 @@
 # Observing the clearing
 
-[Open five-minute recordings](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) · [Display comparisons](DISPLAY.md) · [Session measurements](LIVING_MEADOW_VALIDATION.md)
+[Open five-minute recordings](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) · [Display comparisons](DISPLAY.md) · [Joint-action measurements](JOINT_ACTIONS.md)
 
 ## A moving window on ordinary life
 
-Each profile uses seed 67081 from a fresh start at simulated timestamp zero.
-Minutes 4–9 were fixed before inspection. The later Natural sample uses minutes
-17–22. The builds run the same world, sprite loader and renderer used by the
-wallpaper. Video advances world time at the production step and encodes the
-full map at 15 frames per second, with no speed-up. No visitor was invited,
-no cast was supplied and no time was removed from these windows. The preset,
-weather and daylight cycle run normally. The camera covers all 512 × 300 world
-pixels at 2× scale.
+The current **v1.6.1 Natural** recording uses seed **67081** from a fresh start. The five-minute window, **04:00–09:00** of active world time, was fixed before inspection. Weather, daylight, arrivals and invitations from other Pokémon follow the normal simulation. The recording shows the full 512 × 300 world at 2× scale and 15 frames per second. It contains every quiet stretch at normal speed and uses no player invitations or staged cast.
 
-In the release recording, Lotad's green leaf floats just beyond the end of the
-dock at the start. At 2:30 it is still close to the dock, while Wooloo stands on
-the far eastern bank and a strip of mist crosses the northern lake. By the end
-Lotad is farther from the dock and Wooloo has reached the grass near the outlet.
-These landmarks make it easy to find the same neighbors after looking away.
+In the first seconds Lotad and Wooper float just beyond the dock. A strip of mist crosses the lake later in the session. At **3:46 in the video**, Wooloo and Oshawott head for the two fruit trees northwest of the dock. At **4:03**, the golden berry lies on the ground between them. The same moment appears in the README image. [Watch the harvest in the continuous recording](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/natural.mp4#t=226,262) · [See the full-resolution frame](captures/pondside/berry-trees.png)
+
+The Calm, Lively and later Natural recordings in the player are the original **v1.6.0** footage. Each uses seed 67081. Calm and Lively show minutes 4–9 and the later Natural sample shows minutes 17–22. The original Natural movie is available with the tagged release. [v1.6.0 Natural recording](https://github.com/Alexmmarin94/pokemon-living-world/blob/v1.6.0/public/observations/natural.mp4)
+
+### Three selected moments
+
+These clips were chosen after looking through an ordinary Natural session for visible joint actions. All three occurred in the same preselected seed, 67081, with no supplied cast. The five-minute movie above uses a window chosen before inspection.
+
+| Where to look | Active session time | What is visible |
+| --- | --- | --- |
+| [Run around the fence](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/?profile=meadow-run) | 29:59–30:25 | Wooloo and Poochyena run west above the short fence. Near the corner they turn, then pass the flowers in the opposite direction. A third animal briefly shares their route. |
+| [Turn across the lake](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/?profile=lake-school) | 01:56–02:25 | Horsea and Luvdisc align in the middle of the pond. Horsea travels ahead and the pink fish follows its turn east toward the rocks. |
+| [Berry beside the dock](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/?profile=pondside-harvest) | 07:46–08:22 | Wooloo carries a golden berry from the new orchard. It comes to rest on the open grass between Wooloo and Oshawott, who approaches from the trees. |
+
+A second reviewer saw five anonymous clips without labels or simulation traces. They identified the return turn on the meadow and the eastward swim. In the orchard they could follow the carry and the drop at full size, but could not establish who ate the fruit. The unselected comparison also contained small movements, including two lake residents gathering by the dock. A separate leaf-passing candidate was difficult to distinguish from the other activity and is omitted from the player.
 
 ### Reproduce a session
 
@@ -27,7 +30,7 @@ production build. The recorder writes one WebM per profile and one for the later
 Natural window. The public player uses H.264 MP4 for Safari and Plash. For example:
 
 ```sh
-ffmpeg -i /tmp/clearing-films/natural.webm -an -c:v libx264 -preset veryfast -crf 25 -pix_fmt yuv420p -movflags +faststart natural.mp4
+ffmpeg -i /tmp/clearing-films/natural.webm -an -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -movflags +faststart natural.mp4
 ```
 
 An optional third argument takes a JSON array with a name, seed, preset and a

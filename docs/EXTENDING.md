@@ -43,6 +43,16 @@ when its direction, offsets and paired shiny frames have been checked.
 [Resident identities](../src/signatures.ts) · [Neighborhood code](../src/neighborhood.ts) · [Home and bond rules](NEIGHBORS.md) ·
 [All 150 rendered routines](SPECIES_ROUTINES.md) · [Moment routes](../src/moment-direction.ts) · [Asset requirements](ASSETS.md)
 
+For coordinated movement, give both residents a reachable lane and a reason to
+join. G-29 starts from a destination the leader has already chosen. G-04
+preflights the outward and return routes, then triggers the follower after the
+leader has really moved. G-28 transfers one object only when the resident is
+within reach. G-15 reserves a separate water lane for each swimmer before either
+one turns. Exercise both completed and interrupted scenes, checking the bodies'
+displacements, their separation, and the final object or destination.
+[Paired walks](../src/shared-walk.ts) · [Leaf contacts](../src/leaf-pass.ts) ·
+[Schooling](../src/schooling.ts) · [Physical regression tests](../tests/shared-walk.test.mjs) · [Natural frequency audit](JOINT_ACTIONS.md)
+
 Camera settings belong to presentation. Project input through the displayed map
 rectangle into the 512 × 300 world and send only accepted world points into the
 simulation. Use the resize and camera-invariance tests when extending framing.
@@ -52,6 +62,8 @@ For a cue that changes swimming lanes, see how `water-replies.ts` searches for
 a second leg that is both visible and safe near the shore. To extend berry
 hand-offs, carry the existing fruit record through each phase in `orchard-offer.ts`
 and `CozyScenes`. A single harvested slot should correspond to one edible item.
+Append new trees to the orchard's saved order, even when adding a tree between
+two older trees on the map. Test migration with a partially picked crop.
 [Water replies](../src/water-replies.ts) · [Offer positions](../src/orchard-offer.ts) ·
 [Transfer tests](../tests/orchard-offer.test.mjs)
 

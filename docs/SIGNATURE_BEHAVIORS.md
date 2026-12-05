@@ -29,7 +29,7 @@ all demo parameters.
   · [Live G-23 demo](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-23&seed=5200)
 - [Gyarados warning, retreat, emergence, and recovery](captures/signatures/gyarados.gif)
   · [Live lake demo](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=gyarados&time=13&weather=clear&seed=5200)
-- [Four berry trees in daylight](captures/signatures/orchard-day.png)
+- [The original four berry trees in v1.5.0](captures/signatures/orchard-day.png)
   · [The same trees after dark](captures/signatures/orchard-night.png)
   · [Snack at the lower grove](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-24&seed=5200&grove=lower)
 
@@ -88,12 +88,15 @@ separate spawn.
 
 In the orchard, watch the carrier's hand and the space between the two visitors. A real fruit comes off its original branch, travels on the near side of its carrier and rests on the ground for at least 3.25 seconds before the guest walks up from the other side. The final berry remains edible after its tree starts a new crop. At the upper orchard, nearby flowers can make the stationary fruit harder to distinguish at native size. The walk, wait and pickup give three further ways to follow the exchange. [Orchard handoff](captures/signatures/G-02.gif) · [Two-diner picnic](captures/signatures/G-24.gif) · [Pikachu and Pichu](captures/signatures/P-01.gif)
 
-The orchard keeps the original upper trees at (58, 196) and (86, 196). Two more
-trees grow in the lower meadow at (216, 268) and (244, 272). Each tree has its
+The orchard keeps the original western trees at (58, 196) and (86, 196). Two more
+trees grow in the lower meadow at (216, 268) and (244, 272). The pondside pair grows
+at (244, 105) and (272, 105), just south of the bend. Each tree has its
 own growth, cultivar, harvested slots and crop cycle. Existing two-tree saves
 carry their crops forward and initialize the lower grove independently. Legacy
 three-plot saves keep their first two trees, and four-tree saves restore all
-four.
+four. Each new tree receives its own starting crop. A shared harvest checks
+ripe trees in order of the distance both guests would need to walk.
+[See a prepared pondside harvest](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-24&grove=lakeside)
 
 The lake’s water and rock pixels are unchanged. Swimming and amphibious water
 routes stop north of the channel stone, with the last safe cell at y = 236.
