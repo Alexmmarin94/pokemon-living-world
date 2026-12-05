@@ -11,7 +11,12 @@
 <body>
   <main><div id="scene">
   <canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas>
-  <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)"></button>
+  <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)">
+    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges">
+      <path fill="currentColor" fill-rule="evenodd" stroke="#e8e7d2" stroke-width="2" paint-order="stroke fill"
+        d="M7 1h4v2h2V2h2v1h1v2h-1v2h2v4h-2v2h1v2h-1v1h-2v-1h-2v2H7v-2H5v1H3v-1H2v-2h1v-2H1V7h2V5H2V3h1V2h2v1h2z M7 6h4v1h1v4h-1v1H7v-1H6V7h1z"/>
+    </svg>
+  </button>
   <output id="quick-notice" role="status" hidden></output>
   </div><canvas id="forest-frame" hidden aria-hidden="true"></canvas></main>
   <pre id="debug" hidden></pre><p id="error" role="alert" hidden></p>

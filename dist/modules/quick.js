@@ -97,7 +97,6 @@ function portrait(assets, s) {
 export function quickPanel(assets, get, change, invite, advanced, togglePause, visibleFraction = () => 1) {
     const trigger = document.querySelector('#quick-trigger');
     const toast = document.querySelector('#quick-notice');
-    trigger.innerHTML = icon('gear');
     trigger.hidden = false;
     function shortcutHint(enabled) {
         if (enabled)
@@ -107,27 +106,6 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
         trigger.title = enabled ? 'Quick settings (A)' : 'Quick settings';
     }
     shortcutHint(get().shortcuts);
-    if (document.documentElement.dataset.wallpaper === 'true') {
-        let until = 0, pending = 0;
-        function settle() {
-            const remaining = until - performance.now();
-            if (remaining > 0)
-                pending = window.setTimeout(settle, remaining);
-            else {
-                pending = 0;
-                delete trigger.dataset.active;
-            }
-        }
-        trigger.closest('main')?.addEventListener('pointermove', event => {
-            if (event.pointerType === 'touch')
-                return;
-            until = performance.now() + 1200;
-            if (!pending) {
-                trigger.dataset.active = 'true';
-                pending = window.setTimeout(settle, 1200);
-            }
-        });
-    }
     let timer = 0;
     const box = document.createElement('dialog');
     box.id = 'quick';

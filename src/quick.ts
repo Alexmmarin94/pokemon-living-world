@@ -99,7 +99,6 @@ function portrait(assets: Assets, s: Species) {
 export function quickPanel(assets: Assets, get: () => Settings, change: (v: Settings) => void, invite: (s: Species, lane: Lane) => InviteResult, advanced?: (returnToQuick?: () => void) => void, togglePause?: () => boolean, visibleFraction: () => number = () => 1) {
     const trigger = document.querySelector<HTMLButtonElement>('#quick-trigger')!;
     const toast = document.querySelector<HTMLElement>('#quick-notice')!;
-    trigger.innerHTML = icon('gear');
     trigger.hidden = false;
     function shortcutHint(enabled: boolean) {
         if (enabled) trigger.setAttribute('aria-keyshortcuts', 'A');
@@ -107,22 +106,6 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         trigger.title = enabled ? 'Quick settings (A)' : 'Quick settings';
     }
     shortcutHint(get().shortcuts);
-    if (document.documentElement.dataset.wallpaper === 'true') {
-        let until = 0, pending = 0;
-        function settle() {
-            const remaining = until - performance.now();
-            if (remaining > 0) pending = window.setTimeout(settle, remaining);
-            else { pending = 0; delete trigger.dataset.active; }
-        }
-        trigger.closest('main')?.addEventListener('pointermove', event => {
-            if (event.pointerType === 'touch') return;
-            until = performance.now() + 1200;
-            if (!pending) {
-                trigger.dataset.active = 'true';
-                pending = window.setTimeout(settle, 1200);
-            }
-        });
-    }
     let timer = 0;
     const box = document.createElement('dialog');
     box.id = 'quick';

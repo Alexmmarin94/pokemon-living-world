@@ -86,9 +86,10 @@ on that same computer.** It is not a public address and needs no translation.
 | Advanced settings | **S**, comma, a long press on the scenery, or **More settings** in the browser viewer. |
 | React to the scene | Click a Pokémon, the water, or the grass. |
 
-The gear stays inside the visible map and remains visible in the browser viewer.
-In wallpaper mode it fades while idle. Move the pointer, focus it with **Tab**,
-or use touch to reveal it. **A** opens quick settings while shortcuts are enabled.
+A small gear with a pale pixel outline sits over the map in both the viewer and
+wallpaper. Move the pointer to the upper-left corner or focus the gear with
+**Tab** to reveal the full button. On a touchscreen, tap the corner once.
+**A** opens quick settings while shortcuts are enabled.
 [Framing and controls on different screens](docs/DISPLAY.md)
 
 Wallpaper mode hides advanced settings and debug output. Quick settings remain
@@ -110,7 +111,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.6.2 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.6.2)
+[v1.6.3 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.6.3)
 
 ## Returning neighbors and screen sizes
 
@@ -241,7 +242,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.6.2.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.6.3.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

@@ -31,7 +31,9 @@ Framing, anchor and keyboard shortcuts use their valid URL value first, then the
 
 **Pause** freezes the world and its clock. You can close the panel, rotate the screen or change framing while keeping the paused image. Use **Resume** to continue from that moment. A fresh launch starts moving. Frame rate affects drawing independently of the activity profile.
 
-The gear stays inside the visible map, even in a tight crop. It is quieter in wallpaper mode and remains visible on touchscreens. Disable **Keyboard shortcuts** to turn off the letter keys. Search fields accept ordinary typing. **Escape** closes the current dialog. Closing More settings returns to the quick panel. The picker scrolls within the available space when a mobile keyboard opens.
+The gear stays inside the visible map, even in a tight crop. At rest, an 18 × 18 pixel gear with a pale rim sits over the trees. The button background appears on hover or keyboard focus. Its 44 × 44 target stays available for a click or a single tap. [Day and night comparison over the canopy](captures/display/corner-gear.png)
+
+Disable **Keyboard shortcuts** to turn off the letter keys. Search fields accept ordinary typing. **Escape** closes the current dialog. Closing More settings returns to the quick panel. The picker scrolls within the available space when a mobile keyboard opens.
 
 The system's **Reduce Motion** preference lowers atmospheric particle density and the intensity of small sparkle effects. The world still runs and retains ordinary social behavior. Use Pause for a still picture.
 

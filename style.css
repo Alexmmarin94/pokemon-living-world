@@ -30,16 +30,20 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 /* A corner control keeps the map clear when the pointer is elsewhere. */
 #quick-trigger{
  position:absolute;z-index:3;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:grid;place-items:center;
- width:44px;height:44px;padding:0;opacity:.86;transition:opacity .17s;
- border:2px solid #304957;border-radius:9px;background:#fbf6dd;
- box-shadow:inset 0 -3px #d3d8bd,0 3px #233c4899;
+ width:44px;height:44px;padding:0;appearance:none;color:#40534e;
+ border:0;border-radius:9px;background:transparent;
 }
 #quick-trigger::before{content:"";position:absolute;inset:-14px}
-html[data-wallpaper=true] #quick-trigger{opacity:.62}
-#quick-trigger:hover,#quick-trigger:focus-visible,html[data-wallpaper=true] #quick-trigger:hover,
-html[data-wallpaper=true] #quick-trigger:focus-visible,html[data-wallpaper=true] #quick-trigger[data-active]{opacity:1}
-@media(hover:none),(pointer:coarse){#quick-trigger,html[data-wallpaper=true] #quick-trigger{opacity:.93}}
+#quick-trigger::after{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;
+ border:2px solid #40534e;border-radius:inherit;background:#f4f2df;
+ box-shadow:inset 0 -2px #d3d8bd;
+}
+#quick-trigger svg{position:relative;z-index:1;pointer-events:none}
+@media(hover:hover){#quick-trigger:hover::after{opacity:1}}
+#quick-trigger:focus-visible::after,#quick-trigger:active::after{opacity:1}
 #quick-trigger[aria-expanded=true]{opacity:0}
+@media(forced-colors:active){#quick-trigger path{fill:ButtonText;stroke:Canvas}}
 #quick-notice{pointer-events:none;z-index:3;position:absolute;top:16px;left:72px;max-width:calc(100% - 86px);color:#fffbe1;background:#213e44;
  border:2px solid #e8e5cb;box-shadow:0 2px 0 #233b4d;border-radius:8px;padding:8px 12px;
  font-size:14px;font-weight:640}
@@ -100,7 +104,7 @@ html[data-wallpaper=true] #quick-trigger:focus-visible,html[data-wallpaper=true]
 #q-status{margin:6px 0 0;color:#70442e;line-height:1.35}
 #q-status:empty{display:none}
 @media(max-width:334px){#q-page,#q-picker{padding-inline:8px}#quick [role=group]{gap:4px}#q-results{grid-template-columns:repeat(2,1fr)}}
-@media(prefers-reduced-motion:reduce){#quick-trigger{transition:none}}
+@media(prefers-reduced-motion:reduce){#quick-trigger::after{transition:none}}
 
 /* Fit panels to the visual viewport, including the on-screen keyboard. */
 dialog{max-width:calc(100% - 1rem);max-height:min(90dvh,calc(var(--visible-height,100vh) - 1rem));overflow-wrap:anywhere}

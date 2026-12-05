@@ -15,6 +15,34 @@ if (!['webkit', 'chromium'].includes(engine))
 const output = process.argv[3] ?? await fs.mkdtemp(path.join(os.tmpdir(), 'living-world-captures-'));
 await fs.mkdir(output, { recursive: true });
 const server = spawn('python3', ['scripts/serve.py', '--port', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
+// Allow style recalculation after pointer input, while any unintended wake would still be visible.
+async function assertRestingCorner(gear) {
+    const appearance = await gear.evaluate(async button => {
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const icon = button.querySelector('svg');
+        const svg = icon.getBoundingClientRect();
+        const style = getComputedStyle(button);
+        const plate = getComputedStyle(button, '::after');
+        return {
+            marker: [svg.width, svg.height],
+            crisp: getComputedStyle(icon).shapeRendering.toLowerCase(),
+            markerVisible: getComputedStyle(icon).visibility === 'visible' && Number(getComputedStyle(icon).opacity) > 0,
+            visible: Number(style.opacity) > 0,
+            face: [style.backgroundColor, style.backgroundImage, style.borderTopWidth, style.boxShadow],
+            plate: Number(plate.opacity)
+        };
+    });
+    assert.deepEqual(appearance, {
+        marker: [18, 18], crisp: 'crispedges', markerVisible: true, visible: true,
+        face: ['rgba(0, 0, 0, 0)', 'none', '0px', 'none'], plate: 0
+    });
+}
+async function waitForCornerPlate(page, opacity) {
+    await page.waitForFunction(value => {
+        const button = document.querySelector('#quick-trigger');
+        return Number(getComputedStyle(button, '::after').opacity) === value;
+    }, opacity);
+}
 let browser;
 try {
     const chunk = await Promise.race([once(server.stdout, 'data').then(([s]) => s.toString()), once(server, 'exit').then(() => {
@@ -105,17 +133,27 @@ try {
                     const gear = view.locator('#quick-trigger');
                     const bounds = await gear.boundingBox();
                     const left = Math.max(0, map.x), top = Math.max(0, map.y);
+                    assert.deepEqual([bounds.width, bounds.height], [44, 44], 'Corner hit target is independent of the visible glyph');
                     assert.ok(bounds.x >= left && bounds.y >= top, 'Gear inside visible map');
                     assert.ok(bounds.x + bounds.width <= Math.min(width, map.x + map.width));
                     assert.ok(bounds.y + bounds.height <= Math.min(height, map.y + map.height));
                     assert.ok(Math.abs(map.x + map.width / 2 - width / 2) < 1, 'Map remains centered horizontally');
                     assert.ok(Math.abs(map.y + map.height / 2 - height / 2) < 1, 'Map remains centered vertically');
                     await view.mouse.move(width - 1, height - 1);
-                    await view.waitForFunction(() => Number(getComputedStyle(document.querySelector('#quick-trigger')).opacity) > 0);
+                    await waitForCornerPlate(view, 0);
+                    await view.mouse.move(width / 2, height / 2);
+                    await assertRestingCorner(gear);
+                    // Approaching from just beyond the button box also reveals the plate.
                     await view.mouse.move(left + 2, top + 2);
-                    await view.waitForFunction(() => getComputedStyle(document.querySelector('#quick-trigger')).opacity === '1');
-                    await gear.click();
+                    await waitForCornerPlate(view, 1);
+                    await view.mouse.move(width / 2, height / 2);
+                    await waitForCornerPlate(view, 0);
+                    await view.mouse.move(width * .65, height / 2);
+                    await assertRestingCorner(gear);
+                    // Click the edge of the target, away from the little glyph.
+                    await view.mouse.click(bounds.x + 3, bounds.y + bounds.height - 3);
                     assert.ok(await view.locator('#quick').isVisible());
+                    assert.equal(await gear.getAttribute('aria-expanded'), 'true');
                     await view.keyboard.press('Escape');
                 }
             }
@@ -129,12 +167,14 @@ try {
             await view.mouse.move(1211, 798);
             await view.keyboard.press('Tab');
             assert.ok(await view.locator('#quick-trigger').evaluate(e => e === document.activeElement));
-            await view.waitForFunction(() => getComputedStyle(document.querySelector('#quick-trigger')).opacity === '1');
+            await waitForCornerPlate(view, 1);
             await view.keyboard.press('Enter');
             assert.ok(await view.locator('#quick').isVisible());
             await view.keyboard.press('Escape');
             await view.keyboard.press('a');
             assert.ok(await view.locator('#quick').isVisible());
+            await view.keyboard.press('a');
+            assert.ok(await view.locator('#quick').isHidden());
         } finally {
             await responsive.close();
         }
@@ -142,11 +182,16 @@ try {
     const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     try {
         const view = await touch.newPage();
-        await view.goto(base + '/?wallpaper=1');
-        await view.locator('canvas[data-ready="true"]').waitFor();
-        assert.ok(await view.locator('#quick-trigger').evaluate(e => Number(getComputedStyle(e).opacity) > 0));
-        await view.locator('#quick-trigger').tap();
-        assert.ok(await view.locator('#quick').isVisible());
+        for (const mode of ['', '?wallpaper=1']) {
+            await view.goto(base + '/' + mode);
+            await view.locator('canvas[data-ready="true"]').waitFor();
+            const gear = view.locator('#quick-trigger');
+            await assertRestingCorner(gear);
+            const bounds = await gear.boundingBox();
+            assert.deepEqual([bounds.width, bounds.height], [44, 44]);
+            await view.touchscreen.tap(bounds.x + 3, bounds.y + bounds.height - 3);
+            assert.ok(await view.locator('#quick').isVisible(), 'The first tap works outside the visible glyph');
+        }
     } finally {
         await touch.close();
     }

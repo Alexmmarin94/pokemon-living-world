@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.3 — December 5, 2026
+
+- Give the corner settings gear a pale pixel outline over the tree canopy.
+  Its full button appears when the pointer reaches the corner or the keyboard
+  focuses it. The 44 × 44 target opens quick settings with one click or tap.
+
 ## v1.6.2 — December 5, 2026
 
 - Let the recording player seek to a shared timestamp on hosts that serve the
