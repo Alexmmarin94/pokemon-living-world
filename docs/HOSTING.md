@@ -5,7 +5,7 @@ Public website: https://pokemon-living-world.smokypanel7.chatgpt.site/
 Plash wallpaper:
 
 ```text
-https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=auto
+https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit
 ```
 
 The public website serves the complete `dist/` build over HTTPS. Visitors do not

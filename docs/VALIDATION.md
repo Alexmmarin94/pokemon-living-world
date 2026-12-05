@@ -1,12 +1,35 @@
 # Validation
 
+## Framed arrivals and field notes in v1.8.0
+
+The default Whole scene view and the optional Adapt to screen view keep all
+512 × 300 world pixels. The display checks measure the canvas, sample the
+frame on each exposed side and verify that a paused scene stays paused during
+rotation and resizing. [Current display checks](DISPLAY.md#verification)
+
+In 353 sampled frames of Articuno and 144 of Suicune, every visible sprite
+fit inside the map at an edge adjoining the woodland frame. The side-by-side
+recording follows the same Suicune arrival at native size and in a 4:3 window.
+[Watch the arrival](captures/framing/edge-arrival.gif)
+
+The resident-card fixture selects pixels that change when a Pokémon is drawn
+and uses them to tap the actual scene. It covers ordinary and extraordinary
+visitors, switching between two visible residents, dismissal and tapping while
+paused. The content checks match each language's entries to the 150-species
+roster and check named companions against the encounter data.
+[Browser fixture](../tests/resident-card-browser.mjs) · [Field-note coverage](../tests/field-notes.test.mjs)
+
+The simulation ran for 72 hours per profile with seeds 4100–4102. Calm recorded
+3,770 visits, Natural 8,689 and Lively 14,734. The population and effect counts
+stayed within their limits on all three runs. [Simulation checks](../tests/soak.mjs)
+
 ## Adaptive framing in v1.7.0
 
 The comparison shows one Natural world with seed 27 at 13:00 in clear weather,
 paused after 75 seconds. Its 512 × 300 canvas stayed byte-identical across the
 native, 16:9, 4:3, portrait and ultrawide viewports. Both river mouths retain
 deep water between shallow banks as the stream continues past the map.
-[Four-screen comparison](captures/framing/screen-sizes.png) · [Display checks](DISPLAY.md#verification)
+[v1.7.0 four-screen comparison](https://github.com/Alexmmarin94/pokemon-living-world/blob/v1.7.0/docs/captures/framing/screen-sizes.png) · [Current display checks](DISPLAY.md#verification)
 
 The Fill gesture fixture checks drags, taps on residents, keyboard input,
 preset selection, cropping after rotation, reload and a copied Plash URL in a

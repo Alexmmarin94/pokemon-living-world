@@ -6,13 +6,16 @@ export const PRESETS = {
     lively: { density: 1.35, speed: 1.17, spawns: 1.35, events: 1.5, ambient: 1.12 }
 };
 export type Preset = keyof typeof PRESETS;
-export type View = 'auto' | 'fit' | 'fill' | 'integer';
+export type View = 'fit' | 'adapt' | 'fill' | 'integer';
 export type Anchor = 'center' | 'meadow' | 'lake';
+export type NoteLanguage = 'en' | 'es';
 export type Settings = {
     view: View;
     anchor: Anchor;
     pan: Point | null;
     shortcuts: boolean;
+    notes: boolean;
+    noteLanguage: NoteLanguage;
     preset: Preset;
     density: number;
     speed: number;
@@ -30,7 +33,7 @@ export type Settings = {
     debug: boolean;
 };
 export const DEFAULTS: Settings = {
-    view: 'auto', anchor: 'center', pan: null, shortcuts: true, preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
+    view: 'fit', anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
     density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
@@ -60,15 +63,20 @@ export function settings(raw: unknown, base: Settings = DEFAULTS): Settings {
         }
     }
     c.seed = Math.trunc(c.seed);
-    if (r.view === 'auto' || r.view === 'fit' || r.view === 'fill' || r.view === 'integer') c.view = r.view;
+    if (r.view === 'auto') c.view = 'fit';
+    else if (r.view === 'fit' || r.view === 'adapt' || r.view === 'fill' || r.view === 'integer') c.view = r.view;
     if (r.anchor === 'center' || r.anchor === 'meadow' || r.anchor === 'lake') {
         c.anchor = r.anchor;
         c.pan = null;
     }
     if (r.pan === null) c.pan = null;
     else c.pan = readPan(r.pan) ?? c.pan;
-    if (typeof r.shortcuts === 'boolean' || r.shortcuts === '1' || r.shortcuts === '0')
-        c.shortcuts = r.shortcuts === true || r.shortcuts === '1';
+    for (const key of ['shortcuts', 'notes'] as const) {
+        const value = r[key];
+        if (typeof value === 'boolean' || value === '1' || value === '0')
+            c[key] = value === true || value === '1';
+    }
+    if (r.noteLanguage === 'en' || r.noteLanguage === 'es') c.noteLanguage = r.noteLanguage;
     if (['local', 'fixed', 'cycle'].includes(String(r.time)))
         c.time = r.time as Settings['time'];
     if (r.weather === 'auto' || WEATHERS.includes(r.weather as Weather))
@@ -106,6 +114,8 @@ export function wallpaperLink(c: Settings, base: string): string {
     q.set('anchor', c.anchor);
     if (c.pan) q.set('pan', [c.pan.x, c.pan.y].join(','));
     if (!c.shortcuts) q.set('shortcuts', '0');
+    q.set('notes', c.notes ? '1' : '0');
+    q.set('noteLanguage', c.noteLanguage);
     for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'seasonDays', 'shinyChance'] as const)
         q.set(k, String(k === 'shinyChance' ? 1 / 2048 : c[k]));
     for (const k of ['density', 'speed', 'spawns', 'events', 'ambient'] as const)

@@ -44,7 +44,7 @@ async function checkTap(page, x, y, touch = false) {
     near(taps[0].x,(x-map.x)*512/map.width,'Tap in the panned map, horizontal');
     near(taps[0].y,(y-map.y)*300/map.height,'Tap in the panned map, vertical');
 }
-async function swipe(engine, page, x1, y1, x2, y2) {
+export async function swipe(engine, page, x1, y1, x2, y2) {
     if (engine === 'chromium') {
         const cdp = await page.context().newCDPSession(page);
         try {

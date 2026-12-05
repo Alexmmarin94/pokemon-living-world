@@ -338,7 +338,7 @@ test('Every species keeps its native pixels through walking, resting and water o
             a.depth = state === 'submerge' ? .5 : .21;
             if (state === 'walk')
                 a.path = [pos];
-            Renderer.prototype.resident.call({ ctx, assets, landscape: { reflectActor() {} } }, a, w, .25, 12);
+            Renderer.prototype.resident.call({ ctx, assets, picking: { body() {} }, landscape: { reflectActor() {} } }, a, w, .25, 12);
         }
     }
     assert.ok(calls >= species.length * 6);

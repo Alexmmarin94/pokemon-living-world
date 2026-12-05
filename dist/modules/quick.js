@@ -116,16 +116,20 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
       <section><h3>Activity</h3><div id="q-preset" role="group" aria-label="Activity"></div></section>
       <section><h3>Time<span id="q-time"></span></h3><div id="q-hour" role="group" aria-label="Time of day"></div></section>
       <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
+      <button type="button" id="q-pick">Invite a Pokémon</button>
       <section id="q-presentation"><h3>View</h3>
         <label for="q-view">Framing</label>
-        <select id="q-view"><option value="auto">Auto · Adapt to screen</option><option value="fit">Whole scene · Fit</option><option value="fill">Fill · Drag to explore</option><option value="integer">Integer pixels</option></select>
+        <select id="q-view"><option value="fit">Whole scene</option><option value="adapt">Adapt to screen</option><option value="fill">Fill · Drag to explore</option><option value="integer">Integer pixels</option></select>
         <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option><option value="custom" disabled hidden>Custom position</option></select>
         <p id="q-crop" hidden aria-live="polite"></p>
       </section>
-      <button type="button" id="q-pick">Invite a Pokémon</button>
       <div id="q-actions"><button type="button" id="q-pause">Pause</button><button type="button" id="q-share">Copy Plash URL</button></div>
       <input id="q-link" hidden readonly aria-label="Plash URL"><output id="q-share-status" role="status"></output>
-      <label id="q-keys"><input id="q-shortcuts" type="checkbox">Keyboard shortcuts</label>
+      <label class="q-toggle"><input id="q-notes" type="checkbox">Show Pokémon notes</label>
+      <label id="q-language-label" for="q-note-language">Field note language
+        <select id="q-note-language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
+      </label>
+      <label id="q-keys" class="q-toggle"><input id="q-shortcuts" type="checkbox">Keyboard shortcuts</label>
       <button type="button" id="q-more">More settings <span aria-hidden="true">›</span></button>
     </div>
     <div id="q-picker" hidden>
@@ -140,12 +144,16 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
     let previousFocus = null;
     const frame = el('q-view'), anchor = el('q-anchor');
     const keys = el('q-shortcuts');
+    const notes = el('q-notes');
+    const language = el('q-note-language');
     const share = el('q-share'), copyField = el('q-link');
     function viewSettings() {
         const cfg = get(), fraction = visibleFraction();
         frame.value = cfg.view;
         anchor.value = cfg.pan ? 'custom' : cfg.anchor;
         keys.checked = cfg.shortcuts;
+        notes.checked = cfg.notes;
+        language.value = cfg.noteLanguage;
         anchor.hidden = el('q-anchor-label').hidden = cfg.view !== 'fill' || fraction > .999;
         const note = el('q-crop');
         note.hidden = anchor.hidden;
@@ -157,6 +165,8 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
     box.addEventListener('viewchange', viewSettings);
     frame.onchange = () => { change(settings({ view: frame.value }, get())); viewSettings(); };
     anchor.onchange = () => { change(settings({ anchor: anchor.value }, get())); viewSettings(); };
+    notes.onchange = () => change(settings({ notes: notes.checked }, get()));
+    language.onchange = () => change(settings({ noteLanguage: language.value }, get()));
     keys.onchange = () => {
         change(settings({ shortcuts: keys.checked }, get()));
         shortcutHint(keys.checked);

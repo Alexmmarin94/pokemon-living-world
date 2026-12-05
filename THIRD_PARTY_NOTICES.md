@@ -31,6 +31,11 @@ no external weather service, audio, video, or rendering library.
 | `public/art/ecology.json` | Project-specific arrival weights. | Original configuration. |
 | Screenshots and `docs/Residents.png` | Renderings of this application. Populated screenshots and the residents sheet include credited sprites. | The depicted graphics retain their underlying conditions. `public-*.png` shows the scene at zero population. |
 
+The English and Spanish field notes are original descriptions written for this
+clearing. Species details were checked against in-game Pokédex entries recorded
+by PokéAPI. The notes describe the local simulation’s own routines and pairings.
+[Field-note sources](docs/FIELD_NOTES.md)
+
 ## SpriteCollab and character animations
 
 The complete approved pack is in `public/local-assets/residents/`, with its

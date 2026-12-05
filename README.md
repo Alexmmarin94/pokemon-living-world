@@ -14,7 +14,7 @@ adding another source of sound. These are the preferences behind this project;
 people with ADHD can have very different sensory and attention needs.
 
 **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
-**[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=auto)** ·
+**[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit)** ·
 [Extension guide](docs/EXTENDING.md)
 
 Designed especially for small displays, such as a **7-inch screen at 1024 × 600**.
@@ -35,15 +35,15 @@ This is an unofficial fan project. [Full credits and licenses](THIRD_PARTY_NOTIC
 3. Paste this complete public URL and click **Add**:
 
    ```text
-   https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=auto
+   https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit
    ```
 
 4. Under **Show on**, choose the display where you want the wallpaper.
 5. Keep zoom at **100%**, opacity at **100%**, and periodic reload **off**.
 6. Leave Plash running. To change the world, enable **Browsing Mode** in Plash,
    press **A** or move the pointer to the map’s upper-left corner and click the
-   gear. Under **Framing**, **Auto** adapts to the display. For all four map edges,
-   select **Whole scene · Fit**. For a closer view, select **Fill**, close the
+   gear. The default **Whole scene** view keeps all four map edges in sight.
+   **Adapt to screen** gently stretches the whole picture. For a closer view, select **Fill**, close the
    panel and drag the map into place. Reopen the gear and use **Copy Plash URL**
    to save that exact view as your Plash website or use it on a second monitor.
    Turn Browsing Mode off when finished.
@@ -84,9 +84,10 @@ on that same computer.** It is not a public address and needs no translation.
 | Activity | Choose **Calm**, **Natural**, or **Lively**. |
 | Time | Choose Dawn, Day, Dusk, or Night; **Cycle** restores the moving clock. |
 | Weather | Choose a weather type; **Auto** restores changing weather. |
-| Invite a Pokémon | Search by name or Pokédex number, or filter by Meadow, Lake, Sky, or **Special visits**. |
+| Invite a Pokémon | Select **Invite a Pokémon** just below **Weather**. Search by name or Pokédex number, or filter by Meadow, Lake, Sky, or **Special visits**. |
 | Advanced settings | **S**, comma, a long press on the scenery, or **More settings** in the browser viewer. |
-| React to the scene | Click a Pokémon, the water, or the grass. |
+| Read about a Pokémon | Click or tap a Pokémon for a short field note. Tap another to switch, or tap outside the card to close it. |
+| React to the scene | Tap the water or grass, or greet a Pokémon. Disable **Show Pokémon notes** in Quick settings for greetings alone. |
 
 A small gear with a pale pixel outline sits over the map in both the viewer and
 wallpaper. Move the pointer to the upper-left corner or focus the gear with
@@ -98,6 +99,21 @@ Wallpaper mode hides advanced settings and debug output. Quick settings remain
 available; append `&controls=0` to hide them too. In Plash, enable **Browsing Mode**
 to interact with the wallpaper. Changes in a separate browser window do not
 synchronize live with Plash. Explicit URL parameters are applied again on reload.
+
+## Meet a Pokémon
+
+Click or tap a visitor to read a small field note about the species. Some
+notes point out a habit to watch for or a companion to look for nearby. The
+clearing keeps moving while you read. Tap another Pokémon to switch notes, or
+close the card with **×**, **Esc**, or a tap anywhere outside it.
+
+Notes start in English. For Spanish, open the gear, find **Field note language**
+and choose **Español**. The choice is saved on this device and included in
+**Copy Plash URL**.
+
+![Charmander's field note beside Pikachu and Eevee at the dock campfire](docs/captures/framing/resident-note.png)
+
+[Try it with Torchic, Eevee and Wooper](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&view=fit&notes=1) · [Open the same encounter with Spanish notes](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&view=fit&notes=1&noteLanguage=es) · [About the field notes](docs/FIELD_NOTES.md)
 
 ## Things to watch for
 
@@ -113,7 +129,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.7.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.7.1)
+[v1.8.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.8.0)
 
 ## Returning neighbors and screen sizes
 
@@ -122,12 +138,13 @@ wait at a crossing for a familiar companion. Look for changes in direction or
 pace after a small signal, a swimmer resurfacing across from another, or a
 fire Pokémon leaving glowing embers on the grass after its guests move away.
 
-**Auto** shows the full map at 1024 × 600. On a 16:9 screen it fills the
-display by trimming six world pixels from the top and bottom. On a phone in
-portrait the whole clearing fits, and the path and water continue through the
-surrounding woods.
+**Whole scene** is the default. The clearing keeps its proportions and all four
+edges stay in view. Where there is space around the map, a shaded woodland
+frame marks the boundary. The 1024 × 600 display fits the clearing exactly.
 
-Choose **Whole scene · Fit** to keep every entrance in view at any size.
+Choose **Adapt to screen** to use the whole of a 16:9 or 16:10 screen. It
+stretches the picture slightly on one axis and keeps every row and column of
+the original map. On a portrait screen it limits the stretch and keeps the frame.
 With **Fill**, choose **Center**, **Meadow** or **Lake**, or drag with a mouse or
 one finger to frame your own view. **Integer pixels** uses whole device-pixel
 steps wherever the full map fits at that scale.
@@ -250,7 +267,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.7.1.zip)
+Download the [complete v1.8.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.8.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -263,7 +280,7 @@ folder. This requires Python 3; keep its Terminal window open. Then follow the
 same **Add Website… → Add → Show on** steps using this local URL instead:
 
 ```text
-http://127.0.0.1:4173/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=auto
+http://127.0.0.1:4173/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit
 ```
 
 Here the server and Plash must run on the **same Mac**. Stop the server with
@@ -290,7 +307,9 @@ separate storage; moving between them does not transfer your saved world.
 | Parameter | Values |
 | --- | --- |
 | `wallpaper` / `settings` | `1` enables wallpaper mode or opens advanced settings; wallpaper mode takes priority. |
-| `view` | `auto` adapts, `fit` shows the entire clearing, `fill` crops to the screen, and `integer` uses whole physical pixels when possible. |
+| `view` | `fit` shows the whole clearing (default), `adapt` stretches it gently, `fill` crops, and `integer` uses whole physical pixels when possible. Older `auto` links select `fit`. |
+| `notes` | `1` shows a short field note when you tap a Pokémon (default). `0` keeps taps for greetings alone. |
+| `noteLanguage` | `en` for English (default) or `es` for Spanish field notes. |
 | `anchor` / `pan` | For Fill, select `center`, `meadow` or `lake`, or specify a custom crop such as `pan=0.8,0.5`. |
 | `quick` / `controls` | `quick=1` opens quick settings in the viewer; `controls=0` disables them. |
 | `preset` | `ultra-chill`, `natural`, `lively`. |

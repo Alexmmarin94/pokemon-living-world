@@ -227,9 +227,12 @@ export class World {
                 depart(a, this.nav, this.rng);
         }
     }
-    react(p: Point) {
-        const hit = this.residents.slice().reverse().find(a => distance({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65) && !['hide', 'depart', 'arrive'].includes(a.state));
-        if (hit) {
+    react(p: Point, selected?: Resident | null) {
+        const hit = selected === undefined ? this.residents.slice().reverse().find(a =>
+            !['hide', 'depart', 'arrive'].includes(a.state) &&
+            distance({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65)
+        ) : selected;
+        if (hit && hit !== this.specials.active?.actor && !['hide', 'depart', 'arrive'].includes(hit.state)) {
             if (this.specials.watching(hit) || this.cozy.owns(hit) || this.specials.arrival?.retreats.has(hit.uid)) return;
             if (hit.flight) {
                 this.fx.add('note', { x: hit.x + 4, y: hit.y - hit.altitude - hit.species.size }, 1.2);

@@ -87,7 +87,7 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 #quick header button{font-size:22px;line-height:1;padding:0;width:32px;height:32px;background:transparent;box-shadow:none;border:0}
 #quick header button:hover{background:#c3e0d5}
 #q-page,#q-picker{padding:13px 15px 15px}
-#q-page section + section{margin-top:14px}
+#q-page section + section,#q-pick + section{margin-top:14px}
 #quick [role=group]{display:grid;gap:6px}
 #q-preset{grid-template-columns:repeat(3,1fr)}
 #q-hour{grid-template-columns:repeat(5,1fr)}
@@ -136,12 +136,13 @@ dialog,#quick{overscroll-behavior:contain}
 #quick #q-presentation{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:center}
 #q-presentation h3,#q-crop{grid-column:1/-1}
 #q-presentation h3{margin:0}
-#q-presentation select,#q-link{max-width:100%;min-width:0;width:100%;font:inherit;background:#fffdf4;color:#253f45;border:1px solid #718a7e;border-radius:6px;padding:.4em}
-#q-presentation label,#q-keys{font-size:.875rem}
+#q-presentation select,#q-note-language,#q-link{max-width:100%;min-width:0;width:100%;font:inherit;background:#fffdf4;color:#253f45;border:1px solid #718a7e;border-radius:6px;padding:.4em}
+#q-presentation label,#q-language-label,#quick .q-toggle{font-size:.875rem}
+#q-language-label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;margin-top:6px}
 #q-crop{margin:0;color:#415b56}
 #q-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:7px;margin-top:8px}
-#q-keys{justify-content:flex-start;gap:.45rem;margin-top:6px}
-#q-keys input{accent-color:#19645b}
+#quick .q-toggle{justify-content:flex-start;gap:.45rem;margin-top:6px}
+#quick .q-toggle input{accent-color:#19645b}
 #q-search{font-size:1rem}
 #quick button,#quick input,#quick select{border-color:#748678}
 #quick :focus-visible{outline-color:#a34e16}
@@ -149,7 +150,7 @@ dialog,#quick{overscroll-behavior:contain}
  #quick{inset:auto max(0px,env(safe-area-inset-right)) auto max(0px,env(safe-area-inset-left));
   top:calc(var(--visible-top,0px) + max(4px,env(safe-area-inset-top)));width:auto;
   max-width:none;max-height:calc(var(--visible-height,100dvh) - max(4px,env(safe-area-inset-top)) - env(safe-area-inset-bottom))}
- #quick button,#quick select,#quick input[type=search],#quick #q-pick,#quick #q-more,#q-keys,dialog button,dialog select{min-height:44px}
+ #quick button,#quick select,#quick input[type=search],#quick #q-pick,#quick #q-more,#quick .q-toggle,dialog button,dialog select{min-height:44px}
  #quick #q-hour,#quick #q-weather,#quick #q-filter{grid-template-columns:repeat(auto-fit,minmax(min(4rem,100%),1fr))}
  #q-results{min-height:96px}
  #quick header{padding:4px 8px}
@@ -160,7 +161,7 @@ dialog,#quick{overscroll-behavior:contain}
  #settings label,.actions,.share{flex-wrap:wrap}
 }
 @media (pointer:coarse){
- #quick button,#quick select,#q-search,#quick #q-pick,#quick #q-more,#q-keys,dialog button,dialog select{min-height:44px}
+ #quick button,#quick select,#q-search,#quick #q-pick,#quick #q-more,#quick .q-toggle,dialog button,dialog select{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}#quick button:active{transform:none}}
 #settings button,#settings select,#settings input[type=number],#settings .share input{border-color:#95ad98}
@@ -188,6 +189,26 @@ dialog,#quick{overscroll-behavior:contain}
  #settings{left:calc(var(--visible-left,0px) + 4px);right:auto;
   width:calc(var(--visible-width,100vw) - 8px)}
 }
+
+#resident-card{
+ position:fixed;z-index:4;width:222px;overflow:auto;overscroll-behavior:contain;
+ color-scheme:light;color:#293d39;background:#faf5e4;border:2px solid #47584c;
+ border-radius:8px;box-shadow:0 3px 0 #29423475,0 5px 16px #243c3329;
+ padding:10px 12px 11px;font-size:13px;line-height:1.42;
+}
+#resident-card[hidden],#resident-card [hidden]{display:none}
+#resident-card h2{
+ margin:0;padding:0 28px 0 0;color:#304d3e;font-family:Georgia,serif;
+ font-size:17px;font-weight:600;line-height:1.25;
+}
+#resident-card .resident-shiny{font-size:11px;font-weight:650;color:#775b18}
+#resident-card .resident-note{margin:5px 0 0}
+#resident-card button{
+ position:absolute;display:grid;place-items:center;right:0;top:0;width:44px;height:44px;
+ margin:0;padding:0;appearance:none;color:#40584b;background:transparent;
+ border:0;border-radius:6px;line-height:1;font-size:22px;touch-action:manipulation;
+}
+#resident-card button:focus-visible{outline:2px solid #356f63;outline-offset:-4px}
 </style>
 </head>
 <body>
@@ -1977,7 +1998,7 @@ function dot(c, x, y, color, w = 1, h = 1) {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
 }
-function drawTrail(c, w, sky, f, night) {
+function drawTrail(c, w, sky, f, night, exposure) {
     const points = w.specials.trail;
     const duration = sky ? 1.05 : .92;
     const heightOffset = sky ? 14 : 2;
@@ -1989,7 +2010,8 @@ function drawTrail(c, w, sky, f, night) {
             continue;
         const [tint, light] = colors;
         const age = p.age + f * .125;
-        const fade = Math.max(0, 1 - age / duration) ** .8;
+        // A mark persists at its original position, including after the visitor leaves.
+        const fade = Math.max(0, 1 - age / duration) ** .8 * (exposure?.(p.id, p.x, p.y) ?? 1);
         if (!fade)
             continue;
         const next = points[i + 1];
@@ -5005,31 +5027,23 @@ exports.scenePoint = scenePoint;
 exports.observeDisplay = observeDisplay;
 const types_js_1 = require("./types.js");
 const sceneWidth = 512, sceneHeight = 300;
-// 16:9 and 16:10 can fill the screen by trimming only the outer scenery.
-// Beyond that, progressively give the pixels back to the map and show the forest.
-const gentleCrop = .065, wholeScene = .13;
-function autoScale(fit, cover) {
-    if (fit <= 0 || cover === fit)
-        return fit;
-    const crop = 1 - fit / cover;
-    if (crop <= gentleCrop)
-        return cover;
-    if (crop >= wholeScene)
-        return fit;
-    const t = (crop - gentleCrop) / (wholeScene - gentleCrop);
-    const eased = t * t * (3 - 2 * t);
-    return fit / (1 - gentleCrop * (1 - eased));
-}
+// A 16:10 screen needs 6.67% stretch on one axis. Keep the same limit
+// on much taller or wider screens and leave the remaining space to the frame.
+const maximumStretch = 1.07;
 function viewport(width, height, dpr, view = 'fit') {
     const fit = Math.min(width / sceneWidth, height / sceneHeight);
     const cover = Math.max(width / sceneWidth, height / sceneHeight);
     let scale = fit * dpr;
-    if (view === 'auto')
-        scale = autoScale(fit, cover) * dpr;
     if (view === 'fill')
         scale = cover * dpr;
     if (view === 'integer' && scale >= 1)
         scale = Math.floor(scale);
+    if (view === 'adapt')
+        return {
+            width: Math.min(width, sceneWidth * fit * maximumStretch),
+            height: Math.min(height, sceneHeight * fit * maximumStretch),
+            scale
+        };
     return { width: sceneWidth * scale / dpr, height: sceneHeight * scale / dpr, scale };
 }
 const focus = {
@@ -5037,25 +5051,27 @@ const focus = {
 };
 function presentation(width, height, dpr, view, anchor, pan) {
     const map = viewport(width, height, dpr, view);
-    const s = map.scale / dpr;
+    const cssScaleX = map.width / sceneWidth, cssScaleY = map.height / sceneHeight;
     const target = focus[view === 'fill' ? anchor : 'center'];
     const position = view === 'fill' && pan && Number.isFinite(pan.x) && Number.isFinite(pan.y) ? pan : null;
-    function origin(extent, host, point, fraction) {
+    function origin(extent, host, scaledFocus, fraction) {
         const gap = host - extent;
         if (fraction !== undefined && gap < 0) {
             // Round inside the interval, including at the far end of a fractional crop.
             const physical = Math.round(gap * (0, types_js_1.clamp)(fraction, 0, 1) * dpr);
             return Math.max(Math.ceil(gap * dpr), physical) / dpr;
         }
-        const css = gap < 0 ? (0, types_js_1.clamp)(host / 2 - point * s, gap, 0) : gap / 2;
+        const css = gap < 0 ? (0, types_js_1.clamp)(host / 2 - scaledFocus, gap, 0) : gap / 2;
         return Math.round(css * dpr) / dpr;
     }
-    const x = origin(map.width, width, target.x, position?.x), y = origin(map.height, height, target.y, position?.y);
+    const x = origin(map.width, width, target.x * cssScaleX, position?.x);
+    const y = origin(map.height, height, target.y * cssScaleY, position?.y);
     const left = Math.max(0, x), top = Math.max(0, y);
     const visibleWidth = Math.min(width, x + map.width) - left;
     const visibleHeight = Math.min(height, y + map.height) - top;
     const overflowX = Math.max(0, map.width - width), overflowY = Math.max(0, map.height - height);
-    return { ...map, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height, cssScale: s };
+    return { ...map, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height,
+        cssScale: map.scale / dpr, cssScaleX, cssScaleY };
 }
 // The DOM rectangle already contains the crop offset, including in an iframe.
 function scenePoint(x, y, map, clip) {
@@ -5550,6 +5566,329 @@ function occasion(rng, hour, w) {
 }
 
 },
+"./field-notes-es.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.fieldNotesES = void 0;
+// Spanish meadow observations, keyed by National Pokédex number.
+exports.fieldNotesES = {
+    1: "Bulbasaur crece a la par que el bulbo de su lomo. A los dos les sienta bien un descanso en un rincón soleado del prado.",
+    4: "La llamita que lleva Charmander en la cola delata su escondite. Búscala entre las raíces cuando se ponga a cubierto.",
+    7: "Squirtle sabe recogerse dentro de su caparazón. En la orilla, una onda suya puede tener respuesta un poco más allá, donde asoma Froakie.",
+    10: "Caterpie se agarra con las almohadillas de las patas. Si Lotad pasa flotando cerca de la orilla, fíjate en el diminuto bulto que avanza por tierra.",
+    12: "A Butterfree le basta un poco de polen para encontrar una flor. Fíjate en qué macizo consigue que esas alas anchas vuelvan a bajar sobre el prado.",
+    16: "Pidgey tiene muy buen sentido de la orientación. Aun así, un Seedot bien quieto puede darle un buen motivo para desviarse de su ronda.",
+    25: "Cuando Pikachu se acerca a una baya madura, mira primero sus mejillas. Un par de chispas pueden llamar la atención de Pichu antes del primer bocado.",
+    35: "En las noches despejadas de luna llena conviene mirar el espacio junto a Clefairy. A veces llega otro Clefairy y le contesta con un paso de baile.",
+    37: "Las seis colas de Vulpix desprenden calor. Un rincón resguardado le viene de maravilla, sobre todo si otro Pokémon de fuego se acerca a descansar.",
+    39: "Jigglypuff toma aire antes de empezar su nana. Un Munchlax cercano puede volverse al primer compás y acabar dormido antes de que termine.",
+    43: "Cuando Oddish se queda quieto, cuesta distinguirlo de una mata de hojas. Un Foongus igual de convincente puede sorprender hasta al propio Oddish.",
+    54: "A Psyduck le duele la cabeza a menudo. En la orilla se para, mira a un lado, da unos pasos y vuelve la vista hacia el agua.",
+    58: "A Growlithe le gusta vigilar su territorio. En el camino, la llegada de un vecino juguetón puede convertir la ronda en una carrera.",
+    60: "Poliwag aún se está acostumbrando a esas patitas. Cuando Politoed llama desde la orilla, busca la barriga en espiral que asoma y se acerca nadando.",
+    79: "Slowpoke pesca con la cola. A Shellder le da tiempo a acercarse a una onda, curiosear y seguir su camino antes de que Slowpoke se vuelva a mirar.",
+    86: "Seel puede abrirse paso por el hielo con el cuerno. En este lago tiene sitio para algo más tranquilo, como flotar junto a la silueta redonda de Spheal.",
+    90: "Hasta con la concha cerrada, a Shellder se le ve la lengua. Cerca de Slowpoke puede investigar una onda junto a la cola y luego alejarse despacio.",
+    116: "Horsea se guía con una pequeña aleta en el lomo. Sigue su zigzag desde el recodo del lago y quizá lo veas acompasar el nado con Luvdisc.",
+    118: "Las aletas de Goldeen dibujan hasta el giro más leve. Si nada en grupo con Wishiwashi, fíjate en cómo el cambio de rumbo pasa de un pez al siguiente.",
+    120: "El núcleo rojo de Staryu puede brillar de noche. Desde la orilla, Umbreon quizá reciba respuesta de lo que parecía una estrella en el agua.",
+    129: "Una corriente fuerte puede arrastrar a Magikarp. Mira hacia dónde apunta el hocico cuando avanza un poco, se para y empieza a retroceder.",
+    130: "Gyarados es tan grande que lo primero que llega es su sombra. Los nadadores despejan el paso antes de que asome la cabeza.",
+    131: "Lapras está hecho para las largas travesías. Mira cómo marca el rumbo su ancho lomo y cómo un pequeño Remoraid vira poco después para seguir su estela.",
+    133: "Eevee se adapta a casi cualquier lugar, pero en este prado tiene una raíz a la que le gusta volver. Junto al lago, Vaporeon puede atraerlo hasta la orilla.",
+    134: "La silueta de Vaporeon se confunde con el agua. Si Marill lo sigue desde la zona menos profunda, tendrás una pista de por dónde volverá a asomar.",
+    135: "El pelaje erizado de Jolteon acumula electricidad. Tras cruzar el camino de una carrera, puede pararse a intercambiar señales con otro Pokémon eléctrico.",
+    136: "Flareon guarda calor en el cuerpo. Cuando descansa a la sombra, puede que Vulpix encuentre sitio a su lado para entrar en calor.",
+    144: "Articuno puede congelar la humedad del aire. Cuando ya ha cruzado el claro, unas motas azules todavía dibujan el paso de sus alas.",
+    145: "Zapdos vive entre nubes de tormenta. Al atravesar el claro deja en el aire una fina estela amarilla que se va borrando tras él.",
+    146: "Moltres lleva fuego en las alas. Mira justo detrás de las puntas al verlo cruzar el cielo y aún distinguirás unas brasas rojas.",
+    147: "Dratini busca cascadas mientras crece y muda de piel. Búscalo bajo el salto de agua cuando se sumerge, o junto a Lapras en una travesía más larga.",
+    151: "Se ve tan poco a Mew que es fácil tomarlo por un destello. Fíjate en el instante en que se detiene en el aire y algún vecino levanta la vista.",
+    152: "La hoja de Chikorita percibe los cambios en el aire. Si Espeon busca refugio antes de un chaparrón, Chikorita puede encontrar otro rincón a cubierto.",
+    155: "Cuando le entra la timidez, Cyndaquil tiende a hacerse un ovillo. Una raíz le sirve de escondite desde el que asomarse antes de compartir un rato al calor.",
+    158: "Totodile suele investigarlo todo a mordiscos. En esta orilla puede dejar lo que estaba examinando si el orgulloso Piplup da un traspié.",
+    161: "Sentret se apoya en la cola para ver más lejos. Mientras Slakoth se acomoda, busca al pequeño centinela erguido que sigue pendiente del claro.",
+    163: "Hoothoot es muy puntual. Al cambiar la hora en el prado, puede llamar dos veces y dejar una pausa para que un Rowlet posado se desperece.",
+    165: "Ledyba se siente más seguro en compañía. Sobre el prado puedes ver dos vuelos que se van acercando hasta que sus alas vuelven a tomar rumbos distintos.",
+    170: "Chinchou lleva una lucecita en cada antena. Si Umbreon se ilumina en la orilla, mira hacia la parte honda del lago por si llega una respuesta.",
+    171: "La luz de Lanturn llega muy lejos en aguas oscuras. De noche, tras el destello de Umbreon en la orilla puede encenderse otro en mitad del lago.",
+    172: "Pichu aún está aprendiendo a controlar su electricidad. Frente a una baya madura, puede quedarse observando las chispas que brotan de las mejillas de Pikachu.",
+    175: "Se dice que el cascarón de Togepi guarda felicidad. En tierra saluda con un saltito, mientras que Togetic puede acercarse a saludar desde el aire.",
+    176: "Togetic busca la compañía de quienes lo tratan bien. Si hay un Togepi en el prado, fíjate en cómo el visitante alado frena hasta quedarse suspendido.",
+    179: "La lana de Mareep acumula electricidad estática. Joltik puede colocarse a su lado, esperar una chispita y seguir su camino.",
+    183: "La bola de la cola ayuda a Marill a mantenerse a flote. Busca esa forma redonda en el agua cuando Vaporeon se sumerja y Marill siga su recorrido.",
+    186: "A Politoed le basta una llamada para reunir a los suyos. Mira desde la orilla por si asoma un Poliwag cerca y, un poco después, otro más lejos.",
+    187: "Hoppip pesa tan poco que la brisa se lo puede llevar. Sigue la curva de su vuelo por el prado, sobre todo si hay otro viajero a la deriva.",
+    189: "Jumpluff viaja con el viento sobre tres pompones de algodón. Un Hoppip más pequeño puede acompañarlo un trecho antes de que se separen.",
+    193: "Los grandes ojos de Yanma le permiten ver en todas direcciones. Puede pasar rozando el lago y frenar hasta quedarse suspendido cerca de la orilla.",
+    194: "Wooper está a gusto tanto en el agua fresca como en una orilla húmeda. Cuando pase Lotad flotando, fíjate en cómo Wooper gira para seguirlo.",
+    196: "El fino pelaje de Espeon percibe las corrientes de aire. A veces busca refugio antes de que llueva y deja que Eevee se acomode en otro sitio seco.",
+    197: "Los anillos de Umbreon brillan al caer la noche. Busca al otro lado del agua un Chinchou que conteste al destello que llega desde la orilla.",
+    198: "A Murkrow se le dan bien los hallazgos brillantes. Puede interesarse por el mismo punto donde un cauteloso Nickit acaba de examinar un guijarro.",
+    223: "Remoraid suele viajar en compañía de Mantine. El pez pequeño nada aquí junto a la raya y cambia de rumbo un poquito después.",
+    226: "Mantine extiende sus anchas aletas para deslizarse por el lago. A su lado puede nadar Remoraid, con una franja de agua libre entre ambos.",
+    243: "Raikou corre como un relámpago. Primero se apartan los vecinos y, un instante después, una estela amarilla lo sigue a lo largo del camino.",
+    244: "Entei recorre grandes distancias con la fuerza de un volcán. Cuando se despeja el camino pasa de una carrera y deja unas brasas rojas suspendidas tras él.",
+    245: "Las leyendas relacionan a Suicune con el viento del norte y el agua limpia. Aquí cruza por tierra y deja una hilera de destellos azules ante los vecinos.",
+    252: "Treecko nota la humedad con la cola. Si coincide con Espeon y cambia el tiempo, cada uno puede buscarse un rincón distinto a cubierto.",
+    255: "Torchic lleva su fuente de calor en la barriga. Busca una pequeña figura naranja haciéndose un hueco junto a Charmander para descansar.",
+    258: "Mudkip percibe el movimiento del agua con la aleta de la cabeza. Cuando Oshawott se aparta de un guijarro en la orilla, Mudkip puede acercarse a curiosear.",
+    261: "Poochyena acostumbra a moverse en manada. En el camino puede echar una carrera con un vecino juguetón y turnarse con él para ir en cabeza.",
+    263: "A Zigzagoon le cuesta seguir en línea recta si ve algo interesante. Entre los árboles frutales siempre hay algún motivo para cambiar de dirección.",
+    265: "Wurmple se sujeta con las patas y se alimenta de savia. En este claro, las hojas y las raíces le ofrecen un rincón donde quedarse un rato.",
+    267: "El polen dulce atrae a Beautifly hasta las flores abiertas. Mira dónde se detiene en el aire y por dónde anda el pequeño Combee que visita el mismo macizo.",
+    269: "A Dustox le atraen las luces nocturnas. Cuando se encienda la del muelle, busca un par de alas anchas dando vueltas a su alrededor.",
+    270: "La hoja de Lotad casi parece parte del estanque. Síguela mientras flota y vuelve luego la vista a la orilla, por si un pequeño Joltik avanza a su paso.",
+    271: "Lombre prefiere las orillas con abundante alimento y se anima al anochecer. Un paso de Ludicolo puede tener respuesta desde la zona menos profunda.",
+    272: "Un ritmo alegre le da energía a Ludicolo. En la orilla puede iniciar un baile que recoge primero Lombre y, desde el agua, un Lotad flotando.",
+    273: "Un Seedot quieto se confunde con una bellota. A veces se acerca un Pidgey curioso justo cuando el pequeño bulto junto a la raíz empieza a desperezarse.",
+    276: "Taillow deja el nido muy joven. Su llamada puede marcar una breve pausa en el vuelo antes de que se lance de nuevo a cruzar el claro.",
+    278: "Wingull aprovecha el viento con sus alas largas y estrechas. Sigue la curva de su vuelo sobre el lago, donde tiene sitio para planear junto a Pelipper.",
+    279: "En el enorme pico de Pelipper caben pequeños pasajeros. Aquí conviene seguir su vuelo bajo sobre el lago y el giro del nadador que pasa por debajo.",
+    280: "Ralts percibe las emociones de otros seres. Si Eevee acaba de llevarse un susto, Ralts puede acercarse despacio y acompañarlo cuando se ponga en marcha.",
+    285: "A Shroomish le gustan la tierra húmeda y las hojas caídas. Hasta este pequeño hongo del bosque puede pararse en seco al descubrir un Foongus camuflado.",
+    287: "Slakoth pasa buena parte del día dormido. A la sombra de un árbol, puede darse el lujo de echarse mientras Sentret monta guardia.",
+    300: "A Skitty le basta ver moverse su propia cola para empezar a dar vueltas. Una hoja junto a las raíces también puede hacerle volver sobre sus pasos.",
+    311: "Plusle se toma muy en serio lo de dar ánimos. Fíjate en su pose, en la respuesta de Minun y en el paso a un lado que devuelve el centro a su compañero.",
+    312: "Minun anima con entusiasmo a sus compañeros. Al lado de Plusle espera su turno, posa y deja sitio a aquel a quien estaban animando.",
+    313: "Volbeat puede variar la luz de su cola. Al caer la noche, sigue los destellos que aparecen con un poco de retraso cuando vuela detrás de Illumise.",
+    314: "Illumise guía a Volbeat por el cielo nocturno. Primero gira Illumise y, un trecho más atrás, la luz de una cola dibuja el segundo recorrido.",
+    333: "Las alas de Swablu parecen dos mechones de nube. Puede abrirlas al posarse en una rama o acompasar su vuelo con Altaria en el aire.",
+    334: "Altaria tiene una voz melodiosa. Sigue el amplio arco de su vuelo y, cerca de él, la curva más cerrada de Swablu antes de que se separe.",
+    341: "Corphish es un crustáceo resistente con un buen par de pinzas. En la orilla puede acercarse a echar otro vistazo al guijarro que acaba de dejar Oshawott.",
+    363: "Spheal es tan redondo que puede rodar y, cuando está contento, da palmas con las aletas. Un Wooloo dando tumbos en la orilla puede arrancarle un saludo.",
+    370: "De perfil, Luvdisc tiene una silueta de corazón inconfundible. En el recodo del lago puede dar una vuelta y nadar junto al cuerpo mucho más fino de Horsea.",
+    387: "Turtwig lleva un caparazón de tierra y un brote que necesita sol. En un trozo de hierba bien iluminado cerca del agua caben Turtwig y Chikorita.",
+    390: "Cuando está activo, Chimchar es capaz de trepar por una pared de roca. En terreno llano, fíjate en cómo pasa de los pasos rápidos al descanso en el prado.",
+    393: "Piplup cuida mucho su dignidad. Tras dar un traspié en la orilla, puede erguirse, posar con orgullo y apurar el paso para alcanzar a Plusle.",
+    396: "Starly está acostumbrado a las bandadas. Observa el espacio entre él y un Pidgey de paso cuando sus vuelos se acercan y vuelven a separarse.",
+    399: "Cuesta mucho distraer a Bidoof cuando se pone a trabajar. Mira cómo se mueve la punta de la ramita al empujarla y cómo Bibarel se acerca después.",
+    400: "Bibarel construye diques de madera y barro. Una ramita en la orilla es un encargo más sencillo, sobre todo si Bidoof ya le ha dado el primer empujón.",
+    403: "Shinx genera electricidad al mover los músculos. Un Grubbin esperando a su lado puede ser la primera pista de que está a punto de saltar una chispa.",
+    406: "El brote de Budew se abre cuando llegan los días cálidos. Entre flores abiertas, busca el pequeño capullo verde bajo el lugar donde revolotea Combee.",
+    415: "Las tres caritas de Combee comparten vuelo en busca de néctar. La pequeña figura que ves sobre las flores puede detenerse junto a Budew antes de continuar.",
+    417: "Pachirisu guarda bayas en los huecos de los árboles. Una rama cargada puede atraerlo al huerto, donde Chespin es buena compañía para buscar comida.",
+    427: "Buneary suele llevar una oreja enrollada. Sus pausas en el camino permiten apreciar mejor los saltos rápidos que da cuando encuentra compañía para jugar.",
+    446: "Munchlax llega a olvidar la comida que esconde en su propio pelo. Le entusiasma el huerto, aunque una nana de Jigglypuff puede interrumpir la merienda.",
+    456: "Las marcas de la cola de Finneon pueden brillar después de un día al sol. De noche, esa lucecita puede responder a Umbreon desde el otro lado del agua.",
+    458: "Mantyke percibe las corrientes con las antenas. Al lado de Mantine puede mantener su propio recorrido y seguir el giro de la raya mayor un instante después.",
+    468: "Se dice que Togekiss visita lugares tranquilos. En su amplio planeo sobre el prado puede acercarse a un Togetic más pequeño antes de seguir de largo.",
+    470: "Leafeon obtiene energía de la luz del sol. En un día claro puede pasar un largo rato tomando el sol en el prado, con Chikorita a su lado.",
+    471: "Glaceon enfría el aire hasta formar cristales de hielo. Antes de buscarlo cerca de Spheal, vale la pena echar un vistazo a su rincón a la sombra.",
+    501: "Oshawott usa piedras de río para cuidar la concha de su barriga. Fíjate en el guijarro que examina junto al agua y en el hueco que después deja a Corphish.",
+    506: "Lillipup explora con los pelos largos que le rodean la cara. En el camino puede mirar a un lado y a otro antes de salir corriendo con un vecino juguetón.",
+    509: "Purrloin sabe distraer a quien intenta seguirle las patas. Cuando se aparta de un guijarro interesante, puede acercarse un Nickit a curiosear en el mismo sitio.",
+    517: "Munna se alimenta de sueños. Si Jigglypuff empieza a cantar cerca, busca al pequeño oyente rosa acomodándose para tener un sueño propio.",
+    519: "Pidove es un ave afable, aunque a veces le falle la memoria. Una rama junto al camino permite que un compañero de vuelo haga una parada a la vista.",
+    527: "Woobat se orienta mediante ultrasonidos. Sigue la silueta redonda cuando pasa cerca de los árboles y vuelve a curvar su vuelo hacia el claro.",
+    535: "Tympole se comunica por vibraciones. En el recodo del lago pueden aparecer dos anillos de agua, con una pausa entre ambos, antes de que se mueva a un lado.",
+    540: "Sewaddle confecciona su ropa mordisqueando hojas. Puede estar tan pendiente de la hojarasca que dé un paso atrás cuando se mueva un Foongus cercano.",
+    543: "Venipede explora con los sensores de ambos extremos de su cuerpo. En el camino se detiene, se gira y examina el suelo desde otro ángulo.",
+    546: "Cottonee se deja llevar por una brisa seca, pero el agua le pesa. Puede flotar sobre el prado o buscar un rincón tranquilo al pie de un árbol.",
+    548: "A Petilil le vuelven a crecer las hojas de la cabeza después de podarlas. Busca su pequeña corona entre las flores cuando dé el sol en el prado.",
+    550: "Basculin está hecho para aguas más bravas. En la corriente del lago, su arrancada destaca entre los giros lentos de los demás nadadores.",
+    557: "Dwebble escoge una piedra para convertirla en su hogar. Si lo ves detenerse entre las rocas del claro, fíjate en cómo vuelve a examinarlas.",
+    580: "Ducklett bucea en los estanques para buscar plantas. En el recodo del lago puede asomar una cabecita azul que se entretiene picando en la zona poco profunda.",
+    585: "El pelaje de Deerling está ligado a las estaciones. En el claro, la estación también influye en el macizo de flores abiertas que se acerca a explorar.",
+    590: "El sombrero de Foongus tiene el dibujo de una Poké Ball. Fíjate en el Oddish que se acerca justo cuando Foongus se mueve y se acaba el engaño.",
+    595: "Joltik obtiene electricidad estática de otros Pokémon. Si una mota amarilla se acerca a la lana de Mareep y espera, mira por si le responde una chispa.",
+    610: "Los colmillos de Axew pueden dejar marcas en la madera. El huerto es un buen sitio para encontrarlo tomándose un descanso mientras busca comida.",
+    650: "Las bayas endurecen la corteza de la cabeza de Chespin. Un árbol con fruta madura puede reunirlo con Pachirisu para buscar algo que comer.",
+    653: "A Fennekin le gusta mordisquear ramitas. Esa cabecita naranja que husmea entre las raíces puede acabar descansando al calor junto a Vulpix.",
+    656: "Froakie lleva burbujas blanditas alrededor del cuello. En la orilla, busca primero una onda de Squirtle y después otra que delate la respuesta de Froakie.",
+    659: "Bunnelby excava con sus largas orejas. Junto a las raíces puede detenerse a examinar el terreno, acercarse y darle un segundo empujón.",
+    661: "Fletchling se comunica con llamadas y movimientos de la cola. Busca cerca de los árboles las dos notas que marcan una pausa en su vuelo.",
+    664: "Scatterbug come hojas distintas según el lugar donde vive. Entre las hojas caídas, fíjate en el puntito que se detiene, retrocede y vuelve a asomarse.",
+    666: "Los dibujos de las alas de Vivillon reflejan el clima de su lugar de origen. Sigue esas alas anchas cuando bajan hasta un macizo de flores abiertas.",
+    669: "Flabébé elige una flor y la lleva consigo. Cuando pase sobre un macizo, la flor que se queda suspendida en el aire tiene un pequeño pasajero.",
+    672: "Las hojas del lomo permiten a Skiddo obtener energía del sol. Un rincón del prado es buen sitio para verlo descansando a la luz entre paseo y paseo.",
+    674: "La hoja le da a Pancham el aire serio que busca. Fíjate en él mientras inspecciona la hojarasca antes de reunirse con un vecino con más ganas de jugar.",
+    677: "Espurr mantiene las orejas bajas para contener su poder psíquico. Una carita muy quieta entre las hojas puede volverse para mirar por segunda vez.",
+    692: "Clauncher puede lanzar un chorro de agua con la pinza. En esta orilla le basta una onda suave, con espacio para que Squirtle le conteste desde otro punto.",
+    700: "Los apéndices de Sylveon parecen cintas y le sirven para calmar a otros. Tras un susto puede acercarse a Ralts y acompañarlo cuando vuelva a caminar.",
+    704: "El cuerpo blandito de Goomy necesita humedad. La tierra mojada junto al recodo del lago es un buen lugar para encontrarlo descansando a cubierto.",
+    714: "Noibat explora mediante ultrasonidos. Cerca de los árboles frutales, un anillo de su sónar puede delatar al Applin escondido en una manzana.",
+    722: "Rowlet planea casi en silencio. Si Hoothoot anuncia la hora, puede que su única respuesta sea una pequeña sacudida desde la rama donde está posado.",
+    736: "Grubbin suele quedarse cerca de los Pokémon eléctricos. Busca uno acercándose a Shinx para esperar a su lado un breve destello.",
+    742: "Cutiefly guarda en su pelaje el polen que le sobra. Sobre un macizo de flores abiertas puede revolotear cerca de un Beautifly, mucho mayor, que visita las mismas flores.",
+    744: "Los Rockruff jóvenes se mueven en manada. En el camino pueden jugar a perseguirse con un vecino de su tamaño, turnándose para ir en cabeza.",
+    746: "Wishiwashi puede llamar a otros para que se agrupen. Mira cómo se acorta la distancia entre los pececillos y cómo se vuelven a separar después de girar juntos.",
+    751: "Dewpider lleva una burbuja de agua alrededor de la cabeza. Cuando dos se encuentran, sus siluetas redondas se acercan hasta que uno cede el paso al otro.",
+    753: "Fomantis busca luz para su cuerpo de hojas. Una vez que llega a un rincón despejado del prado, puede pasar un buen rato sin moverse.",
+    755: "Las esporas luminosas de Morelull pueden dar sueño. Busca un pequeño resplandor en la sombra y un Munchlax mucho mayor acomodándose cerca para dormir.",
+    767: "Wimpod retrocede enseguida si algo le inspira desconfianza. El guijarro del que acaba de apartarse puede ser el próximo hallazgo de Purrloin.",
+    821: "Rookidee tiene mucho valor para ser tan pequeño. Busca al pajarillo que monta guardia junto a un árbol antes de cruzar el claro de otro vuelo.",
+    827: "Nickit procura no dejar rastro. El guijarro que acaba de examinar puede recibir poco después una segunda visita, esta vez de un Purrloin curioso.",
+    831: "La lana de Wooloo amortigua sus tumbos. Mira dónde se detiene en tierra firme y el espacio que queda para que Mareep se aparte o Spheal le responda.",
+    840: "Applin vive dentro de su manzana. Entre los árboles frutales, un pequeño movimiento tras el sónar de Noibat puede delatar al visitante escondido.",
+    846: "Cuando Arrokuda sale disparado, su larga mandíbula puntiaguda va por delante. En la corriente, busca la arrancada en línea recta y la pausa que viene después."
+};
+
+},
+"./field-notes.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.fieldNotes = void 0;
+exports.fieldNote = fieldNote;
+const field_notes_es_js_1 = require("./field-notes-es.js");
+// Original English observations keyed by National Pokédex number. See docs/FIELD_NOTES.md.
+exports.fieldNotes = {
+    1: "Bulbasaur and the bulb on its back grow up together. A sunny patch of meadow gives them both a place to settle.",
+    4: "The flame at the tip of Charmander’s tail gives away its hiding place. Look for that little light among the roots when it takes shelter.",
+    7: "Squirtle can tuck into its sturdy shell. At the bank, one ripple from Squirtle may be followed by a second ring where Froakie replies.",
+    10: "Caterpie has little gripping pads on its feet. If Lotad floats in close, look for the much smaller shape picking its way along the bank.",
+    12: "Butterfree can find even a little pollen. Watch which patch of open flowers brings this wide-winged visitor back down over the meadow.",
+    16: "Pidgey has an excellent sense of direction. A still Seedot can nevertheless give it a reason to interrupt its usual rounds.",
+    25: "At a ripe berry, watch Pikachu’s cheeks before you watch its paws. A couple of sparks can draw Pichu’s attention before the first bite.",
+    35: "On a clear full-moon night, leave a little room beside Clefairy. Another Clefairy can step in and answer the dance.",
+    37: "Vulpix has six warm tails. A sheltered corner of the clearing suits it, especially when another fire Pokémon comes to share the warmth.",
+    39: "Jigglypuff takes a deep breath before a lullaby. A nearby Munchlax may look over at the first phrase and be asleep by the end.",
+    43: "Oddish can pass for an ordinary tuft of leaves when it holds still. An equally convincing little Foongus can take even Oddish by surprise.",
+    54: "Psyduck lives with a recurring headache. Along the bank it stops, looks one way, takes a few steps and looks back across the water.",
+    58: "Growlithe is protective of familiar ground. On the path, a watchful pause can give way to a chase when a playful neighbor comes close.",
+    60: "Those little legs are new to Poliwag. When Politoed calls from shore, watch the water for a spiral belly surfacing on its way over.",
+    79: "Slowpoke fishes with its tail. A Shellder can investigate the ripple and move on before Slowpoke gets around to looking back.",
+    86: "A Seel’s horn can break through ice. In this open lake it has room for a gentler pastime, floating near the rounder silhouette of Spheal.",
+    90: "A closed Shellder still has a tongue sticking out. Near Slowpoke, the small shell investigates a ripple beside the tail and then drifts away.",
+    116: "Horsea steers with a small fin on its back. Follow its zigzag out of the inlet and you may catch it settling into pace alongside Luvdisc.",
+    118: "Goldeen’s trailing fins make even a change of heading easy to see. In a school with Wishiwashi, the turn travels from one fish to the next.",
+    120: "The red core in the middle of Staryu can shine after dark. From shore, Umbreon may get a reply from what looked like a star in the water.",
+    129: "A strong current can carry Magikarp away. Notice where its nose points as it gains a little ground, pauses and slips back downstream.",
+    130: "Gyarados is large enough to announce itself with a shadow. The swimmers clear the channel before its head breaks the surface.",
+    131: "Lapras is at home on long sea crossings. Watch its broad back set the course and a little Remoraid turn into its wake a moment later.",
+    133: "Eevee adapts to all sorts of places, but this meadow has a familiar root worth revisiting. Down by the lake, Vaporeon can draw it to the bank.",
+    134: "Vaporeon’s outline can melt into the water. A Marill following from the shallows gives you a clue where to look for it to surface again.",
+    135: "Electricity gathers in Jolteon’s spiky coat. A quick dash across the path can give way to a pause and a signal to another electric neighbor.",
+    136: "Flareon stores heat inside its body. When it settles in the shade, a Vulpix may find the spot warm enough for two.",
+    144: "Articuno can freeze moisture in the air. When the bird has crossed the clearing, a few blue flecks still mark where its wings passed.",
+    145: "Zapdos belongs to thunderclouds. A thin yellow trail fades behind the bird as it crosses the clearing.",
+    146: "Moltres carries fire on its wings. Look just behind the tips as it crosses the sky for the last red embers of its passage.",
+    147: "Dratini seeks out waterfalls while it grows and sheds its skin. Look below the cascade for a dive, or beside Lapras for a longer crossing.",
+    151: "Mew is so seldom seen that a glimpse can feel like a trick of the light. Watch for its brief hover and for a neighbor looking up.",
+    152: "Chikorita’s leaf senses changes in the air. If Espeon heads for cover before a shower, look for Chikorita finding a sheltered spot of its own.",
+    155: "A timid Cyndaquil likes to curl up. A tree root makes a good place to peek out from, with space nearby for a warmer, sociable pause.",
+    158: "Totodile usually investigates things with its jaws. Along this bank it can put its inspection on hold when a proud little Piplup stumbles.",
+    161: "Sentret uses its tail as a lookout stand. While Slakoth settles down, watch for the upright sentry keeping the other side of the clearing in view.",
+    163: "Hoothoot keeps remarkably good time. Around the turn of a world hour it may call twice, with a pause for a perched Rowlet to stir.",
+    165: "A Ledyba feels safer in company. Above the meadow, one flight can draw close to another before the two little sets of wings part again.",
+    170: "Chinchou carries a light on each feeler. If Umbreon glows on the bank, watch the deeper water for the small reply.",
+    171: "Lanturn’s light can travel a long way through dark water. At night, one glow on the bank from Umbreon may be followed by one out in the lake.",
+    172: "Pichu is still learning to handle its charge. Around a ripe berry, it can pause across from Pikachu and watch the older Pokémon’s cheek sparks.",
+    175: "Togepi’s shell is said to hold happiness. On the ground its greeting is a small skip, while Togetic can bring a greeting in from the air.",
+    176: "Togetic seeks out kind company. Above a meadow with Togepi in it, watch for the winged one slowing its flight to a hover.",
+    179: "Static builds up in Mareep’s fleece. A Joltik can sidle up to its flank, wait for a little spark and then move away.",
+    183: "The ball at the end of Marill’s tail helps it float. Look for the round shape trailing along when Vaporeon dips out of sight.",
+    186: "A Politoed can gather its kin with a call. Look out from the bank for Poliwag surfacing, one close by and sometimes another farther out.",
+    187: "Hoppip weighs so little that a breeze can carry it away. Watch its path bend across the meadow, especially when another drifter is nearby.",
+    189: "Jumpluff travels with the wind on three cotton puffs. A smaller Hoppip may share the same drift before the two flight paths spread apart.",
+    193: "Yanma’s large eyes can see in all directions. A low skim across the lake can slow to a hover over the water’s edge.",
+    194: "Wooper is equally at home in cool water and on a damp bank. When Lotad drifts past, look for Wooper turning to follow at the waterline.",
+    196: "Espeon can feel air currents through its fine fur. It may make for shelter before the rain, leaving a separate dry spot for Eevee.",
+    197: "The rings on Umbreon shine after dark. Watch the far side of the water for a Chinchou answering the glow from the bank.",
+    198: "Murkrow has an eye for shiny finds. It can take an interest in the very spot where a cautious Nickit has just finished inspecting a pebble.",
+    223: "Remoraid often travels in Mantine’s company. The smaller fish here takes a lane alongside the ray and turns a little later.",
+    226: "Mantine spreads its broad fins for a long glide. Look alongside for Remoraid keeping a little clear water between their two courses.",
+    243: "Raikou is as swift as a flash of lightning. The neighbors make room first, then a yellow glimmer follows it along the path.",
+    244: "Entei is a traveler of volcanic strength. A cleared path gives it room for an uninterrupted run, with red embers hanging briefly behind.",
+    245: "Old stories link Suicune to the north wind and clear water. Here it races through on land, leaving a line of blue glints for the onlookers.",
+    252: "Treecko can sense humidity with its tail. Near Espeon, a change in the weather can send the two looking for separate spots under cover.",
+    255: "Torchic carries its warmth in its belly. Look for a small orange shape taking up a place near Charmander for a shared rest.",
+    258: "Mudkip’s head fin picks up movement in water. When Oshawott steps aside from a pebble at the bank, Mudkip can come closer for its own look.",
+    261: "Poochyena is a pack traveler. On the path, a playful neighbor can lead it into a chase that gives both of them a turn at the front.",
+    263: "Zigzagoon has trouble passing anything interesting in a straight line. The orchard gives it plenty to investigate on its zigzag rounds.",
+    265: "Wurmple clings with its feet and feeds on tree sap. In the clearing, the leaves and roots offer a place for this tiny visitor to settle.",
+    267: "Sweet pollen draws Beautifly to an open flower. Watch the hovering butterfly and the smaller Combee making their rounds of the same patch.",
+    269: "Dustox is drawn to lights at night. When the light by the dock comes on, look for a pair of broad wings circling its glow.",
+    270: "A Lotad leaf can look like part of the pond. Watch it drift, then look back at the shore where a tiny Joltik may be keeping pace.",
+    271: "Lombre likes a well-stocked waterfront and wakes up after dusk. A phrase from Ludicolo can bring an answering movement from the shallows.",
+    272: "A lively rhythm gives Ludicolo energy. At the bank, a phrase from its dance may pass to Lombre and then to a floating Lotad.",
+    273: "A motionless Seedot can pass for an acorn. A curious Pidgey sometimes comes over just in time for the little shape by the root to uncurl.",
+    276: "Taillow leaves the nest young. Its familiar little call can mark a pause in flight before it sets out across the clearing again.",
+    278: "Wingull rides air currents on long, narrow wings. Trace the bend in its course over the lake, where it has space to coast with Pelipper.",
+    279: "Pelipper’s roomy bill can carry small passengers. Here the outline to follow is its low flight over the lake and the swimmer turning below.",
+    280: "Ralts senses other creatures’ feelings. If Eevee has just had a fright, Ralts may approach quietly and keep it company when it starts walking.",
+    285: "Shroomish prefers damp ground and fallen leaves. Even this little forest mushroom can stop short when a motionless Foongus reveals itself.",
+    287: "Slakoth sleeps for much of the day. Under a shady tree it may have the luxury of a Sentret standing watch while it settles in.",
+    300: "Even its own moving tail can send Skitty in circles. A leaf near the roots gives this curious cat another reason to double back.",
+    311: "Plusle puts real effort into cheering. Watch its pose, then Minun’s answer, and the step aside that gives their neighbor the center again.",
+    312: "Minun is an enthusiastic supporter. Beside Plusle it waits its turn, poses and leaves a little space for the one they are cheering on.",
+    313: "Volbeat can vary the light in its tail. Wait until after dark and follow the delayed flashes as it takes up a course behind Illumise.",
+    314: "Illumise guides Volbeat through the night sky. Its turn comes first, then a little distance behind comes a second flight marked by tail lights.",
+    333: "Swablu’s wings look like two tufts of cloud. On a branch it can spread them, and out in the air it can fall into step with Altaria.",
+    334: "Altaria is known for its singing voice. Watch its wide curve through the clearing and the narrower one Swablu takes before peeling away.",
+    341: "Corphish is a hardy little crustacean with a formidable pair of claws. At the bank it can take a second look at the pebble Oshawott leaves behind.",
+    363: "Spheal is round enough to roll and likes to clap when pleased. A tumbling Wooloo at the shore can get a flipper-up reply.",
+    370: "Luvdisc is easy to recognize from its heart-shaped side. In the inlet it may circle and then glide beside a much narrower Horsea.",
+    387: "Turtwig has a shell of packed earth and a sprout that needs sun. A bright patch near the bank can hold Turtwig and Chikorita side by side.",
+    390: "An active Chimchar can climb a sheer cliff. On level ground, look for the change from quick steps to a settled rest in the meadow.",
+    393: "Piplup takes its dignity seriously. After a stumble on the bank it may strike a proud pose, then hurry to catch up with Plusle.",
+    396: "Starly is used to flying in a flock. Watch the space between it and a passing Pidgey as their flights draw together and separate.",
+    399: "Bidoof is a remarkably unflappable worker. Watch the end of the twig move when it nudges, then follow Bibarel coming up to the same twig.",
+    400: "Bibarel builds dams from wood and mud. A single twig at the bank is a smaller job, especially after Bidoof gives it the first push.",
+    403: "A Shinx can build up electricity by moving its muscles. A waiting Grubbin at its side can be the first clue that a little pulse is coming.",
+    406: "Budew opens its bud as the days grow warm. In a patch of open flowers, look for the green bud staying low while Combee hovers nearby.",
+    415: "Combee’s three faces share a flight in search of nectar. One small shape over the blooms may pause near a Budew before moving on.",
+    417: "Pachirisu stores berries in tree hollows. A loaded branch can bring it into the orchard, where Chespin makes a good foraging companion.",
+    427: "One of Buneary’s long ears usually stays rolled up. Its pauses on the path make a nice contrast with the quick hops of a playful visit.",
+    446: "Munchlax can forget the food tucked into its own fur. It is an eager orchard visitor, though a lullaby from Jigglypuff may cut foraging short.",
+    456: "Finneon’s tail markings can shine after a day in the sun. At night that small light may answer Umbreon across the water.",
+    458: "Mantyke feels the flow of water with its antennae. Beside Mantine, the smaller ray can hold a separate lane and follow the larger ray’s turn.",
+    468: "Togekiss is said to visit peaceful places. Its wide glide over the meadow can bring it close to a smaller Togetic before it carries on.",
+    470: "Leafeon makes energy from sunlight. It can spend a bright stretch of the day basking in the meadow, with Chikorita sharing the patch.",
+    471: "Glaceon can cool the air until fine ice crystals form. Its quiet spot in the shade is worth checking before looking for it near Spheal.",
+    501: "Oshawott maintains its belly shell with river stones. Watch it inspect one pebble at the shore, then give Corphish space to investigate.",
+    506: "Lillipup explores with the long hairs around its face. On the path it pauses to look both ways before setting off with a playful neighbor.",
+    509: "Purrloin is adept at distracting anyone watching its paws. After it steps away from an interesting pebble, a Nickit may approach the same spot.",
+    517: "Munna feeds on dreams. If Jigglypuff starts a lullaby nearby, watch for the little pink listener settling into a dream of its own.",
+    519: "Pidove is a friendly bird, even if its memory lets it down. A branch near the path gives a passing flockmate somewhere to pause within sight.",
+    527: "Woobat finds its bearings with ultrasound. Follow the small round silhouette as its flight bends past the tree roots and back out again.",
+    535: "Tympole sends messages through vibrations. Watch the inlet for a pair of rings with a short pause between them before it moves sideways.",
+    540: "Sewaddle makes its clothes by chewing leaves. It can be so intent on the leaf litter that a Foongus stirring nearby makes it step back.",
+    543: "Venipede feels its way with the sensors at either end of its body. On the path it pauses, turns and checks the ground from another angle.",
+    546: "Cottonee rides a dry breeze but gets heavy when wet. A drift over the meadow and a quiet spot by the roots suit its two moods.",
+    548: "Fresh leaves grow back from Petilil’s head after pruning. Look for its little crown among the flowers when the meadow offers a sunny spot.",
+    550: "Basculin is built for a much rougher river. Its quick run in the current stands out among the other swimmers’ slower turns.",
+    557: "Dwebble chooses a stone to make its home. A pause and a second inspection around the clearing’s stones are worth a closer look.",
+    580: "Ducklett dives for plants in ponds. Check the inlet for a small blue head lingering in the shallows for a nibble.",
+    585: "Deerling’s coat is associated with the seasons. The season also helps decide which open flower bed it will investigate in the clearing.",
+    590: "Foongus’s cap has the markings of a Poké Ball. Watch the approaching Oddish as the trick suddenly ends and Foongus moves.",
+    595: "Joltik gathers static from other Pokémon. If a little yellow speck approaches Mareep’s fleece and waits, keep an eye out for the answering spark.",
+    610: "Axew’s tusks can leave marks in wood. The orchard is a good place to look for it taking a quiet break to forage.",
+    650: "Berries help toughen the bark on Chespin’s head. A ripe tree can bring it together with Pachirisu for a little shared foraging.",
+    653: "Fennekin snacks on twigs. A little orange head nosing around the roots may later turn up beside Vulpix for a warm rest.",
+    656: "Froakie carries soft bubbles around its neck. At the shore, watch for a ripple from Squirtle and a second one marking Froakie’s reply.",
+    659: "Bunnelby digs with its long ears. Around the roots it can pause over the ground, move in and give the spot a second nudge.",
+    661: "Fletchling sends signals with its calls and tail feathers. Look by the trees for a pair of notes marking a pause in its flight.",
+    664: "Scatterbug eats different leaves in different places. Among the fallen leaves, watch the tiny shape pause, back up and peek out again.",
+    666: "Vivillon’s wing patterns reflect the climate it comes from. Follow those broad wings as they dip over an open flower patch.",
+    669: "Flabébé chooses a flower and carries it along. Over a bed of blooms, the one blossom that pauses in midair belongs to a visitor.",
+    672: "Skiddo can make energy from sunlight through its leafy coat. A patch of meadow is a good place to catch it basking between walks.",
+    674: "Pancham’s leaf helps it look serious. Watch the little inspector among the fallen leaves before it joins a more playful neighbor on the path.",
+    677: "Espurr holds its ears down to keep its psychic power in check. A very still face among the leaves can turn for a second look.",
+    692: "Clauncher can send a jet of water from its claw. A ripple by the bank is the gentler local signal, with room for Squirtle to answer.",
+    700: "Sylveon’s ribbonlike feelers help it soothe others. After a scare, it may approach Ralts and walk along when its companion is ready.",
+    704: "Goomy’s soft body needs moisture. The wet ground by the inlet is a good place to find it lingering under cover.",
+    714: "Noibat explores with ultrasound. Near the berry trees, a passing sonar ring can give away the Applin tucked inside an apple.",
+    722: "Rowlet can glide almost silently. On a branch, a small shake can be its whole reply to Hoothoot calling the hour.",
+    736: "Grubbin often stays close to electric Pokémon. Look for it approaching a Shinx and waiting at its side for a brief pulse.",
+    742: "Cutiefly carries spare pollen in its fur. Above an open flower patch it can hover near a much larger Beautifly making the same rounds.",
+    744: "Young Rockruff travel in packs. On the path, one can take turns leading a playful chase with a neighbor near its own size.",
+    746: "A Wishiwashi can signal others to gather. Out on the lake, watch the gap close between the little fish, then widen again after a shared turn.",
+    751: "Dewpider carries a water bubble around its head. When two meet, their round outlines draw close before one yields a lane to the other.",
+    753: "Fomantis seeks sunlight for its leaflike body. Once it gets to an open patch of meadow, it can spend a long moment quite still.",
+    755: "Morelull’s luminous spores can make others drowsy. Watch for a small glow in the shade and a much larger Munchlax settling down to sleep.",
+    767: "Wimpod is quick to retreat from an uncertain encounter. A pebble it backs away from may be the very spot Purrloin investigates next.",
+    821: "Rookidee is remarkably bold for its size. Look for the little bird keeping watch by a tree before another flight across the clearing.",
+    827: "Nickit is careful about the tracks it leaves. A pebble it has just inspected may soon get a second visit from a curious Purrloin.",
+    831: "Wooloo’s fleece cushions a tumble. Watch it come to rest on dry ground, with space for Mareep to step aside or Spheal to answer.",
+    840: "Applin lives inside its apple. Near the berry trees, a little movement after Noibat’s sonar can give the hidden visitor away.",
+    846: "Arrokuda leads with a long, pointed jaw when it darts forward. In the current, look for a straight burst followed by a much quieter pause."
+};
+function fieldNote(id, language = 'en') {
+    return language === 'es' ? field_notes_es_js_1.fieldNotesES[id] : exports.fieldNotes[id];
+}
+
+},
 "./flight.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -5676,6 +6015,7 @@ exports.ForestFrame = void 0;
 exports.forestColor = forestColor;
 exports.applyForestColor = applyForestColor;
 const atmosphere_js_1 = require("./atmosphere.js");
+const frame_edges_js_1 = require("./frame-edges.js");
 const frame_art_js_1 = require("./frame-art.js");
 function forestColor(hour, cloud) {
     const sky = (0, atmosphere_js_1.light)(hour), day = 1 - sky.night;
@@ -5688,8 +6028,8 @@ function applyForestColor(color) {
     document.documentElement.style.backgroundColor = color;
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', color);
 }
-// The playable canvas keeps its native dimensions. The outer canvas paints
-// stationary terrain in the same coordinate system, including partially seen trees.
+// Paint one stationary surround at scenery resolution. All feathering stays
+// on this foreground canvas, so the open map and its pointer geometry stay intact.
 class ForestFrame {
     canvas;
     assets;
@@ -5697,40 +6037,41 @@ class ForestFrame {
     art;
     seed;
     palette = -1;
+    base = '';
     constructor(canvas, assets) {
         this.canvas = canvas;
         this.assets = assets;
     }
     paint(layout, world) {
-        const { hostWidth, hostHeight, cssScale } = layout;
+        const { hostWidth, hostHeight, cssScale, cssScaleX, cssScaleY } = layout;
         const env = world.env;
         const hour = Math.round(env.hour * 8) / 8;
-        const cloud = Math.round(env.current.cloud * 8) / 8;
-        const rain = Math.round(env.current.rain * 8) / 8;
-        const fog = Math.round(env.current.fog * 8) / 8;
-        const palette = hour * 32 + cloud + rain;
+        const cloud = Math.round((env.current.cloud + env.current.rain) * 4) / 8;
+        const palette = hour * 16 + cloud;
         if (palette !== this.palette) {
-            applyForestColor(forestColor(hour, (cloud + rain) / 2));
+            this.base = forestColor(hour, cloud);
+            applyForestColor(this.base);
             this.palette = palette;
         }
-        if (hostWidth - layout.visibleWidth < .75 && hostHeight - layout.visibleHeight < .75) {
+        const edges = (0, frame_edges_js_1.framedEdges)(layout);
+        if (!edges) {
             if (!this.canvas.hidden)
                 this.canvas.hidden = true;
             this.last = '';
             return;
         }
         const { from, to, mix } = env.season.blend;
-        const blend = Math.round(mix * 16) / 16;
-        const signature = [hostWidth, hostHeight, cssScale, layout.x, layout.y, hour, cloud, rain, fog, from, blend, world.cfg.seed].join('/');
+        const season = mix > .5 ? to : from;
+        const signature = [hostWidth, hostHeight, layout.width, layout.height, layout.x, layout.y, hour, cloud, season, world.cfg.seed].join('/');
         if (signature === this.last)
             return;
         this.last = signature;
         this.canvas.hidden = false;
-        if (world.cfg.seed !== this.seed) {
+        if (this.seed !== world.cfg.seed) {
             this.art = new frame_art_js_1.FrameArt(this.assets, world.cfg.seed);
             this.seed = world.cfg.seed;
         }
-        const unit = Math.max(cssScale, hostWidth / 1600, hostHeight / 1600);
+        const unit = Math.max(cssScale, hostWidth / 1024, hostHeight / 1100);
         const width = Math.ceil(hostWidth / unit), height = Math.ceil(hostHeight / unit);
         if (this.canvas.width !== width)
             this.canvas.width = width;
@@ -5738,36 +6079,36 @@ class ForestFrame {
             this.canvas.height = height;
         const c = this.canvas.getContext('2d');
         c.imageSmoothingEnabled = false;
+        const px = width / hostWidth, py = height / hostHeight;
+        const left = layout.left * px, top = layout.top * py;
+        const right = (layout.left + layout.visibleWidth) * px, bottom = (layout.top + layout.visibleHeight) * py;
+        const night = (0, atmosphere_js_1.light)(hour).night;
+        this.art.paint(c, width, height, left, top, right, bottom, this.base, night, cloud, season);
         c.save();
-        const scaleX = width / hostWidth, scaleY = height / hostHeight;
-        c.setTransform(cssScale * scaleX, 0, 0, cssScale * scaleY, layout.x * scaleX, layout.y * scaleY);
-        const left = -layout.x / cssScale, top = -layout.y / cssScale;
-        const right = left + hostWidth / cssScale, bottom = top + hostHeight / cssScale;
-        this.art.draw(c, left, top, right, bottom, from);
-        if (blend > 0) {
-            c.globalAlpha = blend;
-            this.art.draw(c, left, top, right, bottom, to);
-            c.globalAlpha = 1;
-        }
-        // Match the clearing’s ambient color passes. Shallow water keeps its
-        // mineral palette under the shared daylight, even as the bank changes season.
-        const sky = (0, atmosphere_js_1.light)(hour);
-        const tint = (paint, strength) => {
-            if (strength <= 0)
-                return;
-            c.globalAlpha = strength;
-            c.fillStyle = paint;
-            c.fillRect(left, top, right - left, bottom - top);
+        // Transform artwork on the clearing boundary with both of the Adapt axes.
+        c.setTransform(cssScaleX * px, 0, 0, cssScaleY * py, layout.x * px, layout.y * py);
+        c.clearRect(0, 0, 512, 300);
+        const shade = (rotation, x, y, span, margin, phase) => {
+            c.save();
+            c.translate(x, y);
+            c.rotate(rotation);
+            (0, frame_art_js_1.feather)(c, span, 24, margin, this.base, phase);
+            c.restore();
         };
-        c.globalCompositeOperation = 'multiply';
-        tint(sky.rgb, sky.amount);
-        tint('#849ab3', .12 * cloud + .10 * rain);
-        c.globalCompositeOperation = 'source-over';
-        tint('#293d6a', sky.night > .1 ? .105 * sky.night : 0);
-        tint('#ffa080', .135 * Math.max(0, 1 - Math.min(Math.abs(hour - 6), Math.abs(hour - 18.6)) / 1.8));
-        tint('#d7e3dd', .09 * fog);
-        c.globalAlpha = 1;
-        c.clearRect(0, 0, this.assets.map.width, this.assets.map.height);
+        if (edges.top) {
+            const margin = layout.y / cssScaleY;
+            (0, frame_art_js_1.openings)(c, true, margin, night);
+            shade(0, 0, 0, 512, margin, 1);
+        }
+        if (edges.bottom) {
+            const margin = (hostHeight - layout.y - layout.height) / cssScaleY;
+            (0, frame_art_js_1.openings)(c, false, margin, night);
+            shade(Math.PI, 512, 300, 512, margin, 3);
+        }
+        if (edges.left)
+            shade(-Math.PI / 2, 0, 300, 300, layout.x / cssScaleX, 2);
+        if (edges.right)
+            shade(Math.PI / 2, 512, 0, 300, (hostWidth - layout.x - layout.width) / cssScaleX, 4);
         c.restore();
     }
 }
@@ -5778,252 +6119,185 @@ exports.ForestFrame = ForestFrame;
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FrameArt = void 0;
-const landscape_js_1 = require("./landscape.js");
+exports.openings = openings;
+exports.feather = feather;
 const random_js_1 = require("./random.js");
-const types_js_1 = require("./types.js");
-const SIZE = 128, WIDTH = 512, HEIGHT = 300;
-function image(width, height) {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    return canvas;
-}
-function patch(ctx, source, x, y) {
-    const tile = image(16, 16);
-    tile.getContext('2d').drawImage(source, x, y, 16, 16, 0, 0, 16, 16);
-    return ctx.createPattern(tile, 'repeat');
-}
-const broadleaves = ['tree', 'tree1', 'tree2', 'tree3'];
-const conifers = ['cedar', 'cedar1', 'cedar2'];
-// The first spans are the actual openings on rows 0 and 299. The two
-// adjoining trails cross different terrain as the watercourse twists away.
-function opening(y) {
-    const north = y < 0, distance = north ? -y : y - HEIGHT + 1;
-    const run = Math.max(0, distance - 5);
-    const bend = 1 - Math.exp(-run / 42);
-    const road = (north ? 224 : 128) + bend * (north ?
-        Math.sin(run / 71) * 29 - Math.sin(run / 34) * 12 :
-        -Math.sin(run / 62) * 36 + Math.sin(run / 25) * 7);
-    const stream = (north ? 368 : 400) + bend * (north ?
-        Math.sin(run / 65) * 33 + Math.sin(run / 28) * 11 :
-        -Math.sin(run / 79) * 42 - Math.sin(run / 33) * 14);
-    return {
-        road: Math.round(road), pathWidth: Math.round(16 - 10 * bend),
-        stream: Math.round(stream), halfWater: Math.round(16 + bend * (2 + 3 * Math.sin(run / 34))),
-        distance
-    };
-}
-function margins(x, y) {
-    return Math.max(-x, x - WIDTH + 1, -y, y - HEIGHT + 1);
-}
-function drawPiece(c, sheet, rect, x, y) {
-    const [sx, sy, width, height] = rect;
-    c.drawImage(sheet, sx, sy, width, height, x - Math.round(width / 2), y - height + 1, width, height);
-}
-function shelfHeight(x) {
-    const distance = x < 0 ? -x : x - WIDTH;
-    return (x < 0 ? 78 : 43) + Math.round(4 * Math.sin(Math.max(0, distance - 12) / 17));
-}
+const landscape_js_1 = require("./landscape.js");
 class FrameArt {
     assets;
     seed;
-    materials = new Map();
-    tiles = new Map();
-    border;
+    foliage = new Map();
     constructor(assets, seed) {
         this.assets = assets;
         this.seed = seed;
-        this.border = assets.map.props.filter(p => p.x < 18 || p.x > WIDTH - 18 || p.y < 32 || p.y >= HEIGHT);
     }
-    colors(season) {
-        let materials = this.materials.get(season);
-        if (!materials) {
-            const { ground, scenery } = this.assets;
-            const floor = season === 'summer' ? ground : (0, landscape_js_1.recolor)(ground, WIDTH, HEIGHT, season);
-            const atlas = season === 'summer' ? scenery : (0, landscape_js_1.recolor)(scenery, scenery.width, scenery.height, season);
-            const ctx = image(1, 1).getContext('2d');
-            materials = { ground: floor, atlas, grass: patch(ctx, floor, 240, 16), sand: patch(ctx, floor, 216, 16) };
-            this.materials.set(season, materials);
+    seasonalFoliage(season) {
+        const original = this.assets.scenery;
+        if (season === 'summer')
+            return original;
+        let sheet = this.foliage.get(season);
+        if (!sheet) {
+            sheet = (0, landscape_js_1.recolor)(original, original.width, original.height, season);
+            this.foliage.set(season, sheet);
         }
-        return materials;
+        return sheet;
     }
-    trees(x, y) {
-        const plants = [];
-        const stands = (gx, gy) => {
-            const random = new random_js_1.Random(this.seed ^ Math.imul(gx, 92658217) ^ Math.imul(gy, 668265263));
-            const cx = gx * 82 + random.int(64), cy = gy * 61 + random.int(48);
-            const count = (cy > HEIGHT ? 2 : 3) + random.int(5);
-            for (let i = 0; i < count + 12; i++) {
-                const px = cx + random.int(71) - 35, py = cy + random.int(49) - 24;
-                const spruce = random.next() < (py > HEIGHT ? .42 : .22);
-                const species = i < count ? random.pick(spruce ? conifers : broadleaves) :
-                    i === count && random.next() < .34 ? 'rock' : 'grass';
-                const radius = species === 'grass' || spruce ? 7 : 12;
-                if (px < x - 16 || px > x + SIZE + 16 || py < y || py > y + SIZE + 32)
-                    continue;
-                // Let trees whose crowns cross the original border complete their own silhouettes.
-                if (px > -radius && px < WIDTH + radius && py >= -1 && py < HEIGHT + (species === 'grass' ? 15 : 34))
-                    continue;
-                if (py < 0 || py >= HEIGHT) {
-                    const { road, pathWidth, stream, halfWater } = opening(py);
-                    if (Math.abs(px - road) < pathWidth + radius * .53 || Math.abs(px - stream) < halfWater + radius * .45)
-                        continue;
-                }
-                if ((px < 0 || px >= WIDTH) && Math.abs(py - shelfHeight(px) - 8) < 8 && Math.min(Math.abs(px), Math.abs(px - WIDTH)) < 90)
-                    continue;
-                plants.push({ x: px, y: py, k: species });
+    paint(c, w, h, l, t, r, b, base, night, cloud, season) {
+        const sheet = this.seasonalFoliage(season);
+        c.fillStyle = base;
+        c.fillRect(0, 0, w, h);
+        const random = new random_js_1.Random((this.seed ^ 0x7ad35420) >>> 0);
+        const crowns = ['tree', 'tree1', 'tree2', 'tree3', 'cedar', 'cedar2'];
+        const tree = (x, y, size, kind) => {
+            const tile = this.assets.map.atlas[kind];
+            const rect = tile.crown ?? tile.base;
+            const [sx, sy, sw, sh] = rect;
+            const width = Math.round(sw * size), height = Math.round(sh * size);
+            c.drawImage(sheet, sx, sy, sw, sh, Math.round(x - width / 2), Math.round(y - height / 2), width, height);
+        };
+        // Fronds appear in small irregular stands at the edges of the composition.
+        // Leave open shadow between them, especially beside very wide windows.
+        const cluster = (x, y, size, count, fern = false) => {
+            for (let i = 0; i < count; i++) {
+                const px = x + random.between(-29, 29) * size, py = y + random.between(-14, 14) * size;
+                tree(px, py, size * random.between(.85, 1.15), fern ? 'grass' : random.pick(crowns));
             }
         };
-        for (let gy = Math.floor((y - 86) / 61); gy <= Math.floor((y + SIZE + 58) / 61); gy++)
-            for (let gx = Math.floor((x - 126) / 82); gx <= Math.floor((x + SIZE + 60) / 82); gx++)
-                stands(gx, gy);
-        for (const p of this.border)
-            if (p.x >= x - 16 && p.x <= x + SIZE + 16 && p.y >= y && p.y <= y + SIZE + 32)
-                plants.push(p);
-        return plants.sort((a, b) => a.y - b.y || a.x - b.x);
-    }
-    corridors(c, x, y, art) {
-        for (let py = y; py < y + SIZE; py++) {
-            if (py >= 0 && py < HEIGHT)
-                continue;
-            const { road, pathWidth, stream, halfWater, distance } = opening(py);
-            if (road + pathWidth >= x && road - pathWidth < x + SIZE) {
-                c.fillStyle = art.sand;
-                c.fillRect(road - pathWidth, py, pathWidth * 2, 1);
-                const shift = py & 1;
-                c.fillStyle = shift ? '#afaf87' : '#bbb88d';
-                c.fillRect(road - pathWidth + shift, py, 1, 1);
-                c.fillRect(road + pathWidth - 1 - shift, py, 1, 1);
-            }
-            if (stream + halfWater < x || stream - halfWater >= x + SIZE)
-                continue;
-            const left = stream - halfWater, right = stream + halfWater;
-            // The shallows follow the banks, including at the clearing’s cut edges.
-            c.fillStyle = '#648473';
-            c.fillRect(left - 1, py, right - left + 2, 1);
-            for (const [inset, color] of [[0, '#81b5a7'], [3, '#73a6a6'], [7, '#568e9f'], [15, '#477c99']]) {
-                c.fillStyle = color;
-                c.fillRect(left + inset, py, Math.max(0, right - left - 2 * inset), 1);
-            }
-            if (distance > 3 && py % 7 === 0) {
-                const ripple = stream + Math.round(Math.sin(py * .19) * halfWater * .46);
-                c.fillStyle = '#92bab9';
-                c.fillRect(ripple, py, 2 + Math.abs(py % 4), 1);
-            }
-        }
-        // Carry the actual rock shelves into the sidewoods. Shorter facets
-        // and a patch of ferns taper their ends into the woodland floor.
-        for (const direction of [-1, 1]) {
-            for (let d = 0; d < 117; d += 8) {
-                const px = direction < 0 ? -d - 8 : WIDTH + d;
-                if (px + 8 <= x || px >= x + SIZE)
-                    continue;
-                const top = shelfHeight(px), h = d < 80 ? 16 : Math.max(2, 16 - Math.floor((d - 80) / 3));
-                c.drawImage(art.ground, (d % 16) + (direction < 0 ? 16 : 432), direction < 0 ? 78 : 43, 8, 16, px, top, 8, h);
-            }
-        }
-    }
-    tile(tx, ty, season) {
-        const key = tx + '/' + ty + '/' + season, cached = this.tiles.get(key);
-        if (cached)
-            return cached;
-        const x = tx * SIZE, y = ty * SIZE, art = this.colors(season), tile = image(SIZE, SIZE);
-        const c = tile.getContext('2d');
-        c.imageSmoothingEnabled = false;
-        c.translate(-x, -y);
-        c.fillStyle = art.grass;
-        c.fillRect(x, y, SIZE, SIZE);
-        const plants = this.trees(x, y);
-        for (const p of plants) {
-            if (!p.k.startsWith('tree') && !p.k.startsWith('cedar'))
-                continue;
-            if (margins(p.x, p.y) < 6)
-                continue;
-            c.fillStyle = 'rgba(59,90,77,.10)';
-            c.beginPath();
-            c.ellipse(p.x - 2, p.y - 4, 17, 7, 0, 0, Math.PI * 2);
-            c.fill();
-        }
-        this.corridors(c, x, y, art);
-        for (const p of plants) {
-            const piece = this.assets.map.atlas[p.visual ?? p.k];
-            drawPiece(c, art.atlas, piece.base, p.x, p.y);
-            if (piece.crown) {
-                // In the clearing conifers and a fraction of broadleaves stay evergreen.
-                const evergreen = p.k.startsWith('cedar') || (p.x + p.y) % 5 >= 3;
-                drawPiece(c, evergreen ? this.assets.scenery : art.atlas, piece.crown, p.x, p.y);
-            }
-        }
-        this.woodlandShade(c, x, y);
-        if (this.tiles.size >= 112)
-            this.tiles.delete(this.tiles.keys().next().value);
-        this.tiles.set(key, tile);
-        return tile;
-    }
-    woodlandShade(c, x, y) {
-        // Broad pools of canopy shade soften the distant woods. Their contours
-        // follow the stand, so the opening has no dark rectangular rim.
-        const cells = 16;
-        const shade = image(cells, cells);
-        const context = shade.getContext('2d');
-        const pixels = context.createImageData(cells, cells);
-        for (let row = 0; row < cells; row++) {
-            for (let col = 0; col < cells; col++) {
-                const px = x + (col + .5) * SIZE / cells, py = y + (row + .5) * SIZE / cells;
-                const depth = (0, types_js_1.clamp)((margins(px, py) - 25) / 110, 0, 1);
-                const dapple = .5 + .25 * Math.sin(px * .036 + py * .017) + .25 * Math.cos(py * .038 - px * .009);
-                const offset = (row * cells + col) * 4;
-                pixels.data.set([46, 70, 68, Math.round(255 * depth * (.05 + .095 * dapple))], offset);
-            }
-        }
-        context.putImageData(pixels, 0, 0);
-        c.imageSmoothingEnabled = true;
-        c.drawImage(shade, x, y, SIZE, SIZE);
-        c.imageSmoothingEnabled = false;
-    }
-    drawTiles(c, left, top, right, bottom, season) {
-        for (let ty = Math.floor(top / SIZE); ty < Math.ceil(bottom / SIZE); ty++)
-            for (let tx = Math.floor(left / SIZE); tx < Math.ceil(right / SIZE); tx++) {
-                if (tx >= 0 && (tx + 1) * SIZE <= WIDTH && ty >= 0 && (ty + 1) * SIZE <= HEIGHT)
-                    continue;
-                c.drawImage(this.tile(tx, ty, season), tx * SIZE, ty * SIZE);
-            }
-    }
-    draw(c, left, top, right, bottom, season) {
-        // Ordinary phone and monitor ratios get one scenery pixel for each map
-        // pixel. In a nearly collapsed iframe the remote woods cover the excess.
-        const reach = 640;
-        if (left >= -reach && top >= -reach && right <= WIDTH + reach && bottom <= HEIGHT + reach) {
-            this.drawTiles(c, left, top, right, bottom, season);
-            return;
-        }
-        function bands(start, end, length) {
-            const low = start < -reach, high = end > length + reach;
-            const result = [];
-            if (low)
-                result.push([-reach, -192, start, -192]);
-            const from = low ? -192 : start, to = high ? length + 192 : end;
-            result.push([from, to, from, to]);
-            if (high)
-                result.push([length + 192, length + reach, length + 192, end]);
-            return result;
-        }
-        for (const [x0, x1, toX0, toX1] of bands(left, right, WIDTH)) {
-            for (const [y0, y1, toY0, toY1] of bands(top, bottom, HEIGHT)) {
-                c.save();
+        // A deeper treeline meets each outer edge. The quiet opening points to the map.
+        // Canopies above and fern banks below share the clearing's own atlas.
+        const layer = (edge, inner, upper) => {
+            const sign = upper ? 1 : -1;
+            const depth = Math.abs(inner - edge);
+            const shade = c.createLinearGradient(0, edge, 0, inner);
+            shade.addColorStop(0, 'rgba(9,24,28,.55)');
+            shade.addColorStop(.70, 'rgba(15,35,34,.18)');
+            shade.addColorStop(1, 'rgba(15,35,34,0)');
+            c.fillStyle = shade;
+            c.fillRect(0, Math.min(edge, inner), w, depth);
+            const bank = (fraction, amplitude, tint) => {
+                c.fillStyle = tint;
                 c.beginPath();
-                c.rect(toX0, toY0, toX1 - toX0, toY1 - toY0);
-                c.clip();
-                c.translate(toX0, toY0);
-                c.scale((toX1 - toX0) / (x1 - x0), (toY1 - toY0) / (y1 - y0));
-                c.translate(-x0, -y0);
-                this.drawTiles(c, x0, y0, x1, y1, season);
-                c.restore();
+                c.moveTo(0, edge);
+                for (let x = 0; x <= w + 3; x += 3) {
+                    const contour = Math.sin(x / (w * .17) + 1.5) * .43 + Math.sin(x / (w * .065)) * .2
+                        + Math.cos(x / (w * .29) - .8) * .37;
+                    c.lineTo(x, Math.round(edge + sign * depth * (fraction + amplitude * contour)));
+                }
+                c.lineTo(w + 3, edge);
+                c.closePath();
+                c.fill();
+            };
+            bank(.51, .16, 'rgba(21,43,41,.22)');
+            bank(.26, .17, 'rgba(14,32,34,.25)');
+        };
+        if (t > 12)
+            layer(0, t, true);
+        if (h - b > 12)
+            layer(h, b, false);
+        c.globalAlpha = .58;
+        if (t > 12) {
+            cluster(w * .02, -3, 2.8, 17);
+            cluster(w * .21, 0, 2.2, 12);
+            cluster(w * .75, t * .025, 2.9, 18);
+            cluster(w * 1.01, t * .12, 2.3, 16);
+            cluster(-8, t * .38, 1.6, 9);
+        }
+        if (h - b > 12) {
+            cluster(w * .09, h - 4, 3.1, 21, true);
+            cluster(w * .23, h + 5, 2.1, 12, true);
+            cluster(w * .78, h + 4, 2.8, 18, true);
+            cluster(w - 2, h - 9, 2.5, 14, true);
+            cluster(w + 6, b + (h - b) * .59, 1.7, 8, true);
+        }
+        if (l > 12 || w - r > 12) {
+            for (const [x, span, sign] of [[l, l, -1], [r, w - r, 1]]) {
+                if (span <= 12)
+                    continue;
+                const outer = x + sign * span;
+                const shade = c.createLinearGradient(outer, 0, x, 0);
+                shade.addColorStop(0, 'rgba(10,29,30,.55)');
+                shade.addColorStop(1, 'rgba(13,32,32,0)');
+                c.fillStyle = shade;
+                c.fillRect(Math.min(x, outer), 0, span, h);
+                cluster(outer, .03 * h, 2.4, 14);
+                cluster(outer, .29 * h, 1.7, 10);
+                cluster(outer, .9 * h, 1.9, 13, true);
             }
         }
+        c.globalAlpha = .17 + .53 * night + .08 * cloud;
+        c.fillStyle = base;
+        c.fillRect(0, 0, w, h);
+        c.globalAlpha = 1;
     }
 }
 exports.FrameArt = FrameArt;
+// Short suggestions of sand and reflected water disappear into the forest at
+// both ends of the clearing. Vegetation remains the only distant detail.
+function openings(c, north, available, night) {
+    const sign = north ? -1 : 1, start = north ? 0 : 300;
+    const road = north ? 224 : 128, stream = north ? 368 : 400;
+    const length = Math.min(34, Math.ceil(available));
+    for (let d = 0; d < length; d++) {
+        const y = start + (north ? -1 - d : d);
+        const bend = sign * Math.round(d * d / 156);
+        for (const [center, color, reach] of [[road, '#b8af80', 22], [stream, '#86b4b4', 34]]) {
+            if (d >= reach)
+                continue;
+            const falloff = (1 - d / reach) ** 2;
+            const radius = Math.max(2, Math.round(16 - 8 * d / reach));
+            const offset = center + bend + (center === stream ? Math.round(d / 10) : 0);
+            c.globalAlpha = (.18 + .09 * (1 - night)) * falloff;
+            c.fillStyle = color;
+            c.fillRect(offset - radius, y, radius * 2, 1);
+            if (center === stream && d % 6 === 1) {
+                c.globalAlpha = .24 * falloff;
+                c.fillRect(offset + Math.round(2 * Math.sin(d)) - 2, y, 4, 1);
+            }
+        }
+    }
+    c.globalAlpha = 1;
+}
+// Feather only a real, visible forest boundary. Slight variations in width
+// reproduce the uneven edges of a bank of leaves without outlining the map.
+function feather(c, width, depth, margin, base, phase) {
+    const row = Math.min(1, margin / 8);
+    const reach = 4 + 8 * row;
+    for (let x = 0; x < width; x += 3) {
+        const contour = Math.sin(x / 27 + phase) + .62 * Math.sin(x / 11 - phase);
+        const end = Math.min(depth, reach + 2.2 * row * contour);
+        const grad = c.createLinearGradient(0, 0, 0, end);
+        grad.addColorStop(0, base);
+        grad.addColorStop(.24, base.replace('rgb(', 'rgba(').replace(')', ',.76)'));
+        grad.addColorStop(.63, base.replace('rgb(', 'rgba(').replace(')', ',.22)'));
+        grad.addColorStop(1, 'transparent');
+        c.fillStyle = grad;
+        c.fillRect(x, 0, Math.min(3, width - x), end + 1);
+    }
+}
+
+},
+"./frame-edges.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.framedEdges = framedEdges;
+exports.edgeOpacity = edgeOpacity;
+const types_js_1 = require("./types.js");
+function framedEdges(layout) {
+    const left = layout.x >= .75;
+    const right = layout.hostWidth - layout.x - layout.width >= .75;
+    const top = layout.y >= .75;
+    const bottom = layout.hostHeight - layout.y - layout.height >= .75;
+    return left || right || top || bottom ? { left, right, top, bottom } : undefined;
+}
+// A character emerges as a whole after its sampled sprite cell enters the clearing.
+// The same distance rule fades it out before any painted pixels can be cut.
+function edgeOpacity(edges, x, y, width, height) {
+    if (!edges)
+        return 1;
+    const distance = Math.min(edges.left ? x : Infinity, edges.right ? 512 - x - width : Infinity, edges.top ? y : Infinity, edges.bottom ? 300 - y - height : Infinity);
+    const t = (0, types_js_1.clamp)(distance / 16, 0, 1);
+    return t * t * (3 - 2 * t);
+}
 
 },
 "./icons.js":function(require,exports){
@@ -6558,7 +6832,9 @@ function stepLeafPass(w, pass, players, elapsed, dt) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const display_js_1 = require("./display.js");
+const resident_card_js_1 = require("./resident-card.js");
 const scene_input_js_1 = require("./scene-input.js");
+const frame_edges_js_1 = require("./frame-edges.js");
 const forest_frame_js_1 = require("./forest-frame.js");
 const behaviour_js_1 = require("./behaviour.js");
 const signature_preview_js_1 = require("./signature-preview.js");
@@ -6600,7 +6876,8 @@ async function start() {
             preview = 'legendary-run';
     }
     const prefs = (0, persistence_js_1.readPrefs)(storage);
-    let cfg = (0, settings_js_1.fromURL)(query, preview ? undefined : prefs, launchSeed);
+    const viewerPrefs = preview ? { notes: prefs?.notes, noteLanguage: prefs?.noteLanguage } : prefs;
+    let cfg = (0, settings_js_1.fromURL)(query, viewerPrefs, launchSeed);
     if (!preview && prefs?.seed === undefined)
         (0, persistence_js_1.savePrefs)(storage, (0, settings_js_1.fromURL)(new URLSearchParams(), prefs, launchSeed));
     const host = document.querySelector('main');
@@ -6689,6 +6966,7 @@ async function start() {
         }
     }
     let renderer = new renderer_js_1.Renderer(canvas, assets, cfg.seed);
+    const card = (0, resident_card_js_1.residentCard)(canvas);
     const warm = () => Promise.all([...world.residents, ...(world.specials.active ? [world.specials.active.actor] : [])].map(async (a) => {
         await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
         if (a.species.id === 130)
@@ -6707,6 +6985,7 @@ async function start() {
     const frameArt = frameCanvas && new forest_frame_js_1.ForestFrame(frameCanvas, assets);
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let layout, measuredDpr = 0;
+    let paused = false, currentFraction = 0;
     function panCamera() {
         if (layout && cfg.view === 'fill' && (layout.overflowX > 1 || layout.overflowY > 1))
             return { layout, pan: cfg.pan };
@@ -6715,6 +6994,12 @@ async function start() {
         if (!scene)
             return;
         layout = (0, display_js_1.presentation)(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan);
+        const previousEdges = renderer.frameEdges;
+        const edges = renderer.frameEdges = (0, frame_edges_js_1.framedEdges)(layout);
+        if (paused && (previousEdges?.left !== edges?.left || previousEdges?.right !== edges?.right ||
+            previousEdges?.top !== edges?.top || previousEdges?.bottom !== edges?.bottom)) {
+            renderer.draw(world, currentFraction);
+        }
         scene.style.left = layout.left + 'px';
         scene.style.top = layout.top + 'px';
         scene.style.setProperty('--scene-top', scene.style.top);
@@ -6725,6 +7010,7 @@ async function start() {
         canvas.style.top = layout.y - layout.top + 'px';
         canvas.style.width = layout.width + 'px';
         canvas.style.height = layout.height + 'px';
+        card.position();
         const pannable = Boolean(panCamera());
         if (canvas.dataset.pannable !== String(pannable)) {
             canvas.dataset.pannable = String(pannable);
@@ -6761,6 +7047,7 @@ async function start() {
             (0, persistence_js_1.saveHabitat)(storage, world.cfg.seed, Date.now(), world.snapshot());
     };
     function reset() {
+        card.close();
         world = new world_js_1.World(assets.map, assets.species, cfg, Date.now(), shiny, undefined, assets.rates);
         renderer = new renderer_js_1.Renderer(canvas, assets, cfg.seed);
         resize();
@@ -6770,6 +7057,10 @@ async function start() {
     function change(v) {
         const was = cfg;
         cfg = v;
+        if (!cfg.notes)
+            card.close();
+        else if (cfg.noteLanguage !== was.noteLanguage)
+            card.language(cfg.noteLanguage);
         world.cfg = cfg;
         if (v.view !== was.view || v.anchor !== was.anchor || v.pan?.x !== was.pan?.x || v.pan?.y !== was.pan?.y)
             resize();
@@ -6778,6 +7069,16 @@ async function start() {
             world.env.quickWeather();
         if (!preview)
             (0, persistence_js_1.savePrefs)(storage, v);
+        else if (was.notes !== v.notes || was.noteLanguage !== v.noteLanguage) {
+            // Merge only the presentation choices explicitly changed in this isolated demo.
+            const saved = (0, persistence_js_1.readPrefs)(storage);
+            const next = saved && typeof saved === 'object' ? { ...saved } : {};
+            if (was.notes !== v.notes)
+                next.notes = v.notes;
+            if (was.noteLanguage !== v.noteLanguage)
+                next.noteLanguage = v.noteLanguage;
+            (0, persistence_js_1.savePrefs)(storage, next);
+        }
         if (was.seed !== v.seed) {
             reset();
             return;
@@ -6794,10 +7095,14 @@ async function start() {
         controls.show();
     else if (!controls)
         document.querySelector('#settings')?.remove();
-    let paused = false, clock = new world_js_1.FixedClock(), lastWall = Date.now(), lastDraw = -Infinity;
+    let clock = new world_js_1.FixedClock(), lastWall = Date.now(), lastDraw = -Infinity;
     function togglePause() {
         paused = !paused;
-        if (!paused) {
+        if (paused) {
+            // Pin the interpolation for redraws, including a rotation during a crossing.
+            renderer.draw(world, currentFraction);
+        }
+        else {
             clock = new world_js_1.FixedClock();
             lastWall = Date.now();
             lastDraw = -Infinity;
@@ -6830,8 +7135,13 @@ async function start() {
             (0, persistence_js_1.savePrefs)(storage, cfg);
     }, (x, y) => {
         const hit = (0, display_js_1.scenePoint)(x, y, canvas.getBoundingClientRect(), scene?.getBoundingClientRect());
+        const resident = hit && renderer.residentAt(hit);
+        if (cfg.notes && hit && resident)
+            card.open(resident, hit, renderer.residentFootprints(resident), cfg.noteLanguage);
+        else
+            card.close();
         if (hit && !paused)
-            world.react(hit);
+            world.react(hit, resident ?? null);
     }, controls?.show);
     let disconnect = host ? (0, display_js_1.observeDisplay)(host, resize) : undefined;
     window.addEventListener('pagehide', () => {
@@ -6872,6 +7182,7 @@ async function start() {
             world.resume(Math.max(gap, wallGap));
             resumed = true;
         });
+        currentFraction = f;
         if (!resumed && wallGap > 3)
             world.resume(wallGap);
         const interval = 1000 / cfg.fps;
@@ -8119,16 +8430,20 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
       <section><h3>Activity</h3><div id="q-preset" role="group" aria-label="Activity"></div></section>
       <section><h3>Time<span id="q-time"></span></h3><div id="q-hour" role="group" aria-label="Time of day"></div></section>
       <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
+      <button type="button" id="q-pick">Invite a Pokémon</button>
       <section id="q-presentation"><h3>View</h3>
         <label for="q-view">Framing</label>
-        <select id="q-view"><option value="auto">Auto · Adapt to screen</option><option value="fit">Whole scene · Fit</option><option value="fill">Fill · Drag to explore</option><option value="integer">Integer pixels</option></select>
+        <select id="q-view"><option value="fit">Whole scene</option><option value="adapt">Adapt to screen</option><option value="fill">Fill · Drag to explore</option><option value="integer">Integer pixels</option></select>
         <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option><option value="custom" disabled hidden>Custom position</option></select>
         <p id="q-crop" hidden aria-live="polite"></p>
       </section>
-      <button type="button" id="q-pick">Invite a Pokémon</button>
       <div id="q-actions"><button type="button" id="q-pause">Pause</button><button type="button" id="q-share">Copy Plash URL</button></div>
       <input id="q-link" hidden readonly aria-label="Plash URL"><output id="q-share-status" role="status"></output>
-      <label id="q-keys"><input id="q-shortcuts" type="checkbox">Keyboard shortcuts</label>
+      <label class="q-toggle"><input id="q-notes" type="checkbox">Show Pokémon notes</label>
+      <label id="q-language-label" for="q-note-language">Field note language
+        <select id="q-note-language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
+      </label>
+      <label id="q-keys" class="q-toggle"><input id="q-shortcuts" type="checkbox">Keyboard shortcuts</label>
       <button type="button" id="q-more">More settings <span aria-hidden="true">›</span></button>
     </div>
     <div id="q-picker" hidden>
@@ -8143,12 +8458,16 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
     let previousFocus = null;
     const frame = el('q-view'), anchor = el('q-anchor');
     const keys = el('q-shortcuts');
+    const notes = el('q-notes');
+    const language = el('q-note-language');
     const share = el('q-share'), copyField = el('q-link');
     function viewSettings() {
         const cfg = get(), fraction = visibleFraction();
         frame.value = cfg.view;
         anchor.value = cfg.pan ? 'custom' : cfg.anchor;
         keys.checked = cfg.shortcuts;
+        notes.checked = cfg.notes;
+        language.value = cfg.noteLanguage;
         anchor.hidden = el('q-anchor-label').hidden = cfg.view !== 'fill' || fraction > .999;
         const note = el('q-crop');
         note.hidden = anchor.hidden;
@@ -8160,6 +8479,8 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
     box.addEventListener('viewchange', viewSettings);
     frame.onchange = () => { change((0, settings_js_1.settings)({ view: frame.value }, get())); viewSettings(); };
     anchor.onchange = () => { change((0, settings_js_1.settings)({ anchor: anchor.value }, get())); viewSettings(); };
+    notes.onchange = () => change((0, settings_js_1.settings)({ notes: notes.checked }, get()));
+    language.onchange = () => change((0, settings_js_1.settings)({ noteLanguage: language.value }, get()));
     keys.onchange = () => {
         change((0, settings_js_1.settings)({ shortcuts: keys.checked }, get()));
         shortcutHint(keys.checked);
@@ -8387,6 +8708,8 @@ exports.Random = Random;
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Renderer = exports.viewport = void 0;
+const frame_edges_js_1 = require("./frame-edges.js");
+const resident_picking_js_1 = require("./resident-picking.js");
 const meadow_weather_js_1 = require("./meadow-weather.js");
 const cozy_sites_js_1 = require("./cozy-sites.js");
 const cozy_art_js_1 = require("./cozy-art.js");
@@ -8402,10 +8725,18 @@ Object.defineProperty(exports, "viewport", { enumerable: true, get: function () 
 class Renderer {
     canvas;
     assets;
+    frameEdges;
     ctx;
     air;
     landscape;
     props;
+    picking = new resident_picking_js_1.ResidentPicking();
+    residentFootprints(subject) {
+        return this.picking.footprints(subject);
+    }
+    residentAt(point) {
+        return this.picking.at(point);
+    }
     constructor(canvas, assets, seed) {
         this.canvas = canvas;
         this.assets = assets;
@@ -8429,6 +8760,7 @@ class Renderer {
     }
     tile(rect, x, y) {
         const [sx, sy, sw, sh] = rect;
+        this.picking.scenery(this.assets.scenery, rect, x, y, this.ctx.globalAlpha);
         this.ctx.drawImage(this.assets.scenery, sx, sy, sw, sh, Math.round(x - sw / 2), Math.round(y - sh + 1), sw, sh);
     }
     plant(p, t, w, wind) {
@@ -8454,7 +8786,9 @@ class Renderer {
             }
         }
         const flexible = p.flower !== undefined || p.k.startsWith('grass') || p.k.startsWith('reeds') || p.k.startsWith('fern');
-        this.landscape.tile(c, style.base, p.x + (flexible ? dx : 0), p.y, w);
+        const baseX = p.x + (flexible ? dx : 0);
+        this.landscape.tile(c, style.base, baseX, p.y, w);
+        this.picking.scenery(this.assets.scenery, style.base, baseX, p.y);
         if (p.k === 'tree' && cozy_sites_js_1.hollows.some(h => h.x === p.x && h.y === p.y)) {
             c.fillStyle = '#72705a';
             c.fillRect(p.x - 2, p.y - 5, 5, 4);
@@ -8465,6 +8799,7 @@ class Renderer {
         if (style.crown) {
             this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k !== 'cedar' && (p.x + p.y) % 5 < 3);
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
+            this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y);
         }
         if (p.berry >= 0) {
             for (let slot = 0; slot < orchard_js_1.branches.length; slot++) {
@@ -8615,7 +8950,10 @@ class Renderer {
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? (0, types_js_1.clamp)(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
-            const opacity = hide * (0, types_js_1.clamp)(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
+            const exposure = (0, frame_edges_js_1.edgeOpacity)(this.frameEdges, x, dy, sheet.w, h);
+            const opacity = exposure * hide * (0, types_js_1.clamp)(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
+            if (opacity <= 0)
+                return;
             if (wet && jump < 2 && depth < .58) {
                 const sign = a.swimDir === 2 ? 1 : -1, half = Math.round(a.species.size * .42);
                 const edge = Math.round(entryX), line = Math.round(entryY);
@@ -8648,7 +8986,7 @@ class Renderer {
                 for (let i = 0; i < 3; i++) {
                     const p = (t * .86 + i / 3) % 1;
                     const px = Math.round(entryX + trail * (10 + 26 * p)), py = Math.round(footY - 11 + Math.sin(t * 2 + i * 1.91) * 6 + 5 * p);
-                    c.globalAlpha = .88 * (1 - p);
+                    c.globalAlpha = exposure * .88 * (1 - p);
                     c.fillRect(px, py, 1, 1);
                     if (p < .44) {
                         c.fillRect(px - 1, py, 3, 1);
@@ -8660,23 +8998,34 @@ class Renderer {
                 this.landscape.reflectActor(c, w, art, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, entryY, opacity, t);
             c.globalAlpha = opacity;
             c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, sheet.w, h);
+            this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h, x, dy, sheet.w, h, c.globalAlpha);
             if (wet && cut > 0 && depth < .46 && h < sheet.h) {
                 const under = Math.min(sheet.h - h, cut, 3);
                 c.globalAlpha = opacity * .27;
                 c.drawImage(art.image, frame * sheet.w, dir * sheet.h + h, sheet.w, under, x, dy + h, sheet.w, under);
+                this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h + h, x, dy + h, sheet.w, under, c.globalAlpha);
             }
             c.globalAlpha = 1;
             const gift = w.cozy.gifts.find(g => g.carrying && g.owner === a.uid);
             if (gift) {
+                c.globalAlpha = exposure;
                 const right = a.dir > 0 && a.dir < 4 || a.dir === 0;
                 const hand = { x: entryX + (right ? 1 : -1) * (a.species.size * .38 + 3), y: footY - a.species.size * .24 };
                 const branch = gift.origin ?? hand, lift = (0, types_js_1.clamp)((w.time - (gift.lifted ?? w.time - 2)) / .85, 0, 1);
                 this.tile(w.map.atlas['ripe' + gift.kind].base, branch.x + (hand.x - branch.x) * lift, branch.y + (hand.y - branch.y) * lift - 3 * Math.sin(lift * Math.PI));
+                c.globalAlpha = 1;
             }
             if (a.state === 'eat' && a.snack)
                 this.feeding(a, w, biteAge, footY);
         }
     }
+    trailExposure = (id, x, y) => {
+        const owner = this.assets.species.find(species => species.id === id);
+        const sheet = owner && this.assets.reference(owner);
+        if (!sheet)
+            return 0;
+        return (0, frame_edges_js_1.edgeOpacity)(this.frameEdges, x - sheet.anchorX, y - sheet.anchorY, sheet.w, sheet.h);
+    };
     prelude(w, f) {
         const arrival = w.specials.arrival, request = arrival?.request ?? w.specials.queued;
         if (request) {
@@ -8762,6 +9111,8 @@ class Renderer {
         c.clip();
         c.globalAlpha = .95;
         c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, sheet.h, x, y, sheet.w, sheet.h);
+        const aboveWater = Math.min(sheet.h, Math.round(a.y + 2) - y);
+        this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h, x, y, sheet.w, aboveWater, c.globalAlpha);
         c.restore();
         c.save();
         c.clip(this.landscape.clip);
@@ -8775,6 +9126,7 @@ class Renderer {
         c.restore();
     }
     draw(w, f) {
+        this.picking.clear();
         const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient;
         const sun = (0, atmosphere_js_1.light)(e.hour), wind = (.36 + e.wind() * .72) * w.cfg.ambient;
         c.globalAlpha = 1;
@@ -8798,7 +9150,8 @@ class Renderer {
             }
         if (w.cozy.petal)
             (0, meadow_weather_js_1.groundPetal)(c, w.cozy.petal, w);
-        (0, cozy_art_js_1.drawTrail)(c, w, false, f, sun.night);
+        const trailExposure = this.frameEdges ? this.trailExposure : undefined;
+        (0, cozy_art_js_1.drawTrail)(c, w, false, f, sun.night, trailExposure);
         const sort = [...w.residents, ...(w.specials.active ? [w.specials.active.actor] : [])].sort((a, b) => a.y - b.y);
         const drawActor = (a) => a.species.appearance === 'extraordinary' ? this.extraordinary(w, f, t) : this.resident(a, w, f, t);
         for (const a of sort) {
@@ -8811,11 +9164,13 @@ class Renderer {
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
             const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
-            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * m * (1 - .28 * e.current.cloud));
+            const outline = this.frameEdges && this.assets.reference(a.species);
+            const exposure = outline ? (0, frame_edges_js_1.edgeOpacity)(this.frameEdges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
+            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * (1 - .28 * e.current.cloud));
             if (wet && a.depth > .55) {
                 const x = Math.round(px), y = Math.round(py - 3), body = Math.round(a.species.size * .25);
                 const tail = a.swimDir === 2 ? -1 : 1;
-                c.globalAlpha = a.depth * .44 * m;
+                c.globalAlpha = exposure * a.depth * .44 * m;
                 c.fillStyle = '#273875';
                 c.fillRect(x - body, y, body * 2, 3);
                 c.fillRect(x - body + 2, y - 1, body * 2 - 4, 5);
@@ -8843,7 +9198,7 @@ class Renderer {
             c.fillStyle = '#dca68a';
             c.fillRect(x, y - 3, 2, 1);
         }
-        (0, cozy_art_js_1.drawTrail)(c, w, true, f, sun.night);
+        (0, cozy_art_js_1.drawTrail)(c, w, true, f, sun.night, trailExposure);
         for (const a of sort)
             if (a.lane === 'air')
                 this.resident(a, w, f, t);
@@ -8862,6 +9217,190 @@ class Renderer {
     }
 }
 exports.Renderer = Renderer;
+
+},
+"./resident-card.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.residentCard = residentCard;
+const field_notes_js_1 = require("./field-notes.js");
+const types_js_1 = require("./types.js");
+function overlap(a, b) {
+    return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+        Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+}
+function residentCard(canvas) {
+    let section, title, note, shiny;
+    let selection;
+    function close() {
+        selection = undefined;
+        if (section)
+            section.hidden = true;
+    }
+    function position() {
+        if (!selection || !section)
+            return;
+        const view = window.visualViewport, map = canvas.getBoundingClientRect();
+        const left = (view?.offsetLeft ?? 0) + 8, top = (view?.offsetTop ?? 0) + 8;
+        const width = Math.max(1, (view?.width ?? window.innerWidth) - 16);
+        const height = Math.max(1, (view?.height ?? window.innerHeight) - 16);
+        section.style.maxWidth = width + 'px';
+        section.style.maxHeight = height + 'px';
+        const card = section.getBoundingClientRect(), xScale = map.width / canvas.width, yScale = map.height / canvas.height;
+        const x = map.left + selection.at.x * xScale, y = map.top + selection.at.y * yScale;
+        const bodies = selection.bodies.map(b => ({
+            left: map.left + b.x * xScale, right: map.left + (b.x + b.width) * xScale,
+            top: map.top + b.y * yScale, bottom: map.top + (b.y + b.height) * yScale,
+            subject: b.subject
+        }));
+        const gear = document.querySelector('#quick-trigger');
+        const control = gear && !gear.hidden ? gear.getBoundingClientRect() : undefined;
+        const own = bodies.filter(b => b.subject), gap = 8;
+        const beside = [
+            [Math.max(x, ...own.map(b => b.right)) + gap, y - card.height / 2],
+            [Math.min(x, ...own.map(b => b.left)) - gap - card.width, y - card.height / 2],
+            [x - card.width / 2, Math.min(y, ...own.map(b => b.top)) - gap - card.height],
+            [x - card.width / 2, Math.max(y, ...own.map(b => b.bottom)) + gap]
+        ];
+        let chosen, best = Infinity;
+        for (const [cx, cy] of beside) {
+            const bx = (0, types_js_1.clamp)(cx, left, left + width - card.width), by = (0, types_js_1.clamp)(cy, top, top + height - card.height);
+            const box = { left: bx, top: by, right: bx + card.width, bottom: by + card.height };
+            // Favor keeping the subject and its neighbors exposed, including in cropped Fill views.
+            const cost = bodies.reduce((sum, b) => sum + overlap(box, b) * (b.subject ? 8 : 1), control ? overlap(box, control) : 0);
+            if (cost < best) {
+                best = cost;
+                chosen = box;
+            }
+        }
+        if (chosen) {
+            section.style.left = chosen.left + 'px';
+            section.style.top = chosen.top + 'px';
+        }
+    }
+    function language(value) {
+        if (!selection)
+            return;
+        const text = (0, field_notes_js_1.fieldNote)(selection.species, value);
+        if (!text) {
+            close();
+            return;
+        }
+        note.lang = value;
+        note.textContent = text;
+        position();
+    }
+    function open(resident, at, bodies, lang) {
+        if (!section) {
+            section = document.createElement('section');
+            section.id = 'resident-card';
+            section.setAttribute('role', 'region');
+            section.setAttribute('aria-labelledby', 'resident-name');
+            section.setAttribute('aria-live', 'polite');
+            section.setAttribute('aria-atomic', 'true');
+            title = document.createElement('h2');
+            title.id = 'resident-name';
+            shiny = document.createElement('span');
+            shiny.className = 'resident-shiny';
+            shiny.textContent = 'Shiny';
+            const dismiss = document.createElement('button');
+            dismiss.type = 'button';
+            dismiss.setAttribute('aria-label', 'Close field note');
+            dismiss.textContent = '×';
+            dismiss.addEventListener('click', close);
+            note = document.createElement('p');
+            note.className = 'resident-note';
+            section.append(title, shiny, dismiss, note);
+            document.body.append(section);
+        }
+        title.textContent = resident.species.name;
+        shiny.hidden = !resident.shiny;
+        section.dataset.species = String(resident.species.id);
+        section.dataset.shiny = String(!!resident.shiny);
+        section.hidden = false;
+        selection = { at, bodies, species: resident.species.id };
+        language(lang);
+    }
+    const dismissOutside = (event) => {
+        if (selection && event.target !== canvas && !section.contains(event.target))
+            close();
+    };
+    document.addEventListener('pointerdown', dismissOutside, true);
+    document.addEventListener('click', dismissOutside, true);
+    document.addEventListener('focusin', event => {
+        if (selection && event.target.closest('dialog[open]'))
+            close();
+    });
+    document.addEventListener('keydown', event => {
+        if (selection && event.key === 'Escape')
+            close();
+    });
+    window.visualViewport?.addEventListener('resize', position);
+    window.visualViewport?.addEventListener('scroll', position);
+    return { open, close, position, language };
+}
+
+},
+"./resident-picking.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ResidentPicking = void 0;
+// Keep the real frame, crop and painter's order. Reading a pixel is only needed on a tap.
+class ResidentPicking {
+    layers = [];
+    bodies = [];
+    sample;
+    clear() {
+        this.layers.length = this.bodies.length = 0;
+    }
+    body(resident, image, sx, sy, x, y, width, height, opacity) {
+        if (height <= 0 || opacity < .1)
+            return;
+        const layer = { resident, image, sx, sy, x, y, width, height, opacity };
+        this.bodies.push(layer);
+        this.layers.push(layer);
+    }
+    scenery(image, rect, center, foot, opacity = 1) {
+        if (!this.bodies.length || opacity < .1)
+            return;
+        const [sx, sy, width, height] = rect;
+        const x = Math.round(center - width / 2), y = Math.round(foot - height + 1);
+        for (const body of this.bodies) {
+            if (body.x < x + width && x < body.x + body.width && body.y < y + height && y < body.y + body.height) {
+                this.layers.push({ image, sx, sy, x, y, width, height, opacity });
+                return;
+            }
+        }
+    }
+    footprints(subject) {
+        return this.bodies.map(({ x, y, width, height, resident }) => ({ x, y, width, height, subject: resident === subject }));
+    }
+    at(point) {
+        const x = Math.floor(point.x), y = Math.floor(point.y);
+        let transmission = 1;
+        for (let i = this.layers.length - 1; i >= 0; i--) {
+            const layer = this.layers[i], dx = x - layer.x, dy = y - layer.y;
+            if (dx < 0 || dy < 0 || dx >= layer.width || dy >= layer.height)
+                continue;
+            if (!this.sample) {
+                const pixel = document.createElement('canvas');
+                pixel.width = pixel.height = 1;
+                this.sample = pixel.getContext('2d', { willReadFrequently: true }) ?? undefined;
+                if (!this.sample)
+                    return;
+            }
+            this.sample.clearRect(0, 0, 1, 1);
+            this.sample.drawImage(layer.image, layer.sx + dx, layer.sy + dy, 1, 1, 0, 0, 1, 1);
+            const alpha = this.sample.getImageData(0, 0, 1, 1).data[3] / 255 * layer.opacity;
+            if (layer.resident && alpha * transmission >= .1)
+                return layer.resident;
+            transmission *= 1 - alpha;
+            if (transmission < .1)
+                return;
+        }
+    }
+}
+exports.ResidentPicking = ResidentPicking;
 
 },
 "./scene-input.js":function(require,exports){
@@ -9131,7 +9670,7 @@ exports.PRESETS = {
     lively: { density: 1.35, speed: 1.17, spawns: 1.35, events: 1.5, ambient: 1.12 }
 };
 exports.DEFAULTS = {
-    view: 'auto', anchor: 'center', pan: null, shortcuts: true, preset: 'natural', ...exports.PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
+    view: 'fit', anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...exports.PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
     density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
@@ -9162,7 +9701,9 @@ function settings(raw, base = exports.DEFAULTS) {
         }
     }
     c.seed = Math.trunc(c.seed);
-    if (r.view === 'auto' || r.view === 'fit' || r.view === 'fill' || r.view === 'integer')
+    if (r.view === 'auto')
+        c.view = 'fit';
+    else if (r.view === 'fit' || r.view === 'adapt' || r.view === 'fill' || r.view === 'integer')
         c.view = r.view;
     if (r.anchor === 'center' || r.anchor === 'meadow' || r.anchor === 'lake') {
         c.anchor = r.anchor;
@@ -9172,8 +9713,13 @@ function settings(raw, base = exports.DEFAULTS) {
         c.pan = null;
     else
         c.pan = readPan(r.pan) ?? c.pan;
-    if (typeof r.shortcuts === 'boolean' || r.shortcuts === '1' || r.shortcuts === '0')
-        c.shortcuts = r.shortcuts === true || r.shortcuts === '1';
+    for (const key of ['shortcuts', 'notes']) {
+        const value = r[key];
+        if (typeof value === 'boolean' || value === '1' || value === '0')
+            c[key] = value === true || value === '1';
+    }
+    if (r.noteLanguage === 'en' || r.noteLanguage === 'es')
+        c.noteLanguage = r.noteLanguage;
     if (['local', 'fixed', 'cycle'].includes(String(r.time)))
         c.time = r.time;
     if (r.weather === 'auto' || exports.WEATHERS.includes(r.weather))
@@ -9215,6 +9761,8 @@ function wallpaperLink(c, base) {
         q.set('pan', [c.pan.x, c.pan.y].join(','));
     if (!c.shortcuts)
         q.set('shortcuts', '0');
+    q.set('notes', c.notes ? '1' : '0');
+    q.set('noteLanguage', c.noteLanguage);
     for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'seasonDays', 'shinyChance'])
         q.set(k, String(k === 'shinyChance' ? 1 / 2048 : c[k]));
     for (const k of ['density', 'speed', 'spawns', 'events', 'ambient'])
@@ -11662,9 +12210,10 @@ class World {
                 (0, behaviour_js_1.depart)(a, this.nav, this.rng);
         }
     }
-    react(p) {
-        const hit = this.residents.slice().reverse().find(a => (0, types_js_1.distance)({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65) && !['hide', 'depart', 'arrive'].includes(a.state));
-        if (hit) {
+    react(p, selected) {
+        const hit = selected === undefined ? this.residents.slice().reverse().find(a => !['hide', 'depart', 'arrive'].includes(a.state) &&
+            (0, types_js_1.distance)({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65)) : selected;
+        if (hit && hit !== this.specials.active?.actor && !['hide', 'depart', 'arrive'].includes(hit.state)) {
             if (this.specials.watching(hit) || this.cozy.owns(hit) || this.specials.arrival?.retreats.has(hit.uid))
                 return;
             if (hit.flight) {

@@ -1,5 +1,7 @@
 import { observeDisplay, presentation, scenePoint } from './display.js';
+import { residentCard } from './resident-card.js';
 import { sceneInput } from './scene-input.js';
+import { framedEdges } from './frame-edges.js';
 import { ForestFrame, applyForestColor, forestColor } from './forest-frame.js';
 import { meet } from './behaviour.js';
 import { signaturePreview } from './signature-preview.js';
@@ -41,7 +43,8 @@ async function start() {
             preview = 'legendary-run';
     }
     const prefs = readPrefs(storage);
-    let cfg = fromURL(query, preview ? undefined : prefs, launchSeed);
+    const viewerPrefs = preview ? { notes: prefs?.notes, noteLanguage: prefs?.noteLanguage } : prefs;
+    let cfg = fromURL(query, viewerPrefs, launchSeed);
     if (!preview && prefs?.seed === undefined)
         savePrefs(storage, fromURL(new URLSearchParams(), prefs, launchSeed));
     const host = document.querySelector('main');
@@ -130,6 +133,7 @@ async function start() {
         }
     }
     let renderer = new Renderer(canvas, assets, cfg.seed);
+    const card = residentCard(canvas);
     const warm = () => Promise.all([...world.residents, ...(world.specials.active ? [world.specials.active.actor] : [])].map(async (a) => {
         await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
         if (a.species.id === 130)
@@ -148,6 +152,7 @@ async function start() {
     const frameArt = frameCanvas && new ForestFrame(frameCanvas, assets);
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let layout, measuredDpr = 0;
+    let paused = false, currentFraction = 0;
     function panCamera() {
         if (layout && cfg.view === 'fill' && (layout.overflowX > 1 || layout.overflowY > 1))
             return { layout, pan: cfg.pan };
@@ -156,6 +161,12 @@ async function start() {
         if (!scene)
             return;
         layout = presentation(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan);
+        const previousEdges = renderer.frameEdges;
+        const edges = renderer.frameEdges = framedEdges(layout);
+        if (paused && (previousEdges?.left !== edges?.left || previousEdges?.right !== edges?.right ||
+            previousEdges?.top !== edges?.top || previousEdges?.bottom !== edges?.bottom)) {
+            renderer.draw(world, currentFraction);
+        }
         scene.style.left = layout.left + 'px';
         scene.style.top = layout.top + 'px';
         scene.style.setProperty('--scene-top', scene.style.top);
@@ -166,6 +177,7 @@ async function start() {
         canvas.style.top = layout.y - layout.top + 'px';
         canvas.style.width = layout.width + 'px';
         canvas.style.height = layout.height + 'px';
+        card.position();
         const pannable = Boolean(panCamera());
         if (canvas.dataset.pannable !== String(pannable)) {
             canvas.dataset.pannable = String(pannable);
@@ -202,6 +214,7 @@ async function start() {
             saveHabitat(storage, world.cfg.seed, Date.now(), world.snapshot());
     };
     function reset() {
+        card.close();
         world = new World(assets.map, assets.species, cfg, Date.now(), shiny, undefined, assets.rates);
         renderer = new Renderer(canvas, assets, cfg.seed);
         resize();
@@ -211,6 +224,10 @@ async function start() {
     function change(v) {
         const was = cfg;
         cfg = v;
+        if (!cfg.notes)
+            card.close();
+        else if (cfg.noteLanguage !== was.noteLanguage)
+            card.language(cfg.noteLanguage);
         world.cfg = cfg;
         if (v.view !== was.view || v.anchor !== was.anchor || v.pan?.x !== was.pan?.x || v.pan?.y !== was.pan?.y)
             resize();
@@ -219,6 +236,16 @@ async function start() {
             world.env.quickWeather();
         if (!preview)
             savePrefs(storage, v);
+        else if (was.notes !== v.notes || was.noteLanguage !== v.noteLanguage) {
+            // Merge only the presentation choices explicitly changed in this isolated demo.
+            const saved = readPrefs(storage);
+            const next = saved && typeof saved === 'object' ? { ...saved } : {};
+            if (was.notes !== v.notes)
+                next.notes = v.notes;
+            if (was.noteLanguage !== v.noteLanguage)
+                next.noteLanguage = v.noteLanguage;
+            savePrefs(storage, next);
+        }
         if (was.seed !== v.seed) {
             reset();
             return;
@@ -235,10 +262,14 @@ async function start() {
         controls.show();
     else if (!controls)
         document.querySelector('#settings')?.remove();
-    let paused = false, clock = new FixedClock(), lastWall = Date.now(), lastDraw = -Infinity;
+    let clock = new FixedClock(), lastWall = Date.now(), lastDraw = -Infinity;
     function togglePause() {
         paused = !paused;
-        if (!paused) {
+        if (paused) {
+            // Pin the interpolation for redraws, including a rotation during a crossing.
+            renderer.draw(world, currentFraction);
+        }
+        else {
             clock = new FixedClock();
             lastWall = Date.now();
             lastDraw = -Infinity;
@@ -271,8 +302,13 @@ async function start() {
             savePrefs(storage, cfg);
     }, (x, y) => {
         const hit = scenePoint(x, y, canvas.getBoundingClientRect(), scene?.getBoundingClientRect());
+        const resident = hit && renderer.residentAt(hit);
+        if (cfg.notes && hit && resident)
+            card.open(resident, hit, renderer.residentFootprints(resident), cfg.noteLanguage);
+        else
+            card.close();
         if (hit && !paused)
-            world.react(hit);
+            world.react(hit, resident ?? null);
     }, controls?.show);
     let disconnect = host ? observeDisplay(host, resize) : undefined;
     window.addEventListener('pagehide', () => {
@@ -313,6 +349,7 @@ async function start() {
             world.resume(Math.max(gap, wallGap));
             resumed = true;
         });
+        currentFraction = f;
         if (!resumed && wallGap > 3)
             world.resume(wallGap);
         const interval = 1000 / cfg.fps;

@@ -33,6 +33,7 @@ const layout = async page => page.locator('#clearing').evaluate(canvas => {
     const { left, top, width, height } = canvas.getBoundingClientRect();
     const gear = document.querySelector('#quick-trigger').getBoundingClientRect();
     return { left, top, width, height, dpr: devicePixelRatio,
+        frameHidden: document.querySelector('#forest-frame').hidden,
         buffer: [canvas.width, canvas.height], gear: [gear.x, gear.y, gear.width, gear.height] };
 });
 async function chooseView(page, mode, anchor = 'center') {
@@ -46,17 +47,13 @@ function checkGeometry(r, width, height, mode, anchor = 'center') {
     const fit = Math.min(width / 512, height / 300);
     const cover = Math.max(width / 512, height / 300);
     const whole = Math.floor(fit * r.dpr);
-    const crop = 1 - fit / cover;
     const px = 1 / r.dpr + .025;
     const near = (a, b) => assert.ok(Math.abs(a - b) <= px, `${mode} ${width}×${height} DPR ${r.dpr}: expected ${a} within ${px} of ${b}`);
-    if (mode === 'auto' && crop > .065 && crop < .13) {
-        const scale = r.width / 512;
-        assert.ok(fit < scale && scale < cover, 'Intermediate ratios retain some margin');
-        assert.ok(1 - fit / scale <= .065 + .0001, 'Adaptive cropping stays within the outer scenery');
-        near(r.height, 300 * scale);
+    const scale = mode === 'fill' ? cover : mode === 'integer' && whole >= 1 ? whole / r.dpr : fit;
+    if (mode === 'adapt') {
+        near(r.width, Math.min(width, 512 * fit * 1.07));
+        near(r.height, Math.min(height, 300 * fit * 1.07));
     } else {
-        const scale = mode === 'fill' || mode === 'auto' && crop <= .065 ? cover :
-            mode === 'integer' && whole >= 1 ? whole / r.dpr : fit;
         near(r.width, 512 * scale);
         near(r.height, 300 * scale);
     }
@@ -67,14 +64,16 @@ function checkGeometry(r, width, height, mode, anchor = 'center') {
         assert.ok(r.left <= px && r.left + r.width >= width - px);
         assert.ok(r.top <= px && r.top + r.height >= height - px);
     }
+    const largestMargin = Math.max(width-r.width, height-r.height)/2;
+    if (largestMargin >= 2) assert.equal(r.frameHidden,false,'The surplus space has a visible frame');
+    if (largestMargin < .1) assert.equal(r.frameHidden,true,'An edge-to-edge scene has no overlay');
     assert.deepEqual(r.buffer, [512, 300]);
     const [x,y,w,h] = r.gear;
     assert.ok(x >= 0 && y >= 0 && x + w <= width + 1 && y + h <= height + 1);
     assert.ok(w >= 44 && h >= 44);
 }
-// Sample the rendered frame just outside each real exit. A flat border or a
-// shifted stream would still have the correct DOM dimensions.
-async function checkForestOpenings(page) {
+// Sample the rendered portrait border and its foreground overlay at noon.
+async function checkWoodlandFrame(page) {
     const samples = await page.locator('#forest-frame').evaluate(frame => {
         const map = document.querySelector('#clearing').getBoundingClientRect();
         const bounds = frame.getBoundingClientRect();
@@ -87,16 +86,27 @@ async function checkForestOpenings(page) {
             return Array.from(context.getImageData(col, row, 1, 1).data);
         }
         return {
-            paths: [pixel(224, -6), pixel(128, 306)],
-            streams: [pixel(368, -6), pixel(400, 306)],
-            dock: pixel(290, 160)
+            paths: [[pixel(224, -3), pixel(197, -3)], [pixel(128, 303), pixel(101, 303)]],
+            streams: [[pixel(368, -3), pixel(339, -3)], [pixel(400, 303), pixel(372, 303)]],
+            distant: [[pixel(224, -68), pixel(368, -68)], [pixel(128, 368), pixel(400, 368)]],
+            edges: [pixel(260, 2), pixel(260, 297)],
+            centers: [pixel(260, 24), pixel(290, 160), pixel(1, 150)]
         };
     });
-    for (const [red, green, blue, alpha] of samples.paths)
-        assert.ok(alpha === 255 && red > green && green > blue + 15, 'Sand continues at both path exits');
-    for (const [red, green, blue, alpha] of samples.streams)
-        assert.ok(alpha === 255 && green > red + 15 && blue > red + 15, 'Water continues at both stream mouths');
-    assert.equal(samples.dock[3], 0, 'The frame leaves the playable scene unobstructed');
+    for (const [sand, neighbor] of samples.paths) {
+        assert.ok(sand[0] - neighbor[0] >= 5, 'A short muted sandy opening lines up with the path');
+        assert.equal(sand[3], 255);
+    }
+    for (const [water, neighbor] of samples.streams) {
+        assert.ok(water[2] - neighbor[2] >= 5, 'A short reflection lines up with the stream');
+        assert.equal(water[3], 255);
+    }
+    for (const [road, stream] of samples.distant) {
+        assert.ok([...road,...stream].every((v,i) => i % 4 === 3 || v < 130), 'Beyond the openings the forest stays dark');
+        assert.ok(road.slice(0,3).every((v,i) => Math.abs(v - stream[i]) < 12), 'Road and water both fade into the matte');
+    }
+    assert.ok(samples.edges.every(p => p[3] > 30 && p[3] < 255), 'The top and bottom seams are feathered');
+    assert.ok(samples.centers.every(p => p[3] === 0), 'The interior and unframed sides keep their original art');
 }
 async function contrast(page, foreground, property, background, minimum) {
     const ratio = await page.evaluate(([selector,property,behind]) => {
@@ -152,7 +162,7 @@ async function tapMapping(page, size, mode, anchor) {
     await closeQuick(page);
 }
 async function resizeCost(page) {
-    await chooseView(page, 'auto');
+    await chooseView(page, 'fit');
     await openQuick(page);
     await page.locator('#q-pause').click();
     await closeQuick(page);
@@ -231,7 +241,10 @@ try {
         page.on('pageerror', e => errors.push(e.message));
         await page.goto(base + '/?seed=5200&time=13&weather=clear');
         await ready(page);
-        for (const mode of ['auto','fit','fill','integer']) {
+        await openQuick(page);
+        assert.equal(await page.locator('#q-view').inputValue(), 'fit', 'Whole scene is the fresh default');
+        await closeQuick(page);
+        for (const mode of ['adapt','fit','fill','integer']) {
             await page.setViewportSize({ width: 1024, height: 600 });
             await chooseView(page, mode);
             for (const [width, height] of dpr === 1 || dpr === 2 ? sizes : [[1024,600],[1366,768],[390,844],[251,138]]) {
@@ -248,7 +261,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1024, height: 600 } });
     const page = await context.newPage();
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(base + '/?preview=signature-pair&scene=P-12&time=13&seed=5200&weather=clear');
+    await page.goto(base + '/?preview=signature-pair&scene=P-12&time=13&notes=0&seed=5200&weather=clear');
     await ready(page);
     await trackWorld(page);
     await openQuick(page);
@@ -266,13 +279,13 @@ try {
         await waitFrames(page);
         assert.deepEqual(await state(), still);
         assert.equal(await page.locator('#clearing').evaluate(c => c.toDataURL()), samePixels, 'Paused game pixels survive resizing');
-        if (width === 390) await checkForestOpenings(page);
-        await shot(page, 'auto-' + width + 'x' + height);
+        if (width === 390) await checkWoodlandFrame(page);
+        await shot(page, 'fit-' + width + 'x' + height);
     }
     if (reference) {
         const old = await context.newPage();
         await old.setViewportSize({ width:1366, height:768 });
-        await old.goto(pathToFileURL(path.resolve(reference)).href + '?preview=signature-pair&scene=P-12&time=13&seed=5200&weather=clear');
+        await old.goto(pathToFileURL(path.resolve(reference)).href + '?preview=signature-pair&scene=P-12&time=13&notes=0&seed=5200&weather=clear');
         await ready(old);
         await shot(old, 'before-1366x768');
         await old.close();
@@ -284,7 +297,7 @@ try {
     await page.waitForFunction(t => window.observedWorld.time > t, still[0]);
     const resumed = await state();
     assert.ok(resumed[0] - still[0] < 2, 'Resume did not simulate the pause interval');
-    for (const [mode, anchor] of [['fill','meadow'],['fill','lake'],['integer','center'],['fit','center'],['auto','center']]) {
+    for (const [mode, anchor] of [['fill','meadow'],['fill','lake'],['integer','center'],['fit','center'],['adapt','center']]) {
         await tapMapping(page, page.viewportSize(), mode, anchor);
         report.cameraChanges++;
     }
@@ -309,11 +322,11 @@ try {
         await cdp.detach();
     }
     // Hit the actual amphibian in each view through the same map transform used by touch.
-    await page.goto(base + '/?preview=encounter&time=13&seed=5200&weather=clear');
+    await page.goto(base + '/?preview=encounter&time=13&notes=0&seed=5200&weather=clear');
     await ready(page);
     await trackWorld(page);
     await page.setViewportSize({ width:676,height:600 });
-    for (const mode of ['auto','fit','fill','integer']) {
+    for (const mode of ['adapt','fit','fill','integer']) {
         await chooseView(page, mode, 'lake');
         if (mode === 'fill') {
             const before = await layout(page);
@@ -344,6 +357,11 @@ try {
     await ready(page);
     await chooseView(page, 'fill', 'lake');
     await openQuick(page);
+    await page.locator('#q-weather button').last().focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#q-pick').evaluate(el => el === document.activeElement), 'Invite follows Weather in keyboard order');
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#q-view').evaluate(el => el === document.activeElement), 'Framing follows Invite');
     assert.ok(await page.locator('#q-crop').isVisible(), 'The narrow crop is described');
     await shot(page, 'fill-panel-portrait');
     // Exercise the share action without requiring clipboard permission in either browser.
@@ -430,7 +448,7 @@ try {
     for (const [width,height] of [[676,345],[493,611],[1025,589]]) {
         await page.locator('iframe').evaluate((e, size) => Object.assign(e.style,size), { width:width+'px',height:height+'px' });
         await waitFrames(inner);
-        checkGeometry(await layout(inner),width,height,'auto');
+        checkGeometry(await layout(inner),width,height,'fit');
     }
     await context.close();
     const local = await browser.newContext({ viewport: { width:390,height:844 }, reducedMotion:'reduce' });
@@ -442,10 +460,10 @@ try {
         await ready(portable);
         await openQuick(portable);
         assert.equal(await portable.locator('#q-view').inputValue(),'integer');
-        await portable.locator('#q-view').selectOption('auto');
+        await portable.locator('#q-view').selectOption('adapt');
         await portable.locator('#q-pause').click();
         await closeQuick(portable);
-        checkGeometry(await layout(portable),390,844,'auto');
+        checkGeometry(await layout(portable),390,844,'adapt');
     }
     assert.deepEqual(http, []);
     await local.close();

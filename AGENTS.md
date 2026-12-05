@@ -3,7 +3,9 @@
 Read [README.md](README.md), [docs/EXTENDING.md](docs/EXTENDING.md), and
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before making changes.
 
-- All interface text, documentation, comments, and technical messages must be in English.
+- Write interface labels, documentation, comments, and technical messages in English.
+  Field notes have English and Spanish editions. English is the default.
+  Add both descriptions when adding a species. See [field notes](docs/FIELD_NOTES.md).
 - Preserve the approved pixel art, scale, quiet pacing, and simulation behavior unless
   the user requests a specific change. The original snapshot remains at `v1.0.0`;
   the English, web-ready release is `v1.1.0`. Never overwrite existing tags.

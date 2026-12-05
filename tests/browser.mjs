@@ -1,4 +1,5 @@
 import { fillPanBrowser } from './fill-pan-browser.mjs';
+import { residentCardBrowser } from './resident-card-browser.mjs';
 import { specialBrowser } from './special-browser.mjs';
 // Optional real-browser check. The output path is printed when every assertion passes.
 import fs from 'node:fs/promises';
@@ -141,8 +142,9 @@ try {
                     assert.ok(Math.abs(map.x + map.width / 2 - width / 2) < 1, 'Map remains centered horizontally');
                     assert.ok(Math.abs(map.y + map.height / 2 - height / 2) < 1, 'Map remains centered vertically');
                     if (width === 1920 || width === 1280) {
-                        assert.ok(map.width >= width - 1 && map.height >= height - 1, 'Auto reaches all four edges on 16:9 and 16:10');
-                        assert.ok(await view.locator('#forest-frame').isHidden(), 'The forest frame is absent when the map fills the viewport');
+                        assert.ok(map.width <= width + 1 && map.height <= height + 1, 'The entire map fits by default');
+                        assert.ok(Math.abs(map.width / map.height - 512 / 300) < .001, 'The default preserves sprite proportions');
+                        assert.ok(await view.locator('#forest-frame').isVisible(), 'The default frames the unused space');
                     }
                     await view.mouse.move(width - 1, height - 1);
                     await waitForCornerPlate(view, 0);
@@ -226,6 +228,7 @@ try {
         await offline.close();
     }
     await fillPanBrowser(browser, base, engine);
+    await residentCardBrowser(browser, base);
     await specialBrowser(browser, base, output, errors);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);

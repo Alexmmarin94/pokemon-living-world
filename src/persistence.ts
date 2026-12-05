@@ -32,7 +32,7 @@ export function readHabitat(storage: Store | undefined, seed: number, stamp: num
         return;
     return { habitat, offline: Math.max(0, Math.min(14400, (stamp - value.stamp!) / 1000)) };
 }
-export function savePrefs(storage: Store | undefined, cfg: Settings) {
+export function savePrefs(storage: Store | undefined, cfg: Partial<Settings>) {
     try {
         storage?.setItem(PREF, JSON.stringify(cfg));
     }

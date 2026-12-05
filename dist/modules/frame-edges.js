@@ -1,0 +1,17 @@
+import { clamp } from './types.js';
+export function framedEdges(layout) {
+    const left = layout.x >= .75;
+    const right = layout.hostWidth - layout.x - layout.width >= .75;
+    const top = layout.y >= .75;
+    const bottom = layout.hostHeight - layout.y - layout.height >= .75;
+    return left || right || top || bottom ? { left, right, top, bottom } : undefined;
+}
+// A character emerges as a whole after its sampled sprite cell enters the clearing.
+// The same distance rule fades it out before any painted pixels can be cut.
+export function edgeOpacity(edges, x, y, width, height) {
+    if (!edges)
+        return 1;
+    const distance = Math.min(edges.left ? x : Infinity, edges.right ? 512 - x - width : Infinity, edges.top ? y : Infinity, edges.bottom ? 300 - y - height : Infinity);
+    const t = clamp(distance / 16, 0, 1);
+    return t * t * (3 - 2 * t);
+}

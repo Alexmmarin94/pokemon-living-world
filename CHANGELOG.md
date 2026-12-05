@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.8.0 — December 5, 2026
+
+- Show the complete clearing at its original proportions by default. Give
+  extra space a darker woodland frame and soften the crossing between the two.
+- Make Adapt to screen an optional, bounded stretch that keeps the whole map.
+  Fill retains manual panning and the Center, Meadow and Lake positions.
+- Click or tap a Pokémon to read a brief field note. Switch directly to another
+  visitor, close the note with a tap outside or turn notes off in Quick settings.
+  All notes are available in English (default) and Spanish.
+- Place Invite a Pokémon directly below Weather in Quick settings.
+  [Field notes](docs/FIELD_NOTES.md) · [Display guide](docs/DISPLAY.md)
+
 ## v1.7.1 — December 5, 2026
 
 - Keep keyboard focus on the map when it is selected immediately after closing

@@ -1,30 +1,22 @@
 import { clamp } from './types.js';
 const sceneWidth = 512, sceneHeight = 300;
-// 16:9 and 16:10 can fill the screen by trimming only the outer scenery.
-// Beyond that, progressively give the pixels back to the map and show the forest.
-const gentleCrop = .065, wholeScene = .13;
-function autoScale(fit, cover) {
-    if (fit <= 0 || cover === fit)
-        return fit;
-    const crop = 1 - fit / cover;
-    if (crop <= gentleCrop)
-        return cover;
-    if (crop >= wholeScene)
-        return fit;
-    const t = (crop - gentleCrop) / (wholeScene - gentleCrop);
-    const eased = t * t * (3 - 2 * t);
-    return fit / (1 - gentleCrop * (1 - eased));
-}
+// A 16:10 screen needs 6.67% stretch on one axis. Keep the same limit
+// on much taller or wider screens and leave the remaining space to the frame.
+const maximumStretch = 1.07;
 export function viewport(width, height, dpr, view = 'fit') {
     const fit = Math.min(width / sceneWidth, height / sceneHeight);
     const cover = Math.max(width / sceneWidth, height / sceneHeight);
     let scale = fit * dpr;
-    if (view === 'auto')
-        scale = autoScale(fit, cover) * dpr;
     if (view === 'fill')
         scale = cover * dpr;
     if (view === 'integer' && scale >= 1)
         scale = Math.floor(scale);
+    if (view === 'adapt')
+        return {
+            width: Math.min(width, sceneWidth * fit * maximumStretch),
+            height: Math.min(height, sceneHeight * fit * maximumStretch),
+            scale
+        };
     return { width: sceneWidth * scale / dpr, height: sceneHeight * scale / dpr, scale };
 }
 const focus = {
@@ -32,25 +24,27 @@ const focus = {
 };
 export function presentation(width, height, dpr, view, anchor, pan) {
     const map = viewport(width, height, dpr, view);
-    const s = map.scale / dpr;
+    const cssScaleX = map.width / sceneWidth, cssScaleY = map.height / sceneHeight;
     const target = focus[view === 'fill' ? anchor : 'center'];
     const position = view === 'fill' && pan && Number.isFinite(pan.x) && Number.isFinite(pan.y) ? pan : null;
-    function origin(extent, host, point, fraction) {
+    function origin(extent, host, scaledFocus, fraction) {
         const gap = host - extent;
         if (fraction !== undefined && gap < 0) {
             // Round inside the interval, including at the far end of a fractional crop.
             const physical = Math.round(gap * clamp(fraction, 0, 1) * dpr);
             return Math.max(Math.ceil(gap * dpr), physical) / dpr;
         }
-        const css = gap < 0 ? clamp(host / 2 - point * s, gap, 0) : gap / 2;
+        const css = gap < 0 ? clamp(host / 2 - scaledFocus, gap, 0) : gap / 2;
         return Math.round(css * dpr) / dpr;
     }
-    const x = origin(map.width, width, target.x, position?.x), y = origin(map.height, height, target.y, position?.y);
+    const x = origin(map.width, width, target.x * cssScaleX, position?.x);
+    const y = origin(map.height, height, target.y * cssScaleY, position?.y);
     const left = Math.max(0, x), top = Math.max(0, y);
     const visibleWidth = Math.min(width, x + map.width) - left;
     const visibleHeight = Math.min(height, y + map.height) - top;
     const overflowX = Math.max(0, map.width - width), overflowY = Math.max(0, map.height - height);
-    return { ...map, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height, cssScale: s };
+    return { ...map, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height,
+        cssScale: map.scale / dpr, cssScaleX, cssScaleY };
 }
 // The DOM rectangle already contains the crop offset, including in an iframe.
 export function scenePoint(x, y, map, clip) {

@@ -16,7 +16,8 @@ function dot(c: Ctx, x: number, y: number, color: string, w = 1, h = 1) {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
 }
-export function drawTrail(c: Ctx, w: World, sky: boolean, f: number, night: number) {
+export function drawTrail(c: Ctx, w: World, sky: boolean, f: number, night: number,
+                          exposure?: (id: number, x: number, y: number) => number) {
     const points = w.specials.trail;
     const duration = sky ? 1.05 : .92;
     const heightOffset = sky ? 14 : 2;
@@ -26,7 +27,8 @@ export function drawTrail(c: Ctx, w: World, sky: boolean, f: number, night: numb
         if (!colors) continue;
         const [tint, light] = colors;
         const age = p.age + f * .125;
-        const fade = Math.max(0, 1 - age / duration) ** .8;
+        // A mark persists at its original position, including after the visitor leaves.
+        const fade = Math.max(0, 1 - age / duration) ** .8 * (exposure?.(p.id, p.x, p.y) ?? 1);
         if (!fade) continue;
         const next = points[i + 1];
         const y = p.y - heightOffset;

@@ -1,9 +1,9 @@
 # Display and controls
 
 The clearing measures 512 × 300 world pixels. A 7-inch, 1024 × 600 display at
-DPR 1 shows each pixel as an exact 2 × 2 square. All views preserve the
-proportions of the Pokémon, the dock and the map. The same residents carry on
-when you change views or turn your phone.
+DPR 1 shows each pixel as an exact 2 × 2 square. The default **Whole scene**
+view preserves this shape at other sizes. The same residents carry on when you
+change the framing or turn your phone.
 
 ## Choose a view
 
@@ -12,8 +12,8 @@ Framing**. In Plash, enable **Browsing Mode** in the menu bar first.
 
 | Framing | When to use it |
 | --- | --- |
-| **Auto · Adapt to screen** (default) | On a similar landscape screen, trimming a little outer scenery lets the map reach the edges. As the screen shape changes further, the crop eases away. Portrait, 4:3 and ultrawide displays show the full map with forest around it. |
-| **Whole scene · Fit** | Keep the orchard, both stream openings and every entrance in view. The complete map is centered at the largest size that fits. |
+| **Whole scene** (default) | Keep the complete clearing centered at the largest size that fits its original proportions. A dark woodland frame appears wherever the screen extends past the map. |
+| **Adapt to screen** | Give the entire picture up to 7% extra width or height. Nearby landscape ratios fill the screen. Larger differences still leave space for the frame. |
 | **Fill · Drag to explore** | Cover the whole screen. Choose **Center**, **Meadow** or **Lake** in **Focus**, or drag the scene into place. A narrow portrait crop gives a close view of individual Pokémon. |
 | **Integer pixels** | Display each world pixel as an equal, whole number of physical pixels. If even 1× is too large, the whole map shrinks proportionally. |
 
@@ -21,7 +21,7 @@ Framing**. In Plash, enable **Browsing Mode** in the menu bar first.
 
 1. Select **Fill** and close Quick settings. Drag the map with the primary
    mouse button or one finger. The scenery follows your hand until the map edge
-   reaches the screen. A short tap still gets a Pokémon's attention.
+   reaches the screen. A short tap on a Pokémon still opens its field note.
 2. With a keyboard, use **Tab** to focus the map, then the **arrow keys** to move
    the view. Panning also works while paused. At the original aspect ratio the
    whole map is already visible.
@@ -40,7 +40,9 @@ open the bundled Plash version locally. [Plash and offline setup](../README.md#u
 
 | Option | Values | Effect |
 | --- | --- | --- |
-| `view` | `auto`, `fit`, `fill`, `integer` | Defaults to Auto for a new viewer. |
+| `view` | `fit`, `adapt`, `fill`, `integer` | Defaults to Whole scene. `auto` is a legacy alias for `fit`. |
+| `noteLanguage` | `en`, `es` | The language of field-note descriptions. A fresh viewer starts in English. |
+| `notes` | `0`, `1` | Enable or disable Pokémon field notes. Enabled by default. |
 | `anchor` | `center`, `meadow`, `lake` | The named Fill focus. Center is the default. |
 | `pan` | Two numbers separated by a comma, such as `0.8,0.5` | Custom Fill position. On an axis with cropping, 0 shows the left or top edge, 1 the right or bottom edge. |
 | `shortcuts` | `0`, `1` | Letter shortcuts are enabled by default. |
@@ -48,40 +50,47 @@ open the bundled Plash version locally. [Plash and offline setup](../README.md#u
 
 A valid URL option takes precedence over a saved preference. A named anchor
 in the link selects that preset. If the link includes a custom position as well,
-the custom position takes priority in Fill. Old links using `view=auto` use the
-new adaptive framing. Use `view=fit` for the previous full-map behavior.
-[Open Auto](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=auto) ·
+the custom position takes priority in Fill. Older links and saved settings using `auto` now open the whole scene.
+[Try Adapt to screen](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=adapt) ·
 [Open a lake-focused Fill view](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=fill&anchor=lake) ·
 [Open the whole scene](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=fit)
 
 ### What fits on different screens
 
-| Screen | Auto result |
-| --- | --- |
-| 1024 × 600 | The full clearing reaches all four edges. |
-| 1920 × 1080 (16:9) | The central 512 × 288 world pixels fill the display. Six pixels recede at the top and six at the bottom. |
-| 1280 × 800 (16:10) | The central 480 × 300 world pixels fill the display. Sixteen pixels recede on each side. |
-| 1024 × 768 (4:3) | The complete map sits between the upper and lower stretches of path and stream. |
-| 3440 × 1440 | The complete map sits between two woodland margins. |
-| 390 × 844 | The complete map is about 229 CSS pixels tall. The woods, path and stream extend above and below it. Fill on the same screen shows about 27% of the map width at once. |
+| Screen | Whole scene (default) | Adapt to screen |
+| --- | --- | --- |
+| 1024 × 600 | The full clearing reaches all four edges. | Same 2× view at DPR 1. |
+| 1920 × 1080 (16:9) | The whole scene fits the height, with a slim frame on either side. | About 4.2% extra width fills the screen. |
+| 1280 × 800 (16:10) | The whole scene fits the width, with 25 CSS pixels above and below. | About 6.7% extra height fills the screen. |
+| 1024 × 768 (4:3) | The clearing is 1024 × 600, framed above and below. | The clearing is 1024 × 642, still framed above and below. |
+| 3440 × 1440 | The clear boundary separates the meadow from the side margins. | The picture uses a little more of each side. |
+| 390 × 844 | The complete map is about 229 CSS pixels tall in its woodland frame. | The map is about 245 CSS pixels tall. Fill offers a closer view of a chosen part of the meadow. |
 
-For a viewport of width W and height H, Fit uses the smaller of W/512 and H/300
-as a uniform scale. Fill uses the larger. If Fill would hide at most **6.5%**
-of one map dimension, Auto uses Fill's scale with a centered crop. Between
-**6.5% and 13%**, it progressively restores the outer scenery. At **13%** or
-above it uses Fit. These limits are choices for this particular clearing.
-Integer rounds the physical Fit scale down when at least one device pixel fits
-per world pixel. The origin snaps to the physical pixel grid in all four views.
+Whole scene scales both axes by the smaller of the available width divided by
+512 and the available height divided by 300. Adapt starts at the same scale,
+then adds up to 7% on the axis that still has unused space. Both modes show every row and column of
+the original map. Fill uses the larger scale and lets you move the resulting
+crop. Integer rounds the physical Whole scene scale down when at least one
+device pixel fits per world pixel.
 
 ![The same paused group of Pokémon at the native size, in widescreen, at 4:3 and in portrait](captures/framing/screen-sizes.png)
 
 [Full portrait screenshot](captures/framing/portrait-390x844.png)
 
-The path narrows beyond the north and south entrances. The stream retains
-its blue channel and shallow banks on each side of the join. Where the screen
-extends sideways, rock shelves reach into the trees. The woods follow the
-clearing’s season and light. The extra terrain has no collision or tap targets. Pokémon still arrive
-and depart at the edges of the original map.
+The clearing is the inhabited area. Across its boundary, woodland shapes and
+muted colors pick up the light of the scene. The soft shadow at the edge marks
+where residents come and go.
+
+![Suicune entering from the north, shown at 1024 × 600 and with a woodland frame at 1024 × 768](captures/framing/edge-arrival.gif)
+
+### Read a field note
+
+Tap a visible Pokémon to open its note. Tap another to switch, or dismiss it
+with **×**, **Esc** or a tap outside the card, including the frame. Use **Field note language → Español** in Quick settings for Spanish
+descriptions. Choose **English** to switch back. Switch off
+**Show Pokémon notes** in Quick settings if you prefer the ordinary tap
+reactions on their own. Both preferences travel in a copied Plash URL.
+[About the field notes](FIELD_NOTES.md)
 
 ### Pause, touch and keyboard
 
@@ -103,9 +112,8 @@ and the intensity of small sparkle effects. Use Pause for a still picture.
 
 ## Verification
 
-The display suite measures the actual canvas, its crop and the gear in 152
-layouts per engine, across the four views and five device-pixel ratios. It
-samples the path and water at both ends of the clearing. It also checks input coordinates,
+The display suite measures the actual canvas, framing and gear across four
+views and five device-pixel ratios. It also checks input coordinates,
 rotation while paused, keyboard focus, a resized iframe, and both standalone
 files with network requests blocked. The Chromium run changes DPR in place and
 applies visual zoom. These are Linux browser tests. Native Plash on macOS and a
@@ -122,4 +130,4 @@ node tests/display-browser.mjs chromium /tmp/clearing-display-chromium
 node tests/display-browser.mjs webkit /tmp/clearing-display-webkit
 ```
 
-[Previous release's forest and screen audit](https://github.com/Alexmmarin94/pokemon-living-world/blob/v1.6.3/docs/DISPLAY.md)
+[Earlier woodland frame (v1.6.3)](https://github.com/Alexmmarin94/pokemon-living-world/blob/v1.6.3/docs/DISPLAY.md)

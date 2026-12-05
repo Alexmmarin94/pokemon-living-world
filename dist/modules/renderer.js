@@ -1,3 +1,5 @@
+import { edgeOpacity } from './frame-edges.js';
+import { ResidentPicking } from './resident-picking.js';
 import { groundPetal } from './meadow-weather.js';
 import { blossom, hollows } from './cozy-sites.js';
 import { firelight, drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js';
@@ -12,10 +14,18 @@ export { viewport } from './display.js';
 export class Renderer {
     canvas;
     assets;
+    frameEdges;
     ctx;
     air;
     landscape;
     props;
+    picking = new ResidentPicking();
+    residentFootprints(subject) {
+        return this.picking.footprints(subject);
+    }
+    residentAt(point) {
+        return this.picking.at(point);
+    }
     constructor(canvas, assets, seed) {
         this.canvas = canvas;
         this.assets = assets;
@@ -39,6 +49,7 @@ export class Renderer {
     }
     tile(rect, x, y) {
         const [sx, sy, sw, sh] = rect;
+        this.picking.scenery(this.assets.scenery, rect, x, y, this.ctx.globalAlpha);
         this.ctx.drawImage(this.assets.scenery, sx, sy, sw, sh, Math.round(x - sw / 2), Math.round(y - sh + 1), sw, sh);
     }
     plant(p, t, w, wind) {
@@ -64,7 +75,9 @@ export class Renderer {
             }
         }
         const flexible = p.flower !== undefined || p.k.startsWith('grass') || p.k.startsWith('reeds') || p.k.startsWith('fern');
-        this.landscape.tile(c, style.base, p.x + (flexible ? dx : 0), p.y, w);
+        const baseX = p.x + (flexible ? dx : 0);
+        this.landscape.tile(c, style.base, baseX, p.y, w);
+        this.picking.scenery(this.assets.scenery, style.base, baseX, p.y);
         if (p.k === 'tree' && hollows.some(h => h.x === p.x && h.y === p.y)) {
             c.fillStyle = '#72705a';
             c.fillRect(p.x - 2, p.y - 5, 5, 4);
@@ -75,6 +88,7 @@ export class Renderer {
         if (style.crown) {
             this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k !== 'cedar' && (p.x + p.y) % 5 < 3);
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
+            this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y);
         }
         if (p.berry >= 0) {
             for (let slot = 0; slot < branches.length; slot++) {
@@ -225,7 +239,10 @@ export class Renderer {
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
-            const opacity = hide * clamp(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
+            const exposure = edgeOpacity(this.frameEdges, x, dy, sheet.w, h);
+            const opacity = exposure * hide * clamp(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
+            if (opacity <= 0)
+                return;
             if (wet && jump < 2 && depth < .58) {
                 const sign = a.swimDir === 2 ? 1 : -1, half = Math.round(a.species.size * .42);
                 const edge = Math.round(entryX), line = Math.round(entryY);
@@ -258,7 +275,7 @@ export class Renderer {
                 for (let i = 0; i < 3; i++) {
                     const p = (t * .86 + i / 3) % 1;
                     const px = Math.round(entryX + trail * (10 + 26 * p)), py = Math.round(footY - 11 + Math.sin(t * 2 + i * 1.91) * 6 + 5 * p);
-                    c.globalAlpha = .88 * (1 - p);
+                    c.globalAlpha = exposure * .88 * (1 - p);
                     c.fillRect(px, py, 1, 1);
                     if (p < .44) {
                         c.fillRect(px - 1, py, 3, 1);
@@ -270,23 +287,34 @@ export class Renderer {
                 this.landscape.reflectActor(c, w, art, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, entryY, opacity, t);
             c.globalAlpha = opacity;
             c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, sheet.w, h);
+            this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h, x, dy, sheet.w, h, c.globalAlpha);
             if (wet && cut > 0 && depth < .46 && h < sheet.h) {
                 const under = Math.min(sheet.h - h, cut, 3);
                 c.globalAlpha = opacity * .27;
                 c.drawImage(art.image, frame * sheet.w, dir * sheet.h + h, sheet.w, under, x, dy + h, sheet.w, under);
+                this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h + h, x, dy + h, sheet.w, under, c.globalAlpha);
             }
             c.globalAlpha = 1;
             const gift = w.cozy.gifts.find(g => g.carrying && g.owner === a.uid);
             if (gift) {
+                c.globalAlpha = exposure;
                 const right = a.dir > 0 && a.dir < 4 || a.dir === 0;
                 const hand = { x: entryX + (right ? 1 : -1) * (a.species.size * .38 + 3), y: footY - a.species.size * .24 };
                 const branch = gift.origin ?? hand, lift = clamp((w.time - (gift.lifted ?? w.time - 2)) / .85, 0, 1);
                 this.tile(w.map.atlas['ripe' + gift.kind].base, branch.x + (hand.x - branch.x) * lift, branch.y + (hand.y - branch.y) * lift - 3 * Math.sin(lift * Math.PI));
+                c.globalAlpha = 1;
             }
             if (a.state === 'eat' && a.snack)
                 this.feeding(a, w, biteAge, footY);
         }
     }
+    trailExposure = (id, x, y) => {
+        const owner = this.assets.species.find(species => species.id === id);
+        const sheet = owner && this.assets.reference(owner);
+        if (!sheet)
+            return 0;
+        return edgeOpacity(this.frameEdges, x - sheet.anchorX, y - sheet.anchorY, sheet.w, sheet.h);
+    };
     prelude(w, f) {
         const arrival = w.specials.arrival, request = arrival?.request ?? w.specials.queued;
         if (request) {
@@ -372,6 +400,8 @@ export class Renderer {
         c.clip();
         c.globalAlpha = .95;
         c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, sheet.h, x, y, sheet.w, sheet.h);
+        const aboveWater = Math.min(sheet.h, Math.round(a.y + 2) - y);
+        this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h, x, y, sheet.w, aboveWater, c.globalAlpha);
         c.restore();
         c.save();
         c.clip(this.landscape.clip);
@@ -385,6 +415,7 @@ export class Renderer {
         c.restore();
     }
     draw(w, f) {
+        this.picking.clear();
         const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient;
         const sun = light(e.hour), wind = (.36 + e.wind() * .72) * w.cfg.ambient;
         c.globalAlpha = 1;
@@ -408,7 +439,8 @@ export class Renderer {
             }
         if (w.cozy.petal)
             groundPetal(c, w.cozy.petal, w);
-        drawTrail(c, w, false, f, sun.night);
+        const trailExposure = this.frameEdges ? this.trailExposure : undefined;
+        drawTrail(c, w, false, f, sun.night, trailExposure);
         const sort = [...w.residents, ...(w.specials.active ? [w.specials.active.actor] : [])].sort((a, b) => a.y - b.y);
         const drawActor = (a) => a.species.appearance === 'extraordinary' ? this.extraordinary(w, f, t) : this.resident(a, w, f, t);
         for (const a of sort) {
@@ -421,11 +453,13 @@ export class Renderer {
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
             const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
-            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * m * (1 - .28 * e.current.cloud));
+            const outline = this.frameEdges && this.assets.reference(a.species);
+            const exposure = outline ? edgeOpacity(this.frameEdges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
+            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * (1 - .28 * e.current.cloud));
             if (wet && a.depth > .55) {
                 const x = Math.round(px), y = Math.round(py - 3), body = Math.round(a.species.size * .25);
                 const tail = a.swimDir === 2 ? -1 : 1;
-                c.globalAlpha = a.depth * .44 * m;
+                c.globalAlpha = exposure * a.depth * .44 * m;
                 c.fillStyle = '#273875';
                 c.fillRect(x - body, y, body * 2, 3);
                 c.fillRect(x - body + 2, y - 1, body * 2 - 4, 5);
@@ -453,7 +487,7 @@ export class Renderer {
             c.fillStyle = '#dca68a';
             c.fillRect(x, y - 3, 2, 1);
         }
-        drawTrail(c, w, true, f, sun.night);
+        drawTrail(c, w, true, f, sun.night, trailExposure);
         for (const a of sort)
             if (a.lane === 'air')
                 this.resident(a, w, f, t);

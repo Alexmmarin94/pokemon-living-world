@@ -79,7 +79,7 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 #quick header button{font-size:22px;line-height:1;padding:0;width:32px;height:32px;background:transparent;box-shadow:none;border:0}
 #quick header button:hover{background:#c3e0d5}
 #q-page,#q-picker{padding:13px 15px 15px}
-#q-page section + section{margin-top:14px}
+#q-page section + section,#q-pick + section{margin-top:14px}
 #quick [role=group]{display:grid;gap:6px}
 #q-preset{grid-template-columns:repeat(3,1fr)}
 #q-hour{grid-template-columns:repeat(5,1fr)}
@@ -128,12 +128,13 @@ dialog,#quick{overscroll-behavior:contain}
 #quick #q-presentation{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:center}
 #q-presentation h3,#q-crop{grid-column:1/-1}
 #q-presentation h3{margin:0}
-#q-presentation select,#q-link{max-width:100%;min-width:0;width:100%;font:inherit;background:#fffdf4;color:#253f45;border:1px solid #718a7e;border-radius:6px;padding:.4em}
-#q-presentation label,#q-keys{font-size:.875rem}
+#q-presentation select,#q-note-language,#q-link{max-width:100%;min-width:0;width:100%;font:inherit;background:#fffdf4;color:#253f45;border:1px solid #718a7e;border-radius:6px;padding:.4em}
+#q-presentation label,#q-language-label,#quick .q-toggle{font-size:.875rem}
+#q-language-label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;margin-top:6px}
 #q-crop{margin:0;color:#415b56}
 #q-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:7px;margin-top:8px}
-#q-keys{justify-content:flex-start;gap:.45rem;margin-top:6px}
-#q-keys input{accent-color:#19645b}
+#quick .q-toggle{justify-content:flex-start;gap:.45rem;margin-top:6px}
+#quick .q-toggle input{accent-color:#19645b}
 #q-search{font-size:1rem}
 #quick button,#quick input,#quick select{border-color:#748678}
 #quick :focus-visible{outline-color:#a34e16}
@@ -141,7 +142,7 @@ dialog,#quick{overscroll-behavior:contain}
  #quick{inset:auto max(0px,env(safe-area-inset-right)) auto max(0px,env(safe-area-inset-left));
   top:calc(var(--visible-top,0px) + max(4px,env(safe-area-inset-top)));width:auto;
   max-width:none;max-height:calc(var(--visible-height,100dvh) - max(4px,env(safe-area-inset-top)) - env(safe-area-inset-bottom))}
- #quick button,#quick select,#quick input[type=search],#quick #q-pick,#quick #q-more,#q-keys,dialog button,dialog select{min-height:44px}
+ #quick button,#quick select,#quick input[type=search],#quick #q-pick,#quick #q-more,#quick .q-toggle,dialog button,dialog select{min-height:44px}
  #quick #q-hour,#quick #q-weather,#quick #q-filter{grid-template-columns:repeat(auto-fit,minmax(min(4rem,100%),1fr))}
  #q-results{min-height:96px}
  #quick header{padding:4px 8px}
@@ -152,7 +153,7 @@ dialog,#quick{overscroll-behavior:contain}
  #settings label,.actions,.share{flex-wrap:wrap}
 }
 @media (pointer:coarse){
- #quick button,#quick select,#q-search,#quick #q-pick,#quick #q-more,#q-keys,dialog button,dialog select{min-height:44px}
+ #quick button,#quick select,#q-search,#quick #q-pick,#quick #q-more,#quick .q-toggle,dialog button,dialog select{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}#quick button:active{transform:none}}
 #settings button,#settings select,#settings input[type=number],#settings .share input{border-color:#95ad98}
@@ -180,3 +181,23 @@ dialog,#quick{overscroll-behavior:contain}
  #settings{left:calc(var(--visible-left,0px) + 4px);right:auto;
   width:calc(var(--visible-width,100vw) - 8px)}
 }
+
+#resident-card{
+ position:fixed;z-index:4;width:222px;overflow:auto;overscroll-behavior:contain;
+ color-scheme:light;color:#293d39;background:#faf5e4;border:2px solid #47584c;
+ border-radius:8px;box-shadow:0 3px 0 #29423475,0 5px 16px #243c3329;
+ padding:10px 12px 11px;font-size:13px;line-height:1.42;
+}
+#resident-card[hidden],#resident-card [hidden]{display:none}
+#resident-card h2{
+ margin:0;padding:0 28px 0 0;color:#304d3e;font-family:Georgia,serif;
+ font-size:17px;font-weight:600;line-height:1.25;
+}
+#resident-card .resident-shiny{font-size:11px;font-weight:650;color:#775b18}
+#resident-card .resident-note{margin:5px 0 0}
+#resident-card button{
+ position:absolute;display:grid;place-items:center;right:0;top:0;width:44px;height:44px;
+ margin:0;padding:0;appearance:none;color:#40584b;background:transparent;
+ border:0;border-radius:6px;line-height:1;font-size:22px;touch-action:manipulation;
+}
+#resident-card button:focus-visible{outline:2px solid #356f63;outline-offset:-4px}
