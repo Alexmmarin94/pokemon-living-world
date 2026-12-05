@@ -12,20 +12,20 @@ const water = (id: number, x?: number, y?: number) => at(id, 'water', x, y);
 const air = (id: number, x?: number, y?: number) => at(id, 'air', x, y);
 const fixtures: Record<MomentId, Placement[]> = {
     'P-01': [land(25, 68, 208), land(172, 91, 211)],
-    'P-02': [land(311, 221), land(312, 246)],
+    'P-02': [land(311, 221), land(312, 246), land(393, 233, 193)],
     'P-03': [air(314, 209, 157), air(313, 184, 169)],
     'P-04': [land(840, 68, 207), air(714, 100, 160)],
     'P-05': [land(590, 205, 151), land(43, 239, 150)],
     'P-06': [land(161, 226, 204), land(161, 257, 204)],
     'P-07': [land(79, 300, 168), water(90, 348, 166)],
     'P-08': [water(270, 351, 173), land(595, 312, 172)],
-    'P-09': [land(39, 219, 170), land(517, 247, 155), land(446, 261, 184)],
+    'P-09': [land(39, 219, 170), land(446, 247, 155), land(517, 261, 184)],
     'P-10': [land(186, 302, 169), water(60, 349, 172)],
     'P-11': [land(272, 312, 174), water(271, 354, 159), water(270, 374, 179)],
     'P-12': [land(393, 304, 171), land(311, 277, 162)],
     'P-13': [water(751, 367, 151), water(751, 411, 168)],
     'P-14': [land(831, 219, 177), land(179, 250, 168)],
-    'P-15': [water(226, 384, 135), water(458, 417, 155), water(223, 387, 178)],
+    'P-15': [water(226, 384, 135), water(223, 417, 155), water(458, 371, 178)],
     'P-16': [land(196, 243, 218), land(133, 264, 204)],
     'P-17': [air(333, 207, 142), air(334, 172, 160)],
     'P-18': [land(399, 280, 172), land(400, 309, 180)],
@@ -80,13 +80,22 @@ export function signaturePreview(w: World, mode: string, query: URLSearchParams)
     const orchard = mode === 'signature-orchard' || ['G-02', 'G-24'].includes(raw) || key === 'P-01' || id === 25 && mode === 'signature';
     if (orchard) for (let i = 0; i < w.env.orchard.growth.length; i++) w.env.orchard.growth[i] = 1;
     if (w.env.weather === 'rain') w.env.wetness = 1;
+    if (key === 'P-16' && w.cfg.weather === 'auto') {
+        // The isolated demonstration seeks a genuine upcoming shower in its own weather stream.
+        // Leave time for both neighbors to move before the blend brings the first raindrops.
+        for (let steps = 0; steps < 3200 && !w.env.rainDue(w.cfg, 14); steps++) {
+            const dt = Math.min(20, Math.max(.25, w.env.weatherLeft - 12));
+            w.env.step(dt, w.cfg, Date.now());
+        }
+    }
     if (key === 'P-28') w.env.virtualDay = 0;
     const species = w.species.find(s => s.id === id);
     const lane = query.get('habitat') === 'water' ? 'water' : query.get('habitat') === 'land' ? 'land' :
         species?.abilities.includes('fly') ? 'air' : species?.abilities.includes('swim') && !species.abilities.includes('walk') ? 'water' : 'land';
     const group = Object.hasOwn(groups, raw) ? raw as GroupId : undefined;
     const fallback = lane === 'land' ? land(id, id === 25 ? point.x : 232, id === 25 ? point.y + 8 : 178) : at(id, lane);
-    const soloFixture = key && moments[key].leads.includes(id) ? fixtures[key]?.[0] : undefined;
+    const leadSpot = key && moments[key].leads.includes(id) ? fixtures[key]?.[0] : undefined;
+    const soloFixture = leadSpot && at(id, leadSpot[3], leadSpot[1], leadSpot[2]);
     const cast = mode === 'signature' ? [soloFixture ?? fallback] :
         mode === 'signature-orchard' || group === 'G-24' && query.get('grove') === 'lower' ?
             [land(25, 201, 276), land(417, 265, 276)] :
@@ -94,12 +103,18 @@ export function signaturePreview(w: World, mode: string, query: URLSearchParams)
     const actors = cast.flatMap(([n, x, y, medium]) => {
         const a = previewResident(w, n, x, y, medium);
         if (!a) return [];
-        if (medium === 'air' && n === 722) {
+        if (medium === 'air' && key === 'P-04' && n === 714) {
+            beginFlight(a,{from: {x:-55,y:201}, stop: {x:78,y:217}, to:{x:568,y:228},
+                first:6, pause:4.5, last:13, height:32,bend:10,mythical:false,hover:true});
+            a.age=4.8;
+            advanceFlight(a);
+            a.prev={x:a.x,y:a.y};
+        } else if (medium === 'air' && (n === 722 || key === 'P-22' && n === 163 || key === 'P-17' && n === 333)) {
             const branch = w.map.props.filter(p => p.k === 'tree')
                 .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
             if (branch) {
                 beginFlight(a, { from: { x: -55, y }, to: { x: 568, y },
-                    stop: { x: branch.x, y: branch.y }, first: 6, pause: 11, last: 9,
+                    stop: { x: branch.x, y: branch.y }, first: 6, pause: 15, last: 9,
                     height: 34, bend: 9, mythical: false });
                 a.age = 6.15;
                 advanceFlight(a);
@@ -110,13 +125,27 @@ export function signaturePreview(w: World, mode: string, query: URLSearchParams)
         return [a];
     });
     if (!actors.length) return;
+    if (key === 'P-02' && actors[2]) {
+        actors[2].gesture = {key:'Wake', started: actors[2].age, duration:1.6};
+        actors[2].effortAt = w.time;
+    }
+    if (key === 'P-22') {
+        // Cross the real clock boundary once for this staged hour-call fixture.
+        w.env.hour = 21.999;
+        w.env.step(.05, { ...w.cfg, time: 'local' }, new Date(2026, 10, 30, 22, 0).getTime());
+    }
+    if (key === 'P-23' && actors[1]) {
+        w.fx.add('surprise', {x: actors[1].x, y: actors[1].y - actors[1].species.size}, 1.4);
+        w.cozy.startled(w, actors[1]);
+    }
     if (mode === 'signature') {
         w.cozy.startSignature(w, actors[0], action?.startsWith('P-') || action?.startsWith('G-') ? action : undefined);
         return;
     }
     const scene = mode === 'signature-orchard' ? 'G-24' : group;
     if (scene === 'G-30') actors[0].visitLeft = 34;
-    if (scene === 'G-23' || scene === 'G-07') return w.cozy.tryEvent(w, 'C-E06', true);
+    if (scene === 'G-29') actors[0].path = w.nav.route(actors[0], { x: 265, y: 189 }, 'land');
+    if (scene === 'G-23') return w.cozy.tryEvent(w, 'C-E06', true);
     if (scene && gathering[scene]) return w.cozy.tryCommunity(w, scene);
     if (key) return w.cozy.startMoment(w, actors, key);
     if (group) {

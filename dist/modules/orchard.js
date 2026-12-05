@@ -64,11 +64,15 @@ export class Orchard {
             return 'young' + c.kind;
         return 'ripe' + c.kind;
     }
-    pick(i) {
+    pick(i, position) {
         if (!this.ready(i))
             return;
         const c = this.crops[i];
         const snack = { tree: i, slot: c.picked++, kind: c.kind };
+        if (position) {
+            const [dx, dy] = branches[snack.slot];
+            snack.origin = { x: position[0] + dx, y: position[1] + dy };
+        }
         this.bites++;
         if (c.picked === branches.length) {
             this.growth[i] = 0;

@@ -1,3 +1,4 @@
+import { dailyHabits } from './daily-habits.js';
 import { cozyFlyer } from './cozy-profiles.js';
 import { clamp, distance, type Point, type MapData } from './types.js';
 import type { Resident } from './behaviour.js';
@@ -14,10 +15,11 @@ export type Flight = {
     mythical: boolean;
     hover?: boolean;
 };
-export function planFlight(a: Resident, map: MapData, r: Random, speed: number, land?: boolean, wind = .4): Flight {
+export function planFlight(a: Resident, map: MapData, r: Random, speed: number, land?: boolean, wind = .4, occupied: readonly Point[] = [], focus?: Point): Flight {
     const mythical = a.species.special === 'mythic';
     const cozy = cozyFlyer(a.species.id), id = a.species.id;
-    const horizontal = mythical || cozy || r.next() < .81;
+    const habit = dailyHabits[id]?.[1];
+    const horizontal = mythical || cozy || habit === 'pollinate' || habit === 'echo' || r.next() < .81;
     const positive = r.next() < .5;
     // The extra margin also hides tall sprites entering from the bottom.
     const pad = Math.max(52, a.species.flightMargin ?? 0);
@@ -27,18 +29,27 @@ export function planFlight(a: Resident, map: MapData, r: Random, speed: number, 
         from.y = r.between(154, 174);
         to.y = r.between(155, 184);
     }
+    if (horizontal && focus && habit === 'echo') {
+        from.y = clamp(focus.y - 12, 72, 254);
+        to.y = clamp(focus.y + 22, 72, 270);
+    }
     if (!positive)
         [from, to] = [to, from];
     let stop: Point | undefined;
     let hover = false;
     if (mythical)
         stop = { x: r.between(185, 337), y: r.between(113, 200) };
-    else if ((!cozy || a.species.abilities.includes('perch')) && (land ?? r.next() < (a.species.special === 'perch' || cozy ? .64 : .28))) {
-        const treetops = map.props.filter(p => p.k === 'tree' && p.x >= 32 && p.x <= 470 && p.y > 84 && p.y < 291);
+    else if (habit !== 'pollinate' && habit !== 'echo' && (!cozy || a.species.abilities.includes('perch')) && (land ?? r.next() < (a.species.special === 'perch' || cozy ? .64 : .28))) {
+        const treetops = map.props.filter(p => p.k === 'tree' && p.x >= 32 && p.x <= 470 && p.y > 84 && p.y < 291 &&
+            occupied.every(branch => distance(branch,p) > 12));
         if (treetops.length) {
             const tree = id === 722 ? treetops.reduce((best, q) => distance(q, { x: 245, y: 222 }) < distance(best, { x: 245, y: 222 }) ? q : best) : r.weighted(treetops, t => t.y < 230 ? 6 : 1)!;
             stop = { x: tree.x, y: tree.y };
         }
+    }
+    if (!stop && focus && land !== false && (habit === 'pollinate' || habit === 'echo' || id === 669)) {
+        stop = { x: focus.x, y: focus.y + 21 };
+        hover = true;
     }
     if (!stop && land !== false && cozy && [165, 193, 267, 269, 313, 314, 415, 176, 279].includes(id)) {
         hover = true;

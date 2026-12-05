@@ -116,7 +116,7 @@ test('Every group demo starts with a viable cast and clears its scene and object
         const w = make({ hour: hour(id), weather: weather(id) });
         demo(w, id);
         assert.ok(w.cozy.busy, id);
-        const key = ['G-07', 'G-23'].includes(id) ? 'C-E06' : id;
+        const key = id === 'G-23' ? 'C-E06' : id;
         wait(w, () => !w.cozy.busy, 95);
         assert.ok(w.cozy.completed.has(key), id);
         assert.equal(w.cozy.objects.length, 0);

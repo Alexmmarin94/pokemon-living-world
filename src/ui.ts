@@ -1,4 +1,4 @@
-import { DEFAULTS, PRESETS, WEATHERS, settings, wallpaperLink, type Settings, type Preset } from './settings.js';
+import { DEFAULTS, PRESETS, WEATHERS, settings, plashURL, type Settings, type Preset } from './settings.js';
 const weatherNames = ['Clear', 'Partly cloudy', 'Overcast', 'Breeze', 'Drizzle', 'Rain', 'Light mist'];
 export function panel(initial: Settings, onChange: (v: Settings) => void, onReset: () => void, onBreeze: () => void) {
     const dialog = document.querySelector<HTMLDialogElement>('#settings')!;
@@ -15,7 +15,6 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
     const link = document.querySelector<HTMLInputElement>('#wallpaper-link')!;
     const copy = document.querySelector<HTMLButtonElement>('#copy')!;
     const standalone = Boolean(window.__WORLD_FILES__);
-    const base = standalone ? 'http://127.0.0.1:4173/' : new URL('./', location.href).href;
     document.querySelector<HTMLElement>('#local-note')!.hidden = !standalone;
     link.addEventListener('click', () => link.select());
     copy.addEventListener('click', async () => {
@@ -31,7 +30,7 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
         }
     });
     function paint() {
-        link.value = wallpaperLink(cfg, base);
+        link.value = plashURL(cfg);
         copy.textContent = 'Copy';
         for (const key of Object.keys(DEFAULTS)) {
             const el = get(key);
@@ -49,9 +48,11 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
         get('hour').disabled = cfg.time === 'local';
         get('cycleMinutes').disabled = cfg.time !== 'cycle';
     }
-    function show() {
+    let onReturn: (() => void) | undefined;
+    function show(returnFocus?: () => void) {
         if (dialog.open)
             return;
+        onReturn = returnFocus;
         previousFocus = document.activeElement as HTMLElement;
         paint();
         dialog.showModal();
@@ -60,8 +61,16 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
     function hide() {
         if (dialog.open)
             dialog.close();
-        previousFocus?.focus();
     }
+    dialog.addEventListener('close', () => {
+        if (onReturn) onReturn();
+        else {
+            const target = previousFocus?.isConnected && previousFocus !== document.body
+                ? previousFocus : document.querySelector<HTMLElement>('#quick-trigger');
+            target?.focus({ preventScroll: true });
+        }
+        onReturn = undefined;
+    });
     function update(event: Event) {
         const el = event.target as HTMLInputElement;
         if (!el.name || (el.type === 'number') !== (event.type === 'change'))
@@ -93,9 +102,9 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
     });
     document.addEventListener('keydown', ev => {
         if (document.querySelector<HTMLDialogElement>('#quick')?.open) return;
-        if (ev.metaKey || ev.altKey || ev.ctrlKey || ev.repeat)
+        if (!cfg.shortcuts || ev.metaKey || ev.altKey || ev.ctrlKey || ev.repeat)
             return;
-        if (dialog.open && (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement))
+        if (ev.target instanceof HTMLElement && (ev.target.isContentEditable || ev.target.closest('input, select, textarea, [role=textbox]')))
             return;
         if (ev.key.toLowerCase() === 's' || ev.key === ',') {
             ev.preventDefault();

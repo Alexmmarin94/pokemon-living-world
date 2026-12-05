@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#293e3b">
+  <meta name="theme-color" content="#263a35">
   <title>Pokémon Living World · The Clearing</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
@@ -13,7 +13,7 @@
   <canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas>
   <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)"></button>
   <output id="quick-notice" role="status" hidden></output>
-  </div></main>
+  </div><canvas id="forest-frame" hidden aria-hidden="true"></canvas></main>
   <pre id="debug" hidden></pre><p id="error" role="alert" hidden></p>
   <dialog id="settings" aria-labelledby="heading">
     <div class="top"><div><h1 id="heading">Clearing settings</h1></div><button id="close" type="button" aria-label="Close settings">Close</button></div>
@@ -43,7 +43,7 @@
       <input type="text" id="wallpaper-link" readonly spellcheck="false">
       <button type="button" id="copy">Copy</button>
     </div>
-    <small id="local-note" hidden>This local URL requires start.command to be running on this computer.</small>
+    <small id="local-note" hidden>This link opens the public world. For offline use in Plash, select the supplied local website folder.</small>
     <div class="actions"><button type="button" id="breeze">Trigger a breeze</button><a id="credits" href="./local-assets/residents/CREDITS.md" download="CREDITS.md">Credits</a><button type="button" id="restart">Reset world</button></div>
   </dialog>
   <script type="module" src="./modules/main.js"></script>

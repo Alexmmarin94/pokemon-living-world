@@ -1,3 +1,5 @@
+import { dailyHabits, habitSite } from './daily-habits.js';
+import { Neighborhood } from './neighborhood.js';
 import { CozyScenes } from './cozy-scenes.js';
 import { contextBias, largeSwimmer, residenceBonus } from './cozy-profiles.js';
 import { wideWater } from './cozy-sites.js';
@@ -24,6 +26,7 @@ export class World {
     readonly shinyIds: Set<number>;
     readonly specials: SpecialVisits;
     readonly cozy: CozyScenes;
+    readonly neighbors: Neighborhood;
     time = 0;
     private nextUid = 1;
     private spawnIn: Record<Lane, number>;
@@ -56,6 +59,9 @@ export class World {
         this.shinyRandom = new Random((cfg.seed ^ 0x37a4d912) >>> 0);
         if (saved?.habitat.shinyRandom !== undefined) this.shinyRandom.state = saved.habitat.shinyRandom;
         this.nav = new Navigation(map);
+        const memory = saved?.habitat.neighborhood?.seed === cfg.seed ? saved.habitat.neighborhood : undefined;
+        this.neighbors = new Neighborhood(cfg.seed, memory);
+        this.nextUid = memory?.visitSerial ?? 1;
         this.cozy = new CozyScenes(cfg.seed, saved?.habitat.cozy);
         this.specials = new SpecialVisits(cfg.seed, saved?.habitat.specials);
         this.spawner = new Spawner(species, rates);
@@ -72,6 +78,11 @@ export class World {
         this.spawnIn = { land: this.rng.between(20, 58), water: this.rng.between(30, 75), air: this.rng.between(24, 65) };
         this.eventIn = this.rng.between(130, 460);
         this.calmIn = this.rng.between(450, 1320);
+        this.neighbors.season(this);
+        if (memory) {
+            this.neighbors.restore(this, memory);
+            return;
+        }
         const cap = caps(cfg);
         for (let i = 0; i < Math.min(cap.land, Math.max(1, Math.round(3 * cfg.density))); i++)
             this.spawn('land', true);
@@ -84,7 +95,7 @@ export class World {
         return 3600 + this.mewRandom.wait(47 * 3600);
     }
     snapshot(): HabitatState {
-        return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this) };
+        return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this), neighborhood: this.neighbors.snapshot(this, this.nextUid) };
     }
     showMew() {
         if (this.specials.busy || this.cozy.busy || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
@@ -103,8 +114,9 @@ export class World {
         const env = this.env, present = this.residents.map(a => a.species.id);
         const context = { hour: env.hour, weather: env.weather, habitat, season: env.season.blend.from,
             fullMoon: env.fullMoon, berries: env.berries.includes(1) };
+        this.neighbors.season(this);
         const s = chosen ?? this.spawner.pick(r, lane, env.hour, env.weather, this.time, this.residents, habitat,
-            candidate => contextBias(candidate.id, context, present));
+            candidate => contextBias(candidate.id, context, present) * this.neighbors.bias(this, candidate, lane));
         if (!s)
             return;
         let p = r.pick(site ? this.nav.entries[site] : this.nav.portals[lane]);
@@ -164,7 +176,10 @@ export class World {
             }
         }
         if (lane === 'air')
-            beginFlight(a, flock ?? planFlight(a, this.map, r, this.cfg.speed, land, this.env.current.wind));
+            beginFlight(a, flock ?? planFlight(a, this.map, r, this.cfg.speed, land, this.env.current.wind,
+                this.residents.flatMap(b => b.flight?.stop && !b.flight.hover ? [b.flight.stop] : []),
+                dailyHabits[a.species.id] ? habitSite(this, a) : undefined));
+        this.neighbors.register(this, a, !chosen && !guest);
         this.residents.push(a);
         if (!guest)
             this.spawner.record(s, this.time);
@@ -274,6 +289,7 @@ export class World {
         const r = this.rng;
         const oldWeather = this.env.weather;
         this.env.step(dt, this.cfg, stamp);
+        this.neighbors.tick(this.time);
         if (this.env.weather !== oldWeather)
             this.weatherChanges++;
         this.fx.step(dt);
@@ -362,7 +378,10 @@ export class World {
                         facing(a, witness);
                         if (!this.cozy.owns(witness)) facing(witness, a);
                     }
-                } else this.cozy.airMotion(this, a, dt);
+                } else {
+                    this.neighbors.perch(this,a,dt);
+                    this.cozy.airMotion(this, a, dt);
+                }
                 continue;
             }
             if (a.visitLeft <= 0 && !['depart', 'hide'].includes(a.state))
@@ -387,7 +406,7 @@ export class World {
                         a.timeLeft = 25;
                     else if (a.berry !== undefined)
                         this.decide(a);
-                    else
+                    else if (!this.neighbors.reached(this, a))
                         setState(a, 'idle', this.nav.isWater(a) ? r.between(.45, 1.6) : r.between(3, 11));
                 }
             }
@@ -411,6 +430,11 @@ export class World {
         }
     }
     private decide(a: Resident) {
+        if (a.state === 'social' && a.partner !== undefined) {
+            const b = this.residents.find(p => p.uid === a.partner);
+            if (b?.partner === a.uid && b.state === 'social') this.neighbors.remember(this,a,b);
+        }
+        if (this.neighbors.decide(this, a)) return;
         decide(a, this.nav, this.env, this.fx, this.rng, this.residents);
         if (a.state === 'eat' && a.snack) this.cozy.ordinaryBite(this, a);
     }

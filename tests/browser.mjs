@@ -101,7 +101,7 @@ try {
                     await view.setViewportSize({ width, height });
                     await view.goto(base + '/' + mode);
                     await view.locator('canvas[data-ready="true"]').waitFor();
-                    const map = await view.locator('canvas').boundingBox();
+                    const map = await view.locator('#clearing').boundingBox();
                     const gear = view.locator('#quick-trigger');
                     const bounds = await gear.boundingBox();
                     const left = Math.max(0, map.x), top = Math.max(0, map.y);
@@ -111,7 +111,7 @@ try {
                     assert.ok(Math.abs(map.x + map.width / 2 - width / 2) < 1, 'Map remains centered horizontally');
                     assert.ok(Math.abs(map.y + map.height / 2 - height / 2) < 1, 'Map remains centered vertically');
                     await view.mouse.move(width - 1, height - 1);
-                    await view.waitForFunction(() => getComputedStyle(document.querySelector('#quick-trigger')).opacity === '0');
+                    await view.waitForFunction(() => Number(getComputedStyle(document.querySelector('#quick-trigger')).opacity) > 0);
                     await view.mouse.move(left + 2, top + 2);
                     await view.waitForFunction(() => getComputedStyle(document.querySelector('#quick-trigger')).opacity === '1');
                     await gear.click();
@@ -121,7 +121,7 @@ try {
             }
             // Resizing an already loaded world must reposition the control too.
             await view.setViewportSize({ width: 1212, height: 799 });
-            const map = await view.locator('canvas').boundingBox();
+            const map = await view.locator('#clearing').boundingBox();
             const bounds = await view.locator('#quick-trigger').boundingBox();
             assert.ok(bounds.x >= map.x && bounds.y >= map.y);
             await view.reload();

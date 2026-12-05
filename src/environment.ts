@@ -1,3 +1,4 @@
+import { cleanNeighborhood, type NeighborhoodState } from './neighborhood.js';
 import { cleanCozy, type CozyState } from './cozy-scenes.js';
 import { cleanSpecial, type SpecialState } from './special-visits.js';
 import { Seasons, cleanSeason, surfaceWetness, type SeasonState } from './seasons.js';
@@ -38,6 +39,7 @@ export type HabitatState = {
     cycleHour: number;
     virtualDay?: number;
     cozy?: CozyState;
+    neighborhood?: NeighborhoodState;
 };
 export function cleanHabitat(raw: unknown): HabitatState | undefined {
     if (!raw || typeof raw !== 'object')
@@ -53,7 +55,7 @@ export function cleanHabitat(raw: unknown): HabitatState | undefined {
         wetness: Number.isFinite(r.wetness) ? clamp(r.wetness!, 0, 1) : 0, season: cleanSeason(r.season),
         crops,
         berries: r.berries.slice(0, count).map(x => clamp(x, 0, 1)), blooms: clamp(r.blooms, 0, 1), mushrooms: clamp(r.mushrooms, 0, 1),
-        specials: cleanSpecial(r.specials), cozy: cleanCozy(r.cozy),
+        specials: cleanSpecial(r.specials), cozy: cleanCozy(r.cozy), neighborhood: cleanNeighborhood(r.neighborhood),
         virtualDay: Number.isSafeInteger(r.virtualDay) ? (r.virtualDay! & 7) : undefined,
         shinyRandom: Number.isSafeInteger(r.shinyRandom) ? r.shinyRandom! >>> 0 : undefined,
         mewRandom: Number.isSafeInteger(r.mewRandom) ? r.mewRandom! >>> 0 : undefined,
@@ -128,6 +130,13 @@ export class Environment {
         this.manual = true;
     }
     hour: number;
+    lastHourChange = -Infinity;
+    rainDue(cfg: Settings, within = 30) {
+        if (cfg.weather !== 'auto' || this.current.rain > .03 || this.weatherLeft > within) return false;
+        // The weather stream is independent of fauna and atmosphere. Peek without advancing it.
+        const preview = new Random(this.rng.state);
+        return ['drizzle', 'rain'].includes(preview.pick(next[this.autoWeather]));
+    }
     cycleHour: number;
     current: WeatherValues;
     virtualDay: number;
@@ -190,9 +199,12 @@ export class Environment {
     step(dt: number, cfg: Settings, stamp: number) {
         this.elapsed += dt;
         this.season.step(dt, stamp, cfg.seasonDays);
+        const before = this.hour;
         if (cfg.time === 'cycle')
             this.advanceSolar(dt, cfg);
         this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
+        if (cfg.time !== 'fixed' && (Math.floor(before) + 1) % 24 === Math.floor(this.hour) &&
+            (24 + this.hour - before) % 24 < .1) this.lastHourChange = this.elapsed;
         if (cfg.weather === 'auto') {
             this.weatherLeft -= dt;
             if (this.weatherLeft <= 0) {

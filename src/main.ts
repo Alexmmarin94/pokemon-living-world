@@ -1,3 +1,5 @@
+import { observeDisplay, presentation, scenePoint, type Presentation } from './display.js';
+import { ForestFrame, applyForestColor, forestColor } from './forest-frame.js';
 import { meet } from './behaviour.js';
 import { signaturePreview } from './signature-preview.js';
 import { cozyPreview, previewResident } from './cozy-preview.js';
@@ -15,6 +17,7 @@ async function start() {
     const query = new URLSearchParams(document.documentElement?.dataset.options ?? '');
     new URLSearchParams(location.search).forEach((value, key) => query.set(key, value));
     const wallpaper = query.get('wallpaper') === '1';
+    const controlsEnabled = query.get('controls') !== '0';
     const canvas = document.querySelector<HTMLCanvasElement>('#clearing')!, debug = document.querySelector<HTMLElement>('#debug')!;
     const launchSeed = crypto.getRandomValues(new Uint32Array(1))[0];
     let storage: Storage | undefined;
@@ -35,7 +38,15 @@ async function start() {
     const prefs = readPrefs(storage);
     let cfg = fromURL(query, preview ? undefined : prefs, launchSeed);
     if (!preview && (prefs as Partial<Settings>)?.seed === undefined)
-        savePrefs(storage, fromURL(new URLSearchParams(), undefined, launchSeed));
+        savePrefs(storage, fromURL(new URLSearchParams(), prefs, launchSeed));
+    const host = document.querySelector<HTMLElement>('main');
+    const scene = document.querySelector<HTMLElement>('#scene');
+    const frameCanvas = document.querySelector<HTMLCanvasElement>('#forest-frame');
+    if (document.documentElement) {
+        document.documentElement.dataset.wallpaper = String(wallpaper);
+        const initialHour = cfg.time === 'local' ? new Date().getHours() : cfg.hour;
+        applyForestColor(forestColor(initialHour, cfg.weather === 'rain' ? 1 : 0));
+    }
     const assets = await Assets.load();
     const shiny = new Set(assets.species.filter(s => assets.hasShiny(s)).map(s => s.id));
     if (preview === 'encounter') cfg.seed = 6954;
@@ -49,7 +60,7 @@ async function start() {
         const scene = query.get('scene')?.toUpperCase() ?? query.get('action')?.toUpperCase();
         const dark = ['P-03','P-22','P-25','P-28','G-19','G-27'].includes(scene ?? '');
         if (!query.has('time')) cfg = { ...cfg, time: 'fixed', hour: dark ? 22 : 14 };
-        if (!query.has('weather')) cfg = { ...cfg, weather: scene === 'P-16' || scene === 'G-06' || scene === 'G-25' ? 'rain' : 'clear' };
+        if (!query.has('weather')) cfg = { ...cfg, weather: scene === 'P-16' ? 'auto' : scene === 'G-06' || scene === 'G-25' ? 'rain' : 'clear' };
     }
     const saved = preview ? undefined : readHabitat(storage, cfg.seed, Date.now());
     let world = new World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
@@ -117,8 +128,31 @@ async function start() {
         if (!a.shiny)
             await assets.ready(a.species, 'idle');
     }));
+    const frameArt = frameCanvas && new ForestFrame(frameCanvas, assets);
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let layout: Presentation | undefined, measuredDpr = 0;
+    function resize() {
+        if (!host || !scene) { renderer.resize(); return; }
+        const { width, height } = host.getBoundingClientRect();
+        if (width <= 0 || height <= 0) return;
+        measuredDpr = window.devicePixelRatio || 1;
+        layout = presentation(width, height, measuredDpr, cfg.view, cfg.anchor);
+        scene.style.left = layout.left + 'px';
+        scene.style.top = layout.top + 'px';
+        scene.style.setProperty('--scene-top', scene.style.top);
+        scene.style.setProperty('--scene-left', scene.style.left);
+        scene.style.width = layout.visibleWidth + 'px';
+        scene.style.height = layout.visibleHeight + 'px';
+        canvas.style.left = layout.x - layout.left + 'px';
+        canvas.style.top = layout.y - layout.top + 'px';
+        canvas.style.width = layout.width + 'px';
+        canvas.style.height = layout.height + 'px';
+        frameArt?.paint(layout, world);
+        document.getElementById('quick')?.dispatchEvent(new Event('viewchange'));
+    }
     await warm();
-    renderer.resize();
+    resize();
+    renderer.air.reducedMotion = !!motion?.matches;
     renderer.draw(world, 0);
     canvas.dataset.ready = 'true';
     const persist = () => {
@@ -128,7 +162,7 @@ async function start() {
     function reset() {
         world = new World(assets.map, assets.species, cfg, Date.now(), shiny, undefined, assets.rates);
         renderer = new Renderer(canvas, assets, cfg.seed);
-        renderer.resize();
+        resize();
         void warm();
         persist();
     }
@@ -136,6 +170,7 @@ async function start() {
         const was = cfg;
         cfg = v;
         world.cfg = cfg;
+        if (v.view !== was.view || v.anchor !== was.anchor) resize();
         controls?.sync(v);
         if (v.weather !== was.weather)
             world.env.quickWeather();
@@ -150,20 +185,34 @@ async function start() {
         world.populationChanged(was);
         debug.hidden = wallpaper || !v.debug;
     }
-    const controls = wallpaper ? null : panel(cfg, change, reset, () => {
+    const controls = wallpaper || !controlsEnabled ? null : panel(cfg, change, reset, () => {
         world.env.gust = 1.5;
     });
     if (controls && query.get('settings') === '1')
         controls.show();
-    else if (wallpaper)
+    else if (!controls)
         document.querySelector('#settings')?.remove();
-    const quick = document.querySelector('#quick-trigger') && query.get('controls') !== '0' ?
+    let paused = false, clock = new FixedClock(), lastWall = Date.now(), lastDraw = -Infinity;
+    function togglePause() {
+        paused = !paused;
+        if (!paused) {
+            clock = new FixedClock();
+            lastWall = Date.now();
+            lastDraw = -Infinity;
+            queueFrame();
+        }
+        return paused;
+    }
+    const quick = controlsEnabled && document.querySelector('#quick-trigger') ?
         quickPanel(assets, () => cfg, change, (s, lane) => {
             const status = world.invite(s.id, lane);
             if (status === 'arriving')
                 void warm();
             return status;
-        }, controls?.show) : null;
+        }, controls?.show, togglePause, () => {
+            if (!layout) return 1;
+            return Math.min(layout.visibleWidth / layout.width, layout.visibleHeight / layout.height);
+        }) : null;
     if (!wallpaper && query.get('quick') === '1')
         quick?.show();
     debug.hidden = wallpaper || !cfg.debug;
@@ -198,18 +247,33 @@ async function start() {
         if (long || ev.button !== 0)
             return;
         const r = canvas.getBoundingClientRect();
-        world.react({ x: (ev.clientX - r.left) * 512 / r.width, y: (ev.clientY - r.top) * 300 / r.height });
+        const hit = scenePoint(ev.clientX, ev.clientY, r, scene?.getBoundingClientRect());
+        if (hit && !paused) world.react(hit);
     });
-    window.addEventListener('resize', () => renderer.resize());
-    window.addEventListener('pagehide', persist);
+    let disconnect = host ? observeDisplay(host, resize) : undefined;
+    window.addEventListener('pagehide', () => {
+        persist();
+        disconnect?.();
+        disconnect = undefined;
+    });
+    window.addEventListener('pageshow', () => {
+        if (host && !disconnect) disconnect = observeDisplay(host, resize);
+    });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden)
             persist();
     });
-    const clock = new FixedClock();
-    let lastDraw = -Infinity, lastSave = 0, lastText = 0;
-    let lastWall = Date.now();
+    let lastSave = 0, lastText = 0, scheduled = false;
+    function queueFrame(delay = 0) {
+        if (scheduled || paused) return;
+        scheduled = true;
+        if (delay > 0) window.setTimeout(() => requestAnimationFrame(frame), delay);
+        else requestAnimationFrame(frame);
+    }
     function frame(now: number) {
+        scheduled = false;
+        if (host && measuredDpr !== (window.devicePixelRatio || 1)) resize();
+        if (paused) return;
         const stamp = Date.now();
         const wallGap = (stamp - lastWall) / 1000;
         lastWall = stamp;
@@ -224,7 +288,9 @@ async function start() {
         const interval = 1000 / cfg.fps;
         if (now - lastDraw >= interval - .6) {
             lastDraw = Number.isFinite(lastDraw) && now - lastDraw < interval * 3 ? lastDraw + interval : now;
+            renderer.air.reducedMotion = !!motion?.matches;
             renderer.draw(world, f);
+            if (layout && frameArt) frameArt.paint(layout, world);
         }
         if (!debug.hidden && now - lastText > 500) {
             debug.textContent = 'Seed ' + cfg.seed + '  ·  ' + world.env.weather + '  ·  ' + world.env.hour.toFixed(2) + ' h\n' + world.residents.map(a => a.species.name + ' / ' + a.state).join('   ');
@@ -235,12 +301,9 @@ async function start() {
             lastSave = now;
         }
         const untilNext = lastDraw + interval - performance.now();
-        if (untilNext > 13)
-            window.setTimeout(() => requestAnimationFrame(frame), untilNext - 10);
-        else
-            requestAnimationFrame(frame);
+        queueFrame(untilNext > 13 ? untilNext - 10 : 0);
     }
-    requestAnimationFrame(frame);
+    queueFrame();
 }
 void start().catch(error => {
     const message = document.querySelector<HTMLElement>('#error')!;

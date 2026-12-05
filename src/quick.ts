@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { settings, PRESETS, type Preset, type Settings } from './settings.js';
+import { settings, PRESETS, plashURL, type Preset, type Settings } from './settings.js';
 import { fits } from './spawning.js';
 import type { Assets } from './assets.js';
 import type { Lane, Species } from './types.js';
@@ -96,11 +96,33 @@ function portrait(assets: Assets, s: Species) {
     el.append(pic);
     return el;
 }
-export function quickPanel(assets: Assets, get: () => Settings, change: (v: Settings) => void, invite: (s: Species, lane: Lane) => InviteResult, advanced?: () => void) {
+export function quickPanel(assets: Assets, get: () => Settings, change: (v: Settings) => void, invite: (s: Species, lane: Lane) => InviteResult, advanced?: (returnToQuick?: () => void) => void, togglePause?: () => boolean, visibleFraction: () => number = () => 1) {
     const trigger = document.querySelector<HTMLButtonElement>('#quick-trigger')!;
     const toast = document.querySelector<HTMLElement>('#quick-notice')!;
     trigger.innerHTML = icon('gear');
     trigger.hidden = false;
+    function shortcutHint(enabled: boolean) {
+        if (enabled) trigger.setAttribute('aria-keyshortcuts', 'A');
+        else trigger.removeAttribute('aria-keyshortcuts');
+        trigger.title = enabled ? 'Quick settings (A)' : 'Quick settings';
+    }
+    shortcutHint(get().shortcuts);
+    if (document.documentElement.dataset.wallpaper === 'true') {
+        let until = 0, pending = 0;
+        function settle() {
+            const remaining = until - performance.now();
+            if (remaining > 0) pending = window.setTimeout(settle, remaining);
+            else { pending = 0; delete trigger.dataset.active; }
+        }
+        trigger.closest('main')?.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') return;
+            until = performance.now() + 1200;
+            if (!pending) {
+                trigger.dataset.active = 'true';
+                pending = window.setTimeout(settle, 1200);
+            }
+        });
+    }
     let timer = 0;
     const box = document.createElement('dialog');
     box.id = 'quick';
@@ -111,7 +133,16 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
       <section><h3>Activity</h3><div id="q-preset" role="group" aria-label="Activity"></div></section>
       <section><h3>Time<span id="q-time"></span></h3><div id="q-hour" role="group" aria-label="Time of day"></div></section>
       <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
+      <section id="q-presentation"><h3>View</h3>
+        <label for="q-view">Framing</label>
+        <select id="q-view"><option value="auto">Auto · Whole scene</option><option value="fill">Fill · Crop edges</option><option value="integer">Integer pixels</option></select>
+        <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option></select>
+        <p id="q-crop" hidden aria-live="polite"></p>
+      </section>
       <button type="button" id="q-pick">Invite a Pokémon</button>
+      <div id="q-actions"><button type="button" id="q-pause">Pause</button><button type="button" id="q-share">Copy Plash URL</button></div>
+      <input id="q-link" hidden readonly aria-label="Plash URL"><output id="q-share-status" role="status"></output>
+      <label id="q-keys"><input id="q-shortcuts" type="checkbox">Keyboard shortcuts</label>
       <button type="button" id="q-more">More settings <span aria-hidden="true">›</span></button>
     </div>
     <div id="q-picker" hidden>
@@ -123,6 +154,40 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     const el = <T extends HTMLElement>(s: string) => box.querySelector<T>('#' + s)!;
     const page = el('q-page'), picker = el('q-picker'), head = el('quick-title'), pick = el('q-pick');
     const search = el<HTMLInputElement>('q-search'), results = el('q-results');
+    let previousFocus: HTMLElement | null = null;
+    const frame = el<HTMLSelectElement>('q-view'), anchor = el<HTMLSelectElement>('q-anchor');
+    const keys = el<HTMLInputElement>('q-shortcuts');
+    const share = el<HTMLButtonElement>('q-share'), copyField = el<HTMLInputElement>('q-link');
+    function viewSettings() {
+        const cfg = get(), fraction = visibleFraction();
+        frame.value = cfg.view;
+        anchor.value = cfg.anchor;
+        keys.checked = cfg.shortcuts;
+        anchor.hidden = el('q-anchor-label').hidden = cfg.view !== 'fill' || fraction > .999;
+        const note = el('q-crop');
+        note.hidden = cfg.view !== 'fill' || fraction >= .5;
+        if (!note.hidden) note.textContent = Math.round(fraction * 100) + '% of the scene fits. Choose Auto for the whole scene.';
+    }
+    box.addEventListener('viewchange', viewSettings);
+    frame.onchange = () => { change(settings({ view: frame.value }, get())); viewSettings(); };
+    anchor.onchange = () => { change(settings({ anchor: anchor.value }, get())); viewSettings(); };
+    keys.onchange = () => {
+        change(settings({ shortcuts: keys.checked }, get()));
+        shortcutHint(keys.checked);
+    };
+    el('q-pause').onclick = () => { el('q-pause').textContent = togglePause?.() ? 'Resume' : 'Pause'; };
+    share.onclick = async () => {
+        const url = plashURL(get());
+        try {
+            await navigator.clipboard.writeText(url);
+            el('q-share-status').textContent = 'Plash URL copied.';
+        } catch {
+            copyField.value = url;
+            copyField.hidden = false;
+            copyField.focus();
+            copyField.select();
+        }
+    };
     const exit = () => {
         if (box.open)
             box.close();
@@ -138,6 +203,9 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     }
     function paint() {
         const cfg = get();
+        viewSettings();
+        copyField.hidden = true;
+        el('q-share-status').textContent = '';
         const stock = PRESETS[cfg.preset as Preset];
         mark('q-preset', stock.density === cfg.density && stock.spawns === cfg.spawns && stock.speed === cfg.speed ? cfg.preset : '');
         mark('q-weather', cfg.weather);
@@ -159,6 +227,7 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         });
     }
     function main(focus = false) {
+        box.classList.remove('picking');
         back.hidden = picker.hidden = true;
         page.hidden = false;
         head.innerHTML = icon('gear') + 'Quick settings';
@@ -218,6 +287,7 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     });
     pick.insertAdjacentHTML('afterbegin', icon('ball'));
     pick.onclick = () => {
+        box.classList.add('picking');
         head.textContent = 'Invite a Pokémon';
         back.hidden = picker.hidden = false;
         page.hidden = true;
@@ -230,7 +300,10 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     el('q-more').hidden = !advanced;
     el('q-more').onclick = () => {
         exit();
-        advanced?.();
+        advanced?.(() => {
+            show();
+            el('q-more').focus();
+        });
     };
     box.addEventListener('click', ev => {
         if (ev.target !== box)
@@ -245,10 +318,13 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         trigger.setAttribute('aria-expanded', 'false');
         results.replaceChildren();
         box.remove();
+        if (!document.querySelector<HTMLDialogElement>('#settings')?.open)
+            (previousFocus?.isConnected && previousFocus !== document.body ? previousFocus : trigger).focus({ preventScroll: true });
     });
     function show() {
         if (box.open || document.querySelector<HTMLDialogElement>('#settings')?.open)
             return;
+        previousFocus = document.activeElement as HTMLElement;
         toast.hidden = true;
         main();
         document.body.append(box);
@@ -257,9 +333,9 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     }
     trigger.onclick = show;
     document.addEventListener('keydown', ev => {
-        if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.repeat || ev.isComposing || ev.key.toLowerCase() !== 'a')
+        if (!get().shortcuts || ev.altKey || ev.ctrlKey || ev.metaKey || ev.repeat || ev.isComposing || ev.key.toLowerCase() !== 'a')
             return;
-        if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement)
+        if (ev.target instanceof HTMLElement && (ev.target.isContentEditable || ev.target.closest('input, select, textarea, [role=textbox]')))
             return;
         ev.preventDefault();
         if (box.open)

@@ -1,18 +1,14 @@
+import { groundPetal } from './meadow-weather.js';
 import { blossom, hollows } from './cozy-sites.js';
-import { drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js';
+import { firelight, drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js';
 import { Landscape } from './landscape.js';
 import { bubble } from './dialogue.js';
 import { branches } from './orchard.js';
 import { waterPose } from './swimming.js';
 import { Atmosphere, light } from './atmosphere.js';
 import { clamp } from './types.js';
-export function viewport(width, height, dpr) {
-    const fit = Math.min(width * dpr / 512, height * dpr / 300);
-    const next = Math.ceil(fit);
-    const tinyCrop = fit >= 1 && 512 - width * dpr / next <= 16 && 300 - height * dpr / next <= 16;
-    const scale = fit < 1 ? fit : tinyCrop ? next : Math.floor(fit);
-    return { width: 512 * scale / dpr, height: 300 * scale / dpr, scale };
-}
+import { viewport } from './display.js';
+export { viewport } from './display.js';
 export class Renderer {
     canvas;
     assets;
@@ -50,7 +46,7 @@ export class Renderer {
         if (!style)
             return;
         const visitor = w.specials.active;
-        if (visitor?.kind === 'runner' && visitor.actor.species.id === 245 && p.k.startsWith('grass'))
+        if (visitor?.kind === 'runner' && [244, 245].includes(visitor.actor.species.id) && p.k.startsWith('grass'))
             wind += Math.max(0, 1 - Math.hypot(p.x - visitor.actor.x, p.y - visitor.actor.y) / 42) * .8;
         wind += w.env.gustAt(p.x) * (.8 - w.env.current.rain * .52) * w.cfg.ambient;
         const osc = Math.sin(t * .75 + p.phase * .34) + .42 * Math.sin(t * .41 + p.phase);
@@ -86,7 +82,7 @@ export class Renderer {
                 if (!key)
                     continue;
                 const [bx, by] = branches[slot], rect = w.map.atlas[key].base;
-                this.tile(rect, p.x + dx + bx, p.y + by);
+                this.tile(rect, p.x + bx, p.y + by);
             }
         }
     }
@@ -94,10 +90,11 @@ export class Renderer {
         const snack = a.snack;
         const [x, y] = w.map.berries[snack.tree];
         const [dx, dy] = branches[snack.slot];
-        const mouthX = a.x + Math.sign(x - a.x) * Math.min(7, a.species.size * .30);
+        const source = snack.origin ?? { x: x + dx, y: y + dy };
+        const mouthX = a.x + Math.sign(source.x - a.x) * Math.min(7, a.species.size * .30);
         const mouthY = footY - a.species.size * .44;
         const t = clamp(age / .78, 0, 1);
-        const px = x + dx + (mouthX - x - dx) * t, py = y + dy + (mouthY - y - dy) * t - 4 * Math.sin(Math.PI * t);
+        const px = source.x + (mouthX - source.x) * t, py = source.y + (mouthY - source.y) * t - 4 * Math.sin(Math.PI * t);
         if (age < 1.26) {
             // Hold the fruit for two bites, then show a few flecks of light.
             const key = (age < 1 ? 'ripe' : 'young') + snack.kind;
@@ -161,7 +158,7 @@ export class Renderer {
         const prog = clamp(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
         const jump = a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
         const hide = (a.shelterAlpha ?? 1) * (a.state === 'hide' ? 1 - prog : a.state === 'arrive' && a.lane !== 'air' ? prog : 1);
-        let bob = wet ? Math.sin(t * 1.9 + a.phase) * .68 : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
+        let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
         const biteAge = a.total - a.timeLeft + f * .125;
         if (a.state === 'eat' && a.snack)
             bob = biteAge < .78 ? 2.6 * Math.sin(Math.PI * biteAge / .78) : biteAge < 1.7 ? Math.sin((biteAge - .78) * Math.PI * 4) * 1.2 : 0;
@@ -234,7 +231,7 @@ export class Renderer {
                 const edge = Math.round(entryX), line = Math.round(entryY);
                 const streak = (dx, offset, len, alpha) => {
                     const x = edge + sign * dx - (sign === 1 ? len - 1 : 0), y = line + offset;
-                    if (!w.nav.isWater({ x, y }) || !w.nav.isWater({ x: x + len - 1, y }))
+                    if (y >= w.nav.lakeSouthLimit || !w.nav.isWater({ x, y }) || !w.nav.isWater({ x: x + len - 1, y }))
                         return;
                     c.globalAlpha = opacity * alpha;
                     c.fillRect(x, y, len, 1);
@@ -246,10 +243,12 @@ export class Renderer {
                 if (a.path.length) {
                     // Broken parallel strokes travel back along both sides of the wake.
                     const shift = Math.floor(a.gait * .50) % 7;
+                    // Current can carry a resting fish tail-first. The wake follows actual travel.
+                    const wake = Math.abs(a.x - a.prev.x) > .02 ? Math.sign(a.x - a.prev.x) * sign : 1;
                     for (let bank = -1; bank <= 1; bank += 2) {
-                        streak(-half + 3, 2 * bank, 5, .57);
-                        streak(-half - 2, 3 * bank, 5, .44);
-                        streak(-half - 6 - shift, 4 * bank, 4, .40 - shift * .045);
+                        streak(wake * (-half + 3), 2 * bank, 5, .57);
+                        streak(wake * (-half - 2), 3 * bank, 5, .44);
+                        streak(wake * (-half - 6 - shift), 4 * bank, 4, .40 - shift * .045);
                     }
                 }
             }
@@ -392,6 +391,8 @@ export class Renderer {
         this.prelude(w, f);
         this.air.effects(c, w, false);
         drawCozyGround(c, w, at, sun.night);
+        if (w.cozy.petal)
+            groundPetal(c, w.cozy.petal, w);
         drawTrail(c, w, false, f, sun.night);
         const sort = [...w.residents, ...(w.specials.active ? [w.specials.active.actor] : [])].sort((a, b) => a.y - b.y);
         const drawActor = (a) => a.species.appearance === 'extraordinary' ? this.extraordinary(w, f, t) : this.resident(a, w, f, t);
@@ -442,6 +443,7 @@ export class Renderer {
             if (a.lane === 'air')
                 this.resident(a, w, f, t);
         this.air.finish(c, w, at, sun);
+        firelight(c, w, at, sun.night);
         drawCozyAir(c, w, at);
         this.landscape.mist(c, w, at, true);
         this.landscape.details(c, w, at);

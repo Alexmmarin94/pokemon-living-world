@@ -6,7 +6,7 @@ export const PRESETS = {
     lively: { density: 1.35, speed: 1.17, spawns: 1.35, events: 1.5, ambient: 1.12 }
 };
 export const DEFAULTS = {
-    preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
+    view: 'auto', anchor: 'center', shortcuts: true, preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
     density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
@@ -27,6 +27,12 @@ export function settings(raw, base = DEFAULTS) {
         }
     }
     c.seed = Math.trunc(c.seed);
+    if (r.view === 'auto' || r.view === 'fill' || r.view === 'integer')
+        c.view = r.view;
+    if (r.anchor === 'center' || r.anchor === 'meadow' || r.anchor === 'lake')
+        c.anchor = r.anchor;
+    if (typeof r.shortcuts === 'boolean' || r.shortcuts === '1' || r.shortcuts === '0')
+        c.shortcuts = r.shortcuts === true || r.shortcuts === '1';
     if (['local', 'fixed', 'cycle'].includes(String(r.time)))
         c.time = r.time;
     if (r.weather === 'auto' || WEATHERS.includes(r.weather))
@@ -62,12 +68,20 @@ export function wallpaperLink(c, base) {
     url.hash = '';
     const q = url.searchParams;
     q.set('wallpaper', '1');
+    q.set('view', c.view);
+    q.set('anchor', c.anchor);
+    if (!c.shortcuts)
+        q.set('shortcuts', '0');
     for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'seasonDays', 'shinyChance'])
         q.set(k, String(k === 'shinyChance' ? 1 / 2048 : c[k]));
     for (const k of ['density', 'speed', 'spawns', 'events', 'ambient'])
         if (c[k] !== PRESETS[c.preset][k])
             q.set(k, String(c[k]));
     return url.href;
+}
+export function plashURL(cfg) {
+    const base = window.__WORLD_FILES__ ? 'https://pokemon-living-world.smokypanel7.chatgpt.site/' : new URL('./', location.href).href;
+    return wallpaperLink(cfg, base);
 }
 export function caps(c) {
     const n = c.density;

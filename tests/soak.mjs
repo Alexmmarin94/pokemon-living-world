@@ -12,7 +12,7 @@ if (!Number.isInteger(hours) || hours < 1 || hours > 1200)
 for (const [idx, preset] of ['ultra-chill', 'natural', 'lively'].entries()) {
     const cfg = settings({ seed: 4100 + idx, time: 'cycle', cycleMinutes: 36, preset });
     const w = new World(map, species, cfg, 0, shinies), limits = caps(cfg), seen = new Set(), climates = new Set();
-    const peak = { land: 0, water: 0, air: 0, effects: 0 };
+    const peak = { land: 0, water: 0, air: 0, effects: 0, identities: 0, witnesses: 0, traces: 0, bonds: 0 };
     const heap = [], specialSeen = new Set();
     let lastLake=-Infinity,lastRunner=-Infinity,lastSky=-Infinity,lastSpecial;
     for (let hour = 1; hour <= hours; hour++) {
@@ -41,10 +41,18 @@ for (const [idx, preset] of ['ultra-chill', 'natural', 'lively'].entries()) {
                 }
                 assert.ok(w.fx.items.length <= EFFECT_LIMIT && w.specials.trail.length <= 16);
                 assert.ok(w.cozy.gifts.length <= 2 && w.cozy.solos.size <= 2);
+                assert.ok(w.neighbors.records.size <= 28 && w.cozy.witnesses.active.size <= 2 && w.cozy.traces.length <= 2);
+                peak.identities = Math.max(peak.identities, w.neighbors.records.size);
+                peak.witnesses = Math.max(peak.witnesses, w.cozy.witnesses.active.size);
+                peak.traces = Math.max(peak.traces, w.cozy.traces.length);
                 peak.effects = Math.max(peak.effects, w.fx.items.length);
                 climates.add(w.env.weather);
                 assert.ok(w.spawner.last.size <= species.length && w.spawner.recent.length <= 14);
             }
+        }
+        for (const neighbor of w.neighbors.records.values()) {
+            assert.ok(neighbor.bonds.length <= 3);
+            peak.bonds = Math.max(peak.bonds, neighbor.bonds.length);
         }
         if (global.gc) {
             global.gc();

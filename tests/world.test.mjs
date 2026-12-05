@@ -134,7 +134,7 @@ test('Profiles, explicit URL overrides and the 1024 × 600 pixel scale', () => {
     assert.equal(v.fps, 15);
     assert.equal(settings({ fps: 999, speed: 'NaN' }).speed, DEFAULTS.speed);
     assert.deepEqual(viewport(1024, 600, 1), { width: 1024, height: 600, scale: 2 });
-    assert.deepEqual(viewport(1024, 576, 1), { width: 1024, height: 600, scale: 2 });
+    assert.deepEqual(viewport(1024, 576, 1), { width: 983.04, height: 576, scale: 1.92 });
     assert.deepEqual(viewport(512, 300, 2), { width: 512, height: 300, scale: 2 });
     for (const [x, y, dpr] of [[1920, 1080, 1], [1440, 900, 2], [320, 450, 1]]) {
         const r = viewport(x, y, dpr);

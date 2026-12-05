@@ -5,7 +5,7 @@ function available(a) {
     return a.socialLeft <= 0 && a.visitLeft > 15 && a.species.social > 0 && !a.flight &&
         a.berry === undefined && a.depth < .4 && free.has(a.state);
 }
-function openLine(nav, start, end, wet) {
+export function openLine(nav, start, end, wet) {
     const mode = wet ? 'water' : 'land';
     // Include both neighbouring cells when cutting diagonally across a corner.
     let prev = start;

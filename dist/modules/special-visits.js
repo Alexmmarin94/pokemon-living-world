@@ -77,7 +77,7 @@ export class SpecialVisits {
         return true;
     }
     prepare(w) {
-        if (!this.queued || this.active || this.arrival || this.retry > 0 || w.cozy.busy ||
+        if (!this.queued || this.active || this.arrival || this.retry > 0 ||
             w.residents.some(a => a.species.special === 'mythic' || a.state === 'social' || a.state === 'approach'))
             return;
         const request = this.queued, path = legendaryPath(request.north);
@@ -103,8 +103,7 @@ export class SpecialVisits {
             }
             anchor = path[0];
         }
-        if (!SKY_IDS.includes(request.id))
-            w.cozy.releaseSolos(w);
+        w.cozy.yieldToVisitor(w, SKY_IDS.includes(request.id));
         const arrival = new SpecialArrival(request, path, anchor);
         if (!arrival.prepare(w)) {
             this.retry = 2;
@@ -161,9 +160,12 @@ export class SpecialVisits {
             (v.kind === 'sky' ? this.watchers.has(a.uid) : v.path.slice(1, -1).some(p => distance(a, p) < 70)));
         if (!witness)
             return;
-        if (v.kind === 'runner' && w.nav.isWater(witness))
+        if (v.kind === 'runner' && w.nav.isWater(witness) && v.actor.species.id !== 245)
             return;
-        setState(witness, w.nav.isWater(witness) ? 'surface' : 'look', 2.4);
+        const last = this.trail.at(-1);
+        if (last)
+            facing(witness, last);
+        setState(witness, w.nav.isWater(witness) ? 'surface' : 'look', 1.8);
         if (v.actor.species.id === 145 || v.actor.species.id === 243)
             w.fx.add('spark', { x: witness.x, y: witness.y - witness.species.size * .73 }, 1.6);
     }
@@ -237,9 +239,9 @@ export class SpecialVisits {
                 this.trail.shift();
         }
         if ((v.kind === 'runner' && !a.path.length) || v.kind === 'lake' && v.age >= 12) {
+            this.release(w);
             if (v.kind === 'runner')
                 this.echo(w, v);
-            this.release(w);
             return;
         }
         if (v.kind !== 'lake')
@@ -274,6 +276,7 @@ export class SpecialVisits {
             }
             if (v.symbols < 3) {
                 v.symbols++;
+                w.cozy.startled(w, observer);
                 w.fx.add('surprise', { x: observer.x, y: observer.y - observer.species.size - 5 }, 2);
             }
         }

@@ -24,6 +24,7 @@ export function light(hour: number) {
     };
 }
 export class Atmosphere {
+    reducedMotion = false;
     private motes: {
         x: number;
         y: number;
@@ -58,7 +59,7 @@ export class Atmosphere {
         }
     }
     surface(c: Ctx, w: World, t: number, night: number) {
-        const amp = w.cfg.ambient;
+        const amp = w.cfg.ambient * (this.reducedMotion ? .24 : 1);
         const env = w.env;
         const visible = .32 + .68 * amp;
         const { cloud, rain, fog } = env.current;
@@ -116,8 +117,8 @@ export class Atmosphere {
         c.restore();
     }
     finish(c: Ctx, w: World, t: number, l: ReturnType<typeof light>) {
-        const e = w.env, ambient = w.cfg.ambient, rain = e.current.rain, wind = e.wind();
-        const drift = e.windDistance + (t - e.animationTime) * wind;
+        const e = w.env, ambient = w.cfg.ambient * (this.reducedMotion ? .24 : 1), rain = e.current.rain, wind = e.wind();
+        const drift = this.reducedMotion ? 0 : e.windDistance + (t - e.animationTime) * wind;
         c.globalCompositeOperation = 'multiply';
         c.globalAlpha = l.amount;
         c.fillStyle = l.rgb;
@@ -219,6 +220,7 @@ export class Atmosphere {
         c.save();if(!front)c.clip(this.landscape.clip);
         for (const v of w.fx.items) {
             const f = v.age / v.life, x = v.x, y = v.y;
+            if (this.reducedMotion && ['fireflies','meteor','petals'].includes(v.kind)) continue;
             const water = v.kind === 'ripple' || v.kind === 'splash';
             if (water === front)
                 continue;
@@ -247,7 +249,7 @@ export class Atmosphere {
             else if (v.kind === 'glow' || v.kind === 'snow' || v.kind === 'leaf') {
                 const snow = v.kind === 'snow', leaf = v.kind === 'leaf';
                 for (let i = 0; i < (snow ? 4 : leaf ? 3 : 2); i++) {
-                    c.globalAlpha = Math.sin(f * Math.PI) * (snow ? .68 : leaf ? .50 : .57);
+                    c.globalAlpha = Math.sin(f * Math.PI) * (snow ? .68 : leaf ? .50 : .57) * (this.reducedMotion ? .42 : 1);
                     const color = snow ? '#d9f1f0' : leaf ? '#c1c995' : v.phase ? '#c4e6d3' : '#f5da99';
                     dots(c, color, x + Math.sin(i * 3.14 + v.age) * (i + 1) * 2.5,
                         y + (snow ? f * 7 : -f * 3) + i * 2, i === 0 ? 2 : 1);
@@ -255,7 +257,7 @@ export class Atmosphere {
             }
             else if (v.kind === 'spark' || v.kind === 'dream' || v.kind === 'sonar') {
                 const spark = v.kind === 'spark', echo = v.kind === 'sonar';
-                c.globalAlpha = Math.sin(f * Math.PI) * .68;
+                c.globalAlpha = Math.sin(f * Math.PI) * (this.reducedMotion ? .3 : .68);
                 if (echo) {
                     const d = 2 + f * 5;
                     dots(c, '#dad9ba', x - d, y - 2, 1, 4);

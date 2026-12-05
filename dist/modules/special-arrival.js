@@ -1,6 +1,6 @@
 import { largeSwimmer } from './cozy-profiles.js';
 import { wideWater } from './cozy-sites.js';
-import { facing, move, setState, depart } from './behaviour.js';
+import { facing, move, setState, depart, travel, visitTree } from './behaviour.js';
 import { distance } from './types.js';
 export const ROAD_CLEARANCE = 24;
 // Cardinal BFS chooses the nearest reachable slot without cutting obstacle corners.
@@ -117,13 +117,15 @@ export class SpecialArrival {
             const goal = route.at(-1) ?? { x: a.x, y: a.y };
             targets.push(goal);
             routes.push(...route);
-            this.retreats.set(a.uid, { actor: a, route, goal, dive, departing: a.state === 'depart' });
+            this.retreats.set(a.uid, { actor: a, route, goal, dive, departing: a.state === 'depart',
+                previousGoal: ['walk', 'swim'].includes(a.state) ? a.path.at(-1) : undefined, previousTree: a.berry });
         }
         for (const a of w.residents) {
             if (a.state === 'hide' || a.depth > .8 || a.x < 0 || a.x > 512 || a.y < 0 || a.y > 300)
                 continue;
             if (this.kind === 'lake' && !w.nav.isWater(a))
                 continue;
+            w.cozy.startled(w, a);
             w.fx.add('surprise', { x: a.x, y: a.y - a.altitude - a.species.size - 5 }, 2.1);
         }
         for (const { actor: a } of this.retreats.values()) {
@@ -181,7 +183,7 @@ export class SpecialArrival {
     }
     release(w) {
         let resumed = 0;
-        for (const { actor: a, departing } of this.retreats.values()) {
+        for (const { actor: a, departing, previousTree, previousGoal } of this.retreats.values()) {
             if (!w.residents.includes(a))
                 continue;
             a.path = [];
@@ -192,8 +194,13 @@ export class SpecialArrival {
                     facing(a, this.anchor);
                 setState(a, 'surface', 1.2 + Math.min(resumed++, 4) * .55);
             }
-            else
+            else if (previousTree !== undefined && w.env.orchard.ready(previousTree) &&
+                !w.residents.some(peer => peer !== a && peer.berry === previousTree) && visitTree(a, previousTree, w.nav)) {
+                continue;
+            }
+            else if (!previousGoal || !travel(a, previousGoal, w.nav, w.nav.isWater(a) ? 'swim' : 'walk')) {
                 setState(a, a.depth > .6 ? 'surface' : 'look', 1.5);
+            }
         }
         this.retreats.clear();
     }

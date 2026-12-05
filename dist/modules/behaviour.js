@@ -178,7 +178,7 @@ export function decide(a, nav, e, fx, r, others) {
         a.berry = undefined;
         const [x, y] = nav.map.berries[i];
         if (!isWet && distance(a, { x, y }) < 21) {
-            const snack = e.orchard.pick(i);
+            const snack = e.orchard.pick(i, nav.map.berries[i]);
             if (snack) {
                 a.snack = snack;
                 // The lower branches hang in front of the trunk.

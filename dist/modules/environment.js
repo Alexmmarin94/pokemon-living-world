@@ -1,3 +1,4 @@
+import { cleanNeighborhood } from './neighborhood.js';
 import { cleanCozy } from './cozy-scenes.js';
 import { cleanSpecial } from './special-visits.js';
 import { Seasons, cleanSeason, surfaceWetness } from './seasons.js';
@@ -30,7 +31,7 @@ export function cleanHabitat(raw) {
         wetness: Number.isFinite(r.wetness) ? clamp(r.wetness, 0, 1) : 0, season: cleanSeason(r.season),
         crops,
         berries: r.berries.slice(0, count).map(x => clamp(x, 0, 1)), blooms: clamp(r.blooms, 0, 1), mushrooms: clamp(r.mushrooms, 0, 1),
-        specials: cleanSpecial(r.specials), cozy: cleanCozy(r.cozy),
+        specials: cleanSpecial(r.specials), cozy: cleanCozy(r.cozy), neighborhood: cleanNeighborhood(r.neighborhood),
         virtualDay: Number.isSafeInteger(r.virtualDay) ? (r.virtualDay & 7) : undefined,
         shinyRandom: Number.isSafeInteger(r.shinyRandom) ? r.shinyRandom >>> 0 : undefined,
         mewRandom: Number.isSafeInteger(r.mewRandom) ? r.mewRandom >>> 0 : undefined,
@@ -107,6 +108,14 @@ export class Environment {
         this.manual = true;
     }
     hour;
+    lastHourChange = -Infinity;
+    rainDue(cfg, within = 30) {
+        if (cfg.weather !== 'auto' || this.current.rain > .03 || this.weatherLeft > within)
+            return false;
+        // The weather stream is independent of fauna and atmosphere. Peek without advancing it.
+        const preview = new Random(this.rng.state);
+        return ['drizzle', 'rain'].includes(preview.pick(next[this.autoWeather]));
+    }
     cycleHour;
     current;
     virtualDay;
@@ -173,9 +182,13 @@ export class Environment {
     step(dt, cfg, stamp) {
         this.elapsed += dt;
         this.season.step(dt, stamp, cfg.seasonDays);
+        const before = this.hour;
         if (cfg.time === 'cycle')
             this.advanceSolar(dt, cfg);
         this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
+        if (cfg.time !== 'fixed' && (Math.floor(before) + 1) % 24 === Math.floor(this.hour) &&
+            (24 + this.hour - before) % 24 < .1)
+            this.lastHourChange = this.elapsed;
         if (cfg.weather === 'auto') {
             this.weatherLeft -= dt;
             if (this.weatherLeft <= 0) {

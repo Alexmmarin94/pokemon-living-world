@@ -1,6 +1,13 @@
-import { facing, move, setState, visitTree } from './behaviour.js';
-import { habits, profiles } from './cozy-profiles.js';
-import { blossom, findSlot, fireSpot, hollows, lake, moonBank, routeTo, shore, siteFor } from './cozy-sites.js';
+import { isExactCast } from './original-casts.js';
+import { dailyHabits, habitBeats, habitSite } from './daily-habits.js';
+import { Witnesses, stimulus } from './cozy-witnesses.js';
+import { branches } from './orchard.js';
+import { shared, groupAnchor, groupStep, lingering } from './shared-routines.js';
+import { weatherBeats, windfall, noticeWeather } from './meadow-weather.js';
+import { depart, facing, move, setState, visitTree } from './behaviour.js';
+import { habits, largeSwimmer, profiles } from './cozy-profiles.js';
+import { blossom, findSlot, fireSpot, hollows, lake, moonBank, routeTo, shore, siteFor, wideWater } from './cozy-sites.js';
+import { castBeat, directLeg, momentOrigin, orchardWindow, thirdFor } from './moment-direction.js';
 import { Random } from './random.js';
 import { clamp, distance } from './types.js';
 import { applyBeat, community, fits, keepsake, nextStep, sceneProgram, sid, signatureOptions } from './signature-phases.js';
@@ -16,7 +23,7 @@ const waterHabits = new Set(['G-14', 'G-15', 'G-16', 'G-17', 'G-18', 'G-19']);
 const eventIds = ['C-E01', 'C-E02', 'C-E03', 'C-E04', 'C-E05', 'C-E06'];
 const fires = [4, 37, 136, 155, 255, 390, 653];
 const collectors = [25, 263, 300, 417, 446, 650, 827];
-const incompatible = ['arrive', 'depart', 'hide', 'eat', 'approach', 'social', 'leap', 'submerge'];
+const incompatible = ['sleep', 'arrive', 'depart', 'hide', 'eat', 'approach', 'social', 'leap', 'submerge'];
 const timeByStyle = {
     nap: 37, moon: 32, sun: 24, fire: 24, float: 23, dance: 17, fireflies: 21, lullaby: 19,
     school: 20, rays: 22, lotus: 18, wood: 17, cheer: 13, affection: 23
@@ -54,10 +61,14 @@ export function cleanCozy(raw) {
         for (const g of s.gifts.slice(0, 2)) {
             if (g && [g.x, g.y, g.left].every(Number.isFinite) && g.x >= 0 && g.x < 512 &&
                 g.y >= 0 && g.y < 300 && g.left > 0 && Number.isInteger(g.kind) && g.kind >= 0 && g.kind < 4)
-                gifts.push({ id: gifts.length + 1, x: g.x, y: g.y, kind: g.kind, left: Math.min(180, g.left) });
+                gifts.push({ tree: Number.isInteger(g.tree) && g.tree >= 0 && g.tree < 4 ? g.tree : undefined,
+                    slot: Number.isInteger(g.slot) && g.slot >= 0 && g.slot < branches.length ? g.slot : undefined, id: gifts.length + 1, x: g.x, y: g.y, kind: g.kind, left: Math.min(180, g.left) });
         }
     }
-    return { next: clamp(s.next, 0, 1800), random: s.random >>> 0, cooldown, gifts };
+    const traces = Array.isArray(s.traces) ? s.traces.slice(0, 2).flatMap(p => p && ['leaf', 'twig', 'pebble'].includes(p.kind) && [p.x, p.y, p.left].every(Number.isFinite) &&
+        p.x >= 0 && p.x < 512 && p.y >= 0 && p.y < 300 && p.left > 0 ?
+        [{ kind: p.kind, x: p.x, y: p.y, left: Math.min(p.left, 100) }] : []) : [];
+    return { traces, next: clamp(s.next, 0, 1800), random: s.random >>> 0, cooldown, gifts };
 }
 const airEffects = {
     airglow: 'glow', airnote: 'note', airheart: 'heart', hover: 'leaf', perch: 'leaf',
@@ -67,6 +78,14 @@ const visible = (a) => a.x >= 14 && a.x <= 498 && a.y >= 17 && a.y < 284 && a.de
 const airborne = (a) => !!a.flight && a.state !== 'perch';
 const flightRemaining = (a) => a.flight ? a.flight.first + a.flight.pause + a.flight.last - a.age : Infinity;
 export class CozyScenes {
+    petal;
+    witnesses = new Witnesses();
+    observe;
+    episode = 0;
+    scares = new Map();
+    interrupted;
+    witnessed = new WeakSet();
+    traces;
     rng;
     gifts;
     cooldown;
@@ -77,10 +96,14 @@ export class CozyScenes {
     next;
     microAt = 18;
     socialAt = 48;
+    matchAt = 16;
+    lastShared = -Infinity;
+    practiced = new Map();
     recent = new Map();
     castHistory = new Map();
     airPrograms = new Map();
     scan = 0;
+    hourCalled = -Infinity;
     uid;
     rainEnded = -Infinity;
     scene;
@@ -88,6 +111,7 @@ export class CozyScenes {
     completed = new Set();
     constructor(seed, saved) {
         this.rng = new Random((seed ^ 0xe10c239d) >>> 0);
+        this.traces = saved?.traces ?? [];
         this.gifts = saved?.gifts ?? [];
         this.uid = this.gifts.length + 1;
         this.cooldown = saved?.cooldown ?? {};
@@ -97,20 +121,92 @@ export class CozyScenes {
     }
     get busy() { return !!(this.scene || this.event); }
     get objects() { return [this.scene?.object, ...Array.from(this.solos.values(), job => job.object)].filter(p => p !== undefined); }
-    owns(a) { return this.solos.has(a.uid) || !!this.scene?.players.some(p => p.a === a); }
+    owns(a) { return this.witnesses.active.has(a.uid) || this.airPrograms.has(a.uid) || this.solos.has(a.uid) || !!this.scene?.players.some(p => p.a === a); }
     snapshot(w) {
-        const gifts = this.gifts.map(({ id, kind, x, y, left }) => ({ id, kind, x, y, left }));
+        const gifts = this.gifts.map(({ id, kind, x, y, left, tree, slot }) => ({ id, kind, x, y, left, tree, slot }));
         const cooldown = {};
         for (const id of eventIds) {
             if (this.cooldown[id])
                 cooldown[id] = Math.max(0, this.cooldown[id] - w.time);
         }
-        return { next: this.next, random: this.rng.state, cooldown, gifts };
+        return { traces: this.traces.map(({ kind, x, y, left }) => ({ kind, x, y, left })), next: this.next, random: this.rng.state, cooldown, gifts };
+    }
+    notice(w, point, kind, family, source, episode = ++this.episode, specific = false) {
+        if (!w.cfg.events || !w.cfg.density || w.specials.busy)
+            return;
+        const signal = { episode, family, source, kind, specific, point: { x: point.x, y: point.y } };
+        this.observe?.({ ...signal, time: w.time, stage: 'signal' });
+        return this.witnesses.offer(w, signal);
+    }
+    startled(w, a) { this.scares.set(a.uid, w.time + 45); }
+    recentScare(a) { return this.scares.has(a.uid); }
+    leaveTrace(w, object) {
+        if (!object || !w.nav.can(w.nav.index(object), 'land') || w.nav.isWater(object))
+            return;
+        if (this.traces.length >= 2)
+            this.traces.shift();
+        this.traces.push({ ...object, left: this.rng.between(52, 94) });
+    }
+    signalBeat(w, a, program, beat, performed = false) {
+        const kind = stimulus(beat);
+        if (!kind || this.witnessed.has(program))
+            return;
+        // The same group beat only becomes species-specific when the actor
+        // actually uses its native animation in the visible habitat.
+        const specific = !!beat.pose && a.gesture?.key === beat.pose && !w.nav.isWater(a) && !a.path.length ||
+            performed && program.id === identities[a.species.id]?.[0] && !!dailyHabits[a.species.id];
+        if (this.notice(w, a, kind, program.id, a, ++this.episode, specific))
+            this.witnessed.add(program);
+    }
+    yieldToVisitor(w, sky = false) {
+        if (this.scene) {
+            this.interrupted = { scene: this.scene, until: w.time + 80 };
+            this.releasePair(w, this.scene, false);
+        }
+        this.witnesses.step(w);
+        if (!sky)
+            this.releaseSolos(w);
+        this.airPrograms.clear();
+        if (this.event && !this.event.fire)
+            this.event = undefined;
+    }
+    recover(w) {
+        const job = this.interrupted;
+        if (!job || w.specials.busy || this.scene)
+            return;
+        this.interrupted = undefined;
+        const s = job.scene;
+        if (job.until <= w.time || s.players.some(p => !w.residents.includes(p.a) || p.a.visitLeft < 9))
+            return;
+        const guest = s.players[1]?.a;
+        if (s.gift && guest && this.gifts.includes(s.gift) && !s.gift.owner && this.eligible(guest, w) &&
+            routeTo(w, guest, s.gift, 'land', 14)) {
+            const path = routeTo(w, guest, s.gift, 'land', 14);
+            s.gift.owner = guest.uid;
+            guest.path = path;
+            this.solos.set(guest.uid, { a: guest, action: 'gift', goal: s.gift, path, gift: s.gift, left: 2.4, stage: 3 });
+            return;
+        }
+        if (!guest || !s.players.every(p => !p.a.flight && this.eligible(p.a, w)))
+            return;
+        const focus = s.players[0].a;
+        if (distance(focus, guest) > 85)
+            return;
+        if (['G-29', 'G-30'].includes(s.id)) {
+            const p = s.players[0];
+            if (p.resume)
+                p.a.path = routeTo(w, p.a, p.resume, p.a.mode, 24) ?? [];
+        }
+        else if (lingering(s.id, s.style)) {
+            // A paid fruit stays spent. The invitation afterwards is to rest
+            // near the same companion, once the path is safe again.
+            this.notice(w, focus, 'rest', 'After ' + s.id, focus);
+        }
     }
     eligible(a, w, pair = false) {
         return visible(a) && !incompatible.includes(a.state) && a.berry === undefined && !this.owns(a) &&
             (a.flight ? flightRemaining(a) > 3 : a.visitLeft > (pair ? 21 : 18)) &&
-            (this.nextPair.get(a.uid) ?? 0) <= w.time;
+            (!pair || (this.nextPair.get(a.uid) ?? 0) <= w.time);
     }
     marker(w, a, fx) {
         const point = fx === 'ripple' ? a : ['glow', 'leaf', 'snow', 'rustle'].includes(fx) ?
@@ -125,6 +221,7 @@ export class CozyScenes {
     endSolo(w, job, completed = false) {
         const { a, action, gift } = job;
         this.solos.delete(a.uid);
+        this.leaveTrace(w, job.object);
         if (gift && gift.owner === a.uid) {
             gift.owner = undefined;
             gift.carrying = false;
@@ -139,9 +236,12 @@ export class CozyScenes {
         }
         this.nextActor.set(a.uid, w.time + this.rng.between(24, 58));
         if (completed) {
+            if (['gift', 'forage', 'twig', 'skip', 'dance', 'glide'].includes(job.action))
+                a.effortAt = w.time;
             if (job.program) {
                 this.completed.add(signatureId(a.species.id));
                 this.completed.add(job.program.id);
+                this.practiced.set(a.species.id + '/' + job.program.id, w.time);
             }
             const profile = profiles[a.species.id];
             const index = profile?.[0] === action ? 'a' : 'b';
@@ -160,7 +260,7 @@ export class CozyScenes {
     }
     startSignature(w, a, id) {
         if (a.flight) {
-            if (!visible(a) || this.airPrograms.has(a.uid))
+            if (!visible(a) || this.owns(a))
                 return false;
             const key = (leadMoments.get(a.species.id) ?? []).find(k => (!id || id === k) && fits(w, k, a));
             if (id?.startsWith('P-') && !key)
@@ -169,16 +269,27 @@ export class CozyScenes {
             const action = profile?.[1];
             const effect = action && airEffects[action];
             const perched = a.state === 'perch' && identities[a.species.id]?.includes('G-13');
-            const beats = key ? moments[key].solo : perched ? [{ at: 0, effect: 'note' },
+            const beats = key ? moments[key].solo : dailyHabits[a.species.id] ? habitBeats(w, a) : perched ? [{ at: 0, effect: 'note' },
                 { at: 1.65, effect: 'note' }] : effect ? [{ at: 0, effect }] : [];
             if (!beats.length || flightRemaining(a) < 3.5)
                 return false;
-            const length = Math.min(flightRemaining(a) - .25, key ? Math.min(9, moments[key].length) : 3.5);
+            const length = Math.min(flightRemaining(a) - .25, key ? Math.min(12, moments[key].length) : 7);
             const program = sid(key ?? identities[a.species.id]?.[0] ?? 'G-11', beats.filter(b => b.at < length), length);
+            if (key === 'P-22') {
+                if (this.hourCalled === w.env.lastHourChange)
+                    return false;
+                this.hourCalled = w.env.lastHourChange;
+            }
             this.airPrograms.set(a.uid, program);
             return true;
         }
-        for (const { action, program } of signatureOptions(w, a)) {
+        const options = signatureOptions(w, a).map(option => {
+            const when = this.practiced.get(a.species.id + '/' + option.program.id) ?? -Infinity;
+            const score = (option.program.id.startsWith('P-') ? 2 : 1) * this.rng.between(.75, 1.25) *
+                clamp((w.time - when) / 550, .12, 1);
+            return { ...option, score };
+        }).sort((l, r) => r.score - l.score);
+        for (const { action, program } of options) {
             if (id && program.id !== id)
                 continue;
             if (this.startSolo(w, a, action, program))
@@ -203,7 +314,12 @@ export class CozyScenes {
                 return false;
             mode = 'amphibious';
         }
-        let anchor = siteFor(w, a, action);
+        const firstHabit = !!program && program.id === identities[a.species.id]?.[0];
+        let anchor = momentOrigin(w, program?.id, a) ?? (firstHabit ? habitSite(w, a) : siteFor(w, a, action));
+        if (firstHabit && !wet && distance(a, anchor) > 85)
+            anchor = a;
+        if (firstHabit && a.species.id === 517)
+            anchor = w.residents.find(b => b !== a && b.state === 'sleep' && distance(a, b) < 75) ?? anchor;
         if (program?.id === 'P-04') {
             anchor = w.map.berries.map(([x, y]) => ({ x: x + 7, y: y + 12 }))
                 .sort((p, q) => distance(a, p) - distance(a, q))[0] ?? anchor;
@@ -212,11 +328,9 @@ export class CozyScenes {
             anchor = w.nav.nearest(shore, 'land');
         if (program?.id === 'P-20' && mode === 'amphibious')
             anchor = a;
-        if (program?.id === 'P-31')
-            anchor = { x: 398, y: w.nav.lakeSouthLimit - 4 };
         if (mode === 'amphibious' && ['glide', 'shoal', 'float', 'dive'].includes(action))
             anchor = w.nav.nearest(a.species.id === 270 ? { x: 355, y: 169 } : a, 'water');
-        if (action === 'glide' || action === 'drift' || action === 'stroll' || action === 'zigzag' || action === 'circle') {
+        if (!program?.id.startsWith('P-') && ['glide', 'drift', 'stroll', 'zigzag', 'circle'].includes(action)) {
             anchor = w.nav.near(anchor, mode, this.rng, mode === 'water' ? 36 : 24);
         }
         const occupied = w.residents.filter(b => b !== a && !airborne(b));
@@ -274,7 +388,10 @@ export class CozyScenes {
         return true;
     }
     ordinaryBite(w, a) {
+        a.effortAt = w.time;
         const id = a.species.id;
+        if (a.snack)
+            this.notice(w, a, 'fruit', 'Orchard bite', a);
         if (![25, 653].includes(id) || w.cfg.events <= 0 || w.cfg.density <= 0 || w.specials.busy || this.busy ||
             this.solos.size + this.airPrograms.size > 1 || (this.nextActor.get(a.uid) ?? 0) > w.time)
             return;
@@ -285,15 +402,16 @@ export class CozyScenes {
             w.fx.add('spark', { x: a.x + side * 6, y: a.y - 7 }, 1.4);
         }
     }
-    snack(a, kind) {
-        a.snack = { tree: a.berry ?? 0, slot: 0, kind };
+    snack(a, snack) {
+        a.snack = snack;
         setState(a, 'eat', 2.4);
     }
     removeGift(gift) {
         const i = gift ? this.gifts.indexOf(gift) : -1;
         if (i < 0)
             return undefined;
-        return this.gifts.splice(i, 1)[0].kind;
+        const g = this.gifts.splice(i, 1)[0];
+        return { tree: g.tree ?? 0, slot: g.slot ?? 0, kind: g.kind, origin: { x: g.x, y: g.y } };
     }
     advanceProgram(w, program, dt, apply) {
         program.elapsed += dt;
@@ -311,27 +429,29 @@ export class CozyScenes {
                 this.marker(w, a, fx);
             if (job.stage === 3 && this.gifts.includes(job.gift)) {
                 const gift = job.gift;
-                this.gifts.splice(this.gifts.indexOf(gift), 1);
-                a.snack = { tree: 0, slot: 0, kind: gift.kind };
+                a.snack = this.removeGift(gift);
                 job.left = 2.4;
                 setState(a, 'eat', job.left);
                 this.marker(w, a, 'heart');
             }
             else if (action === 'forage') {
-                const snack = job.tree === undefined ? undefined : w.env.orchard.pick(job.tree);
+                const snack = job.tree === undefined ? undefined : w.env.orchard.pick(job.tree, w.map.berries[job.tree]);
                 a.berry = undefined;
                 if (!snack)
                     return this.endSolo(w, job);
-                this.snack(a, snack.kind);
+                this.snack(a, snack);
             }
             else if (action === 'gift' && job.stage !== 3) {
-                const snack = job.tree === undefined ? undefined : w.env.orchard.pick(job.tree);
+                const snack = job.tree === undefined ? undefined : w.env.orchard.pick(job.tree, w.map.berries[job.tree]);
                 a.berry = undefined;
                 if (!snack)
                     return this.endSolo(w, job);
-                const root = siteFor(w, a, 'roots');
-                const target = findSlot(w, a, distance(a, root) < 75 ? root : { x: a.x + 18, y: a.y + 22 }, 'land', [], 11);
-                job.gift = { id: this.uid++, kind: snack.kind, x: w.nav.nearest(a, 'land').x,
+                const friend = w.neighbors.deliveryPlace(w, a);
+                const root = friend ?? siteFor(w, a, 'roots');
+                const used = w.residents.filter(b => b !== a && !airborne(b));
+                const target = findSlot(w, a, root, 'land', used, friend ? 30 : 11) ??
+                    findSlot(w, a, { x: a.x + 18, y: a.y + 22 }, 'land', used, 11);
+                job.gift = { id: this.uid++, ...snack, x: w.nav.nearest(a, 'land').x,
                     y: w.nav.nearest(a, 'land').y, left: 180, owner: a.uid, carrying: true };
                 this.gifts.push(job.gift);
                 job.path = target?.path ?? [];
@@ -365,7 +485,12 @@ export class CozyScenes {
             job.stage = 1;
         }
         if (job.program) {
-            this.advanceProgram(w, job.program, dt, (beat, index) => {
+            this.advanceProgram(w, job.program, dt, (input, index) => {
+                const beat = castBeat(w, job.program.id, a, input);
+                if (job.program.id === 'P-20' && beat.cue === 'dip')
+                    job.submerged = true;
+                if (beat.cue === 'surface')
+                    job.submerged = false;
                 if (beat.cue === 'eat') {
                     const kind = this.removeGift(job.gift);
                     if (kind === undefined)
@@ -373,14 +498,26 @@ export class CozyScenes {
                     this.snack(a, kind);
                 }
                 applyBeat(w, a, beat);
-                if (beat.cue === 'object')
-                    job.object = keepsake(w, a, index, a.species.id === 501 ? 'pebble' : 'twig', job.object);
+                const previous = job.object;
+                if (beat.cue === 'object') {
+                    const site = dailyHabits[a.species.id]?.[0];
+                    job.object = keepsake(w, a, index, site === 'leaf' ? 'leaf' :
+                        site === 'stone' || job.program.id === 'P-19' ? 'pebble' : 'twig', job.object);
+                }
                 if (beat.cue === 'step') {
                     const used = w.residents.filter(b => b !== a && !airborne(b));
-                    const anchor = job.program?.id === 'P-31' ? { x: 398, y: index ? w.nav.lakeSouthLimit - 4 : 216 } : undefined;
-                    const next = nextStep(w, a, used, index, anchor);
-                    if (next)
+                    const neighbor = ['near', 'trail', 'rally'].includes(beat.motion ?? '') ? used.filter(b => distance(a, b) < 70 && (a.species.id !== 517 || b.state === 'sleep')).sort((p, q) => distance(a, p) - distance(a, q))[0] : undefined;
+                    const peer = neighbor && { a: neighbor, path: [], goal: neighbor };
+                    const next = beat.motion ? directLeg(w, job, beat, used, job.goal, peer, job.object, job.program.id) : nextStep(w, a, used, index);
+                    if (next?.path.length) {
                         job.path = next.path;
+                        job.signalLeg = { from: { x: a.x, y: a.y }, beat };
+                    }
+                }
+                else {
+                    const localEffect = beat.effect === 'ripple' ? w.nav.isWater(a) : ['note', 'sonar', 'spark', 'glow'].includes(beat.effect ?? '');
+                    const movedObject = job.object && (!previous || distance(previous, job.object) > 1);
+                    this.signalBeat(w, a, job.program, beat, !!movedObject || localEffect);
                 }
             });
         }
@@ -394,11 +531,38 @@ export class CozyScenes {
         if (job.left <= 0)
             this.endSolo(w, job, true);
     }
-    travel(w, a, path, dt, pace) {
+    travel(w, a, path, dt, pace, direction) {
         a.path = path;
         if (path.length) {
-            setState(a, w.nav.isWater(a) ? 'swim' : 'walk', 10);
-            move(a, dt, pace);
+            setState(a, w.nav.isWater(a) ? direction.submerged ? 'submerge' : 'swim' : 'walk', 10);
+            let speed = pace * (direction.pace ?? 1);
+            if (this.scene?.id === 'G-29' && this.scene.cue >= 0) {
+                const [lead, follower] = this.scene.players;
+                const gap = distance(lead.a, follower.a);
+                speed *= a === lead.a ? clamp(1.2 - gap / 56, .38, 1) : clamp(.68 + gap / 59, .8, 1.22);
+            }
+            const swimmers = this.scene?.players;
+            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
+                const end = path[0], segment = distance(a, end);
+                const f = Math.min(1, dt * speed / Math.max(.001, segment));
+                const next = { x: a.x + (end.x - a.x) * f, y: a.y + (end.y - a.y) * f };
+                const blocked = swimmers.some(({ a: b }) => {
+                    if (a === b || b.flight || !w.nav.isWater(b))
+                        return false;
+                    const gap = Math.min(21, (a.species.size + b.species.size) * .35 + 2);
+                    return distance(next, b) < gap && distance(next, b) < distance(a, b);
+                });
+                if (blocked)
+                    speed = 0;
+            }
+            if (speed)
+                move(a, dt, speed);
+            if (!path.length && !direction.submerged)
+                setState(a, w.nav.isWater(a) ? 'surface' : 'look', 4);
+            if (direction.holdHeading) {
+                a.dir = direction.holdHeading;
+                a.swimDir = direction.holdHeading;
+            }
         }
         const depth = w.nav.isWater(a) ? a.state === 'submerge' ? a.species.id === 134 ? .72 : .94 : .21 : 0;
         a.depth += clamp(depth - a.depth, -dt * .5, dt * .38);
@@ -406,6 +570,8 @@ export class CozyScenes {
     control(w, a, dt) {
         if (a.flight)
             return false;
+        if (this.witnesses.control(w, a, dt))
+            return true;
         const solo = this.solos.get(a.uid);
         const player = this.scene?.players.find(p => p.a === a);
         if (!solo && !player)
@@ -413,7 +579,11 @@ export class CozyScenes {
         a.visitLeft -= dt;
         const path = solo?.path ?? player.path;
         const pace = clamp(w.cfg.speed, .63, 1.3) * (solo?.action === 'drift' ? .73 : 1);
-        this.travel(w, a, path, dt, (a.species.speed + (player ? 4 : 1)) * pace);
+        this.travel(w, a, path, dt, (a.species.speed + (player ? 4 : 1)) * pace, solo ?? player);
+        if (solo?.signalLeg && solo.program && distance(a, solo.signalLeg.from) >= 3) {
+            this.signalBeat(w, a, solo.program, solo.signalLeg.beat, true);
+            solo.signalLeg = undefined;
+        }
         if ((!solo || solo.program) && a.state === 'eat') {
             a.timeLeft -= dt;
             if (a.timeLeft <= 0)
@@ -434,8 +604,23 @@ export class CozyScenes {
         const moment = moments[id];
         if (!a || !moment.leads.includes(a.species.id) || !fits(w, id, a))
             return false;
-        let anchor = ['P-11', 'P-12', 'P-20'].includes(id) ? shore : undefined;
+        let anchor = momentOrigin(w, id, a);
+        if (id === 'P-23' && !actors.slice(1).some(b => this.recentScare(b)))
+            return false;
+        if (id === 'P-04' && anchor && distance(a, anchor) > 85)
+            return false;
+        if (id === 'P-03' && actors[0].species.id === 313 && actors[1]?.species.id === 314)
+            actors = [actors[1], actors[0], ...actors.slice(2)];
+        const extra = thirdFor(w, id, actors, b => this.eligible(b, w, true));
+        if (extra && this.startPair(w, [...actors, extra], moment.style, id, anchor))
+            return true;
         if (id === 'P-01') {
+            const gift = this.gifts.find(g => !g.owner && !g.carrying && distance(g, a) <= 68 && !w.nav.isWater(g));
+            if (gift && this.startPair(w, actors, moment.style, id, gift)) {
+                gift.owner = a.uid;
+                this.scene.gift = gift;
+                return true;
+            }
             const tree = this.trees(w, a)[0];
             if (tree === undefined || this.gifts.length >= 2)
                 return false;
@@ -452,22 +637,36 @@ export class CozyScenes {
         if ((style === 'dance' && !w.env.fullMoon) || (style === 'fireflies' && !(w.env.hour >= 18 || w.env.hour < 6)))
             return false;
         const key = priorityMoments[id] ?? id;
-        const special = community[key];
-        const beats = special ?? (key === 'G-13' ? [{ at: 0, effect: 'note' }, { at: 2, effect: 'note' },
-            { at: 4, role: 1, face: 'partner' }] : undefined);
-        const seconds = beats ? (key === 'G-25' ? 32 : key === 'G-13' ? 9 : 20) : timeByStyle[style] ?? 15;
+        if (key === 'P-22' && this.hourCalled === w.env.lastHourChange)
+            return false;
+        const special = weatherBeats[key] ?? community[key] ?? shared[key];
+        const beats = special;
+        const seconds = beats ? (key === 'G-25' ? 32 : key === 'G-13' ? 9 : Math.max(17, (beats.at(-1)?.at ?? 0) + 3)) : timeByStyle[style] ?? 15;
         const program = beats ? sid(id, beats, seconds) : sceneProgram(key, style, seconds);
-        const airLimit = Math.min(...actors.map(flightRemaining)) - (actors.every(a => a.flight) ? .75 : 3.5);
+        const airLimit = Math.min(...actors.map(flightRemaining)) - .5;
         if (program && Number.isFinite(airLimit)) {
-            if (airLimit < (program.beats.at(-1)?.at ?? 0) + 1.5)
+            if (airLimit < 3)
+                return false;
+            const contact = key === 'P-04' && actors[1]?.flight ? orchardWindow(actors[0], actors[1], Math.min(20, airLimit)) : airLimit;
+            if (contact < 2.5)
+                return false;
+            if ((key.startsWith('P-') || key.startsWith('G-')) && contact < (program.beats.at(-1)?.at ?? 0) + 1.5) {
+                // A passing flyer has time for one call and reply. Keep the two perceptibly apart.
+                const ratio = Math.min(1, (contact - .8) / Math.max(1, program.beats.at(-1)?.at ?? 1));
+                program.beats = program.beats.map(b => ({ ...b, at: b.at * ratio,
+                    span: b.span === undefined ? undefined : b.span * ratio }));
+            }
+            else if (airLimit < (program.beats.at(-1)?.at ?? 0) + 1.5)
                 return false;
             program.length = Math.min(program.length, airLimit);
         }
         const aquatic = actors.some(a => w.nav.isWater(a) && !airborne(a));
         const dry = actors.some(a => !w.nav.isWater(a) && !airborne(a));
-        const origin = anchor ?? (aquatic && dry ? shore : style === 'moon' || style === 'dance' ? moonBank :
+        const origin = anchor ?? groupAnchor(w, key, actors) ?? (aquatic && dry ? shore : style === 'moon' || style === 'dance' ? moonBank :
             { x: actors.reduce((n, a) => n + a.x, 0) / actors.length, y: actors.reduce((n, a) => n + a.y, 0) / actors.length });
         const players = [];
+        const named = key.startsWith('P-');
+        const actInPlace = named || ['G-01', 'G-03', 'G-04', 'G-08', 'G-09', 'G-12', 'G-13', 'G-14', 'G-15', 'G-16', 'G-17', 'G-19', 'G-20', 'G-21', 'G-22', 'G-28', 'G-29', 'G-30'].includes(key);
         const strangers = w.residents.filter(a => !actors.includes(a) && !airborne(a));
         for (const a of actors) {
             if (a.flight) {
@@ -485,30 +684,41 @@ export class CozyScenes {
             const mode = wet ? 'water' : 'land';
             const buffer = ['rays', 'wake'].includes(style) ? 27 : 15;
             const other = [...strangers, ...actors.filter(b => b !== a && !airborne(b)), ...players.map(p => p.goal)];
-            if (style === 'fire') {
-                const remaining = nativeSit.includes(a.species.id);
-                const offsets = remaining ? [[-12, 19], [12, 19], [-21, 12], [22, 9], [0, -23]] : [[-21, 8], [21, 9], [-12, 19], [12, 19], [0, -23]];
-                const spots = offsets.map(([x, y]) => w.nav.nearest({ x: origin.x + x, y: origin.y + y }, 'land'));
-                const goal = spots.find(p => distance(p, origin) >= 16 && distance(p, origin) <= 29 &&
-                    ![...strangers, ...players.map(p => p.goal)].some(b => distance(p, b) < 14) &&
-                    routeTo(w, a, p, 'land', 13)?.every(q => distance(q, origin) >= 10));
-                const path = goal && routeTo(w, a, goal, 'land', 13);
-                if (!goal || !path)
+            if (id === 'C-E06') {
+                const slot = this.fireSeat(w, a, origin, strangers, players);
+                if (!slot)
                     return false;
-                players.push({ a, goal, path });
+                players.push({ a, ...slot });
                 continue;
             }
             if (key === 'G-24') {
                 const claimed = players.map(p => p.tree);
-                const tree = this.trees(w, a).find(i => !claimed.includes(i) &&
-                    Math.hypot(w.map.berries[i][0] - origin.x, w.map.berries[i][1] - origin.y) < 60);
-                if (tree === undefined)
+                const near = this.trees(w, a).filter(i => Math.hypot(w.map.berries[i][0] - origin.x, w.map.berries[i][1] - origin.y) < 60);
+                const tree = near.find(i => !claimed.includes(i)) ?? near.find(i => branches.length - w.env.orchard.crops[i].picked > claimed.filter(k => k === i).length);
+                // One visitor can wait alongside while the first takes the last fruit.
+                if (tree === undefined && !players.length)
                     return false;
-                const [x, y] = w.map.berries[tree];
-                const slot = findSlot(w, a, { x: x + 7, y: y + 9 }, 'land', other, 11, 12);
-                if (!slot || distance(slot.goal, { x, y }) > 25)
+                const [x, y] = w.map.berries[tree ?? players[0].tree];
+                const side = claimed.includes(tree) || tree === undefined ? -1 : 1;
+                // Two lower branches can be reached from opposite sides of the
+                // same crown. A guest without a fruit leaves that place free.
+                const offsets = [[7 * side, 9], [14 * side, 6], [-13 * side, 7], [0, 15]];
+                let slot;
+                for (const [dx, dy] of offsets) {
+                    const trial = findSlot(w, a, { x: x + dx, y: y + dy }, 'land', other, 11, 12);
+                    if (trial && distance(trial.goal, { x, y }) <= (tree === undefined ? 37 : 24)) {
+                        slot = trial;
+                        break;
+                    }
+                }
+                if (!slot)
                     return false;
                 players.push({ a, ...slot, tree });
+                continue;
+            }
+            if ((actInPlace || actors.some(b => b.flight) && key.startsWith('G-')) && (players.length > 0 || !anchor) && (!largeSwimmer(a.species.id) || wideWater(w, a))) {
+                // Witnesses first notice the initiator from their own side of the clearing.
+                players.push({ a, path: [], goal: { x: a.x, y: a.y } });
                 continue;
             }
             const around = aquatic && dry ? wet ? { x: origin.x + 21, y: origin.y + 4 } : { x: origin.x - 12, y: origin.y + 10 } : origin;
@@ -518,6 +728,8 @@ export class CozyScenes {
                 return false;
             players.push({ a, ...slot });
         }
+        for (const p of players)
+            p.resume = p.a.path.at(-1) ?? { x: p.a.x, y: p.a.y };
         for (const { a, path, tree } of players) {
             if (!a.flight) {
                 a.path = path;
@@ -527,23 +739,57 @@ export class CozyScenes {
                 setState(a, path.length ? 'walk' : 'look', 12);
             }
         }
-        this.scene = { players, style, id, seconds: program?.length ?? seconds, age: 0,
+        if (key === 'P-22')
+            this.hourCalled = w.env.lastHourChange;
+        this.scene = { episode: ++this.episode, players, style, id, seconds: program?.length ?? seconds, age: 0,
             approaching: 0, cue: -1, origin, farewell: false, program };
+        this.lastShared = w.time;
+        this.tracePair(w, this.scene, 'candidate');
+        if (players.some(p => p.path.length))
+            this.tracePair(w, this.scene, 'route');
         return true;
     }
+    tracePair(w, s, stage, actor, reason) {
+        this.observe?.({ time: w.time, episode: s.episode, stage, family: s.program?.id ?? s.id, source: s.players[0].a,
+            actor, kind: s.signal ?? s.style, point: { x: s.origin.x, y: s.origin.y }, reason,
+            exact: !!actor && !!s.program && isExactCast(s.program.id, s.players[0].a.species.id, actor.species.id) });
+    }
     releasePair(w, scene, completed) {
-        for (const { a } of scene.players) {
+        let consequence = false;
+        this.leaveTrace(w, scene.object);
+        for (const { a, resume } of scene.players) {
             a.gesture = undefined;
             a.berry = undefined;
             if (!a.flight && !['hide', 'depart'].includes(a.state)) {
                 a.path = [];
                 a.dance = false;
-                if (completed && scene.farewell && a.visitLeft < 5)
-                    a.visitLeft = Math.min(a.visitLeft, 1.5);
-                setState(a, w.nav.isWater(a) ? 'surface' : 'idle', 2);
+                if (completed && scene.id === 'G-30' && a === scene.players[0].a && a.visitLeft < 46) {
+                    depart(a, w.nav, w.rng);
+                    consequence = true;
+                    continue;
+                }
+                const wet = w.nav.isWater(a);
+                if (completed && lingering(scene.id, scene.style) && a.visitLeft > 8) {
+                    const duration = Math.min(a.visitLeft - 1, 34 + a.uid % 21);
+                    setState(a, wet ? 'surface' : a.state === 'sleep' ? 'sleep' : 'rest', duration);
+                    a.socialLeft = Math.max(a.socialLeft, duration);
+                    this.nextActor.set(a.uid, w.time + duration);
+                    consequence = true;
+                }
+                else {
+                    if (resume && a.visitLeft > 4)
+                        a.path = routeTo(w, a, resume, a.mode, 34) ?? [];
+                    setState(a, a.path.length ? wet ? 'swim' : 'walk' : wet ? 'surface' : 'idle', 2);
+                    if (completed && a.path.length)
+                        consequence = true;
+                }
             }
-            this.nextPair.set(a.uid, w.time + this.rng.between(90, 180));
+            this.nextActor.set(a.uid, Math.max(this.nextActor.get(a.uid) ?? 0, w.time + (completed ? 18 : 4)));
+            this.nextPair.set(a.uid, w.time + (completed ? this.rng.between(48, 96) : this.rng.between(6, 14)));
         }
+        if (completed && (consequence || scene.object || scene.gift))
+            this.tracePair(w, scene, 'consequence');
+        this.tracePair(w, scene, completed ? 'finish' : 'abort', undefined, completed ? undefined : 'interrupted');
         if (scene.gift)
             scene.gift.owner = undefined;
         if (completed) {
@@ -581,30 +827,36 @@ export class CozyScenes {
             s.approaching += dt;
             if (s.approaching > 18)
                 return this.releasePair(w, s, false);
-            if (s.players.some(p => p.path.length))
+            if (s.id === 'C-E06' ? s.players[0].path.length : s.players.some(p => p.path.length))
                 return;
+            this.tracePair(w, s, 'arrival');
             s.cue = 0;
             const first = s.players[0].a;
             for (const { a } of s.players) {
-                if (a.flight)
+                if (a.flight || a.path.length)
+                    continue;
+                if (a !== first && s.program)
                     continue;
                 facing(a, s.style === 'moon' ? lake : a === first ? s.players[1]?.a ?? lake : first);
-                const sleep = ['nap', 'sun', 'lullaby'].includes(s.style) && (s.style !== 'lullaby' || a.species.id !== 39) ||
-                    s.style === 'sentry' && a !== first;
+                const sleep = !s.program?.id.startsWith('P-') && (['nap', 'sun', 'lullaby'].includes(s.style) && (s.style !== 'lullaby' || a.species.id !== 39) ||
+                    s.style === 'sentry' && a !== first);
                 setState(a, w.nav.isWater(a) ? 'surface' : sleep ? 'sleep' : 'look', s.seconds);
             }
-            if (s.style === 'gift' && s.id !== 'G-24')
+            if (s.style === 'gift' && s.id !== 'G-24') {
                 this.sceneGift(w, s);
-            if (s.id === 'P-01') {
+                if (s.id === 'G-02' && !s.gift)
+                    return this.releasePair(w, s, false);
+            }
+            if (s.id === 'P-01' && !s.gift) {
                 const tree = this.trees(w, first).find(i => {
                     const [x, y] = w.map.berries[i];
                     return distance(first, { x, y }) <= 25;
                 });
-                const snack = tree === undefined || this.gifts.length >= 2 ? undefined : w.env.orchard.pick(tree);
+                const snack = tree === undefined || this.gifts.length >= 2 ? undefined : w.env.orchard.pick(tree, w.map.berries[tree]);
                 if (!snack)
                     return this.releasePair(w, s, false);
                 const drop = w.nav.nearest({ x: first.x + 5, y: first.y + 3 }, 'land');
-                s.gift = { ...drop, id: this.uid++, kind: snack.kind, left: 180, owner: first.uid };
+                s.gift = { ...drop, id: this.uid++, ...snack, left: 180, owner: first.uid };
                 this.gifts.push(s.gift);
             }
             if (s.style === 'fire' && this.event?.fire) {
@@ -617,16 +869,36 @@ export class CozyScenes {
             return;
         }
         if (s.program) {
-            this.advanceProgram(w, s.program, dt, (beat, index) => {
-                const p = s.players[beat.role ?? 0];
+            this.advanceProgram(w, s.program, dt, (input, index) => {
+                const p = s.players[input.role ?? 0] ?? (s.program.id === 'P-11' && input.role === 2 ? s.players[1] : undefined);
                 if (!p)
                     return;
                 const other = s.players.find(q => q !== p);
+                const before = { dir: p.a.dir, swimDir: p.a.swimDir, state: p.a.state, gesture: p.a.gesture,
+                    path: p.path, dance: p.a.dance, offset: p.offset, fruit: p.a.snack };
+                let beat = castBeat(w, s.program.id, p.a, input);
+                if (s.id === 'G-13' && beat.role && !p.a.flight && beat.effect === 'note')
+                    beat = { ...beat, cue: 'look', effect: undefined, face: 'partner' };
+                if (beat.effect === 'dream') {
+                    const sleeper = s.players.find(q => q !== p && q.a.state === 'sleep')?.a;
+                    if (sleeper && distance(sleeper, p.a) < 70)
+                        w.fx.add('dream', { x: sleeper.x, y: sleeper.y - sleeper.species.size }, 2.4, .75);
+                    return;
+                }
+                if (s.program.id === 'P-20' && beat.cue === 'dip')
+                    p.submerged = true;
+                if (beat.cue === 'surface')
+                    p.submerged = false;
                 if (beat.cue === 'eat' && p.tree !== undefined) {
-                    const snack = w.env.orchard.pick(p.tree);
+                    const snack = w.env.orchard.pick(p.tree, w.map.berries[p.tree]);
                     p.a.berry = undefined;
                     if (snack)
-                        this.snack(p.a, snack.kind);
+                        this.snack(p.a, snack);
+                }
+                if (beat.cue === 'eat' && s.id === 'G-02' && s.gift && distance(s.gift, p.a) < 18) {
+                    const picked = this.removeGift(s.gift);
+                    if (picked)
+                        this.snack(p.a, picked);
                 }
                 if (beat.cue === 'eat' && s.id === 'P-01') {
                     const kind = this.removeGift(s.gift);
@@ -635,9 +907,18 @@ export class CozyScenes {
                     this.snack(p.a, kind);
                 }
                 applyBeat(w, p.a, beat, other?.a);
+                if (s.id === 'G-20' && beat.role && s.object)
+                    facing(p.a, s.object);
+                if (s.id === 'G-25' && s.age >= 15 && p === s.players[0] && w.env.current.rain < .25) {
+                    const open = nextStep(w, p.a, w.residents.filter(a => a !== p.a), index, p.resume);
+                    if (open)
+                        p.path = open.path;
+                }
+                if (beat.pose === 'Pose' && p.a.species.id === 393 || beat.cue === 'eat')
+                    p.a.effortAt = w.time;
                 if (beat.cue === 'object' && !['P-04', 'P-05', 'P-24'].includes(s.program.id))
                     s.object = keepsake(w, p.a, index, ['G-01', 'G-28'].includes(s.id) ? 'leaf' :
-                        p.a.species.id === 501 ? 'pebble' : 'twig', s.object);
+                        p.a.species.id === 501 || s.id === 'P-19' ? 'pebble' : 'twig', s.object);
                 if (beat.cue === 'ashore' && p.a.mode === 'amphibious' && w.nav.isWater(p.a)) {
                     const used = [...w.residents.filter(a => a !== p.a && !airborne(a)), ...s.players.filter(q => q !== p).map(q => q.goal)];
                     const target = w.nav.nearest({ x: s.origin.x - 16, y: s.origin.y + 5 }, 'land');
@@ -651,10 +932,28 @@ export class CozyScenes {
                     const used = [...w.residents.filter(a => a !== p.a && !airborne(a)), ...s.players.filter(q => q !== p).map(q => q.goal)];
                     const anchor = s.id === 'G-30' && p === s.players[0] ?
                         w.nav.route(p.a, w.nav.portals[p.a.lane].slice().sort((a, b) => distance(p.a, a) - distance(p.a, b))[0], w.nav.isWater(p.a) ? 'water' : 'land').at(1) : s.id === 'G-28' ? s.object : undefined;
-                    const step = nextStep(w, p.a, used, index, anchor);
+                    const step = beat.motion ? directLeg(w, p, beat, used, s.origin, other, s.object, s.program.id) : nextStep(w, p.a, used, index, groupStep(w, s, p, beat) ?? anchor);
                     if (step) {
                         p.goal = step.goal;
                         p.path = step.path;
+                    }
+                }
+                if (p === s.players[0] && !s.signal) {
+                    const kind = stimulus(beat) ?? (beat.face ? 'step' : undefined);
+                    if (kind) {
+                        s.signal = kind;
+                        this.notice(w, p.a, kind, s.program.id, p.a, s.episode);
+                    }
+                }
+                else if (p !== s.players[0] && s.signal && !s.responded?.has(p.a.uid)) {
+                    const turned = !p.a.flight && w.nav.isWater(p.a) ? before.swimDir !== p.a.swimDir : before.dir !== p.a.dir;
+                    const acted = turned || before.state !== p.a.state || before.gesture !== p.a.gesture ||
+                        before.path !== p.path || before.dance !== p.a.dance || before.fruit !== p.a.snack ||
+                        before.offset?.x !== p.offset?.x || before.offset?.y !== p.offset?.y;
+                    if (acted) {
+                        (s.responded ??= new Set()).add(p.a.uid);
+                        this.tracePair(w, s, 'response', p.a);
+                        w.neighbors.remember(w, s.players[0].a, p.a);
                     }
                 }
             });
@@ -670,10 +969,8 @@ export class CozyScenes {
             this.marker(w, a, w.nav.isWater(a) && s.style === 'chorus' ? 'ripple' : cues[s.style]);
             if (s.gift && turn === 3 && this.gifts.includes(s.gift)) {
                 const recipient = s.players[1]?.a;
-                const index = this.gifts.indexOf(s.gift);
                 if (recipient && distance(recipient, s.gift) < 14) {
-                    const { kind } = this.gifts.splice(index, 1)[0];
-                    recipient.snack = { tree: 0, slot: 0, kind };
+                    recipient.snack = this.removeGift(s.gift);
                     setState(recipient, 'eat', 2.4);
                     this.marker(w, recipient, 'heart');
                 }
@@ -712,21 +1009,23 @@ export class CozyScenes {
             w.env.orchard.ready(i) && !w.residents.some(a => a.berry === i));
         if (tree < 0)
             return;
-        const snack = w.env.orchard.pick(tree);
+        const snack = w.env.orchard.pick(tree, w.map.berries[tree]);
         const recipient = s.players[1];
         if (!snack || !recipient)
             return;
         const p = w.nav.nearest({ x: (donor.x + recipient.a.x) / 2, y: (donor.y + recipient.a.y) / 2 }, 'land');
         const reachable = routeTo(w, recipient.a, p, 'land', 4);
-        const gift = { id: this.uid++, ...p, kind: snack.kind, left: 180, owner: reachable ? recipient.a.uid : undefined };
+        const gift = { id: this.uid++, ...p, ...snack, left: 180, owner: reachable ? recipient.a.uid : undefined };
         this.gifts.push(gift);
+        s.gift = gift;
         if (reachable) {
             recipient.path = reachable;
-            s.gift = gift;
         }
     }
     airMotion(w, a, dt) {
         if (!visible(a) || w.cfg.events <= 0 || w.cfg.density <= 0)
+            return;
+        if (this.witnesses.air(w, a))
             return;
         const profile = profiles[a.species.id];
         if (profile && a.age >= 2.5 && !this.airCue.has(a.uid)) {
@@ -739,7 +1038,16 @@ export class CozyScenes {
         }
         const program = this.airPrograms.get(a.uid);
         if (program) {
-            this.advanceProgram(w, program, dt, beat => applyBeat(w, a, beat));
+            this.advanceProgram(w, program, dt, input => {
+                const beat = castBeat(w, program.id, a, input);
+                applyBeat(w, a, beat);
+                if (beat.motion) {
+                    const previous = { a, goal: a, path: [], offset: program.offset };
+                    directLeg(w, previous, beat, [], habitSite(w, a));
+                    program.offset = previous.offset;
+                }
+                this.signalBeat(w, a, program, beat, ['sonar', 'note', 'glow', 'spark'].includes(beat.effect ?? ''));
+            });
             if (program.elapsed >= program.length) {
                 this.airPrograms.delete(a.uid);
                 this.completed.add(signatureId(a.species.id));
@@ -747,16 +1055,20 @@ export class CozyScenes {
             }
         }
         const scene = this.scene;
-        const offset = scene?.players.find(p => p.a === a)?.offset;
-        if (!offset || !scene || scene.cue <= 0 || a.state === 'perch')
+        const direction = scene?.players.find(p => p.a === a) ?? program;
+        if (!direction?.offset || a.state === 'perch')
             return;
-        const fade = clamp(Math.min(scene.age / 3, (scene.seconds - scene.age) / 3), 0, 1);
-        // Apply a bounded offset to the independently evaluated flight plan.
-        a.x += offset.x * fade;
-        a.y += offset.y * fade;
+        const elapsed = program?.elapsed ?? scene?.age ?? 0;
+        const remaining = program ? program.length - elapsed : (scene?.seconds ?? 0) - elapsed;
+        const fade = clamp(Math.min(elapsed / 1.6, remaining / 1.6), 0, 1);
+        const applied = direction.applied ??= { x: 0, y: 0 };
+        applied.x += clamp(direction.offset.x * fade - applied.x, -dt * 4, dt * 4);
+        applied.y += clamp(direction.offset.y * fade - applied.y, -dt * 4, dt * 4);
+        a.x += applied.x;
+        a.y += applied.y;
     }
     tryCommunity(w, id) {
-        const c = w.residents.filter(a => this.eligible(a, w, true) && !a.flight && !a.path.length);
+        const c = w.residents.filter(a => this.eligible(a, w, true) && !a.flight && a.path.length <= 6);
         const land = c.filter(a => !w.nav.isWater(a)), sea = c.filter(a => w.nav.isWater(a));
         const origins = id === 'G-24' ? w.map.berries.filter((_, n) => w.env.orchard.ready(n)).map(([x, y]) => ({ x, y: y + 12 })) :
             id === 'G-25' ? hollows.map(p => ({ x: p.x + 12, y: p.y + 6 })) :
@@ -777,7 +1089,7 @@ export class CozyScenes {
         if (!['G-28', 'G-29', 'G-30'].includes(id))
             return false;
         for (const a of land) {
-            if (id === 'G-30' && a.visitLeft > 46)
+            if (id === 'G-30' && a.visitLeft > 46 || id === 'G-29' && !a.path.length)
                 continue;
             for (const b of land) {
                 if (a.uid === b.uid || distance(a, b) > 61)
@@ -788,7 +1100,7 @@ export class CozyScenes {
         }
         return false;
     }
-    choosePair(w) {
+    choosePair(w, onlyMatches = false) {
         const candidates = w.residents.filter(a => this.eligible(a, w, true));
         const options = [];
         const add = (id, weight, run, a, b) => {
@@ -798,9 +1110,11 @@ export class CozyScenes {
             options.push({ id, cast, score: weight * this.rng.between(.65, 1.30) *
                     clamp((w.time - last) / 975, .12, 1) * clamp(elapsed / 1050, .24, 1), run });
         };
-        for (const id of Object.keys(community))
-            add(id, id === 'G-28' || id === 'G-29' ? .65 : .95, () => this.tryCommunity(w, id));
-        add('G-23', 1.14, () => this.tryCommunity(w, 'G-23'));
+        if (!onlyMatches)
+            for (const id of Object.keys(community))
+                add(id, id === 'G-28' || id === 'G-29' ? .65 : .95, () => this.tryCommunity(w, id));
+        if (!onlyMatches)
+            add('G-23', w.env.hour >= 16 || w.env.hour < 7 ? 1.35 : .65, () => this.tryCommunity(w, 'G-23'));
         for (const a of candidates) {
             const profile = profiles[a.species.id];
             for (const b of candidates) {
@@ -808,10 +1122,21 @@ export class CozyScenes {
                     continue;
                 for (const key of leadMoments.get(a.species.id) ?? []) {
                     const m = moments[key];
-                    if (m.partners?.includes(b.species.id) && m.scene && fits(w, key, a)) {
+                    if (m.partners?.includes(b.species.id) && m.scene && fits(w, key, a) &&
+                        (!onlyMatches || w.time - (this.recent.get(key) ?? -Infinity) >= 530)) {
                         add(key, 1.34, () => this.startMoment(w, [a, b], key), a, b);
                     }
                 }
+                if (onlyMatches)
+                    continue;
+                if (collectors.includes(a.species.id) && !a.flight && !b.flight && !w.nav.isWater(a) && !w.nav.isWater(b)) {
+                    const tree = this.trees(w, a)[0], fruit = w.map.berries[tree];
+                    if (fruit && distance(a, { x: fruit[0], y: fruit[1] }) < 56 && this.gifts.length < 2)
+                        add('G-02', 1.03, () => this.startPair(w, [a, b], 'gift', 'G-02', { x: fruit[0] + 5, y: fruit[1] + 11 }), a, b);
+                }
+                if (fires.includes(a.species.id) && !a.flight && !b.flight && !w.nav.isWater(a) && !w.nav.isWater(b) &&
+                    (w.env.hour >= 17 || w.env.hour < 7 || w.env.season.blend.from === 'winter') && distance(a, b) < 61)
+                    add('G-07', 1.04, () => this.startPair(w, [a, b], 'fire', 'G-07'), a, b);
                 if (b.uid > a.uid && distance(a, b) <= 68) {
                     const aHabits = identities[a.species.id], bHabits = identities[b.species.id];
                     const wet = Number(w.nav.isWater(a) && !a.flight) + Number(w.nav.isWater(b) && !b.flight);
@@ -820,7 +1145,12 @@ export class CozyScenes {
                             continue;
                         if (waterHabits.has(id) ? wet < 1 : wet > 0)
                             continue;
-                        if (id === 'G-10' && !w.map.flowers.some((_, i) => blossom(w, i) === 'open'))
+                        if (id === 'G-06' && Math.max(w.env.current.rain, w.env.wetness) < .29 ||
+                            id === 'G-12' && Math.max(w.env.gustAt(a.x), w.env.gustAt(b.x)) < .16 ||
+                            id === 'G-21' && !this.recentScare(a) && !this.recentScare(b) ||
+                            id === 'G-18' && wet !== 1 || id === 'G-13' && a.state !== 'perch' && b.state !== 'perch')
+                            continue;
+                        if (id === 'G-10' && !w.map.flowers.some(([x, y], i) => blossom(w, i) === 'open' && distance(a, { x, y }) < 60))
                             continue;
                         if (id === 'G-19' && w.env.hour >= 6 && w.env.hour < 19)
                             continue;
@@ -846,6 +1176,7 @@ export class CozyScenes {
             if (!choice.run())
                 continue;
             this.recent.set(choice.id, w.time);
+            this.lastShared = w.time;
             const cast = this.scene?.players.slice(0, 2).map(p => p.a.species.id).sort((a, b) => a - b).join('/') ?? choice.cast;
             if (cast) {
                 this.castHistory.delete(cast);
@@ -856,6 +1187,28 @@ export class CozyScenes {
             return true;
         }
         return false;
+    }
+    fireSeat(w, a, origin, others, seated) {
+        // South-facing sightline into the ring. A north-facing Sit south of
+        // the fire must clear the flame even with the resident's full height.
+        const back = Math.max(26, a.species.size + 7);
+        const south = [[-9, back], [13, back]];
+        const sides = [[-26, 7], [27, 10], [-24, -8], [25, -9], [0, -19]];
+        const offsets = nativeSit.includes(a.species.id) ? [...south, ...sides] : [...sides, ...south];
+        for (const [dx, dy] of offsets) {
+            const goal = w.nav.nearest({ x: origin.x + dx, y: origin.y + dy }, 'land');
+            const nearCore = goal.y >= origin.y && goal.y - origin.y <= a.species.size + 1 &&
+                Math.abs(goal.x - origin.x) < a.species.size * .5 + 7;
+            if (nearCore || distance(goal, origin) > 42 || distance(goal, origin) < 15)
+                continue;
+            const room = (other) => Math.max(18, (a.species.size + other.species.size) * .46 + 4);
+            if (others.some(b => distance(goal, b) < room(b)) ||
+                seated.some(p => distance(goal, p.goal) < room(p.a)))
+                continue;
+            const path = routeTo(w, a, goal, 'land', 14);
+            if (path && path.every(p => distance(p, origin) >= 10))
+                return { goal, path };
+        }
     }
     seatByFire(a, origin, length) {
         facing(a, origin);
@@ -894,11 +1247,9 @@ export class CozyScenes {
             const guests = w.residents.filter(a => a !== host && !a.flight && !a.path.length && this.eligible(a, w, true) &&
                 !w.nav.isWater(a) && distance(a, s.origin) < 68);
             for (const a of guests) {
-                const used = [...s.players.map(p => p.goal), ...w.residents.filter(b => b !== a && !airborne(b))];
-                const anchor = { x: s.origin.x + (a.x < s.origin.x ? -21 : 21), y: s.origin.y + 8 };
-                const slot = findSlot(w, a, anchor, 'land', used, 8, 14);
-                if (!slot || distance(slot.goal, s.origin) < 16 || distance(slot.goal, s.origin) > 29 ||
-                    slot.path.some(p => distance(p, s.origin) < 10))
+                const outsiders = w.residents.filter(b => b !== a && !airborne(b) && !s.players.some(p => p.a === b));
+                const slot = this.fireSeat(w, a, s.origin, outsiders, s.players);
+                if (!slot)
                     continue;
                 s.players.push({ a, ...slot });
                 a.path = slot.path;
@@ -985,7 +1336,19 @@ export class CozyScenes {
         return true;
     }
     step(w, dt, oldWeather) {
+        this.witnesses.step(w);
+        for (const [id, t] of this.scares)
+            if (t <= w.time)
+                this.scares.delete(id);
+        for (let i = this.traces.length - 1; i >= 0; i--) {
+            const t = this.traces[i];
+            t.left -= dt;
+            if (t.left <= 0 || t.kind === 'leaf' && w.env.gustAt(t.x) > .60)
+                this.traces.splice(i, 1);
+        }
         if (w.cfg.events <= 0 || w.cfg.density <= 0) {
+            this.petal = undefined;
+            this.interrupted = undefined;
             this.releaseSolos(w);
             if (this.scene)
                 this.releasePair(w, this.scene, false);
@@ -1006,7 +1369,13 @@ export class CozyScenes {
             if (!w.residents.includes(job.a) || ['depart', 'hide'].includes(job.a.state))
                 this.endSolo(w, job);
         }
+        this.recover(w);
         this.stepPair(w, dt);
+        windfall(w, dt);
+        if (this.petal && w.time - this.petal.landed >= 46)
+            this.petal = undefined;
+        if (this.event && !w.specials.busy)
+            noticeWeather(w, this.event, dt);
         if (this.event) {
             const e = this.event;
             if (e.fire) {
@@ -1052,16 +1421,32 @@ export class CozyScenes {
         }
         const tempo = w.cfg.preset === 'ultra-chill' ? 1.38 : w.cfg.preset === 'lively' ? .82 : 1;
         const activity = clamp(Math.sqrt(w.cfg.events * w.cfg.density), .62, 1.24);
+        // A short real overlap can end before the next general gathering. Give
+        // locally present specialists one opportunity while preserving breathing space.
+        if (!this.busy && !social && w.time >= this.matchAt && w.time - this.lastShared > 47 * tempo / activity) {
+            this.matchAt = w.time + this.rng.between(7, 13);
+            if (this.choosePair(w, true)) {
+                this.socialAt = Math.max(this.socialAt, w.time + 61 * tempo / activity);
+                return;
+            }
+        }
         if (!this.busy && !social && this.socialAt <= w.time) {
             const started = this.choosePair(w);
-            this.socialAt = w.time + (started ? this.rng.between(135, 235) * tempo / activity : this.rng.between(9, 18));
+            this.socialAt = w.time + (started ? this.rng.between(120, 182) * tempo / activity : this.rng.between(9, 18));
             if (started)
                 return;
         }
+        for (const t of this.traces) {
+            if (!t.noticed && t.left < 40 && !this.busy && this.notice(w, t, 'object', 'Discovered ' + t.kind))
+                t.noticed = true;
+        }
         if (this.microAt <= w.time && this.solos.size + this.airPrograms.size < (this.busy ? 1 : 2)) {
-            const pool = w.residents.filter(a => this.eligible(a, w) && (a.flight || !a.path.length) &&
+            const pool = w.residents.filter(a => this.eligible(a, w) && (a.flight || a.path.length <= 3) &&
                 !this.airPrograms.has(a.uid) && (this.nextActor.get(a.uid) ?? 0) <= w.time);
+            const close = (a) => w.residents.some(b => b !== a && !this.owns(b) &&
+                !incompatible.includes(b.state) && b.depth < .5 && distance(a, b) < 82);
             const weighted = pool.map(a => ({ a, score: this.rng.between(.65, 1.3) *
+                    (close(a) ? 2.2 : 1) *
                     (leadMoments.has(a.species.id) ? 1.24 : 1) *
                     clamp((w.time - (this.recent.get(signatureId(a.species.id)) ?? -Infinity)) / 250, .18, 1) }));
             let started = false;
@@ -1073,7 +1458,10 @@ export class CozyScenes {
                 started = true;
                 break;
             }
-            this.microAt = w.time + (started ? this.rng.between(35, 57) * tempo / activity : this.rng.between(5, 10));
+            // Less populated sessions already have fewer viable neighbors. A nearby
+            // witness should not also wait twice as long for the host to take a turn.
+            const quietPace = w.cfg.preset === 'ultra-chill' && weighted.some(({ a }) => close(a)) ? 1 : tempo / activity;
+            this.microAt = w.time + (started ? this.rng.between(35, 57) * quietPace : this.rng.between(5, 10));
             if (started)
                 return;
         }

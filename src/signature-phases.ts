@@ -1,3 +1,4 @@
+import { dailyHabits, habitBeats } from './daily-habits.js';
 import { facing, setState, type Resident } from './behaviour.js';
 import { findSlot, lake } from './cozy-sites.js';
 import { distance, type Point } from './types.js';
@@ -13,9 +14,15 @@ export function fits(w: World, moment: MomentId, a: Resident) {
     const { context } = moments[moment];
     const rain = w.env.current.rain, hour = w.env.hour;
     if (context === 'dry' && (rain >= .28 || (w.nav.isWater(a) && moment !== 'P-03'))) return false;
-    if (context === 'rain' && rain < .32 && w.env.wetness < .24) return false;
+    if (context === 'rain' && rain < .25 && !w.env.rainDue(w.cfg)) return false;
+    if (moment === 'P-02' && !w.residents.some(b => b !== a && w.time - (b.effortAt ?? -Infinity) < 30 && distance(a,b) < 76)) return false;
+    if (moment === 'P-22' && (w.env.elapsed - w.env.lastHourChange > 35 || a.state !== 'perch')) return false;
+    if (moment === 'P-09' && a.species.id === 755 && hour >= 6 && hour < 18) return false;
+    if (moment === 'P-23' && !w.residents.some(b => b !== a && w.cozy.recentScare(b) && distance(a, b) < 70)) return false;
     if ((context === 'night' || moment === 'P-22') && hour >= 6 && hour < 19) return false;
-    if (context === 'moon' && !w.env.fullMoon) return false;
+    if (context === 'moon' && (!w.env.fullMoon || rain >= .1 || w.env.current.cloud >= .43)) return false;
+    if (['P-10','P-11','P-12','P-14','P-27'].includes(moment) && !a.flight && w.nav.isWater(a)) return false;
+    if (moment === 'P-08' && !w.nav.isWater(a)) return false;
     if (moment === 'P-20' && !w.nav.isWater(a)) return false;
     if (['P-13', 'P-15', 'P-30', 'P-31'].includes(moment) && !w.nav.isWater(a)) return false;
     return true;
@@ -33,7 +40,7 @@ export function signatureOptions(w: World, a: Resident) {
         const g = groups[key];
         const action = wet ? g.water : g.land;
         const pose = !wet && soloPoses[id];
-        const steps = (groupBeats[g.style] ?? []).filter(b => !b.role);
+        const steps = key === identity?.[0] && dailyHabits[id] ? habitBeats(w, a) : (groupBeats[g.style] ?? []).filter(b => !b.role);
         const beats: Beat[] = pose ? [{ at: 0, pose, face: id === 133 ? 'right' : undefined },
             ...steps.map(b => ({ ...b, at: b.at + 2.5 }))] : steps;
         const fallback: Beat[] = action === 'gift' || action === 'forage' ? [] :
@@ -72,13 +79,25 @@ export function applyBeat(w: World, a: Resident, beat: Beat, partner?: Point) {
     }
     const fx = beat.effect;
     if (!fx) return;
+    if (fx === 'dream') {
+        const sleeper = a.species.id === 517 && w.residents.find(n => n !== a && n.state === 'sleep' && distance(a, n) < 43);
+        if (sleeper) w.fx.add('dream', { x: sleeper.x, y: sleeper.y - sleeper.species.size }, 2.4, .75);
+        return;
+    }
     if (fx === 'ripple') {
-        const p = wet ? a : w.nav.nearest(a, 'water');
+        const position = a.species.id === 79 ? { x: a.x + (a.dir === 6 ? 1 : -1) * a.species.size * .42, y: a.y - 2 } : a;
+        const p = w.nav.isWater(position) ? position : w.nav.nearest(position, 'water');
         if (distance(p, a) <= 23) w.fx.add('ripple', p, 2.1, .84);
         return;
     }
-    const y = a.y - a.altitude - a.species.size * .67;
-    w.fx.add(fx, { x: a.x, y }, fx === 'glow' ? 2.5 : 1.8, .75, Number(a.shiny));
+    const size = a.species.size, id = a.species.id;
+    const facingRight = a.flight ? a.flight.to.x > a.flight.from.x : a.swimDir === 2;
+    const sign = facingRight ? 1 : -1;
+    const tail = fx === 'glow' && id === 313 || fx === 'spark' && id === 179;
+    const cheek = fx === 'spark' || fx === 'glow' && id === 746;
+    const x = a.x + (tail ? -.36 : cheek ? .21 : 0) * size * sign;
+    const y = a.y - a.altitude - size * (tail ? .42 : .67);
+    w.fx.add(fx, { x, y }, fx === 'glow' ? 2.5 : 1.8, .75, Number(a.shiny));
 }
 
 export function nextStep(w: World, a: Resident, used: Point[], serial: number, anchor?: Point) {
@@ -95,6 +114,7 @@ export function nextStep(w: World, a: Resident, used: Point[], serial: number, a
 
 export function keepsake(w: World, a: Resident, serial: number, kind: Keepsake['kind'], current?: Keepsake) {
     if (a.flight || w.nav.isWater(a)) return current;
+    if (current && distance(a, current) > Math.max(10, a.species.size * .53)) return current;
     const direction = kind === 'leaf' ? (a.dir > 0 && a.dir < 4 ? 1 : -1) : serial % 2 ? -1 : 1;
     const start = current ?? { x: a.x, y: a.y + 3 };
     const shift = current ? Math.round(4 + Math.max(.1, w.env.wind()) * 6) : 7;
@@ -112,9 +132,9 @@ export const community: Readonly<Partial<Record<GroupId, Beat[]>>> = {
     'G-26': [{ at: 0, face: 'lake' }, { at: 2, role: 1, cue: 'surface', effect: 'ripple' }, { at: 6, role: 0, cue: 'step', face: 'lake' },
         { at: 9, role: 1, cue: 'ashore', effect: 'ripple' }, { at: 14, cue: 'rest' }],
     'G-27': [{ at: 0, face: 'lake' }, { at: 3, role: 1, face: 'lake' }, { at: 7, cue: 'rest' }, { at: 10, role: 1, cue: 'rest' }],
-    'G-28': [{ at: 0, cue: 'object' }, { at: 2, cue: 'step' }, { at: 4, role: 1, face: 'partner' },
-        { at: 6, role: 1, cue: 'object' }, { at: 8, role: 1, cue: 'step' }, { at: 13, cue: 'rest' }],
+    'G-28': [{ at: 0, cue: 'object' }, { at: 2, cue: 'step' }, { at: 3, role: 1, face: 'partner' },
+        { at: 4, role: 1, cue: 'step', motion:'touch' }, { at: 8, role: 1, cue: 'object' }, { at: 13, cue: 'rest' }],
     'G-29': [{ at: 1, cue: 'step' }, { at: 3, role: 1, cue: 'step' }, { at: 7, cue: 'step' }, { at: 9, role: 1, cue: 'step' }],
-    'G-30': [{ at: 0, face: 'partner' }, { at: 3, cue: 'step' }, { at: 5, role: 1, face: 'partner' },
+    'G-30': [{ at: 0, face: 'partner' }, { at: 3, cue: 'step' }, { at: 4, role: 1, cue:'step', motion:'trail', pace:.8 }, { at: 7, role: 1, face: 'partner' },
         { at: 8, role: 0, effect: 'farewell' }, { at: 10, role: 1, effect: 'farewell' }]
 };

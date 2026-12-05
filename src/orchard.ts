@@ -7,6 +7,7 @@ export type Crop = {
 export type Snack = {
     tree: number;
     slot: number;
+    origin?: { x: number; y: number };
     kind: number;
 };
 // Positions of the lowest pixel of each fruit, relative to the trunk.
@@ -71,11 +72,15 @@ export class Orchard {
             return 'young' + c.kind;
         return 'ripe' + c.kind;
     }
-    pick(i: number): Snack | undefined {
+    pick(i: number, position?: readonly [number, number]): Snack | undefined {
         if (!this.ready(i))
             return;
         const c = this.crops[i];
-        const snack = { tree: i, slot: c.picked++, kind: c.kind };
+        const snack: Snack = { tree: i, slot: c.picked++, kind: c.kind };
+        if (position) {
+            const [dx,dy] = branches[snack.slot];
+            snack.origin = {x: position[0]+dx, y: position[1]+dy};
+        }
         this.bites++;
         if (c.picked === branches.length) {
             this.growth[i] = 0;

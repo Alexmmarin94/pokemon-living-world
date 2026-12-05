@@ -1,3 +1,4 @@
+import { blossom } from './cozy-sites.js';
 import type { World } from './world.js';
 
 type Ctx = CanvasRenderingContext2D;
@@ -74,7 +75,7 @@ export function drawCozyGround(c: Ctx, w: World, t: number, night: number) {
         dot(c, x, y - 2, berries[g.kind], 3, 3);
         dot(c, x + 1, y - 3, '#92ad65', 2);
     }
-    for (const p of w.cozy.objects) {
+    for (const p of [...w.cozy.traces, ...w.cozy.objects]) {
         c.globalAlpha = .92;
         if (p.kind === 'leaf') {
             dot(c, p.x - 2, p.y, '#899f69', 5, 2);
@@ -139,7 +140,9 @@ export function drawCozyAir(c: Ctx, w: World, t: number) {
         for (let i = 0; i < n; i++) {
             const phase = i * 2.4 + (event?.seed ?? 0);
             const age = (t * (swarm ? .16 : .085) + i * .381) % 1;
-            const flower = petal ? w.map.flowers[(i * 13 + 5) % w.map.flowers.length] : undefined;
+            const flowerIndex = (i * 13 + 5) % w.map.flowers.length;
+            if (petal && blossom(w, flowerIndex) !== 'open') continue;
+            const flower = petal ? w.map.flowers[flowerIndex] : undefined;
             const x = swarm ? (i < 13 ? 387 : 246) + Math.sin(phase + t * .35) * (38 + age * 34) :
                 (flower?.[0] ?? 83 + i * 139 % 319) + Math.sin(phase + t * .55) * 6 + age * 41;
             let y = swarm ? (i < 13 ? 141 : 201) + Math.cos(phase + t * .27) * 44 :
@@ -166,4 +169,54 @@ export function drawCozyAir(c: Ctx, w: World, t: number) {
         }
     }
     c.globalAlpha = 1;
+}
+
+// Add the hottest pixels after night grading. Reuse the depth order of the
+// ground pass: a trunk, berry crown or seated visitor in front still occludes the flame.
+export function firelight(c: Ctx, w: World, t: number, night: number) {
+    const e = w.cozy.event;
+    if (!e?.fire || e.fire.warmth <= 0) return;
+    const {x,y} = e.origin, flame = e.fire.warmth;
+    const inFront = w.residents.filter(a => a.y >= y && a.altitude < 12 && a.depth < .5 &&
+        Math.abs(a.x-x) < 52 && a.y-y < a.species.size + 10);
+    const props = w.map.props.filter(p => p.y >= y && p.y-y < 40 && Math.abs(p.x-x)<39 &&
+        ['tree','cedar','berry','trunk'].includes(p.k));
+    const visible = (px: number, py: number) =>
+        !inFront.some(a => Math.abs(a.x-px) < a.species.size*.48 && py > a.y-a.species.size && py <= a.y+1) &&
+        !props.some(p => Math.abs(p.x-px) < (p.k === 'tree' ? 18 : 12) && py >= p.y-29 && py <= p.y+1);
+    c.save();
+    const glow = (dx: number, dy: number, color: string, width: number, alpha: number) => {
+        c.globalAlpha = alpha;
+        let start = 0;
+        for (let i=0; i<=width; i++) {
+            if (i<width && visible(x+dx+i,y+dy)) continue;
+            if (i>start) dot(c,x+dx+start,y+dy,color,i-start);
+            start=i+1;
+        }
+    };
+    for (let dy=-7; dy<=7; dy++) {
+        const half = Math.round(14 * Math.sqrt(1-(dy/8)**2));
+        glow(-half,dy,'#ecaa63',half*2,flame*(.04+night*.12));
+    }
+    const burning = w.cozy.scene?.id === 'C-E06';
+    glow(-4,0,'#e58b48',9,flame*.93);
+    if (burning) {
+        const high = Math.max(1,Math.round(flame*(8+Math.sin(t*7))));
+        for (let i=1;i<=high;i++) {
+            const half = Math.max(0,Math.round(4*(1-i/high)));
+            const lean = i>high*.65 ? Math.round(Math.sin(t*4.5)) : 0;
+            glow(lean-half,-i,'#f9a34f',half*2+1,flame);
+            if (i<high*.76) glow(-Math.min(half,1),-i,i<high*.45?'#fff1c1':'#ffce77',Math.min(half,1)*2+1,flame);
+        }
+    } else {
+        glow(-3,-1,'#e69159',3,flame*.9);
+        glow(2,0,'#ffd092',2,flame);
+    }
+    // Warm grassy accents just outside the fire-facing foot. Leave sprite pixels alone.
+    for (const a of inFront) {
+        const dx = a.x - x;
+        if (Math.abs(dx)<9 || Math.abs(dx)>27) continue;
+        glow(Math.round(dx - Math.sign(dx)*(a.species.size*.46+2)),Math.round(a.y-y),'#e1ae79',3,flame*(.3+night*.2));
+    }
+    c.restore();
 }
