@@ -1,3 +1,4 @@
+import { fillPanBrowser } from './fill-pan-browser.mjs';
 import { specialBrowser } from './special-browser.mjs';
 // Optional real-browser check. The output path is printed when every assertion passes.
 import fs from 'node:fs/promises';
@@ -125,7 +126,7 @@ try {
             const view = await responsive.newPage();
             view.on('pageerror', e => errors.push(String(e)));
             for (const mode of ['', '?wallpaper=1']) {
-                for (const [width, height] of [[1024, 600], [1920, 1080], [3440, 1440], [390, 844], [320, 240], [1000, 590]]) {
+                for (const [width, height] of [[1024, 600], [1920, 1080], [1280, 800], [3440, 1440], [390, 844], [320, 240], [1000, 590]]) {
                     await view.setViewportSize({ width, height });
                     await view.goto(base + '/' + mode);
                     await view.locator('canvas[data-ready="true"]').waitFor();
@@ -139,6 +140,10 @@ try {
                     assert.ok(bounds.y + bounds.height <= Math.min(height, map.y + map.height));
                     assert.ok(Math.abs(map.x + map.width / 2 - width / 2) < 1, 'Map remains centered horizontally');
                     assert.ok(Math.abs(map.y + map.height / 2 - height / 2) < 1, 'Map remains centered vertically');
+                    if (width === 1920 || width === 1280) {
+                        assert.ok(map.width >= width - 1 && map.height >= height - 1, 'Auto reaches all four edges on 16:9 and 16:10');
+                        assert.ok(await view.locator('#forest-frame').isHidden(), 'The forest frame is absent when the map fills the viewport');
+                    }
                     await view.mouse.move(width - 1, height - 1);
                     await waitForCornerPlate(view, 0);
                     await view.mouse.move(width / 2, height / 2);
@@ -220,6 +225,7 @@ try {
     } finally {
         await offline.close();
     }
+    await fillPanBrowser(browser, base, engine);
     await specialBrowser(browser, base, output, errors);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);

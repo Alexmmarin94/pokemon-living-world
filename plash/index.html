@@ -12,6 +12,10 @@ main{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);pl
 canvas{display:block;max-width:none;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #scene{position:absolute;overflow:hidden}
 #clearing{position:absolute}
+#clearing[data-pannable="true"]{touch-action:pinch-zoom;cursor:grab}
+#clearing[data-dragging="true"]{cursor:grabbing}
+#clearing:focus-visible{outline:none}
+#scene:has(#clearing:focus-visible){outline:3px solid #e4ce96;outline-offset:-3px}
 #forest-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 [hidden]{display:none!important}#debug,#error{position:fixed;left:8px;bottom:8px;max-width:90vw;margin:0;padding:7px 10px;border-radius:4px;background:#1f3030df;color:#ece9d2;white-space:pre-wrap;pointer-events:none}
 #debug{font:11px/1.5 ui-monospace,Menlo,monospace}
@@ -189,6 +193,7 @@ dialog,#quick{overscroll-behavior:contain}
 <body>
   <main><div id="scene">
   <canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas>
+  <span id="pan-help" hidden>Use the arrow keys to explore the cropped map.</span>
   <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)">
     <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges">
       <path fill="currentColor" fill-rule="evenodd" stroke="#e8e7d2" stroke-width="2" paint-order="stroke fill"
@@ -4998,31 +5003,59 @@ exports.viewport = viewport;
 exports.presentation = presentation;
 exports.scenePoint = scenePoint;
 exports.observeDisplay = observeDisplay;
+const types_js_1 = require("./types.js");
 const sceneWidth = 512, sceneHeight = 300;
-function viewport(width, height, dpr, view = 'auto') {
+// 16:9 and 16:10 can fill the screen by trimming only the outer scenery.
+// Beyond that, progressively give the pixels back to the map and show the forest.
+const gentleCrop = .065, wholeScene = .13;
+function autoScale(fit, cover) {
+    if (fit <= 0 || cover === fit)
+        return fit;
+    const crop = 1 - fit / cover;
+    if (crop <= gentleCrop)
+        return cover;
+    if (crop >= wholeScene)
+        return fit;
+    const t = (crop - gentleCrop) / (wholeScene - gentleCrop);
+    const eased = t * t * (3 - 2 * t);
+    return fit / (1 - gentleCrop * (1 - eased));
+}
+function viewport(width, height, dpr, view = 'fit') {
     const fit = Math.min(width / sceneWidth, height / sceneHeight);
-    const physical = fit * dpr;
-    const scale = view === 'fill' ? Math.max(width / sceneWidth, height / sceneHeight) * dpr :
-        view === 'integer' && physical >= 1 ? Math.floor(physical) : physical;
+    const cover = Math.max(width / sceneWidth, height / sceneHeight);
+    let scale = fit * dpr;
+    if (view === 'auto')
+        scale = autoScale(fit, cover) * dpr;
+    if (view === 'fill')
+        scale = cover * dpr;
+    if (view === 'integer' && scale >= 1)
+        scale = Math.floor(scale);
     return { width: sceneWidth * scale / dpr, height: sceneHeight * scale / dpr, scale };
 }
 const focus = {
     center: { x: 256, y: 150 }, meadow: { x: 182, y: 173 }, lake: { x: 392, y: 143 }
 };
-function presentation(width, height, dpr, view, anchor) {
+function presentation(width, height, dpr, view, anchor, pan) {
     const map = viewport(width, height, dpr, view);
     const s = map.scale / dpr;
     const target = focus[view === 'fill' ? anchor : 'center'];
-    function origin(extent, host, point) {
+    const position = view === 'fill' && pan && Number.isFinite(pan.x) && Number.isFinite(pan.y) ? pan : null;
+    function origin(extent, host, point, fraction) {
         const gap = host - extent;
-        const css = gap < 0 ? Math.max(gap, Math.min(0, host / 2 - point * s)) : gap / 2;
+        if (fraction !== undefined && gap < 0) {
+            // Round inside the interval, including at the far end of a fractional crop.
+            const physical = Math.round(gap * (0, types_js_1.clamp)(fraction, 0, 1) * dpr);
+            return Math.max(Math.ceil(gap * dpr), physical) / dpr;
+        }
+        const css = gap < 0 ? (0, types_js_1.clamp)(host / 2 - point * s, gap, 0) : gap / 2;
         return Math.round(css * dpr) / dpr;
     }
-    const x = origin(map.width, width, target.x), y = origin(map.height, height, target.y);
+    const x = origin(map.width, width, target.x, position?.x), y = origin(map.height, height, target.y, position?.y);
     const left = Math.max(0, x), top = Math.max(0, y);
     const visibleWidth = Math.min(width, x + map.width) - left;
     const visibleHeight = Math.min(height, y + map.height) - top;
-    return { ...map, x, y, left, top, visibleWidth, visibleHeight, hostWidth: width, hostHeight: height, cssScale: s };
+    const overflowX = Math.max(0, map.width - width), overflowY = Math.max(0, map.height - height);
+    return { ...map, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height, cssScale: s };
 }
 // The DOM rectangle already contains the crop offset, including in an iframe.
 function scenePoint(x, y, map, clip) {
@@ -5643,7 +5676,7 @@ exports.ForestFrame = void 0;
 exports.forestColor = forestColor;
 exports.applyForestColor = applyForestColor;
 const atmosphere_js_1 = require("./atmosphere.js");
-const random_js_1 = require("./random.js");
+const frame_art_js_1 = require("./frame-art.js");
 function forestColor(hour, cloud) {
     const sky = (0, atmosphere_js_1.light)(hour), day = 1 - sky.night;
     const sun = day * (1 - cloud * .2);
@@ -5655,14 +5688,15 @@ function applyForestColor(color) {
     document.documentElement.style.backgroundColor = color;
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', color);
 }
-// A cached, noninteractive surround at scenery resolution. Its own random stream
-// holds the composition still while the palette follows the light in the clearing.
+// The playable canvas keeps its native dimensions. The outer canvas paints
+// stationary terrain in the same coordinate system, including partially seen trees.
 class ForestFrame {
     canvas;
     assets;
     last = '';
+    art;
+    seed;
     palette = -1;
-    base = '';
     constructor(canvas, assets) {
         this.canvas = canvas;
         this.assets = assets;
@@ -5670,143 +5704,326 @@ class ForestFrame {
     paint(layout, world) {
         const { hostWidth, hostHeight, cssScale } = layout;
         const env = world.env;
-        const hour = Math.round(env.hour * 2) / 2;
-        const cloud = Math.round((env.current.cloud + env.current.rain) * 2) / 4;
-        const palette = hour * 16 + cloud;
-        if (this.palette !== palette) {
+        const hour = Math.round(env.hour * 8) / 8;
+        const cloud = Math.round(env.current.cloud * 8) / 8;
+        const rain = Math.round(env.current.rain * 8) / 8;
+        const fog = Math.round(env.current.fog * 8) / 8;
+        const palette = hour * 32 + cloud + rain;
+        if (palette !== this.palette) {
+            applyForestColor(forestColor(hour, (cloud + rain) / 2));
             this.palette = palette;
-            this.base = forestColor(hour, cloud);
-            applyForestColor(this.base);
         }
-        if (hostWidth - layout.visibleWidth < 1 && hostHeight - layout.visibleHeight < 1) {
+        if (hostWidth - layout.visibleWidth < .75 && hostHeight - layout.visibleHeight < .75) {
             if (!this.canvas.hidden)
                 this.canvas.hidden = true;
             this.last = '';
             return;
         }
-        const signature = [hostWidth, hostHeight, layout.width, layout.x, layout.y, hour, cloud, world.cfg.seed].join('/');
+        const { from, to, mix } = env.season.blend;
+        const blend = Math.round(mix * 16) / 16;
+        const signature = [hostWidth, hostHeight, cssScale, layout.x, layout.y, hour, cloud, rain, fog, from, blend, world.cfg.seed].join('/');
         if (signature === this.last)
             return;
         this.last = signature;
         this.canvas.hidden = false;
-        const unit = Math.max(cssScale, hostWidth / 1024, hostHeight / 1100);
-        const w = Math.ceil(hostWidth / unit), h = Math.ceil(hostHeight / unit);
-        this.canvas.width = w;
-        this.canvas.height = h;
+        if (world.cfg.seed !== this.seed) {
+            this.art = new frame_art_js_1.FrameArt(this.assets, world.cfg.seed);
+            this.seed = world.cfg.seed;
+        }
+        const unit = Math.max(cssScale, hostWidth / 1600, hostHeight / 1600);
+        const width = Math.ceil(hostWidth / unit), height = Math.ceil(hostHeight / unit);
+        if (this.canvas.width !== width)
+            this.canvas.width = width;
+        if (this.canvas.height !== height)
+            this.canvas.height = height;
         const c = this.canvas.getContext('2d');
         c.imageSmoothingEnabled = false;
-        const l = Math.round(layout.left / hostWidth * w), t = Math.round(layout.top / hostHeight * h);
-        const r = Math.round((layout.left + layout.visibleWidth) / hostWidth * w);
-        const b = Math.round((layout.top + layout.visibleHeight) / hostHeight * h);
-        const night = (0, atmosphere_js_1.light)(hour).night;
-        const base = this.base;
-        c.fillStyle = base;
-        c.fillRect(0, 0, w, h);
-        const random = new random_js_1.Random((world.cfg.seed ^ 0x7ad35420) >>> 0);
-        const crowns = ['tree', 'tree1', 'tree2', 'tree3', 'cedar', 'cedar2'];
-        const tree = (x, y, size, kind) => {
-            const tile = this.assets.map.atlas[kind];
-            const rect = tile.crown ?? tile.base;
-            const [sx, sy, sw, sh] = rect;
-            const width = Math.round(sw * size), height = Math.round(sh * size);
-            c.drawImage(this.assets.scenery, sx, sy, sw, sh, Math.round(x - width / 2), Math.round(y - height / 2), width, height);
-        };
-        // Fronds appear in small irregular stands at the edges of the composition.
-        // Leave open shadow between them, especially beside very wide windows.
-        const cluster = (x, y, size, count, fern = false) => {
-            for (let i = 0; i < count; i++) {
-                const px = x + random.between(-29, 29) * size, py = y + random.between(-14, 14) * size;
-                tree(px, py, size * random.between(.85, 1.15), fern ? 'grass' : random.pick(crowns));
-            }
-        };
-        // A deeper treeline meets each outer edge. The quiet opening points to the map.
-        // Canopies above and fern banks below share the clearing's own atlas.
-        const layer = (edge, inner, upper) => {
-            const sign = upper ? 1 : -1;
-            const depth = Math.abs(inner - edge);
-            const shade = c.createLinearGradient(0, edge, 0, inner);
-            shade.addColorStop(0, 'rgba(9,24,28,.55)');
-            shade.addColorStop(.70, 'rgba(15,35,34,.18)');
-            shade.addColorStop(1, 'rgba(15,35,34,0)');
-            c.fillStyle = shade;
-            c.fillRect(0, Math.min(edge, inner), w, depth);
-            const bank = (fraction, amplitude, tint) => {
-                c.fillStyle = tint;
-                c.beginPath();
-                c.moveTo(0, edge);
-                for (let x = 0; x <= w + 3; x += 3) {
-                    const contour = Math.sin(x / (w * .17) + 1.5) * .43 + Math.sin(x / (w * .065)) * .2
-                        + Math.cos(x / (w * .29) - .8) * .37;
-                    c.lineTo(x, Math.round(edge + sign * depth * (fraction + amplitude * contour)));
-                }
-                c.lineTo(w + 3, edge);
-                c.closePath();
-                c.fill();
-            };
-            bank(.51, .16, 'rgba(21,43,41,.22)');
-            bank(.26, .17, 'rgba(14,32,34,.25)');
-        };
-        if (t > 12)
-            layer(0, t, true);
-        if (h - b > 12)
-            layer(h, b, false);
-        c.globalAlpha = .58;
-        if (t > 12) {
-            cluster(w * .02, -3, 2.8, 17);
-            cluster(w * .21, 0, 2.2, 12);
-            cluster(w * .75, t * .025, 2.9, 18);
-            cluster(w * 1.01, t * .12, 2.3, 16);
-            cluster(-8, t * .38, 1.6, 9);
+        c.save();
+        const scaleX = width / hostWidth, scaleY = height / hostHeight;
+        c.setTransform(cssScale * scaleX, 0, 0, cssScale * scaleY, layout.x * scaleX, layout.y * scaleY);
+        const left = -layout.x / cssScale, top = -layout.y / cssScale;
+        const right = left + hostWidth / cssScale, bottom = top + hostHeight / cssScale;
+        this.art.draw(c, left, top, right, bottom, from);
+        if (blend > 0) {
+            c.globalAlpha = blend;
+            this.art.draw(c, left, top, right, bottom, to);
+            c.globalAlpha = 1;
         }
-        if (h - b > 12) {
-            cluster(w * .09, h - 4, 3.1, 21, true);
-            cluster(w * .23, h + 5, 2.1, 12, true);
-            cluster(w * .78, h + 4, 2.8, 18, true);
-            cluster(w - 2, h - 9, 2.5, 14, true);
-            cluster(w + 6, b + (h - b) * .59, 1.7, 8, true);
-        }
-        if (l > 12 || w - r > 12) {
-            for (const [x, span, sign] of [[l, l, -1], [r, w - r, 1]]) {
-                if (span <= 12)
-                    continue;
-                const outer = x + sign * span;
-                const shade = c.createLinearGradient(outer, 0, x, 0);
-                shade.addColorStop(0, 'rgba(10,29,30,.55)');
-                shade.addColorStop(1, 'rgba(13,32,32,0)');
-                c.fillStyle = shade;
-                c.fillRect(Math.min(x, outer), 0, span, h);
-                cluster(outer, .03 * h, 2.4, 14);
-                cluster(outer, .29 * h, 1.7, 10);
-                cluster(outer, .9 * h, 1.9, 13, true);
-            }
-        }
-        c.globalAlpha = .17 + .53 * night + .08 * cloud;
-        c.fillStyle = base;
-        c.fillRect(0, 0, w, h);
+        // Match the clearing’s ambient color passes. Shallow water keeps its
+        // mineral palette under the shared daylight, even as the bank changes season.
+        const sky = (0, atmosphere_js_1.light)(hour);
+        const tint = (paint, strength) => {
+            if (strength <= 0)
+                return;
+            c.globalAlpha = strength;
+            c.fillStyle = paint;
+            c.fillRect(left, top, right - left, bottom - top);
+        };
+        c.globalCompositeOperation = 'multiply';
+        tint(sky.rgb, sky.amount);
+        tint('#849ab3', .12 * cloud + .10 * rain);
+        c.globalCompositeOperation = 'source-over';
+        tint('#293d6a', sky.night > .1 ? .105 * sky.night : 0);
+        tint('#ffa080', .135 * Math.max(0, 1 - Math.min(Math.abs(hour - 6), Math.abs(hour - 18.6)) / 1.8));
+        tint('#d7e3dd', .09 * fog);
         c.globalAlpha = 1;
-        c.clearRect(l, t, r - l, b - t);
-        // Shade the exact edge where a passing sprite enters the visible map.
-        // This rim only exists beside an actual non-playable margin.
-        const seam = (x, y, dx, dy, width, height) => {
-            const g = c.createLinearGradient(x, y, x + dx, y + dy);
-            g.addColorStop(0, base);
-            g.addColorStop(1, 'transparent');
-            c.fillStyle = g;
-            c.fillRect(Math.min(x, x + dx), Math.min(y, y + dy), width, height);
-        };
-        const wide = l > 20 || w - r > 20;
-        const tall = t > 20 || h - b > 20;
-        if (l > 0)
-            seam(l, t, wide ? 11 : 4, 0, wide ? 11 : 4, b - t);
-        if (r < w)
-            seam(r, t, wide ? -11 : -4, 0, wide ? 11 : 4, b - t);
-        if (t > 0)
-            seam(l, t, 0, tall ? 10 : 4, r - l, tall ? 10 : 4);
-        if (b < h)
-            seam(l, b, 0, tall ? -10 : -4, r - l, tall ? 10 : 4);
+        c.clearRect(0, 0, this.assets.map.width, this.assets.map.height);
+        c.restore();
     }
 }
 exports.ForestFrame = ForestFrame;
+
+},
+"./frame-art.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.FrameArt = void 0;
+const landscape_js_1 = require("./landscape.js");
+const random_js_1 = require("./random.js");
+const types_js_1 = require("./types.js");
+const SIZE = 128, WIDTH = 512, HEIGHT = 300;
+function image(width, height) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+}
+function patch(ctx, source, x, y) {
+    const tile = image(16, 16);
+    tile.getContext('2d').drawImage(source, x, y, 16, 16, 0, 0, 16, 16);
+    return ctx.createPattern(tile, 'repeat');
+}
+const broadleaves = ['tree', 'tree1', 'tree2', 'tree3'];
+const conifers = ['cedar', 'cedar1', 'cedar2'];
+// The first spans are the actual openings on rows 0 and 299. The two
+// adjoining trails cross different terrain as the watercourse twists away.
+function opening(y) {
+    const north = y < 0, distance = north ? -y : y - HEIGHT + 1;
+    const run = Math.max(0, distance - 5);
+    const bend = 1 - Math.exp(-run / 42);
+    const road = (north ? 224 : 128) + bend * (north ?
+        Math.sin(run / 71) * 29 - Math.sin(run / 34) * 12 :
+        -Math.sin(run / 62) * 36 + Math.sin(run / 25) * 7);
+    const stream = (north ? 368 : 400) + bend * (north ?
+        Math.sin(run / 65) * 33 + Math.sin(run / 28) * 11 :
+        -Math.sin(run / 79) * 42 - Math.sin(run / 33) * 14);
+    return {
+        road: Math.round(road), pathWidth: Math.round(16 - 10 * bend),
+        stream: Math.round(stream), halfWater: Math.round(16 + bend * (2 + 3 * Math.sin(run / 34))),
+        distance
+    };
+}
+function margins(x, y) {
+    return Math.max(-x, x - WIDTH + 1, -y, y - HEIGHT + 1);
+}
+function drawPiece(c, sheet, rect, x, y) {
+    const [sx, sy, width, height] = rect;
+    c.drawImage(sheet, sx, sy, width, height, x - Math.round(width / 2), y - height + 1, width, height);
+}
+function shelfHeight(x) {
+    const distance = x < 0 ? -x : x - WIDTH;
+    return (x < 0 ? 78 : 43) + Math.round(4 * Math.sin(Math.max(0, distance - 12) / 17));
+}
+class FrameArt {
+    assets;
+    seed;
+    materials = new Map();
+    tiles = new Map();
+    border;
+    constructor(assets, seed) {
+        this.assets = assets;
+        this.seed = seed;
+        this.border = assets.map.props.filter(p => p.x < 18 || p.x > WIDTH - 18 || p.y < 32 || p.y >= HEIGHT);
+    }
+    colors(season) {
+        let materials = this.materials.get(season);
+        if (!materials) {
+            const { ground, scenery } = this.assets;
+            const floor = season === 'summer' ? ground : (0, landscape_js_1.recolor)(ground, WIDTH, HEIGHT, season);
+            const atlas = season === 'summer' ? scenery : (0, landscape_js_1.recolor)(scenery, scenery.width, scenery.height, season);
+            const ctx = image(1, 1).getContext('2d');
+            materials = { ground: floor, atlas, grass: patch(ctx, floor, 240, 16), sand: patch(ctx, floor, 216, 16) };
+            this.materials.set(season, materials);
+        }
+        return materials;
+    }
+    trees(x, y) {
+        const plants = [];
+        const stands = (gx, gy) => {
+            const random = new random_js_1.Random(this.seed ^ Math.imul(gx, 92658217) ^ Math.imul(gy, 668265263));
+            const cx = gx * 82 + random.int(64), cy = gy * 61 + random.int(48);
+            const count = (cy > HEIGHT ? 2 : 3) + random.int(5);
+            for (let i = 0; i < count + 12; i++) {
+                const px = cx + random.int(71) - 35, py = cy + random.int(49) - 24;
+                const spruce = random.next() < (py > HEIGHT ? .42 : .22);
+                const species = i < count ? random.pick(spruce ? conifers : broadleaves) :
+                    i === count && random.next() < .34 ? 'rock' : 'grass';
+                const radius = species === 'grass' || spruce ? 7 : 12;
+                if (px < x - 16 || px > x + SIZE + 16 || py < y || py > y + SIZE + 32)
+                    continue;
+                // Let trees whose crowns cross the original border complete their own silhouettes.
+                if (px > -radius && px < WIDTH + radius && py >= -1 && py < HEIGHT + (species === 'grass' ? 15 : 34))
+                    continue;
+                if (py < 0 || py >= HEIGHT) {
+                    const { road, pathWidth, stream, halfWater } = opening(py);
+                    if (Math.abs(px - road) < pathWidth + radius * .53 || Math.abs(px - stream) < halfWater + radius * .45)
+                        continue;
+                }
+                if ((px < 0 || px >= WIDTH) && Math.abs(py - shelfHeight(px) - 8) < 8 && Math.min(Math.abs(px), Math.abs(px - WIDTH)) < 90)
+                    continue;
+                plants.push({ x: px, y: py, k: species });
+            }
+        };
+        for (let gy = Math.floor((y - 86) / 61); gy <= Math.floor((y + SIZE + 58) / 61); gy++)
+            for (let gx = Math.floor((x - 126) / 82); gx <= Math.floor((x + SIZE + 60) / 82); gx++)
+                stands(gx, gy);
+        for (const p of this.border)
+            if (p.x >= x - 16 && p.x <= x + SIZE + 16 && p.y >= y && p.y <= y + SIZE + 32)
+                plants.push(p);
+        return plants.sort((a, b) => a.y - b.y || a.x - b.x);
+    }
+    corridors(c, x, y, art) {
+        for (let py = y; py < y + SIZE; py++) {
+            if (py >= 0 && py < HEIGHT)
+                continue;
+            const { road, pathWidth, stream, halfWater, distance } = opening(py);
+            if (road + pathWidth >= x && road - pathWidth < x + SIZE) {
+                c.fillStyle = art.sand;
+                c.fillRect(road - pathWidth, py, pathWidth * 2, 1);
+                const shift = py & 1;
+                c.fillStyle = shift ? '#afaf87' : '#bbb88d';
+                c.fillRect(road - pathWidth + shift, py, 1, 1);
+                c.fillRect(road + pathWidth - 1 - shift, py, 1, 1);
+            }
+            if (stream + halfWater < x || stream - halfWater >= x + SIZE)
+                continue;
+            const left = stream - halfWater, right = stream + halfWater;
+            // The shallows follow the banks, including at the clearing’s cut edges.
+            c.fillStyle = '#648473';
+            c.fillRect(left - 1, py, right - left + 2, 1);
+            for (const [inset, color] of [[0, '#81b5a7'], [3, '#73a6a6'], [7, '#568e9f'], [15, '#477c99']]) {
+                c.fillStyle = color;
+                c.fillRect(left + inset, py, Math.max(0, right - left - 2 * inset), 1);
+            }
+            if (distance > 3 && py % 7 === 0) {
+                const ripple = stream + Math.round(Math.sin(py * .19) * halfWater * .46);
+                c.fillStyle = '#92bab9';
+                c.fillRect(ripple, py, 2 + Math.abs(py % 4), 1);
+            }
+        }
+        // Carry the actual rock shelves into the sidewoods. Shorter facets
+        // and a patch of ferns taper their ends into the woodland floor.
+        for (const direction of [-1, 1]) {
+            for (let d = 0; d < 117; d += 8) {
+                const px = direction < 0 ? -d - 8 : WIDTH + d;
+                if (px + 8 <= x || px >= x + SIZE)
+                    continue;
+                const top = shelfHeight(px), h = d < 80 ? 16 : Math.max(2, 16 - Math.floor((d - 80) / 3));
+                c.drawImage(art.ground, (d % 16) + (direction < 0 ? 16 : 432), direction < 0 ? 78 : 43, 8, 16, px, top, 8, h);
+            }
+        }
+    }
+    tile(tx, ty, season) {
+        const key = tx + '/' + ty + '/' + season, cached = this.tiles.get(key);
+        if (cached)
+            return cached;
+        const x = tx * SIZE, y = ty * SIZE, art = this.colors(season), tile = image(SIZE, SIZE);
+        const c = tile.getContext('2d');
+        c.imageSmoothingEnabled = false;
+        c.translate(-x, -y);
+        c.fillStyle = art.grass;
+        c.fillRect(x, y, SIZE, SIZE);
+        const plants = this.trees(x, y);
+        for (const p of plants) {
+            if (!p.k.startsWith('tree') && !p.k.startsWith('cedar'))
+                continue;
+            if (margins(p.x, p.y) < 6)
+                continue;
+            c.fillStyle = 'rgba(59,90,77,.10)';
+            c.beginPath();
+            c.ellipse(p.x - 2, p.y - 4, 17, 7, 0, 0, Math.PI * 2);
+            c.fill();
+        }
+        this.corridors(c, x, y, art);
+        for (const p of plants) {
+            const piece = this.assets.map.atlas[p.visual ?? p.k];
+            drawPiece(c, art.atlas, piece.base, p.x, p.y);
+            if (piece.crown) {
+                // In the clearing conifers and a fraction of broadleaves stay evergreen.
+                const evergreen = p.k.startsWith('cedar') || (p.x + p.y) % 5 >= 3;
+                drawPiece(c, evergreen ? this.assets.scenery : art.atlas, piece.crown, p.x, p.y);
+            }
+        }
+        this.woodlandShade(c, x, y);
+        if (this.tiles.size >= 112)
+            this.tiles.delete(this.tiles.keys().next().value);
+        this.tiles.set(key, tile);
+        return tile;
+    }
+    woodlandShade(c, x, y) {
+        // Broad pools of canopy shade soften the distant woods. Their contours
+        // follow the stand, so the opening has no dark rectangular rim.
+        const cells = 16;
+        const shade = image(cells, cells);
+        const context = shade.getContext('2d');
+        const pixels = context.createImageData(cells, cells);
+        for (let row = 0; row < cells; row++) {
+            for (let col = 0; col < cells; col++) {
+                const px = x + (col + .5) * SIZE / cells, py = y + (row + .5) * SIZE / cells;
+                const depth = (0, types_js_1.clamp)((margins(px, py) - 25) / 110, 0, 1);
+                const dapple = .5 + .25 * Math.sin(px * .036 + py * .017) + .25 * Math.cos(py * .038 - px * .009);
+                const offset = (row * cells + col) * 4;
+                pixels.data.set([46, 70, 68, Math.round(255 * depth * (.05 + .095 * dapple))], offset);
+            }
+        }
+        context.putImageData(pixels, 0, 0);
+        c.imageSmoothingEnabled = true;
+        c.drawImage(shade, x, y, SIZE, SIZE);
+        c.imageSmoothingEnabled = false;
+    }
+    drawTiles(c, left, top, right, bottom, season) {
+        for (let ty = Math.floor(top / SIZE); ty < Math.ceil(bottom / SIZE); ty++)
+            for (let tx = Math.floor(left / SIZE); tx < Math.ceil(right / SIZE); tx++) {
+                if (tx >= 0 && (tx + 1) * SIZE <= WIDTH && ty >= 0 && (ty + 1) * SIZE <= HEIGHT)
+                    continue;
+                c.drawImage(this.tile(tx, ty, season), tx * SIZE, ty * SIZE);
+            }
+    }
+    draw(c, left, top, right, bottom, season) {
+        // Ordinary phone and monitor ratios get one scenery pixel for each map
+        // pixel. In a nearly collapsed iframe the remote woods cover the excess.
+        const reach = 640;
+        if (left >= -reach && top >= -reach && right <= WIDTH + reach && bottom <= HEIGHT + reach) {
+            this.drawTiles(c, left, top, right, bottom, season);
+            return;
+        }
+        function bands(start, end, length) {
+            const low = start < -reach, high = end > length + reach;
+            const result = [];
+            if (low)
+                result.push([-reach, -192, start, -192]);
+            const from = low ? -192 : start, to = high ? length + 192 : end;
+            result.push([from, to, from, to]);
+            if (high)
+                result.push([length + 192, length + reach, length + 192, end]);
+            return result;
+        }
+        for (const [x0, x1, toX0, toX1] of bands(left, right, WIDTH)) {
+            for (const [y0, y1, toY0, toY1] of bands(top, bottom, HEIGHT)) {
+                c.save();
+                c.beginPath();
+                c.rect(toX0, toY0, toX1 - toX0, toY1 - toY0);
+                c.clip();
+                c.translate(toX0, toY0);
+                c.scale((toX1 - toX0) / (x1 - x0), (toY1 - toY0) / (y1 - y0));
+                c.translate(-x0, -y0);
+                this.drawTiles(c, x0, y0, x1, y1, season);
+                c.restore();
+            }
+        }
+    }
+}
+exports.FrameArt = FrameArt;
 
 },
 "./icons.js":function(require,exports){
@@ -5856,6 +6073,7 @@ function icon(name) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Landscape = void 0;
 exports.solar = solar;
+exports.recolor = recolor;
 const water_js_1 = require("./water.js");
 const random_js_1 = require("./random.js");
 const types_js_1 = require("./types.js");
@@ -6340,6 +6558,7 @@ function stepLeafPass(w, pass, players, elapsed, dt) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const display_js_1 = require("./display.js");
+const scene_input_js_1 = require("./scene-input.js");
 const forest_frame_js_1 = require("./forest-frame.js");
 const behaviour_js_1 = require("./behaviour.js");
 const signature_preview_js_1 = require("./signature-preview.js");
@@ -6488,16 +6707,14 @@ async function start() {
     const frameArt = frameCanvas && new forest_frame_js_1.ForestFrame(frameCanvas, assets);
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let layout, measuredDpr = 0;
-    function resize() {
-        if (!host || !scene) {
-            renderer.resize();
+    function panCamera() {
+        if (layout && cfg.view === 'fill' && (layout.overflowX > 1 || layout.overflowY > 1))
+            return { layout, pan: cfg.pan };
+    }
+    function positionScene(width, height) {
+        if (!scene)
             return;
-        }
-        const { width, height } = host.getBoundingClientRect();
-        if (width <= 0 || height <= 0)
-            return;
-        measuredDpr = window.devicePixelRatio || 1;
-        layout = (0, display_js_1.presentation)(width, height, measuredDpr, cfg.view, cfg.anchor);
+        layout = (0, display_js_1.presentation)(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan);
         scene.style.left = layout.left + 'px';
         scene.style.top = layout.top + 'px';
         scene.style.setProperty('--scene-top', scene.style.top);
@@ -6508,8 +6725,31 @@ async function start() {
         canvas.style.top = layout.y - layout.top + 'px';
         canvas.style.width = layout.width + 'px';
         canvas.style.height = layout.height + 'px';
+        const pannable = Boolean(panCamera());
+        if (canvas.dataset.pannable !== String(pannable)) {
+            canvas.dataset.pannable = String(pannable);
+            if (pannable) {
+                canvas.tabIndex = 0;
+                canvas.setAttribute('aria-describedby', 'pan-help');
+            }
+            else {
+                canvas.removeAttribute('tabindex');
+                canvas.removeAttribute('aria-describedby');
+            }
+        }
         frameArt?.paint(layout, world);
-        document.getElementById('quick')?.dispatchEvent(new Event('viewchange'));
+    }
+    function resize() {
+        if (!host || !scene) {
+            renderer.resize();
+            return;
+        }
+        const { width, height } = host.getBoundingClientRect();
+        if (width <= 0 || height <= 0)
+            return;
+        measuredDpr = window.devicePixelRatio || 1;
+        positionScene(width, height);
+        document.querySelector('#quick[open]')?.dispatchEvent(new Event('viewchange'));
     }
     await warm();
     resize();
@@ -6531,7 +6771,7 @@ async function start() {
         const was = cfg;
         cfg = v;
         world.cfg = cfg;
-        if (v.view !== was.view || v.anchor !== was.anchor)
+        if (v.view !== was.view || v.anchor !== was.anchor || v.pan?.x !== was.pan?.x || v.pan?.y !== was.pan?.y)
             resize();
         controls?.sync(v);
         if (v.weather !== was.weather)
@@ -6579,41 +6819,20 @@ async function start() {
     if (!wallpaper && query.get('quick') === '1')
         quick?.show();
     debug.hidden = wallpaper || !cfg.debug;
-    let hold, long = false, downX = 0, downY = 0;
-    function clearHold() {
-        if (hold !== undefined)
-            clearTimeout(hold);
-        hold = undefined;
-    }
-    canvas.addEventListener('pointerdown', ev => {
-        if (ev.button !== 0)
-            return;
-        long = false;
-        downX = ev.clientX;
-        downY = ev.clientY;
-        if (controls) {
-            clearHold();
-            hold = window.setTimeout(() => {
-                long = true;
-                controls.show();
-            }, 750);
-        }
-    });
-    canvas.addEventListener('pointermove', ev => {
-        if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 8)
-            clearHold();
-    });
-    canvas.addEventListener('pointercancel', clearHold);
-    canvas.addEventListener('pointerleave', clearHold);
-    canvas.addEventListener('pointerup', ev => {
-        clearHold();
-        if (long || ev.button !== 0)
-            return;
-        const r = canvas.getBoundingClientRect();
-        const hit = (0, display_js_1.scenePoint)(ev.clientX, ev.clientY, r, scene?.getBoundingClientRect());
+    (0, scene_input_js_1.sceneInput)(canvas, panCamera, pan => {
+        cfg = { ...cfg, pan };
+        world.cfg = cfg;
+        if (layout)
+            positionScene(layout.hostWidth, layout.hostHeight);
+    }, () => {
+        controls?.sync(cfg);
+        if (!preview)
+            (0, persistence_js_1.savePrefs)(storage, cfg);
+    }, (x, y) => {
+        const hit = (0, display_js_1.scenePoint)(x, y, canvas.getBoundingClientRect(), scene?.getBoundingClientRect());
         if (hit && !paused)
             world.react(hit);
-    });
+    }, controls?.show);
     let disconnect = host ? (0, display_js_1.observeDisplay)(host, resize) : undefined;
     window.addEventListener('pagehide', () => {
         persist();
@@ -7902,8 +8121,8 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
       <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
       <section id="q-presentation"><h3>View</h3>
         <label for="q-view">Framing</label>
-        <select id="q-view"><option value="auto">Auto · Whole scene</option><option value="fill">Fill · Crop edges</option><option value="integer">Integer pixels</option></select>
-        <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option></select>
+        <select id="q-view"><option value="auto">Auto · Adapt to screen</option><option value="fit">Whole scene · Fit</option><option value="fill">Fill · Drag to explore</option><option value="integer">Integer pixels</option></select>
+        <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option><option value="custom" disabled hidden>Custom position</option></select>
         <p id="q-crop" hidden aria-live="polite"></p>
       </section>
       <button type="button" id="q-pick">Invite a Pokémon</button>
@@ -7928,13 +8147,15 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
     function viewSettings() {
         const cfg = get(), fraction = visibleFraction();
         frame.value = cfg.view;
-        anchor.value = cfg.anchor;
+        anchor.value = cfg.pan ? 'custom' : cfg.anchor;
         keys.checked = cfg.shortcuts;
         anchor.hidden = el('q-anchor-label').hidden = cfg.view !== 'fill' || fraction > .999;
         const note = el('q-crop');
-        note.hidden = cfg.view !== 'fill' || fraction >= .5;
-        if (!note.hidden)
-            note.textContent = Math.round(fraction * 100) + '% of the scene fits. Choose Auto for the whole scene.';
+        note.hidden = anchor.hidden;
+        if (!note.hidden) {
+            const hint = 'Drag the map or focus it and use the arrow keys to explore.';
+            note.textContent = fraction < .5 ? Math.round(fraction * 100) + '% of the scene fits. ' + hint + ' Choose Whole scene to see the entire map.' : hint;
+        }
     }
     box.addEventListener('viewchange', viewSettings);
     frame.onchange = () => { change((0, settings_js_1.settings)({ view: frame.value }, get())); viewSettings(); };
@@ -8642,6 +8863,128 @@ class Renderer {
 exports.Renderer = Renderer;
 
 },
+"./scene-input.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.sceneInput = sceneInput;
+const types_js_1 = require("./types.js");
+// Pan coordinates are fractions of the available travel, independent of screen size.
+function moveCamera(camera, dx, dy) {
+    const { layout, pan } = camera;
+    const { overflowX, overflowY } = layout;
+    const startX = pan?.x ?? (overflowX > 1 ? (0, types_js_1.clamp)(-layout.x / overflowX, 0, 1) : .5);
+    const startY = pan?.y ?? (overflowY > 1 ? (0, types_js_1.clamp)(-layout.y / overflowY, 0, 1) : .5);
+    const x = overflowX > 1 ? (0, types_js_1.clamp)(startX + dx / overflowX, 0, 1) : startX;
+    const y = overflowY > 1 ? (0, types_js_1.clamp)(startY + dy / overflowY, 0, 1) : startY;
+    if (x !== startX || y !== startY)
+        return { x, y };
+}
+function sceneInput(canvas, getCamera, setPan, savePan, tap, showSettings) {
+    let active;
+    let timer;
+    function clearHold() {
+        clearTimeout(timer);
+        timer = undefined;
+    }
+    function finish() {
+        clearHold();
+        if (active?.panned)
+            savePan();
+        active = undefined;
+        delete canvas.dataset.dragging;
+    }
+    function move(ev) {
+        if (!active || active.id !== ev.pointerId || active.held)
+            return;
+        const dx = active.x - ev.clientX, dy = active.y - ev.clientY;
+        if (!active.moved && Math.hypot(dx, dy) <= 8)
+            return;
+        active.moved = true;
+        clearHold();
+        active.x = ev.clientX;
+        active.y = ev.clientY;
+        const camera = getCamera();
+        if (!camera)
+            return;
+        canvas.dataset.dragging = 'true';
+        const pan = moveCamera(camera, dx, dy);
+        if (pan) {
+            active.panned = true;
+            setPan(pan);
+        }
+    }
+    canvas.addEventListener('pointerdown', ev => {
+        if (ev.button !== 0)
+            return;
+        // A second finger belongs to the browser's pinch gesture.
+        if (active) {
+            finish();
+            return;
+        }
+        if (ev.isPrimary === false)
+            return;
+        active = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, held: false, panned: false };
+        if (getCamera())
+            canvas.setPointerCapture(ev.pointerId);
+        if (showSettings) {
+            timer = window.setTimeout(() => {
+                if (!active)
+                    return;
+                active.held = true;
+                showSettings();
+            }, 750);
+        }
+    });
+    canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerup', ev => {
+        if (!active || active.id !== ev.pointerId || ev.button !== 0)
+            return;
+        move(ev);
+        const tapped = !active.held && !active.moved;
+        finish();
+        if (tapped)
+            tap(ev.clientX, ev.clientY);
+    });
+    for (const type of ['pointercancel', 'lostpointercapture', 'pointerleave']) {
+        canvas.addEventListener(type, ev => {
+            if (active?.id === ev.pointerId && (type !== 'pointerleave' || !canvas.hasPointerCapture(ev.pointerId)))
+                finish();
+        });
+    }
+    window.addEventListener('blur', finish);
+    canvas.addEventListener('keydown', ev => {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.isComposing)
+            return;
+        const camera = getCamera();
+        if (!camera)
+            return;
+        const { hostWidth, hostHeight } = camera.layout;
+        let dx = 0, dy = 0;
+        switch (ev.key) {
+            case 'ArrowLeft':
+                dx = -hostWidth / 8;
+                break;
+            case 'ArrowRight':
+                dx = hostWidth / 8;
+                break;
+            case 'ArrowUp':
+                dy = -hostHeight / 8;
+                break;
+            case 'ArrowDown':
+                dy = hostHeight / 8;
+                break;
+            default: return;
+        }
+        ev.preventDefault();
+        const pan = moveCamera(camera, dx, dy);
+        if (pan) {
+            setPan(pan);
+            savePan();
+        }
+    });
+}
+
+},
 "./schooling.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -8787,11 +9130,21 @@ exports.PRESETS = {
     lively: { density: 1.35, speed: 1.17, spawns: 1.35, events: 1.5, ambient: 1.12 }
 };
 exports.DEFAULTS = {
-    view: 'auto', anchor: 'center', shortcuts: true, preset: 'natural', ...exports.PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
+    view: 'auto', anchor: 'center', pan: null, shortcuts: true, preset: 'natural', ...exports.PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
     density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
 };
+function readPan(value) {
+    let coordinates = [];
+    if (typeof value === 'string')
+        coordinates = value.split(',');
+    else if (value && typeof value === 'object' && 'x' in value && 'y' in value)
+        coordinates = [value.x, value.y];
+    if (coordinates.length !== 2 || !coordinates.every(n => (typeof n === 'number' || typeof n === 'string' && n.trim() !== '') && Number.isFinite(Number(n))))
+        return;
+    return { x: (0, types_js_1.clamp)(Number(coordinates[0]), 0, 1), y: (0, types_js_1.clamp)(Number(coordinates[1]), 0, 1) };
+}
 function settings(raw, base = exports.DEFAULTS) {
     const c = { ...base };
     if (!raw || typeof raw !== 'object')
@@ -8808,10 +9161,16 @@ function settings(raw, base = exports.DEFAULTS) {
         }
     }
     c.seed = Math.trunc(c.seed);
-    if (r.view === 'auto' || r.view === 'fill' || r.view === 'integer')
+    if (r.view === 'auto' || r.view === 'fit' || r.view === 'fill' || r.view === 'integer')
         c.view = r.view;
-    if (r.anchor === 'center' || r.anchor === 'meadow' || r.anchor === 'lake')
+    if (r.anchor === 'center' || r.anchor === 'meadow' || r.anchor === 'lake') {
         c.anchor = r.anchor;
+        c.pan = null;
+    }
+    if (r.pan === null)
+        c.pan = null;
+    else
+        c.pan = readPan(r.pan) ?? c.pan;
     if (typeof r.shortcuts === 'boolean' || r.shortcuts === '1' || r.shortcuts === '0')
         c.shortcuts = r.shortcuts === true || r.shortcuts === '1';
     if (['local', 'fixed', 'cycle'].includes(String(r.time)))
@@ -8851,6 +9210,8 @@ function wallpaperLink(c, base) {
     q.set('wallpaper', '1');
     q.set('view', c.view);
     q.set('anchor', c.anchor);
+    if (c.pan)
+        q.set('pan', [c.pan.x, c.pan.y].join(','));
     if (!c.shortcuts)
         q.set('shortcuts', '0');
     for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'seasonDays', 'shinyChance'])
@@ -11008,18 +11369,20 @@ class WaterMask {
                         continue;
                     this.pixels[y * width + x] = 1;
                 }
+        // Both stream mouths continue past the image. Their lateral banks
+        // determine depth even on the first and last row.
         // Bounded Manhattan distance transform, calculated once rather than per draw.
         for (let y = 0; y < height; y++)
             for (let x = 0; x < width; x++) {
                 const i = y * width + x;
                 if (this.pixels[i])
-                    this.depth[i] = 1 + Math.min(63, x ? this.depth[i - 1] : 0, y ? this.depth[i - width] : 0);
+                    this.depth[i] = 1 + Math.min(63, x ? this.depth[i - 1] : 0, y ? this.depth[i - width] : 63);
             }
         for (let y = height - 1; y >= 0; y--)
             for (let x = width - 1; x >= 0; x--) {
                 const i = y * width + x;
                 if (this.pixels[i])
-                    this.depth[i] = Math.min(this.depth[i], 1 + Math.min(63, x < width - 1 ? this.depth[i + 1] : 0, y < height - 1 ? this.depth[i + width] : 0));
+                    this.depth[i] = Math.min(this.depth[i], 1 + Math.min(63, x < width - 1 ? this.depth[i + 1] : 0, y < height - 1 ? this.depth[i + width] : 63));
             }
         // Stones occlude the surface along their painted outline. Lake depth
         // follows the banks, so a stone no longer creates a ring of shallows.

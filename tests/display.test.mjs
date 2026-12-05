@@ -8,19 +8,23 @@ import { fromURL, wallpaperLink } from '../dist/modules/settings.js';
 const hosts = [[1024,600], [512,300], [1366,768], [1920,1080], [1280,800],
     [1024,768], [3440,1440], [390,844], [844,390], [320,568], [513,301], [511,299], [1025,599]];
 const near = (a,b,tolerance=1e-8) => assert.ok(Math.abs(a-b) <= tolerance, a + ' vs ' + b);
-const modes = ['auto','fill','integer'], anchors = ['center','meadow','lake'];
+const modes = ['auto','fit','fill','integer'], anchors = ['center','meadow','lake'];
 
 test('The 512 × 300 world fits uniformly, meets physical-pixel alignment and round-trips pointer coordinates', () => {
     for (const [width,height] of hosts) for (const dpr of [1,1.25,1.5,2,3]) {
         for (const mode of modes) for (const anchor of anchors) {
             const p = presentation(width,height,dpr,mode,anchor);
             const fit = Math.min(width/512,height/300), cover = Math.max(width/512,height/300);
-            near(p.cssScale, mode === 'fill' ? cover : mode === 'integer' && fit*dpr >= 1 ? Math.floor(fit*dpr)/dpr : fit);
+            if (mode === 'auto') {
+                assert.ok(p.cssScale >= fit - 1e-8 && p.cssScale <= cover + 1e-8);
+            } else {
+                near(p.cssScale, mode === 'fill' ? cover : mode === 'integer' && fit*dpr >= 1 ? Math.floor(fit*dpr)/dpr : fit);
+            }
             near(p.width/512,p.height/300);
             near(p.x*dpr, Math.round(p.x*dpr)); near(p.y*dpr, Math.round(p.y*dpr));
             if (mode === 'fill') {
                 near(p.visibleWidth,width,1/dpr); near(p.visibleHeight,height,1/dpr);
-            } else {
+            } else if (mode !== 'auto') {
                 near(p.visibleWidth,p.width,1/dpr); near(p.visibleHeight,p.height,1/dpr);
             }
             const map = { left:p.x+9,top:p.y+17,width:p.width,height:p.height };
@@ -37,6 +41,43 @@ test('The 512 × 300 world fits uniformly, meets physical-pixel alignment and ro
     }
 });
 
+test('Auto fits common landscape screens edge to edge, preserving the central map, and keeps the full scene in extreme shapes', () => {
+    for (const [w,h,closedX,closedY] of [[1024,600,0,0],[1920,1080,0,12],[1280,800,32,0]]) {
+        const p = presentation(w,h,2,'auto','center');
+        near(p.visibleWidth,w); near(p.visibleHeight,h);
+        near(p.overflowX/p.cssScale,closedX); near(p.overflowY/p.cssScale,closedY);
+        near(p.x,-p.overflowX/2,.25); near(p.y,-p.overflowY/2,.25);
+        const fit = presentation(w,h,2,'fit','center');
+        near(fit.overflowX,0); near(fit.overflowY,0);
+    }
+    for (const [w,h] of [[390,844],[1024,768],[3440,1440]]) {
+        assert.deepEqual(presentation(w,h,1.25,'auto','center'),presentation(w,h,1.25,'fit','center'));
+    }
+});
+
+test('Auto restores cropped edges continuously on either side of the native ratio as the screen becomes more extreme', () => {
+    for (const wider of [true,false]) {
+        const h = 1000;
+        let lastCrop;
+        for (let n=0; n<=160; n++) {
+            const neededCrop = n/1000;
+            const w = 512/300*h*(wider ? 1/(1-neededCrop) : 1-neededCrop);
+            const p = presentation(w,h,1.5,'auto','center');
+            const actualCrop = Math.max(p.overflowX/p.width,p.overflowY/p.height);
+            assert.ok(actualCrop <= .065 + 1e-8);
+            if (n <= 65) near(actualCrop,neededCrop);
+            if (n > 65) assert.ok(actualCrop <= lastCrop + 1e-8);
+            if (n >= 130) near(actualCrop,0);
+            if (n === 100) {
+                assert.ok(actualCrop > .01 && actualCrop < .05);
+                assert.ok(p.left > 0 || p.top > 0);
+            }
+            if (lastCrop !== undefined) assert.ok(Math.abs(lastCrop-actualCrop) < .002);
+            lastCrop = actualCrop;
+        }
+    }
+});
+
 test('Fill focus is fixed, clamped within both axes, and matters only when that axis crops', () => {
     const layouts = (w,h,mode) => anchors.map(a => presentation(w,h,1,mode,a));
     const [c,m,l] = layouts(390,844,'fill');
@@ -46,9 +87,28 @@ test('Fill focus is fixed, clamped within both axes, and matters only when that 
     const [x,y,z] = layouts(3440,1440,'fill');
     assert.equal(x.x,0); assert.equal(y.x,z.x);
     assert.ok(y.y <= x.y && x.y <= z.y);
-    for (const mode of ['auto','integer']) {
+    for (const mode of ['auto','fit','integer']) {
         const [a,b,c] = layouts(390,844,mode);
         assert.deepEqual(a,b); assert.deepEqual(b,c);
+    }
+});
+
+test('Fill drag uses the available crop on each screen and stays inside its edges on fractional pixel grids', () => {
+    for (const [w,h] of [[390,844],[844,390],[513.1,301.7],[1024,600]]) for (const dpr of [1,1.25,2]) {
+        for (const fraction of [-.3,0,.24,.63,1,1.3]) {
+            const point = {x:fraction,y:1-fraction};
+            const p = presentation(w,h,dpr,'fill','meadow',point);
+            for (const [v,offset,overflow] of [[point.x,p.x,p.overflowX],[point.y,p.y,p.overflowY]]) {
+                near(offset*dpr,Math.round(offset*dpr));
+                near(offset,-Math.max(0, Math.min(1,v))*overflow,1/dpr);
+                assert.ok(offset <= 1e-8 && offset >= -overflow-1e-8);
+            }
+            near(p.visibleWidth,w); near(p.visibleHeight,h);
+            for (const mode of ['auto','fit','integer']) assert.deepEqual(
+                presentation(w,h,dpr,mode,'meadow',point), presentation(w,h,dpr,mode,'meadow')
+            );
+        }
+        assert.deepEqual(presentation(w,h,dpr,'fill','lake',{x:NaN,y:0}),presentation(w,h,dpr,'fill','lake'));
     }
 });
 
@@ -58,7 +118,8 @@ test('Framing survives legacy and malformed URLs and travels to a fresh Plash pr
     const migrated = fromURL(url('wallpaper=1'),legacy,902);
     assert.equal(migrated.view,'auto'); assert.equal(migrated.seed,631); assert.equal(migrated.fps,15);
     const saved = { ...migrated,view:'integer',anchor:'lake',shortcuts:false };
-    assert.deepEqual(fromURL(url('view=fit&anchor=right'),saved,3),saved);
+    assert.deepEqual(fromURL(url('view=stretch&anchor=right'),saved,3),saved);
+    assert.deepEqual(fromURL(url('view=fit'),saved,3),{ ...saved,view:'fit' });
     assert.deepEqual(fromURL(url('view=fill'),saved,3),{ ...saved,view:'fill' });
     const copied = new URL(wallpaperLink(saved,'https://example.com/?settings=1'));
     assert.equal(copied.searchParams.get('wallpaper'),'1');
@@ -75,7 +136,7 @@ test('Identical gameplay keeps the same actor history, reservations and random s
         if (i%69 === 0) {
             const n = Math.floor(i/69);
             const before = b.cfg;
-            b.cfg = { ...before, view:modes[n%3], anchor:anchors[(n+1)%3], fps:[60,15,30][n%3] };
+            b.cfg = { ...before, view:modes[n%modes.length], anchor:anchors[(n+1)%3], fps:[60,15,30][n%3] };
             b.populationChanged(before);
             const [w,h] = hosts[n%hosts.length];
             presentation(w,h,[1,1.25,2][n%3],b.cfg.view,b.cfg.anchor);

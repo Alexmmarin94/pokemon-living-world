@@ -44,13 +44,22 @@ async function chooseView(page, mode, anchor = 'center') {
 }
 function checkGeometry(r, width, height, mode, anchor = 'center') {
     const fit = Math.min(width / 512, height / 300);
+    const cover = Math.max(width / 512, height / 300);
     const whole = Math.floor(fit * r.dpr);
-    const scale = mode === 'fill' ? Math.max(width / 512, height / 300) :
-        mode === 'integer' && whole >= 1 ? whole / r.dpr : fit;
+    const crop = 1 - fit / cover;
     const px = 1 / r.dpr + .025;
     const near = (a, b) => assert.ok(Math.abs(a - b) <= px, `${mode} ${width}×${height} DPR ${r.dpr}: expected ${a} within ${px} of ${b}`);
-    near(r.width, 512 * scale);
-    near(r.height, 300 * scale);
+    if (mode === 'auto' && crop > .065 && crop < .13) {
+        const scale = r.width / 512;
+        assert.ok(fit < scale && scale < cover, 'Intermediate ratios retain some margin');
+        assert.ok(1 - fit / scale <= .065 + .0001, 'Adaptive cropping stays within the outer scenery');
+        near(r.height, 300 * scale);
+    } else {
+        const scale = mode === 'fill' || mode === 'auto' && crop <= .065 ? cover :
+            mode === 'integer' && whole >= 1 ? whole / r.dpr : fit;
+        near(r.width, 512 * scale);
+        near(r.height, 300 * scale);
+    }
     if (mode !== 'fill' || anchor === 'center') {
         near(r.left, (width - r.width) / 2);
         near(r.top, (height - r.height) / 2);
@@ -62,6 +71,32 @@ function checkGeometry(r, width, height, mode, anchor = 'center') {
     const [x,y,w,h] = r.gear;
     assert.ok(x >= 0 && y >= 0 && x + w <= width + 1 && y + h <= height + 1);
     assert.ok(w >= 44 && h >= 44);
+}
+// Sample the rendered frame just outside each real exit. A flat border or a
+// shifted stream would still have the correct DOM dimensions.
+async function checkForestOpenings(page) {
+    const samples = await page.locator('#forest-frame').evaluate(frame => {
+        const map = document.querySelector('#clearing').getBoundingClientRect();
+        const bounds = frame.getBoundingClientRect();
+        const context = frame.getContext('2d');
+        function pixel(x, y) {
+            const screenX = map.left + x * map.width / 512;
+            const screenY = map.top + y * map.height / 300;
+            const col = Math.floor((screenX - bounds.left) * frame.width / bounds.width);
+            const row = Math.floor((screenY - bounds.top) * frame.height / bounds.height);
+            return Array.from(context.getImageData(col, row, 1, 1).data);
+        }
+        return {
+            paths: [pixel(224, -6), pixel(128, 306)],
+            streams: [pixel(368, -6), pixel(400, 306)],
+            dock: pixel(290, 160)
+        };
+    });
+    for (const [red, green, blue, alpha] of samples.paths)
+        assert.ok(alpha === 255 && red > green && green > blue + 15, 'Sand continues at both path exits');
+    for (const [red, green, blue, alpha] of samples.streams)
+        assert.ok(alpha === 255 && green > red + 15 && blue > red + 15, 'Water continues at both stream mouths');
+    assert.equal(samples.dock[3], 0, 'The frame leaves the playable scene unobstructed');
 }
 async function contrast(page, foreground, property, background, minimum) {
     const ratio = await page.evaluate(([selector,property,behind]) => {
@@ -189,14 +224,14 @@ try {
     const base = chunk.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0];
     browser = await ({ chromium, webkit }[engine]).launch();
     report.browserVersion = browser.version();
-    const sizes = [[1024,600],[512,300],[1366,768],[1920,1080],[1280,800],[1024,768],[3440,1440],[390,844],[844,390],[320,568],[251,138]];
+    const sizes = [[1024,600],[512,300],[1366,768],[1920,1080],[1280,800],[1120,600],[920,600],[1024,768],[3440,1440],[390,844],[844,390],[320,568],[251,138]];
     for (const dpr of [1,1.25,1.5,2,3]) {
         const ctx = await browser.newContext({ deviceScaleFactor: dpr });
         const page = await ctx.newPage();
         page.on('pageerror', e => errors.push(e.message));
         await page.goto(base + '/?seed=5200&time=13&weather=clear');
         await ready(page);
-        for (const mode of ['auto','fill','integer']) {
+        for (const mode of ['auto','fit','fill','integer']) {
             await page.setViewportSize({ width: 1024, height: 600 });
             await chooseView(page, mode);
             for (const [width, height] of dpr === 1 || dpr === 2 ? sizes : [[1024,600],[1366,768],[390,844],[251,138]]) {
@@ -231,6 +266,7 @@ try {
         await waitFrames(page);
         assert.deepEqual(await state(), still);
         assert.equal(await page.locator('#clearing').evaluate(c => c.toDataURL()), samePixels, 'Paused game pixels survive resizing');
+        if (width === 390) await checkForestOpenings(page);
         await shot(page, 'auto-' + width + 'x' + height);
     }
     if (reference) {
@@ -248,7 +284,7 @@ try {
     await page.waitForFunction(t => window.observedWorld.time > t, still[0]);
     const resumed = await state();
     assert.ok(resumed[0] - still[0] < 2, 'Resume did not simulate the pause interval');
-    for (const [mode, anchor] of [['fill','meadow'],['fill','lake'],['integer','center'],['auto','center']]) {
+    for (const [mode, anchor] of [['fill','meadow'],['fill','lake'],['integer','center'],['fit','center'],['auto','center']]) {
         await tapMapping(page, page.viewportSize(), mode, anchor);
         report.cameraChanges++;
     }
@@ -277,8 +313,18 @@ try {
     await ready(page);
     await trackWorld(page);
     await page.setViewportSize({ width:676,height:600 });
-    for (const mode of ['auto','fill','integer']) {
+    for (const mode of ['auto','fit','fill','integer']) {
         await chooseView(page, mode, 'lake');
+        if (mode === 'fill') {
+            const before = await layout(page);
+            const count = await page.evaluate(() => window.taps.length);
+            await page.mouse.move(250,300);
+            await page.mouse.down();
+            await page.mouse.move(310,300,{ steps:5 });
+            await page.mouse.up();
+            assert.ok((await layout(page)).left > before.left + 40, 'Reposition the lake before tapping Wooper');
+            assert.equal(await page.evaluate(() => window.taps.length),count,'Dragging never startles residents');
+        }
         const wooper = await page.evaluate(() => {
             const a = window.observedWorld.residents.find(p => p.species.id === 194);
             return { x:a.x, y:a.y - a.altitude - a.species.size * .4 };

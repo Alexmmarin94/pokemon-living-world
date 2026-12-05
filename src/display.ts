@@ -1,32 +1,54 @@
 import type { Anchor, View } from './settings.js';
-import type { Point } from './types.js';
+import { clamp, type Point } from './types.js';
 
 const sceneWidth = 512, sceneHeight = 300;
-export function viewport(width: number, height: number, dpr: number, view: View = 'auto') {
+// 16:9 and 16:10 can fill the screen by trimming only the outer scenery.
+// Beyond that, progressively give the pixels back to the map and show the forest.
+const gentleCrop = .065, wholeScene = .13;
+function autoScale(fit: number, cover: number) {
+    if (fit <= 0 || cover === fit) return fit;
+    const crop = 1 - fit / cover;
+    if (crop <= gentleCrop) return cover;
+    if (crop >= wholeScene) return fit;
+    const t = (crop - gentleCrop) / (wholeScene - gentleCrop);
+    const eased = t * t * (3 - 2 * t);
+    return fit / (1 - gentleCrop * (1 - eased));
+}
+
+export function viewport(width: number, height: number, dpr: number, view: View = 'fit') {
     const fit = Math.min(width / sceneWidth, height / sceneHeight);
-    const physical = fit * dpr;
-    const scale = view === 'fill' ? Math.max(width / sceneWidth, height / sceneHeight) * dpr :
-        view === 'integer' && physical >= 1 ? Math.floor(physical) : physical;
+    const cover = Math.max(width / sceneWidth, height / sceneHeight);
+    let scale = fit * dpr;
+    if (view === 'auto') scale = autoScale(fit, cover) * dpr;
+    if (view === 'fill') scale = cover * dpr;
+    if (view === 'integer' && scale >= 1) scale = Math.floor(scale);
     return { width: sceneWidth * scale / dpr, height: sceneHeight * scale / dpr, scale };
 }
 
 const focus: Record<Anchor, Point> = {
     center: { x: 256, y: 150 }, meadow: { x: 182, y: 173 }, lake: { x: 392, y: 143 }
 };
-export function presentation(width: number, height: number, dpr: number, view: View, anchor: Anchor) {
+export function presentation(width: number, height: number, dpr: number, view: View, anchor: Anchor, pan?: Point | null) {
     const map = viewport(width, height, dpr, view);
     const s = map.scale / dpr;
     const target = focus[view === 'fill' ? anchor : 'center'];
-    function origin(extent: number, host: number, point: number) {
+    const position = view === 'fill' && pan && Number.isFinite(pan.x) && Number.isFinite(pan.y) ? pan : null;
+    function origin(extent: number, host: number, point: number, fraction?: number) {
         const gap = host - extent;
-        const css = gap < 0 ? Math.max(gap, Math.min(0, host / 2 - point * s)) : gap / 2;
+        if (fraction !== undefined && gap < 0) {
+            // Round inside the interval, including at the far end of a fractional crop.
+            const physical = Math.round(gap * clamp(fraction, 0, 1) * dpr);
+            return Math.max(Math.ceil(gap * dpr), physical) / dpr;
+        }
+        const css = gap < 0 ? clamp(host / 2 - point * s, gap, 0) : gap / 2;
         return Math.round(css * dpr) / dpr;
     }
-    const x = origin(map.width, width, target.x), y = origin(map.height, height, target.y);
+    const x = origin(map.width, width, target.x, position?.x), y = origin(map.height, height, target.y, position?.y);
     const left = Math.max(0, x), top = Math.max(0, y);
     const visibleWidth = Math.min(width, x + map.width) - left;
     const visibleHeight = Math.min(height, y + map.height) - top;
-    return { ...map, x, y, left, top, visibleWidth, visibleHeight, hostWidth: width, hostHeight: height, cssScale: s };
+    const overflowX = Math.max(0, map.width - width), overflowY = Math.max(0, map.height - height);
+    return { ...map, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height, cssScale: s };
 }
 export type Presentation = ReturnType<typeof presentation>;
 

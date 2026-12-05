@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.7.0 — December 5, 2026
+
+- Let Auto trim a little outer scenery on 16:9 and 16:10 screens. As the aspect
+  ratio moves farther from the clearing's, Auto eases back to the full map.
+  The Whole scene option keeps every edge visible on any display.
+- Continue the path, stream and rock shelves into the surrounding woodland.
+  The water keeps its depth across the two map edges where the stream continues.
+- In Fill, drag the map with a mouse or one finger, or focus the map and pan
+  with the arrow keys. The position is saved locally and travels in a copied
+  Plash URL. Center, Meadow and Lake remain available as starting points.
+  [Display guide](docs/DISPLAY.md)
+
 ## v1.6.3 — December 5, 2026
 
 - Give the corner settings gear a pale pixel outline over the tree canopy.

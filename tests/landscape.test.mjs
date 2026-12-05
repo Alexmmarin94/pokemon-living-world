@@ -55,6 +55,19 @@ test('Visual water never covers dry ground, the dock, waterfall, or rocks',()=>{
     assert.ok(!mask.has(-1,150));
     assert.ok(!mask.has(512,150));
 });
+test('Both open channels keep their deep center and shallow banks across the frame join', () => {
+    const mask = new WaterMask(map);
+    for (const [row, inland] of [[0, 3], [map.height - 1, map.height - 4]]) {
+        const [[left, right]] = map.water[row];
+        for (let x = left; x <= right; x++) {
+            const distanceToBank = Math.min(x - left, right - x) + 1;
+            assert.equal(mask.at(x, row), distanceToBank);
+            assert.equal(mask.at(x, row), mask.at(x, inland));
+        }
+        assert.equal(mask.at(left - 1, row), 0);
+        assert.equal(mask.at(right + 1, row), 0);
+    }
+});
 test('Solar shadows shorten at noon, reverse direction, and fade in bad weather',()=>{
     const morning=solar(7,.04,0),noon=solar(12,.04,0),evening=solar(18,.04,0),night=solar(23,.04,0);
     assert.ok(morning.x<0&&evening.x>0);

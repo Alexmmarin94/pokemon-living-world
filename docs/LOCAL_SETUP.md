@@ -47,6 +47,6 @@ mv -i "$world_agent" ./local.pokemon-living-world.plist.disabled
   use `python3 scripts/serve.py --port 4180` and change the URL to port 4180.
 - **Old version:** reload once after updating. Periodic reload is unnecessary.
 - **Paused wallpaper:** check Plash's enabled state and battery-related settings.
-- **Unexpected crop or scale:** choose **Auto · Whole scene** in quick settings to see every entrance. At 100% zoom, 1024 × 600 and DPR 1 give an exact 2× scale. [View and framing](DISPLAY.md)
+- **Unexpected crop or scale:** choose **Whole scene · Fit** in Quick settings to see every entrance. At 100% zoom, 1024 × 600 and DPR 1 give an exact 2× scale. [View and framing](DISPLAY.md)
 - **Different saved progress:** the public site, local server, local files, and
   Plash use separate browser storage. Settings are not synchronized between them.

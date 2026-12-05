@@ -42,8 +42,10 @@ This is an unofficial fan project. [Full credits and licenses](THIRD_PARTY_NOTIC
 5. Keep zoom at **100%**, opacity at **100%**, and periodic reload **off**.
 6. Leave Plash running. To change the world, enable **Browsing Mode** in Plash,
    press **A** or move the pointer to the map’s upper-left corner and click the
-   gear. Under **Framing**, leave **Auto · Whole scene** selected for the full map.
-   Choose **Copy Plash URL** to use the same settings on a second monitor.
+   gear. Under **Framing**, **Auto** adapts to the display. For all four map edges,
+   select **Whole scene · Fit**. For a closer view, select **Fill**, close the
+   panel and drag the map into place. Reopen the gear and use **Copy Plash URL**
+   to save that exact view as your Plash website or use it on a second monitor.
    Turn Browsing Mode off when finished.
 
 **This HTTPS link works directly on the web.** You do not need Python, Node.js,
@@ -111,7 +113,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.6.3 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.6.3)
+[v1.7.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.7.0)
 
 ## Returning neighbors and screen sizes
 
@@ -120,12 +122,18 @@ wait at a crossing for a familiar companion. Look for changes in direction or
 pace after a small signal, a swimmer resurfacing across from another, or a
 fire Pokémon leaving glowing embers on the grass after its guests move away.
 
-**Auto** keeps the entire clearing in view. Wider or taller screens gain a forest
-surround. **Fill** enlarges the scene and lets you choose which area to keep in
-view. **Integer pixels** uses whole device-pixel steps on displays that have room.
+**Auto** shows the full map at 1024 × 600. On a 16:9 screen it fills the
+display by trimming six world pixels from the top and bottom. On a phone in
+portrait the whole clearing fits, and the path and water continue through the
+surrounding woods.
+
+Choose **Whole scene · Fit** to keep every entrance in view at any size.
+With **Fill**, choose **Center**, **Meadow** or **Lake**, or drag with a mouse or
+one finger to frame your own view. **Integer pixels** uses whole device-pixel
+steps wherever the full map fits at that scale.
 
 [Meet the regulars](docs/NEIGHBORS.md) ·
-[Compare the same world on different screens](docs/DISPLAY.md) ·
+[Compare the same world on four screens](docs/DISPLAY.md#what-fits-on-different-screens) ·
 [Read the v1.6.0 study of recurring visitors](docs/LIVING_MEADOW_VALIDATION.md)
 
 ## What happens in the clearing
@@ -242,7 +250,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.6.3.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.7.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -282,6 +290,8 @@ separate storage; moving between them does not transfer your saved world.
 | Parameter | Values |
 | --- | --- |
 | `wallpaper` / `settings` | `1` enables wallpaper mode or opens advanced settings; wallpaper mode takes priority. |
+| `view` | `auto` adapts, `fit` shows the entire clearing, `fill` crops to the screen, and `integer` uses whole physical pixels when possible. |
+| `anchor` / `pan` | For Fill, select `center`, `meadow` or `lake`, or specify a custom crop such as `pan=0.8,0.5`. |
 | `quick` / `controls` | `quick=1` opens quick settings in the viewer; `controls=0` disables them. |
 | `preset` | `ultra-chill`, `natural`, `lively`. |
 | `time` | `local`, `cycle`, `fixed`, or a time such as `18:45`. |

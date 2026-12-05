@@ -20,7 +20,7 @@ invited special visitors. The original approved world remains available at `v1.0
 | V07: variety | Four large-tree crowns and three small-tree variants, sparse moss, reeds and lily pads. Semantic tree types, supports and navigation are preserved. |
 | V08: seasons | Summer first, five real days per season, transition during the final day, persisted phase and smooth catch-up after reopening. |
 
-The logical scene remains 512 × 300, with native sprite pixels and a fixed camera.
+The logical scene remains 512 × 300, with native sprite pixels. The display settings control which portion of the scene fits on screen.
 The approved map layout, collision grid, water boundaries, perches, crops and
 ordinary actor positions are unchanged by render-only work. Rendering uses its
 own randomness; masks and image readback are prepared once, not every frame.

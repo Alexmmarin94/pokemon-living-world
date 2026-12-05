@@ -55,7 +55,12 @@ displacements, their separation, and the final object or destination.
 
 Camera settings belong to presentation. Project input through the displayed map
 rectangle into the 512 × 300 world and send only accepted world points into the
-simulation. Use the resize and camera-invariance tests when extending framing.
+simulation. `src/display.ts` defines the limits of Auto's crop and the transforms
+for all four views. A Fill pan is a fraction of the available travel on each
+axis, so saving a view does not depend on CSS pixels or device resolution.
+Keep the surround's path and stream aligned with the actual exits if you
+change the map. Use the resize, gesture and camera-invariance tests when
+extending framing.
 [Display guide and test matrix](DISPLAY.md)
 
 For a cue that changes swimming lanes, see how `water-replies.ts` searches for

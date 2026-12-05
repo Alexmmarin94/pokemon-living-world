@@ -26,18 +26,20 @@ export class WaterMask {
                         continue;
                     this.pixels[y * width + x] = 1;
                 }
+        // Both stream mouths continue past the image. Their lateral banks
+        // determine depth even on the first and last row.
         // Bounded Manhattan distance transform, calculated once rather than per draw.
         for (let y = 0; y < height; y++)
             for (let x = 0; x < width; x++) {
                 const i = y * width + x;
                 if (this.pixels[i])
-                    this.depth[i] = 1 + Math.min(63, x ? this.depth[i - 1] : 0, y ? this.depth[i - width] : 0);
+                    this.depth[i] = 1 + Math.min(63, x ? this.depth[i - 1] : 0, y ? this.depth[i - width] : 63);
             }
         for (let y = height - 1; y >= 0; y--)
             for (let x = width - 1; x >= 0; x--) {
                 const i = y * width + x;
                 if (this.pixels[i])
-                    this.depth[i] = Math.min(this.depth[i], 1 + Math.min(63, x < width - 1 ? this.depth[i + 1] : 0, y < height - 1 ? this.depth[i + width] : 0));
+                    this.depth[i] = Math.min(this.depth[i], 1 + Math.min(63, x < width - 1 ? this.depth[i + 1] : 0, y < height - 1 ? this.depth[i + width] : 63));
             }
         // Stones occlude the surface along their painted outline. Lake depth
         // follows the banks, so a stone no longer creates a ring of shallows.

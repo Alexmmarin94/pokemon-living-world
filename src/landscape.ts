@@ -19,7 +19,7 @@ export function solar(hour: number, cloud: number, rain: number) {
     const length = (4 + 14 * (1 - elevation)) * clarity;
     return { x: Math.sin((hour - 12) * Math.PI / 12) * length, y: 3 + length * .30, strength: elevation > 0 ? Math.min(1, elevation * 4) * clarity : 0 };
 }
-function recolor(image: CanvasImageSource, width: number, height: number, season: Season) {
+export function recolor(image: CanvasImageSource, width: number, height: number, season: Season) {
     const result = canvas(width, height), c = result.getContext('2d')!;
     c.drawImage(image, 0, 0);
     if (season === 'summer')

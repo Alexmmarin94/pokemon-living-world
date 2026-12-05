@@ -1,5 +1,20 @@
 # Validation
 
+## Adaptive framing in v1.7.0
+
+The comparison shows one Natural world with seed 27 at 13:00 in clear weather,
+paused after 75 seconds. Its 512 × 300 canvas stayed byte-identical across the
+native, 16:9, 4:3, portrait and ultrawide viewports. Both river mouths retain
+deep water between shallow banks as the stream continues past the map.
+[Four-screen comparison](captures/framing/screen-sizes.png) · [Display checks](DISPLAY.md#verification)
+
+The Fill gesture fixture checks drags, taps on residents, keyboard input,
+preset selection, cropping after rotation, reload and a copied Plash URL in a
+fresh browser profile. Chromium sends touch input through the browser's native
+input protocol. In WebKit, Playwright provides the native touch start and tap,
+and the test dispatches the intervening movement. A physical iPhone and the
+native Plash app were outside these checks. [Gesture fixture](../tests/fill-pan-browser.mjs)
+
 ## Shared actions and the pondside grove in v1.6.1
 
 The Natural comparison counts an exchange between two visible residents

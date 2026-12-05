@@ -118,8 +118,8 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
       <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
       <section id="q-presentation"><h3>View</h3>
         <label for="q-view">Framing</label>
-        <select id="q-view"><option value="auto">Auto · Whole scene</option><option value="fill">Fill · Crop edges</option><option value="integer">Integer pixels</option></select>
-        <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option></select>
+        <select id="q-view"><option value="auto">Auto · Adapt to screen</option><option value="fit">Whole scene · Fit</option><option value="fill">Fill · Drag to explore</option><option value="integer">Integer pixels</option></select>
+        <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option><option value="custom" disabled hidden>Custom position</option></select>
         <p id="q-crop" hidden aria-live="polite"></p>
       </section>
       <button type="button" id="q-pick">Invite a Pokémon</button>
@@ -144,12 +144,15 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
     function viewSettings() {
         const cfg = get(), fraction = visibleFraction();
         frame.value = cfg.view;
-        anchor.value = cfg.anchor;
+        anchor.value = cfg.pan ? 'custom' : cfg.anchor;
         keys.checked = cfg.shortcuts;
         anchor.hidden = el('q-anchor-label').hidden = cfg.view !== 'fill' || fraction > .999;
         const note = el('q-crop');
-        note.hidden = cfg.view !== 'fill' || fraction >= .5;
-        if (!note.hidden) note.textContent = Math.round(fraction * 100) + '% of the scene fits. Choose Auto for the whole scene.';
+        note.hidden = anchor.hidden;
+        if (!note.hidden) {
+            const hint = 'Drag the map or focus it and use the arrow keys to explore.';
+            note.textContent = fraction < .5 ? Math.round(fraction * 100) + '% of the scene fits. ' + hint + ' Choose Whole scene to see the entire map.' : hint;
+        }
     }
     box.addEventListener('viewchange', viewSettings);
     frame.onchange = () => { change(settings({ view: frame.value }, get())); viewSettings(); };

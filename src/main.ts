@@ -1,4 +1,5 @@
 import { observeDisplay, presentation, scenePoint, type Presentation } from './display.js';
+import { sceneInput } from './scene-input.js';
 import { ForestFrame, applyForestColor, forestColor } from './forest-frame.js';
 import { meet } from './behaviour.js';
 import { signaturePreview } from './signature-preview.js';
@@ -131,12 +132,13 @@ async function start() {
     const frameArt = frameCanvas && new ForestFrame(frameCanvas, assets);
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let layout: Presentation | undefined, measuredDpr = 0;
-    function resize() {
-        if (!host || !scene) { renderer.resize(); return; }
-        const { width, height } = host.getBoundingClientRect();
-        if (width <= 0 || height <= 0) return;
-        measuredDpr = window.devicePixelRatio || 1;
-        layout = presentation(width, height, measuredDpr, cfg.view, cfg.anchor);
+    function panCamera() {
+        if (layout && cfg.view === 'fill' && (layout.overflowX > 1 || layout.overflowY > 1))
+            return { layout, pan: cfg.pan };
+    }
+    function positionScene(width: number, height: number) {
+        if (!scene) return;
+        layout = presentation(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan);
         scene.style.left = layout.left + 'px';
         scene.style.top = layout.top + 'px';
         scene.style.setProperty('--scene-top', scene.style.top);
@@ -147,8 +149,26 @@ async function start() {
         canvas.style.top = layout.y - layout.top + 'px';
         canvas.style.width = layout.width + 'px';
         canvas.style.height = layout.height + 'px';
+        const pannable = Boolean(panCamera());
+        if (canvas.dataset.pannable !== String(pannable)) {
+            canvas.dataset.pannable = String(pannable);
+            if (pannable) {
+                canvas.tabIndex = 0;
+                canvas.setAttribute('aria-describedby', 'pan-help');
+            } else {
+                canvas.removeAttribute('tabindex');
+                canvas.removeAttribute('aria-describedby');
+            }
+        }
         frameArt?.paint(layout, world);
-        document.getElementById('quick')?.dispatchEvent(new Event('viewchange'));
+    }
+    function resize() {
+        if (!host || !scene) { renderer.resize(); return; }
+        const { width, height } = host.getBoundingClientRect();
+        if (width <= 0 || height <= 0) return;
+        measuredDpr = window.devicePixelRatio || 1;
+        positionScene(width, height);
+        document.querySelector('#quick[open]')?.dispatchEvent(new Event('viewchange'));
     }
     await warm();
     resize();
@@ -170,7 +190,7 @@ async function start() {
         const was = cfg;
         cfg = v;
         world.cfg = cfg;
-        if (v.view !== was.view || v.anchor !== was.anchor) resize();
+        if (v.view !== was.view || v.anchor !== was.anchor || v.pan?.x !== was.pan?.x || v.pan?.y !== was.pan?.y) resize();
         controls?.sync(v);
         if (v.weather !== was.weather)
             world.env.quickWeather();
@@ -216,40 +236,17 @@ async function start() {
     if (!wallpaper && query.get('quick') === '1')
         quick?.show();
     debug.hidden = wallpaper || !cfg.debug;
-    let hold: number | undefined, long = false, downX = 0, downY = 0;
-    function clearHold() {
-        if (hold !== undefined)
-            clearTimeout(hold);
-        hold = undefined;
-    }
-    canvas.addEventListener('pointerdown', ev => {
-        if (ev.button !== 0)
-            return;
-        long = false;
-        downX = ev.clientX;
-        downY = ev.clientY;
-        if (controls) {
-            clearHold();
-            hold = window.setTimeout(() => {
-                long = true;
-                controls.show();
-            }, 750);
-        }
-    });
-    canvas.addEventListener('pointermove', ev => {
-        if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 8)
-            clearHold();
-    });
-    canvas.addEventListener('pointercancel', clearHold);
-    canvas.addEventListener('pointerleave', clearHold);
-    canvas.addEventListener('pointerup', ev => {
-        clearHold();
-        if (long || ev.button !== 0)
-            return;
-        const r = canvas.getBoundingClientRect();
-        const hit = scenePoint(ev.clientX, ev.clientY, r, scene?.getBoundingClientRect());
+    sceneInput(canvas, panCamera, pan => {
+        cfg = { ...cfg, pan };
+        world.cfg = cfg;
+        if (layout) positionScene(layout.hostWidth, layout.hostHeight);
+    }, () => {
+        controls?.sync(cfg);
+        if (!preview) savePrefs(storage, cfg);
+    }, (x, y) => {
+        const hit = scenePoint(x, y, canvas.getBoundingClientRect(), scene?.getBoundingClientRect());
         if (hit && !paused) world.react(hit);
-    });
+    }, controls?.show);
     let disconnect = host ? observeDisplay(host, resize) : undefined;
     window.addEventListener('pagehide', () => {
         persist();
