@@ -15,22 +15,42 @@ Framing**. In Plash, enable **Browsing Mode** in the menu bar first.
 | **Whole scene** (default) | Keep the complete clearing centered at the largest size that fits its original proportions. A dark woodland frame appears wherever the screen extends past the map. |
 | **Adapt to screen** | Give the entire picture up to 7% extra width or height. Nearby landscape ratios fill the screen. Larger differences still leave space for the frame. |
 | **Fill · Drag to explore** | Cover the whole screen. Choose **Center**, **Meadow** or **Lake** in **Focus**, or drag the scene into place. A narrow portrait crop gives a close view of individual Pokémon. |
+| **Custom zoom** | Enlarge the whole-scene view from 100% to 400% while keeping the map’s proportions. Choose the percentage and the part of the clearing you want to watch. |
 | **Integer pixels** | Display each world pixel as an equal, whole number of physical pixels. If even 1× is too large, the whole map shrinks proportionally. |
 
-### Move and save a Fill view
+### Custom zoom
 
-1. Select **Fill** and close Quick settings. Drag the map with the primary
-   mouse button or one finger. The scenery follows your hand until the map edge
-   reaches the screen. A short tap on a Pokémon still opens its field note.
-2. With a keyboard, use **Tab** to focus the map, then the **arrow keys** to move
-   the view. Panning also works while paused. At the original aspect ratio the
-   whole map is already visible.
-3. Reopen the gear. **Focus** shows **Custom position** after a drag. Choose
-   **Center**, **Meadow** or **Lake** at any time to return to a named position.
-4. The regular viewer remembers your view on that device. To use it as wallpaper,
-   select **Copy Plash URL** and paste the link in Plash's **Add Website…** field.
-   If your Plash website already has an explicit view or focus in its URL, replace
-   it with the copied link to keep your new framing on reload.
+Select **Custom zoom** in **Framing**. The percentage is relative to **Whole
+scene**, so 200% doubles both the width and height of the clearing. On a
+1920 × 1080 display, 105% removes the slim side borders and crops about 27
+screen pixels from the top and bottom. At 1024 × 600 the clearing already
+reaches every edge at 100%. A higher percentage gives a closer crop.
+[Try the 105% view](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=zoom&zoom=1.05)
+
+| Input | Zoom and move |
+| --- | --- |
+| Mouse or trackpad | Set the percentage in Quick settings, or close the panel and scroll over the map to zoom around the pointer. Drag with the primary button to pan. |
+| Touch | Pinch or spread two fingers over the map to zoom around their midpoint. Drag with one finger to pan. A short tap on a Pokémon opens its field note. |
+| Keyboard | In Quick settings, focus the **Zoom** slider and use the arrow keys to change it by one percentage point. With the panel closed, **Tab** to the map. Press **+** or **−** to zoom and the **arrow keys** to pan. |
+
+Use **Reset to 100%** in Quick settings to center the map and start adjusting
+again from its whole-scene size.
+
+<a id="move-and-save-a-fill-view"></a>
+
+### Move and save a view
+
+1. When part of the clearing is cropped, choose **Center**, **Meadow** or
+   **Lake** from **Focus** in Fill or Custom zoom. You can also close the panel
+   and drag the map or focus it with **Tab** and use the **arrow keys**.
+   Each axis pans as far as the crop allows,
+   including while paused. After a drag, **Focus** shows **Custom position**.
+2. The regular viewer remembers your framing on that device. To use it as
+   wallpaper, select **Copy Plash URL** and paste the link into Plash’s **Add
+   Website…** field or replace the URL of an existing wallpaper. The link carries
+   your chosen focus or custom position and, in Custom zoom, the zoom amount.
+3. Select **Whole scene** in **Framing** to return to the default view. If Plash
+   uses an explicit zoom URL, copy and save the Whole scene URL there as well.
 
 If clipboard access is unavailable, the panel selects the URL for manual
 copying. The standalone file makes a link to the public world. For offline use,
@@ -40,17 +60,18 @@ open the bundled Plash version locally. [Plash and offline setup](../README.md#u
 
 | Option | Values | Effect |
 | --- | --- | --- |
-| `view` | `fit`, `adapt`, `fill`, `integer` | Defaults to Whole scene. `auto` is a legacy alias for `fit`. |
+| `view` | `fit`, `adapt`, `fill`, `integer`, `zoom` | Defaults to Whole scene. `auto` is a legacy alias for `fit`. |
+| `zoom` | `1`–`4`, including decimals | Custom zoom multiplier applied to the Whole scene scale. Use `zoom=1.05` for 105%. |
 | `noteLanguage` | `en`, `es` | The language of field-note descriptions. A fresh viewer starts in English. |
 | `notes` | `0`, `1` | Enable or disable Pokémon field notes. Enabled by default. |
-| `anchor` | `center`, `meadow`, `lake` | The named Fill focus. Center is the default. |
-| `pan` | Two numbers separated by a comma, such as `0.8,0.5` | Custom Fill position. On an axis with cropping, 0 shows the left or top edge, 1 the right or bottom edge. |
+| `anchor` | `center`, `meadow`, `lake` | Named focus in Fill and Custom zoom. Center is the default. |
+| `pan` | Two numbers separated by a comma, such as `0.8,0.5` | Custom position in Fill and Custom zoom. On an axis with cropping, 0 shows the left or top edge, 1 the right or bottom edge. |
 | `shortcuts` | `0`, `1` | Letter shortcuts are enabled by default. |
 | `controls` | `0` | Hide the gear and quick panel for this URL. |
 
 A valid URL option takes precedence over a saved preference. A named anchor
 in the link selects that preset. If the link includes a custom position as well,
-the custom position takes priority in Fill. Older links and saved settings using `auto` now open the whole scene.
+the custom position takes priority in Fill and Custom zoom. Older links and saved settings using `auto` now open the whole scene.
 [Try Adapt to screen](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=adapt) ·
 [Open a lake-focused Fill view](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=fill&anchor=lake) ·
 [Open the whole scene](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=fit)
@@ -85,7 +106,8 @@ where residents come and go.
 
 ### Read a field note
 
-Tap a visible Pokémon to open its note. Tap another to switch, or dismiss it
+Tap a visible Pokémon to open its note, including where tall grass crosses
+its silhouette. Tap another to switch, or dismiss it
 with **×**, **Esc** or a tap outside the card, including the frame. Use **Field note language → Español** in Quick settings for Spanish
 descriptions. Choose **English** to switch back. Switch off
 **Show Pokémon notes** in Quick settings if you prefer the ordinary tap
@@ -112,9 +134,10 @@ and the intensity of small sparkle effects. Use Pause for a still picture.
 
 ## Verification
 
-The display suite measures the actual canvas, framing and gear across four
-views and five device-pixel ratios. It also checks input coordinates,
-rotation while paused, keyboard focus, a resized iframe, and both standalone
+The display suite measures the actual canvas, framing and gear across five
+views and five device-pixel ratios, including Custom zoom at 125%. It checks
+tap coordinates after zooming toward the lake, rotation while paused,
+keyboard focus, a resized iframe, and both standalone
 files with network requests blocked. The Chromium run changes DPR in place and
 applies visual zoom. These are Linux browser tests. Native Plash on macOS and a
 physical iPhone still need on-device verification.
@@ -126,6 +149,8 @@ path after the output directory to include the historical comparison.
 ```sh
 npm run build
 node --test tests/display.test.mjs
+node tests/custom-zoom-browser.mjs chromium
+node tests/custom-zoom-browser.mjs webkit
 node tests/display-browser.mjs chromium /tmp/clearing-display-chromium
 node tests/display-browser.mjs webkit /tmp/clearing-display-webkit
 ```

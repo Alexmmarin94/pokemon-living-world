@@ -36,20 +36,27 @@ const layout = async page => page.locator('#clearing').evaluate(canvas => {
         frameHidden: document.querySelector('#forest-frame').hidden,
         buffer: [canvas.width, canvas.height], gear: [gear.x, gear.y, gear.width, gear.height] };
 });
-async function chooseView(page, mode, anchor = 'center') {
+async function chooseView(page, mode, anchor = 'center', zoom = 1) {
     await openQuick(page);
     await page.locator('#q-view').selectOption(mode);
-    if (mode === 'fill' && await page.locator('#q-anchor').isVisible()) await page.locator('#q-anchor').selectOption(anchor);
+    if (mode === 'zoom') {
+        await page.locator('#q-zoom').evaluate((slider, percent) => {
+            slider.value = String(percent);
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+        }, Math.round(zoom * 100));
+    }
+    if ((mode === 'fill' || mode === 'zoom') && await page.locator('#q-anchor').isVisible())
+        await page.locator('#q-anchor').selectOption(anchor);
     await closeQuick(page);
     await waitFrames(page);
 }
-function checkGeometry(r, width, height, mode, anchor = 'center') {
+function checkGeometry(r, width, height, mode, anchor = 'center', zoom = 1) {
     const fit = Math.min(width / 512, height / 300);
     const cover = Math.max(width / 512, height / 300);
     const whole = Math.floor(fit * r.dpr);
     const px = 1 / r.dpr + .025;
     const near = (a, b) => assert.ok(Math.abs(a - b) <= px, `${mode} ${width}×${height} DPR ${r.dpr}: expected ${a} within ${px} of ${b}`);
-    const scale = mode === 'fill' ? cover : mode === 'integer' && whole >= 1 ? whole / r.dpr : fit;
+    const scale = mode === 'zoom' ? fit * zoom : mode === 'fill' ? cover : mode === 'integer' && whole >= 1 ? whole / r.dpr : fit;
     if (mode === 'adapt') {
         near(r.width, Math.min(width, 512 * fit * 1.07));
         near(r.height, Math.min(height, 300 * fit * 1.07));
@@ -139,8 +146,8 @@ async function trackWorld(page, advanceClock = false) {
     if (advanceClock) await page.clock.runFor(250);
     await page.waitForFunction(() => !!window.observedWorld);
 }
-async function tapMapping(page, size, mode, anchor) {
-    await chooseView(page, mode, anchor);
+async function tapMapping(page, size, mode, anchor, zoom) {
+    await chooseView(page, mode, anchor, zoom);
     const r = await layout(page);
     const left = Math.max(0, r.left), top = Math.max(0, r.top);
     const width = Math.min(size.width, r.left + r.width) - left;
@@ -244,14 +251,15 @@ try {
         await openQuick(page);
         assert.equal(await page.locator('#q-view').inputValue(), 'fit', 'Whole scene is the fresh default');
         await closeQuick(page);
-        for (const mode of ['adapt','fit','fill','integer']) {
+        for (const mode of ['adapt','fit','fill','integer','zoom']) {
+            const zoom = mode === 'zoom' ? 1.25 : 1;
             await page.setViewportSize({ width: 1024, height: 600 });
-            await chooseView(page, mode);
+            await chooseView(page, mode, 'center', zoom);
             for (const [width, height] of dpr === 1 || dpr === 2 ? sizes : [[1024,600],[1366,768],[390,844],[251,138]]) {
                 await page.setViewportSize({ width, height });
                 await waitFrames(page);
                 const r = await layout(page);
-                checkGeometry(r, width, height, mode);
+                checkGeometry(r, width, height, mode, 'center', zoom);
                 report.geometry.push({ mode, dpr, size: [width,height], drawn: [r.left,r.top,r.width,r.height] });
             }
         }
@@ -297,8 +305,8 @@ try {
     await page.waitForFunction(t => window.observedWorld.time > t, still[0]);
     const resumed = await state();
     assert.ok(resumed[0] - still[0] < 2, 'Resume did not simulate the pause interval');
-    for (const [mode, anchor] of [['fill','meadow'],['fill','lake'],['integer','center'],['fit','center'],['adapt','center']]) {
-        await tapMapping(page, page.viewportSize(), mode, anchor);
+    for (const [mode, anchor, zoom] of [['fill','meadow'],['fill','lake'],['integer','center'],['fit','center'],['adapt','center'],['zoom','lake',2]]) {
+        await tapMapping(page, page.viewportSize(), mode, anchor, zoom);
         report.cameraChanges++;
     }
     if (engine === 'chromium') {

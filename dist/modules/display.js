@@ -1,14 +1,17 @@
+import { clampZoom } from './settings.js';
 import { clamp } from './types.js';
 const sceneWidth = 512, sceneHeight = 300;
 // A 16:10 screen needs 6.67% stretch on one axis. Keep the same limit
 // on much taller or wider screens and leave the remaining space to the frame.
 const maximumStretch = 1.07;
-export function viewport(width, height, dpr, view = 'fit') {
+export function viewport(width, height, dpr, view = 'fit', zoom = 1) {
     const fit = Math.min(width / sceneWidth, height / sceneHeight);
     const cover = Math.max(width / sceneWidth, height / sceneHeight);
     let scale = fit * dpr;
     if (view === 'fill')
         scale = cover * dpr;
+    if (view === 'zoom')
+        scale *= clampZoom(zoom);
     if (view === 'integer' && scale >= 1)
         scale = Math.floor(scale);
     if (view === 'adapt')
@@ -22,29 +25,51 @@ export function viewport(width, height, dpr, view = 'fit') {
 const focus = {
     center: { x: 256, y: 150 }, meadow: { x: 182, y: 173 }, lake: { x: 392, y: 143 }
 };
-export function presentation(width, height, dpr, view, anchor, pan) {
-    const map = viewport(width, height, dpr, view);
+export function presentation(width, height, dpr, view, anchor, pan, zoom = 1) {
+    const map = viewport(width, height, dpr, view, zoom);
     const cssScaleX = map.width / sceneWidth, cssScaleY = map.height / sceneHeight;
-    const target = focus[view === 'fill' ? anchor : 'center'];
-    const position = view === 'fill' && pan && Number.isFinite(pan.x) && Number.isFinite(pan.y) ? pan : null;
-    function origin(extent, host, scaledFocus, fraction) {
-        const gap = host - extent;
-        if (fraction !== undefined && gap < 0) {
-            // Round inside the interval, including at the far end of a fractional crop.
-            const physical = Math.round(gap * clamp(fraction, 0, 1) * dpr);
-            return Math.max(Math.ceil(gap * dpr), physical) / dpr;
-        }
-        const css = gap < 0 ? clamp(host / 2 - scaledFocus, gap, 0) : gap / 2;
-        return Math.round(css * dpr) / dpr;
+    const movable = view === 'fill' || view === 'zoom';
+    const target = focus[movable ? anchor : 'center'];
+    const position = movable && pan && Number.isFinite(pan.x) && Number.isFinite(pan.y) ? pan : null;
+    function origin(gap, centeredOnTarget, fraction) {
+        if (gap >= 0)
+            return gap / 2;
+        return fraction === undefined ? clamp(centeredOnTarget, gap, 0) : gap * clamp(fraction, 0, 1);
     }
-    const x = origin(map.width, width, target.x * cssScaleX, position?.x);
-    const y = origin(map.height, height, target.y * cssScaleY, position?.y);
+    // Keep the continuous camera position separate from the pixel-aligned drawing.
+    // Feeding snapped positions into the next zoom step makes repeated tiny changes drift.
+    const gapX = width - map.width, gapY = height - map.height;
+    const cameraOrigin = {
+        x: origin(gapX, width / 2 - target.x * cssScaleX, position?.x),
+        y: origin(gapY, height / 2 - target.y * cssScaleY, position?.y)
+    };
+    function snap(css, gap) {
+        const physical = Math.round(css * dpr);
+        // Keep the far edge of a movable, fractional crop inside the map.
+        return (gap < 0 && (position || view === 'zoom') ? Math.max(Math.ceil(gap * dpr), physical) : physical) / dpr;
+    }
+    const x = snap(cameraOrigin.x, gapX), y = snap(cameraOrigin.y, gapY);
     const left = Math.max(0, x), top = Math.max(0, y);
     const visibleWidth = Math.min(width, x + map.width) - left;
     const visibleHeight = Math.min(height, y + map.height) - top;
     const overflowX = Math.max(0, map.width - width), overflowY = Math.max(0, map.height - height);
-    return { ...map, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height,
+    return { ...map, cameraOrigin, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height,
         cssScale: map.scale / dpr, cssScaleX, cssScaleY };
+}
+// Keep the same world point under a pointer or a moving pinch midpoint.
+// Both points are in host-local CSS pixels. A framed axis stays centered.
+export function panForZoom(previous, next, from, to = from) {
+    function axis(origin, oldSize, newSize, overflow, start, end) {
+        if (overflow <= Number.EPSILON * newSize || oldSize <= 0)
+            return .5;
+        const mapFraction = clamp((start - origin) / oldSize, 0, 1);
+        const pan = (mapFraction * newSize - end) / overflow;
+        return Number.isFinite(pan) ? clamp(pan, 0, 1) : .5;
+    }
+    return {
+        x: axis(previous.cameraOrigin.x, previous.width, next.width, next.overflowX, from.x, to.x),
+        y: axis(previous.cameraOrigin.y, previous.height, next.height, next.overflowY, from.y, to.y)
+    };
 }
 // The DOM rectangle already contains the crop offset, including in an iframe.
 export function scenePoint(x, y, map, clip) {

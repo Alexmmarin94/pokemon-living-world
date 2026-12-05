@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.9.0 — December 5, 2026
+
+- Add **Custom zoom** to Quick settings. Start at the whole clearing, then
+  enlarge it from 100% to 400% with the slider, mouse wheel or a two-finger
+  pinch. Drag the enlarged scene to place the meadow or lake where you want it.
+- Save the chosen magnification and position on the device, or use **Copy
+  Plash URL** to take the same view to a wallpaper. [Display guide](docs/DISPLAY.md)
+- A click or tap on a Pokémon's body opens its field note even where tall
+  grass covers the sprite. Tapping the grass beside it still rustles the meadow.
+
 ## v1.8.0 — December 5, 2026
 
 - Show the complete clearing at its original proportions by default. Give

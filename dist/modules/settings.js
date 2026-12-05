@@ -5,11 +5,15 @@ export const PRESETS = {
     natural: { density: 1, speed: 1, spawns: 1, events: 1, ambient: 1 },
     lively: { density: 1.35, speed: 1.17, spawns: 1.35, events: 1.5, ambient: 1.12 }
 };
+export const MIN_ZOOM = 1, MAX_ZOOM = 4;
+export function clampZoom(value) {
+    return Number.isFinite(value) ? clamp(value, MIN_ZOOM, MAX_ZOOM) : MIN_ZOOM;
+}
 export const DEFAULTS = {
-    view: 'fit', anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
+    view: 'fit', zoom: MIN_ZOOM, anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
-    density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
+    zoom: [MIN_ZOOM, MAX_ZOOM], density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
 };
 function readPan(value) {
     let coordinates = [];
@@ -39,7 +43,7 @@ export function settings(raw, base = DEFAULTS) {
     c.seed = Math.trunc(c.seed);
     if (r.view === 'auto')
         c.view = 'fit';
-    else if (r.view === 'fit' || r.view === 'adapt' || r.view === 'fill' || r.view === 'integer')
+    else if (r.view === 'fit' || r.view === 'adapt' || r.view === 'fill' || r.view === 'integer' || r.view === 'zoom')
         c.view = r.view;
     if (r.anchor === 'center' || r.anchor === 'meadow' || r.anchor === 'lake') {
         c.anchor = r.anchor;
@@ -92,6 +96,8 @@ export function wallpaperLink(c, base) {
     const q = url.searchParams;
     q.set('wallpaper', '1');
     q.set('view', c.view);
+    if (c.view === 'zoom')
+        q.set('zoom', String(clampZoom(c.zoom)));
     q.set('anchor', c.anchor);
     if (c.pan)
         q.set('pan', [c.pan.x, c.pan.y].join(','));

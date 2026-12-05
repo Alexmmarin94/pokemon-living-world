@@ -5,6 +5,7 @@ canvas{display:block;max-width:none;image-rendering:crisp-edges;image-rendering:
 #scene{position:absolute;overflow:hidden}
 #clearing{position:absolute}
 #clearing[data-pannable="true"]{touch-action:pinch-zoom;cursor:grab}
+#clearing[data-zoomable="true"]{touch-action:none}
 #clearing[data-dragging="true"]{cursor:grabbing}
 #clearing:focus-visible{outline:none}
 #scene:has(#clearing:focus-visible){outline:3px solid #e4ce96;outline-offset:-3px}
@@ -128,6 +129,10 @@ dialog,#quick{overscroll-behavior:contain}
 #quick #q-presentation{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:center}
 #q-presentation h3,#q-crop{grid-column:1/-1}
 #q-presentation h3{margin:0}
+#q-zoom-controls{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+#q-zoom{min-width:0;width:100%;margin:0;min-height:44px;accent-color:var(--pick)}
+#q-zoom-value{color:var(--ink);font:inherit;font-weight:650;min-width:4ch}
+#quick #q-zoom-reset{grid-column:2/-1;justify-self:start;padding:5px 10px}
 #q-presentation select,#q-note-language,#q-link{max-width:100%;min-width:0;width:100%;font:inherit;background:#fffdf4;color:#253f45;border:1px solid #718a7e;border-radius:6px;padding:.4em}
 #q-presentation label,#q-language-label,#quick .q-toggle{font-size:.875rem}
 #q-language-label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;margin-top:6px}

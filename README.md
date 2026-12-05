@@ -39,13 +39,13 @@ This is an unofficial fan project. [Full credits and licenses](THIRD_PARTY_NOTIC
    ```
 
 4. Under **Show on**, choose the display where you want the wallpaper.
-5. Keep zoom at **100%**, opacity at **100%**, and periodic reload **off**.
+5. Keep Plash’s own zoom at **100%**, opacity at **100%**, and periodic reload **off**.
 6. Leave Plash running. To change the world, enable **Browsing Mode** in Plash,
    press **A** or move the pointer to the map’s upper-left corner and click the
-   gear. The default **Whole scene** view keeps all four map edges in sight.
-   **Adapt to screen** gently stretches the whole picture. For a closer view, select **Fill**, close the
-   panel and drag the map into place. Reopen the gear and use **Copy Plash URL**
-   to save that exact view as your Plash website or use it on a second monitor.
+   gear. In **View → Framing**, **Whole scene** shows all four map edges.
+   To enlarge the clearing, choose **Custom zoom** and set a percentage.
+   Close the panel and drag to position the crop. Reopen the gear, choose
+   **Copy Plash URL** and paste the link into your Plash website to save the view.
    Turn Browsing Mode off when finished.
 
 **This HTTPS link works directly on the web.** You do not need Python, Node.js,
@@ -80,6 +80,7 @@ on that same computer.** It is not a public address and needs no translation.
 | Action | How |
 | --- | --- |
 | Quick settings | **A**, or move the pointer to the map’s upper-left corner and click the gear. |
+| Zoom and pan | Choose **View → Framing → Custom zoom**. Adjust the percentage, scroll over the map or pinch with two fingers. Drag to move around the enlarged map. |
 | Close a menu | **Esc**, or click outside it. |
 | Activity | Choose **Calm**, **Natural**, or **Lively**. |
 | Time | Choose Dawn, Day, Dusk, or Night; **Cycle** restores the moving clock. |
@@ -102,7 +103,8 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
 
 ## Meet a Pokémon
 
-Click or tap a visitor to read a small field note about the species. Some
+Click or tap a visitor to read a small field note about the species. When tall
+grass crosses a Pokémon, you can still tap within its silhouette. Some
 notes point out a habit to watch for or a companion to look for nearby. The
 clearing keeps moving while you read. Tap another Pokémon to switch notes, or
 close the card with **×**, **Esc**, or a tap anywhere outside it.
@@ -129,7 +131,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.8.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.8.0)
+[v1.9.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.9.0)
 
 ## Returning neighbors and screen sizes
 
@@ -148,6 +150,12 @@ the original map. On a portrait screen it limits the stretch and keeps the frame
 With **Fill**, choose **Center**, **Meadow** or **Lake**, or drag with a mouse or
 one finger to frame your own view. **Integer pixels** uses whole device-pixel
 steps wherever the full map fits at that scale.
+
+**Custom zoom** in v1.9.0 enlarges the map evenly from 100% to 400%.
+On a 16:9 display, 105% removes the slim side borders and trims a little outer
+scenery. On a 1024 × 600 display, 100% already fills the screen. Choose
+**Whole scene** to see all four edges again.
+[Try 105% zoom](https://pokemon-living-world.smokypanel7.chatgpt.site/?view=zoom&zoom=1.05) · [Zoom and pan controls](docs/DISPLAY.md#custom-zoom)
 
 [Meet the regulars](docs/NEIGHBORS.md) ·
 [Compare the same world on four screens](docs/DISPLAY.md#what-fits-on-different-screens) ·
@@ -267,7 +275,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.8.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.8.0.zip)
+Download the [complete v1.9.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.9.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -307,10 +315,11 @@ separate storage; moving between them does not transfer your saved world.
 | Parameter | Values |
 | --- | --- |
 | `wallpaper` / `settings` | `1` enables wallpaper mode or opens advanced settings; wallpaper mode takes priority. |
-| `view` | `fit` shows the whole clearing (default), `adapt` stretches it gently, `fill` crops, and `integer` uses whole physical pixels when possible. Older `auto` links select `fit`. |
+| `view` | `fit` shows the whole clearing (default), `adapt` stretches it gently, `fill` covers the screen, `zoom` selects Custom zoom, and `integer` uses whole physical pixels when possible. Older `auto` links select `fit`. |
+| `zoom` | Whole-scene scale multiplier from `1` (100%) to `4` (400%) in Custom zoom. For 105%, use `view=zoom&zoom=1.05`. |
 | `notes` | `1` shows a short field note when you tap a Pokémon (default). `0` keeps taps for greetings alone. |
 | `noteLanguage` | `en` for English (default) or `es` for Spanish field notes. |
-| `anchor` / `pan` | For Fill, select `center`, `meadow` or `lake`, or specify a custom crop such as `pan=0.8,0.5`. |
+| `anchor` / `pan` | For Fill or Custom zoom, select `center`, `meadow` or `lake`, or specify a custom crop such as `pan=0.8,0.5`. |
 | `quick` / `controls` | `quick=1` opens quick settings in the viewer; `controls=0` disables them. |
 | `preset` | `ultra-chill`, `natural`, `lively`. |
 | `time` | `local`, `cycle`, `fixed`, or a time such as `18:45`. |

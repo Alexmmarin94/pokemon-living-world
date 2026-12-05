@@ -312,6 +312,8 @@ export async function residentCardBrowser(browser,base){
     assert.deepEqual(errors,[]);
 }
 
+export { loadViewer as observeViewer, spritePoint as residentPixel };
+
 if(import.meta.main){
     const engine=process.argv[2]??'chromium';
     if(!['chromium','webkit'].includes(engine))throw Error('Choose chromium or webkit.');

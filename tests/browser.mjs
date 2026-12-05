@@ -1,3 +1,5 @@
+import { grassPickingBrowser } from './grass-picking-browser.mjs';
+import { customZoomBrowser } from './custom-zoom-browser.mjs';
 import { fillPanBrowser } from './fill-pan-browser.mjs';
 import { residentCardBrowser } from './resident-card-browser.mjs';
 import { specialBrowser } from './special-browser.mjs';
@@ -228,7 +230,9 @@ try {
         await offline.close();
     }
     await fillPanBrowser(browser, base, engine);
+    await customZoomBrowser(browser, base, engine);
     await residentCardBrowser(browser, base);
+    await grassPickingBrowser(browser, base);
     await specialBrowser(browser, base, output, errors);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);

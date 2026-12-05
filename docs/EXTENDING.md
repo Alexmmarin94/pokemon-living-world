@@ -56,8 +56,9 @@ displacements, their separation, and the final object or destination.
 Camera settings belong to presentation. Project input through the displayed map
 rectangle into the 512 × 300 world and send only accepted world points into the
 simulation. `src/display.ts` defines the optional stretch limit and the transforms
-for all four views. A Fill pan is a fraction of the available travel on each
-axis, so saving a view does not depend on CSS pixels or device resolution.
+for each view. Custom zoom multiplies both axes of the Whole scene scale by
+the same factor. Fill and Custom zoom store pan as a fraction of the available
+travel on each axis, so a saved view can be reopened at a different resolution.
 Keep the playable boundary legible when revising the woodland frame. Check an
 actual arrival at a margin in motion. Use the resize, gesture and camera-invariance
 tests when extending framing.

@@ -13,6 +13,7 @@ canvas{display:block;max-width:none;image-rendering:crisp-edges;image-rendering:
 #scene{position:absolute;overflow:hidden}
 #clearing{position:absolute}
 #clearing[data-pannable="true"]{touch-action:pinch-zoom;cursor:grab}
+#clearing[data-zoomable="true"]{touch-action:none}
 #clearing[data-dragging="true"]{cursor:grabbing}
 #clearing:focus-visible{outline:none}
 #scene:has(#clearing:focus-visible){outline:3px solid #e4ce96;outline-offset:-3px}
@@ -136,6 +137,10 @@ dialog,#quick{overscroll-behavior:contain}
 #quick #q-presentation{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:center}
 #q-presentation h3,#q-crop{grid-column:1/-1}
 #q-presentation h3{margin:0}
+#q-zoom-controls{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+#q-zoom{min-width:0;width:100%;margin:0;min-height:44px;accent-color:var(--pick)}
+#q-zoom-value{color:var(--ink);font:inherit;font-weight:650;min-width:4ch}
+#quick #q-zoom-reset{grid-column:2/-1;justify-self:start;padding:5px 10px}
 #q-presentation select,#q-note-language,#q-link{max-width:100%;min-width:0;width:100%;font:inherit;background:#fffdf4;color:#253f45;border:1px solid #718a7e;border-radius:6px;padding:.4em}
 #q-presentation label,#q-language-label,#quick .q-toggle{font-size:.875rem}
 #q-language-label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;margin-top:6px}
@@ -215,6 +220,7 @@ dialog,#quick{overscroll-behavior:contain}
   <main><div id="scene">
   <canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas>
   <span id="pan-help" hidden>Use the arrow keys to explore the cropped map.</span>
+  <span id="zoom-help" hidden>Use plus and minus to zoom. Drag or use the arrow keys to explore the enlarged map. You can also scroll or pinch to zoom at a point.</span>
   <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)">
     <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges">
       <path fill="currentColor" fill-rule="evenodd" stroke="#e8e7d2" stroke-width="2" paint-order="stroke fill"
@@ -5023,19 +5029,23 @@ function bubble(c, a, elapsed, head) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.viewport = viewport;
 exports.presentation = presentation;
+exports.panForZoom = panForZoom;
 exports.scenePoint = scenePoint;
 exports.observeDisplay = observeDisplay;
+const settings_js_1 = require("./settings.js");
 const types_js_1 = require("./types.js");
 const sceneWidth = 512, sceneHeight = 300;
 // A 16:10 screen needs 6.67% stretch on one axis. Keep the same limit
 // on much taller or wider screens and leave the remaining space to the frame.
 const maximumStretch = 1.07;
-function viewport(width, height, dpr, view = 'fit') {
+function viewport(width, height, dpr, view = 'fit', zoom = 1) {
     const fit = Math.min(width / sceneWidth, height / sceneHeight);
     const cover = Math.max(width / sceneWidth, height / sceneHeight);
     let scale = fit * dpr;
     if (view === 'fill')
         scale = cover * dpr;
+    if (view === 'zoom')
+        scale *= (0, settings_js_1.clampZoom)(zoom);
     if (view === 'integer' && scale >= 1)
         scale = Math.floor(scale);
     if (view === 'adapt')
@@ -5049,29 +5059,51 @@ function viewport(width, height, dpr, view = 'fit') {
 const focus = {
     center: { x: 256, y: 150 }, meadow: { x: 182, y: 173 }, lake: { x: 392, y: 143 }
 };
-function presentation(width, height, dpr, view, anchor, pan) {
-    const map = viewport(width, height, dpr, view);
+function presentation(width, height, dpr, view, anchor, pan, zoom = 1) {
+    const map = viewport(width, height, dpr, view, zoom);
     const cssScaleX = map.width / sceneWidth, cssScaleY = map.height / sceneHeight;
-    const target = focus[view === 'fill' ? anchor : 'center'];
-    const position = view === 'fill' && pan && Number.isFinite(pan.x) && Number.isFinite(pan.y) ? pan : null;
-    function origin(extent, host, scaledFocus, fraction) {
-        const gap = host - extent;
-        if (fraction !== undefined && gap < 0) {
-            // Round inside the interval, including at the far end of a fractional crop.
-            const physical = Math.round(gap * (0, types_js_1.clamp)(fraction, 0, 1) * dpr);
-            return Math.max(Math.ceil(gap * dpr), physical) / dpr;
-        }
-        const css = gap < 0 ? (0, types_js_1.clamp)(host / 2 - scaledFocus, gap, 0) : gap / 2;
-        return Math.round(css * dpr) / dpr;
+    const movable = view === 'fill' || view === 'zoom';
+    const target = focus[movable ? anchor : 'center'];
+    const position = movable && pan && Number.isFinite(pan.x) && Number.isFinite(pan.y) ? pan : null;
+    function origin(gap, centeredOnTarget, fraction) {
+        if (gap >= 0)
+            return gap / 2;
+        return fraction === undefined ? (0, types_js_1.clamp)(centeredOnTarget, gap, 0) : gap * (0, types_js_1.clamp)(fraction, 0, 1);
     }
-    const x = origin(map.width, width, target.x * cssScaleX, position?.x);
-    const y = origin(map.height, height, target.y * cssScaleY, position?.y);
+    // Keep the continuous camera position separate from the pixel-aligned drawing.
+    // Feeding snapped positions into the next zoom step makes repeated tiny changes drift.
+    const gapX = width - map.width, gapY = height - map.height;
+    const cameraOrigin = {
+        x: origin(gapX, width / 2 - target.x * cssScaleX, position?.x),
+        y: origin(gapY, height / 2 - target.y * cssScaleY, position?.y)
+    };
+    function snap(css, gap) {
+        const physical = Math.round(css * dpr);
+        // Keep the far edge of a movable, fractional crop inside the map.
+        return (gap < 0 && (position || view === 'zoom') ? Math.max(Math.ceil(gap * dpr), physical) : physical) / dpr;
+    }
+    const x = snap(cameraOrigin.x, gapX), y = snap(cameraOrigin.y, gapY);
     const left = Math.max(0, x), top = Math.max(0, y);
     const visibleWidth = Math.min(width, x + map.width) - left;
     const visibleHeight = Math.min(height, y + map.height) - top;
     const overflowX = Math.max(0, map.width - width), overflowY = Math.max(0, map.height - height);
-    return { ...map, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height,
+    return { ...map, cameraOrigin, x, y, left, top, visibleWidth, visibleHeight, overflowX, overflowY, hostWidth: width, hostHeight: height,
         cssScale: map.scale / dpr, cssScaleX, cssScaleY };
+}
+// Keep the same world point under a pointer or a moving pinch midpoint.
+// Both points are in host-local CSS pixels. A framed axis stays centered.
+function panForZoom(previous, next, from, to = from) {
+    function axis(origin, oldSize, newSize, overflow, start, end) {
+        if (overflow <= Number.EPSILON * newSize || oldSize <= 0)
+            return .5;
+        const mapFraction = (0, types_js_1.clamp)((start - origin) / oldSize, 0, 1);
+        const pan = (mapFraction * newSize - end) / overflow;
+        return Number.isFinite(pan) ? (0, types_js_1.clamp)(pan, 0, 1) : .5;
+    }
+    return {
+        x: axis(previous.cameraOrigin.x, previous.width, next.width, next.overflowX, from.x, to.x),
+        y: axis(previous.cameraOrigin.y, previous.height, next.height, next.overflowY, from.y, to.y)
+    };
 }
 // The DOM rectangle already contains the crop offset, including in an iframe.
 function scenePoint(x, y, map, clip) {
@@ -6846,6 +6878,7 @@ const assets_js_1 = require("./assets.js");
 const settings_js_1 = require("./settings.js");
 const persistence_js_1 = require("./persistence.js");
 const renderer_js_1 = require("./renderer.js");
+const types_js_1 = require("./types.js");
 const world_js_1 = require("./world.js");
 const ui_js_1 = require("./ui.js");
 const quick_js_1 = require("./quick.js");
@@ -6987,13 +7020,13 @@ async function start() {
     let layout, measuredDpr = 0;
     let paused = false, currentFraction = 0;
     function panCamera() {
-        if (layout && cfg.view === 'fill' && (layout.overflowX > 1 || layout.overflowY > 1))
+        if (layout && (cfg.view === 'fill' || cfg.view === 'zoom') && (layout.overflowX > 1 || layout.overflowY > 1))
             return { layout, pan: cfg.pan };
     }
     function positionScene(width, height) {
         if (!scene)
             return;
-        layout = (0, display_js_1.presentation)(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan);
+        layout = (0, display_js_1.presentation)(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan, cfg.zoom);
         const previousEdges = renderer.frameEdges;
         const edges = renderer.frameEdges = (0, frame_edges_js_1.framedEdges)(layout);
         if (paused && (previousEdges?.left !== edges?.left || previousEdges?.right !== edges?.right ||
@@ -7011,12 +7044,13 @@ async function start() {
         canvas.style.width = layout.width + 'px';
         canvas.style.height = layout.height + 'px';
         card.position();
-        const pannable = Boolean(panCamera());
-        if (canvas.dataset.pannable !== String(pannable)) {
+        const pannable = Boolean(panCamera()), zoomable = cfg.view === 'zoom';
+        if (canvas.dataset.pannable !== String(pannable) || canvas.dataset.zoomable !== String(zoomable)) {
             canvas.dataset.pannable = String(pannable);
-            if (pannable) {
+            canvas.dataset.zoomable = String(zoomable);
+            if (pannable || zoomable) {
                 canvas.tabIndex = 0;
-                canvas.setAttribute('aria-describedby', 'pan-help');
+                canvas.setAttribute('aria-describedby', zoomable ? 'zoom-help' : 'pan-help');
             }
             else {
                 canvas.removeAttribute('tabindex');
@@ -7024,6 +7058,37 @@ async function start() {
             }
         }
         frameArt?.paint(layout, world);
+    }
+    function zoomPan(previous, nextZoom, from, to = from) {
+        const next = (0, display_js_1.presentation)(previous.hostWidth, previous.hostHeight, measuredDpr, 'zoom', cfg.anchor, cfg.pan, nextZoom);
+        return next.overflowX > 0 || next.overflowY > 0 ? (0, display_js_1.panForZoom)(previous, next, from, to) : null;
+    }
+    function moveCamera(zoom, pan) {
+        if (!layout)
+            return;
+        card.close();
+        cfg = { ...cfg, zoom, pan };
+        world.cfg = cfg;
+        positionScene(layout.hostWidth, layout.hostHeight);
+    }
+    function magnify(factor, fromClient, toClient) {
+        if (!host || !layout || cfg.view !== 'zoom' || !Number.isFinite(factor) || factor <= 0)
+            return false;
+        const zoom = (0, types_js_1.clamp)(cfg.zoom * factor, settings_js_1.MIN_ZOOM, settings_js_1.MAX_ZOOM);
+        const { left, top } = host.getBoundingClientRect();
+        const from = { x: fromClient.x - left, y: fromClient.y - top };
+        const to = { x: toClient.x - left, y: toClient.y - top };
+        if (zoom === cfg.zoom && from.x === to.x && from.y === to.y)
+            return false;
+        const pan = zoomPan(layout, zoom, from, to);
+        if (zoom === cfg.zoom) {
+            const next = (0, display_js_1.presentation)(layout.hostWidth, layout.hostHeight, measuredDpr, 'zoom', cfg.anchor, pan, zoom);
+            if (Math.abs(next.cameraOrigin.x - layout.cameraOrigin.x) < 1e-8 &&
+                Math.abs(next.cameraOrigin.y - layout.cameraOrigin.y) < 1e-8)
+                return false;
+        }
+        moveCamera(zoom, pan);
+        return true;
     }
     function resize() {
         if (!host || !scene) {
@@ -7054,16 +7119,23 @@ async function start() {
         void warm();
         persist();
     }
-    function change(v) {
+    function change(v, recenter) {
         const was = cfg;
+        if (!recenter && layout && was.view === 'zoom' && v.view === 'zoom' && v.zoom !== was.zoom) {
+            const center = { x: layout.hostWidth / 2, y: layout.hostHeight / 2 };
+            v = { ...v, pan: zoomPan(layout, v.zoom, center) };
+        }
         cfg = v;
         if (!cfg.notes)
             card.close();
         else if (cfg.noteLanguage !== was.noteLanguage)
             card.language(cfg.noteLanguage);
         world.cfg = cfg;
-        if (v.view !== was.view || v.anchor !== was.anchor || v.pan?.x !== was.pan?.x || v.pan?.y !== was.pan?.y)
+        if (v.view !== was.view || v.zoom !== was.zoom || v.anchor !== was.anchor ||
+            v.pan?.x !== was.pan?.x || v.pan?.y !== was.pan?.y) {
+            card.close();
             resize();
+        }
         controls?.sync(v);
         if (v.weather !== was.weather)
             world.env.quickWeather();
@@ -7124,12 +7196,7 @@ async function start() {
     if (!wallpaper && query.get('quick') === '1')
         quick?.show();
     debug.hidden = wallpaper || !cfg.debug;
-    (0, scene_input_js_1.sceneInput)(canvas, panCamera, pan => {
-        cfg = { ...cfg, pan };
-        world.cfg = cfg;
-        if (layout)
-            positionScene(layout.hostWidth, layout.hostHeight);
-    }, () => {
+    (0, scene_input_js_1.sceneInput)(canvas, panCamera, pan => moveCamera(cfg.zoom, pan), () => {
         controls?.sync(cfg);
         if (!preview)
             (0, persistence_js_1.savePrefs)(storage, cfg);
@@ -7142,7 +7209,7 @@ async function start() {
             card.close();
         if (hit && !paused)
             world.react(hit, resident ?? null);
-    }, controls?.show);
+    }, controls?.show, { enabled: () => cfg.view === 'zoom', magnify });
     let disconnect = host ? (0, display_js_1.observeDisplay)(host, resize) : undefined;
     window.addEventListener('pagehide', () => {
         persist();
@@ -8433,7 +8500,13 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
       <button type="button" id="q-pick">Invite a Pokémon</button>
       <section id="q-presentation"><h3>View</h3>
         <label for="q-view">Framing</label>
-        <select id="q-view"><option value="fit">Whole scene</option><option value="adapt">Adapt to screen</option><option value="fill">Fill · Drag to explore</option><option value="integer">Integer pixels</option></select>
+        <select id="q-view"><option value="fit">Whole scene</option><option value="adapt">Adapt to screen</option><option value="fill">Fill · Drag to explore</option><option value="zoom">Custom zoom</option><option value="integer">Integer pixels</option></select>
+        <div id="q-zoom-controls" hidden>
+          <label for="q-zoom">Zoom</label>
+          <input type="range" id="q-zoom" min="${settings_js_1.MIN_ZOOM * 100}" max="${settings_js_1.MAX_ZOOM * 100}" step="1" value="100" aria-describedby="q-crop">
+          <output id="q-zoom-value" for="q-zoom" aria-hidden="true">100%</output>
+          <button type="button" id="q-zoom-reset" aria-label="Reset to 100% and center the map">Reset to 100%</button>
+        </div>
         <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option><option value="custom" disabled hidden>Custom position</option></select>
         <p id="q-crop" hidden aria-live="polite"></p>
       </section>
@@ -8457,6 +8530,7 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
     const search = el('q-search'), results = el('q-results');
     let previousFocus = null;
     const frame = el('q-view'), anchor = el('q-anchor');
+    const zoomControls = el('q-zoom-controls'), zoom = el('q-zoom'), zoomValue = el('q-zoom-value');
     const keys = el('q-shortcuts');
     const notes = el('q-notes');
     const language = el('q-note-language');
@@ -8468,17 +8542,35 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
         keys.checked = cfg.shortcuts;
         notes.checked = cfg.notes;
         language.value = cfg.noteLanguage;
-        anchor.hidden = el('q-anchor-label').hidden = cfg.view !== 'fill' || fraction > .999;
+        const customZoom = cfg.view === 'zoom';
+        zoomControls.hidden = !customZoom;
+        if (customZoom) {
+            const percent = Math.round(cfg.zoom * 100);
+            zoom.value = String(percent);
+            zoomValue.value = percent + '%';
+            zoom.setAttribute('aria-valuetext', zoomValue.value);
+        }
+        anchor.hidden = el('q-anchor-label').hidden = !(customZoom || cfg.view === 'fill') || fraction > .999;
         const note = el('q-crop');
-        note.hidden = anchor.hidden;
+        note.hidden = !customZoom && anchor.hidden;
         if (!note.hidden) {
-            const hint = 'Drag the map or focus it and use the arrow keys to explore.';
-            note.textContent = fraction < .5 ? Math.round(fraction * 100) + '% of the scene fits. ' + hint + ' Choose Whole scene to see the entire map.' : hint;
+            let hint = 'Drag the map or focus it and use the arrow keys to explore.';
+            if (customZoom)
+                hint = 'Scroll or pinch the map to zoom. Drag to explore cropped areas, or focus the map and use the arrow keys.';
+            else if (fraction < .5)
+                hint = Math.round(fraction * 100) + '% of the scene fits. ' + hint + ' Choose Whole scene to see the entire map.';
+            if (note.textContent !== hint)
+                note.textContent = hint;
         }
     }
     box.addEventListener('viewchange', viewSettings);
     frame.onchange = () => { change((0, settings_js_1.settings)({ view: frame.value }, get())); viewSettings(); };
     anchor.onchange = () => { change((0, settings_js_1.settings)({ anchor: anchor.value }, get())); viewSettings(); };
+    zoom.oninput = () => { change((0, settings_js_1.settings)({ zoom: zoom.valueAsNumber / 100 }, get())); viewSettings(); };
+    el('q-zoom-reset').onclick = () => {
+        change((0, settings_js_1.settings)({ zoom: settings_js_1.MIN_ZOOM, anchor: 'center', pan: null }, get()), true);
+        viewSettings();
+    };
     notes.onchange = () => change((0, settings_js_1.settings)({ notes: notes.checked }, get()));
     language.onchange = () => change((0, settings_js_1.settings)({ noteLanguage: language.value }, get()));
     keys.onchange = () => {
@@ -8788,7 +8880,7 @@ class Renderer {
         const flexible = p.flower !== undefined || p.k.startsWith('grass') || p.k.startsWith('reeds') || p.k.startsWith('fern');
         const baseX = p.x + (flexible ? dx : 0);
         this.landscape.tile(c, style.base, baseX, p.y, w);
-        this.picking.scenery(this.assets.scenery, style.base, baseX, p.y);
+        this.picking.scenery(this.assets.scenery, style.base, baseX, p.y, c.globalAlpha, p.k);
         if (p.k === 'tree' && cozy_sites_js_1.hollows.some(h => h.x === p.x && h.y === p.y)) {
             c.fillStyle = '#72705a';
             c.fillRect(p.x - 2, p.y - 5, 5, 4);
@@ -8799,7 +8891,7 @@ class Renderer {
         if (style.crown) {
             this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k !== 'cedar' && (p.x + p.y) % 5 < 3);
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
-            this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y);
+            this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y, c.globalAlpha, p.k);
         }
         if (p.berry >= 0) {
             for (let slot = 0; slot < orchard_js_1.branches.length; slot++) {
@@ -9360,8 +9452,12 @@ class ResidentPicking {
         this.bodies.push(layer);
         this.layers.push(layer);
     }
-    scenery(image, rect, center, foot, opacity = 1) {
+    scenery(image, rect, center, foot, opacity = 1, kind) {
         if (!this.bodies.length || opacity < .1)
+            return;
+        // A blade can cross a resident's body while it walks through a patch.
+        // Leave the blade painted and let the sprite's own alpha decide the tap.
+        if (kind === 'grass' || kind === 'reeds' || kind === 'fern')
             return;
         const [sx, sy, width, height] = rect;
         const x = Math.round(center - width / 2), y = Math.round(foot - height + 1);
@@ -9419,82 +9515,212 @@ function moveCamera(camera, dx, dy) {
     if (x !== startX || y !== startY)
         return { x, y };
 }
-function sceneInput(canvas, getCamera, setPan, savePan, tap, showSettings) {
-    let active;
-    let timer;
+function midpoint(a, b) {
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+function sceneInput(canvas, getCamera, setPan, savePan, tap, showSettings, zoom) {
+    const contacts = new Map();
+    let holdTimer, wheelTimer, dirty = false;
+    let safari;
+    let lastCtrlWheel = -Infinity, lastPinchEnd = -Infinity;
+    let cursor;
     function clearHold() {
-        clearTimeout(timer);
-        timer = undefined;
+        clearTimeout(holdTimer);
+        holdTimer = undefined;
     }
-    function finish() {
-        clearHold();
-        if (active?.panned)
+    function commit() {
+        clearTimeout(wheelTimer);
+        wheelTimer = undefined;
+        if (dirty) {
+            dirty = false;
             savePan();
-        active = undefined;
+        }
+    }
+    function cancel() {
+        clearHold();
+        contacts.clear();
+        safari = undefined;
         delete canvas.dataset.dragging;
+        commit();
+    }
+    function capture(id) {
+        // A system gesture may already have canceled a finger before capture.
+        try {
+            canvas.setPointerCapture(id);
+        }
+        catch { /* No live pointer to capture. */ }
+    }
+    function magnify(factor, from, to = from) {
+        if (Number.isFinite(factor) && factor > 0 && zoom?.magnify(factor, from, to))
+            dirty = true;
     }
     function move(ev) {
-        if (!active || active.id !== ev.pointerId || active.held)
+        const to = { x: ev.clientX, y: ev.clientY };
+        if (ev.pointerType === 'mouse')
+            cursor = to;
+        const contact = contacts.get(ev.pointerId);
+        if (!contact || contact.held)
             return;
-        const dx = active.x - ev.clientX, dy = active.y - ev.clientY;
-        if (!active.moved && Math.hypot(dx, dy) <= 8)
+        const from = contact.point;
+        if (contacts.size > 1) {
+            if (!zoom?.enabled()) {
+                cancel();
+                return;
+            }
+            const [a, b] = contacts.values();
+            const was = midpoint(a.point, b.point);
+            const span = Math.hypot(a.point.x - b.point.x, a.point.y - b.point.y);
+            contact.point = to;
+            if (contact !== a && contact !== b || from.x === to.x && from.y === to.y)
+                return;
+            const now = midpoint(a.point, b.point);
+            const distance = Math.hypot(a.point.x - b.point.x, a.point.y - b.point.y);
+            // Nearly coincident fingers still translate without dividing by a tiny span.
+            magnify(span >= 4 && distance >= 4 ? distance / span : 1, was, now);
+            canvas.dataset.dragging = 'true';
             return;
-        active.moved = true;
+        }
+        const dx = from.x - to.x, dy = from.y - to.y;
+        if (!contact.moved && Math.hypot(dx, dy) <= 8)
+            return;
+        contact.moved = true;
+        contact.point = to;
         clearHold();
-        active.x = ev.clientX;
-        active.y = ev.clientY;
         const camera = getCamera();
         if (!camera)
             return;
         canvas.dataset.dragging = 'true';
         const pan = moveCamera(camera, dx, dy);
         if (pan) {
-            active.panned = true;
+            dirty = true;
             setPan(pan);
         }
     }
     canvas.addEventListener('pointerdown', ev => {
-        if (ev.button !== 0)
+        if (ev.button !== 0 || contacts.has(ev.pointerId))
             return;
-        // A second finger belongs to the browser's pinch gesture.
-        if (active) {
-            finish();
+        const point = { x: ev.clientX, y: ev.clientY };
+        if (contacts.size) {
+            const first = contacts.values().next().value;
+            // Other presentation modes hand the second finger back to the browser.
+            if (!zoom?.enabled() || first.held || first.type !== 'touch' || ev.pointerType !== 'touch') {
+                cancel();
+                return;
+            }
+            clearHold();
+            safari = undefined;
+            first.moved = true;
+            contacts.set(ev.pointerId, { point, type: 'touch', moved: true, held: false });
+            capture(ev.pointerId);
             return;
         }
         if (ev.isPrimary === false)
             return;
-        active = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, held: false, panned: false };
-        if (getCamera())
-            canvas.setPointerCapture(ev.pointerId);
+        commit();
+        const contact = { point, type: ev.pointerType, held: false, moved: false };
+        contacts.set(ev.pointerId, contact);
+        if (getCamera() || zoom?.enabled())
+            capture(ev.pointerId);
         if (showSettings) {
-            timer = window.setTimeout(() => {
-                if (!active)
+            holdTimer = window.setTimeout(() => {
+                if (contact.moved || contacts.get(ev.pointerId) !== contact)
                     return;
-                active.held = true;
+                contact.held = true;
                 showSettings();
             }, 750);
         }
     });
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', ev => {
-        if (!active || active.id !== ev.pointerId || ev.button !== 0)
+        const contact = contacts.get(ev.pointerId);
+        if (!contact || ev.button !== 0)
             return;
         move(ev);
-        const tapped = !active.held && !active.moved;
-        finish();
+        const tapped = contacts.size === 1 && !contact.held && !contact.moved;
+        if (contacts.size >= 2)
+            lastPinchEnd = performance.now();
+        contacts.delete(ev.pointerId);
+        if (!contacts.size)
+            cancel();
         if (tapped)
             tap(ev.clientX, ev.clientY);
     });
     for (const type of ['pointercancel', 'lostpointercapture', 'pointerleave']) {
         canvas.addEventListener(type, ev => {
-            if (active?.id === ev.pointerId && (type !== 'pointerleave' || !canvas.hasPointerCapture(ev.pointerId)))
-                finish();
+            if (contacts.has(ev.pointerId) && (type !== 'pointerleave' || !canvas.hasPointerCapture(ev.pointerId)))
+                cancel();
         });
     }
-    window.addEventListener('blur', finish);
+    const visibleRect = () => (canvas.parentElement ?? canvas).getBoundingClientRect();
+    function center() {
+        const box = visibleRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    }
+    canvas.addEventListener('wheel', ev => {
+        if (!zoom?.enabled() || ev.deltaY === 0 || !Number.isFinite(ev.deltaY))
+            return;
+        ev.preventDefault();
+        const now = performance.now();
+        if (contacts.size || safari || ev.ctrlKey && now - lastPinchEnd < 180)
+            return;
+        if (ev.ctrlKey)
+            lastCtrlWheel = now;
+        const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? visibleRect().height : 1;
+        const pixels = (0, types_js_1.clamp)(ev.deltaY * unit, -640, 640);
+        magnify(Math.exp(-pixels * (ev.ctrlKey ? .01 : .00065)), { x: ev.clientX, y: ev.clientY });
+        clearTimeout(wheelTimer);
+        wheelTimer = window.setTimeout(commit, 180);
+    }, { passive: false });
+    // Safari on macOS can send cumulative GestureEvent.scale without wheel events.
+    // Use one stream per pinch when a host also delivers ctrl-wheel or touch pointers.
+    function safariPoint(event) {
+        if (Number.isFinite(event.clientX) && Number.isFinite(event.clientY))
+            return { x: event.clientX, y: event.clientY };
+        return cursor ?? center();
+    }
+    canvas.addEventListener('gesturestart', ev => {
+        if (!zoom?.enabled())
+            return;
+        ev.preventDefault();
+        if (contacts.size || performance.now() - Math.max(lastCtrlWheel, lastPinchEnd) < 180)
+            return;
+        const event = ev;
+        safari = { point: safariPoint(event), scale: event.scale > 0 ? event.scale : 1 };
+    }, { passive: false });
+    canvas.addEventListener('gesturechange', ev => {
+        if (!zoom?.enabled())
+            return;
+        ev.preventDefault();
+        if (!safari || contacts.size)
+            return;
+        const event = ev, point = safariPoint(event);
+        if (!(event.scale > 0) || !Number.isFinite(event.scale))
+            return;
+        magnify(event.scale / safari.scale, safari.point, point);
+        safari = { point, scale: event.scale };
+    }, { passive: false });
+    canvas.addEventListener('gestureend', ev => {
+        if (zoom?.enabled())
+            ev.preventDefault();
+        if (!safari)
+            return;
+        safari = undefined;
+        lastPinchEnd = performance.now();
+        commit();
+    }, { passive: false });
+    window.addEventListener('blur', cancel);
+    window.addEventListener('pagehide', cancel);
+    document.addEventListener('visibilitychange', () => { if (document.hidden)
+        cancel(); });
     canvas.addEventListener('keydown', ev => {
         if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.isComposing)
             return;
+        if (zoom?.enabled() && ['+', '=', '-'].includes(ev.key)) {
+            ev.preventDefault();
+            magnify(ev.key === '-' ? 1 / 1.25 : 1.25, center());
+            commit();
+            return;
+        }
         const camera = getCamera();
         if (!camera)
             return;
@@ -9519,7 +9745,8 @@ function sceneInput(canvas, getCamera, setPan, savePan, tap, showSettings) {
         const pan = moveCamera(camera, dx, dy);
         if (pan) {
             setPan(pan);
-            savePan();
+            dirty = true;
+            commit();
         }
     });
 }
@@ -9656,7 +9883,8 @@ function surfaceWetness(value, seconds, rain, wind, sunshine) {
 "./settings.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DEFAULTS = exports.PRESETS = exports.WEATHERS = void 0;
+exports.DEFAULTS = exports.MAX_ZOOM = exports.MIN_ZOOM = exports.PRESETS = exports.WEATHERS = void 0;
+exports.clampZoom = clampZoom;
 exports.settings = settings;
 exports.fromURL = fromURL;
 exports.wallpaperLink = wallpaperLink;
@@ -9669,11 +9897,15 @@ exports.PRESETS = {
     natural: { density: 1, speed: 1, spawns: 1, events: 1, ambient: 1 },
     lively: { density: 1.35, speed: 1.17, spawns: 1.35, events: 1.5, ambient: 1.12 }
 };
+exports.MIN_ZOOM = 1, exports.MAX_ZOOM = 4;
+function clampZoom(value) {
+    return Number.isFinite(value) ? (0, types_js_1.clamp)(value, exports.MIN_ZOOM, exports.MAX_ZOOM) : exports.MIN_ZOOM;
+}
 exports.DEFAULTS = {
-    view: 'fit', anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...exports.PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
+    view: 'fit', zoom: exports.MIN_ZOOM, anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...exports.PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
-    density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
+    zoom: [exports.MIN_ZOOM, exports.MAX_ZOOM], density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
 };
 function readPan(value) {
     let coordinates = [];
@@ -9703,7 +9935,7 @@ function settings(raw, base = exports.DEFAULTS) {
     c.seed = Math.trunc(c.seed);
     if (r.view === 'auto')
         c.view = 'fit';
-    else if (r.view === 'fit' || r.view === 'adapt' || r.view === 'fill' || r.view === 'integer')
+    else if (r.view === 'fit' || r.view === 'adapt' || r.view === 'fill' || r.view === 'integer' || r.view === 'zoom')
         c.view = r.view;
     if (r.anchor === 'center' || r.anchor === 'meadow' || r.anchor === 'lake') {
         c.anchor = r.anchor;
@@ -9756,6 +9988,8 @@ function wallpaperLink(c, base) {
     const q = url.searchParams;
     q.set('wallpaper', '1');
     q.set('view', c.view);
+    if (c.view === 'zoom')
+        q.set('zoom', String(clampZoom(c.zoom)));
     q.set('anchor', c.anchor);
     if (c.pan)
         q.set('pan', [c.pan.x, c.pan.y].join(','));

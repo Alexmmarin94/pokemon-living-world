@@ -80,7 +80,7 @@ export class Renderer {
         const flexible = p.flower !== undefined || p.k.startsWith('grass') || p.k.startsWith('reeds') || p.k.startsWith('fern');
         const baseX = p.x + (flexible ? dx : 0);
         this.landscape.tile(c, style.base, baseX, p.y, w);
-        this.picking.scenery(this.assets.scenery, style.base, baseX, p.y);
+        this.picking.scenery(this.assets.scenery, style.base, baseX, p.y, c.globalAlpha, p.k);
         if (p.k === 'tree' && hollows.some(h => h.x === p.x && h.y === p.y)) {
             c.fillStyle = '#72705a';
             c.fillRect(p.x - 2, p.y - 5, 5, 4);
@@ -91,7 +91,7 @@ export class Renderer {
         if (style.crown) {
             this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k !== 'cedar' && (p.x + p.y) % 5 < 3);
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
-            this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y);
+            this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y, c.globalAlpha, p.k);
         }
         if (p.berry >= 0) {
             for (let slot = 0; slot < branches.length; slot++) {

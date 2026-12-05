@@ -1,4 +1,4 @@
-import { observeDisplay, presentation, scenePoint, type Presentation } from './display.js';
+import { observeDisplay, panForZoom, presentation, scenePoint, type Presentation } from './display.js';
 import { residentCard } from './resident-card.js';
 import { sceneInput } from './scene-input.js';
 import { framedEdges } from './frame-edges.js';
@@ -10,9 +10,10 @@ import { SEASONS, type Season } from './seasons.js';
 import { solarPhase } from './environment.js';
 import { orchardPreview } from './preview.js';
 import { Assets } from './assets.js';
-import { fromURL, type Settings } from './settings.js';
+import { fromURL, MIN_ZOOM, MAX_ZOOM, type Settings } from './settings.js';
 import { readPrefs, readHabitat, savePrefs, saveHabitat } from './persistence.js';
 import { Renderer } from './renderer.js';
+import { clamp, type Point } from './types.js';
 import { World, FixedClock } from './world.js';
 import { panel } from './ui.js';
 import { quickPanel } from './quick.js';
@@ -138,12 +139,12 @@ async function start() {
     let layout: Presentation | undefined, measuredDpr = 0;
     let paused = false, currentFraction = 0;
     function panCamera() {
-        if (layout && cfg.view === 'fill' && (layout.overflowX > 1 || layout.overflowY > 1))
+        if (layout && (cfg.view === 'fill' || cfg.view === 'zoom') && (layout.overflowX > 1 || layout.overflowY > 1))
             return { layout, pan: cfg.pan };
     }
     function positionScene(width: number, height: number) {
         if (!scene) return;
-        layout = presentation(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan);
+        layout = presentation(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan, cfg.zoom);
         const previousEdges = renderer.frameEdges;
         const edges = renderer.frameEdges = framedEdges(layout);
         if (paused && (previousEdges?.left !== edges?.left || previousEdges?.right !== edges?.right ||
@@ -161,18 +162,46 @@ async function start() {
         canvas.style.width = layout.width + 'px';
         canvas.style.height = layout.height + 'px';
         card.position();
-        const pannable = Boolean(panCamera());
-        if (canvas.dataset.pannable !== String(pannable)) {
+        const pannable = Boolean(panCamera()), zoomable = cfg.view === 'zoom';
+        if (canvas.dataset.pannable !== String(pannable) || canvas.dataset.zoomable !== String(zoomable)) {
             canvas.dataset.pannable = String(pannable);
-            if (pannable) {
+            canvas.dataset.zoomable = String(zoomable);
+            if (pannable || zoomable) {
                 canvas.tabIndex = 0;
-                canvas.setAttribute('aria-describedby', 'pan-help');
+                canvas.setAttribute('aria-describedby', zoomable ? 'zoom-help' : 'pan-help');
             } else {
                 canvas.removeAttribute('tabindex');
                 canvas.removeAttribute('aria-describedby');
             }
         }
         frameArt?.paint(layout, world);
+    }
+    function zoomPan(previous: Presentation, nextZoom: number, from: Point, to: Point = from) {
+        const next = presentation(previous.hostWidth, previous.hostHeight, measuredDpr, 'zoom', cfg.anchor, cfg.pan, nextZoom);
+        return next.overflowX > 0 || next.overflowY > 0 ? panForZoom(previous, next, from, to) : null;
+    }
+    function moveCamera(zoom: number, pan: Point | null) {
+        if (!layout) return;
+        card.close();
+        cfg = { ...cfg, zoom, pan };
+        world.cfg = cfg;
+        positionScene(layout.hostWidth, layout.hostHeight);
+    }
+    function magnify(factor: number, fromClient: Point, toClient: Point) {
+        if (!host || !layout || cfg.view !== 'zoom' || !Number.isFinite(factor) || factor <= 0) return false;
+        const zoom = clamp(cfg.zoom * factor, MIN_ZOOM, MAX_ZOOM);
+        const {left, top} = host.getBoundingClientRect();
+        const from = { x: fromClient.x - left, y: fromClient.y - top };
+        const to = { x: toClient.x - left, y: toClient.y - top };
+        if (zoom === cfg.zoom && from.x === to.x && from.y === to.y) return false;
+        const pan = zoomPan(layout, zoom, from, to);
+        if (zoom === cfg.zoom) {
+            const next = presentation(layout.hostWidth, layout.hostHeight, measuredDpr, 'zoom', cfg.anchor, pan, zoom);
+            if (Math.abs(next.cameraOrigin.x - layout.cameraOrigin.x) < 1e-8 &&
+                Math.abs(next.cameraOrigin.y - layout.cameraOrigin.y) < 1e-8) return false;
+        }
+        moveCamera(zoom, pan);
+        return true;
     }
     function resize() {
         if (!host || !scene) { renderer.resize(); return; }
@@ -199,13 +228,21 @@ async function start() {
         void warm();
         persist();
     }
-    function change(v: Settings) {
+    function change(v: Settings, recenter?: true) {
         const was = cfg;
+        if (!recenter && layout && was.view === 'zoom' && v.view === 'zoom' && v.zoom !== was.zoom) {
+            const center = { x: layout.hostWidth / 2, y: layout.hostHeight / 2 };
+            v = { ...v, pan: zoomPan(layout, v.zoom, center) };
+        }
         cfg = v;
         if (!cfg.notes) card.close();
         else if (cfg.noteLanguage !== was.noteLanguage) card.language(cfg.noteLanguage);
         world.cfg = cfg;
-        if (v.view !== was.view || v.anchor !== was.anchor || v.pan?.x !== was.pan?.x || v.pan?.y !== was.pan?.y) resize();
+        if (v.view !== was.view || v.zoom !== was.zoom || v.anchor !== was.anchor ||
+            v.pan?.x !== was.pan?.x || v.pan?.y !== was.pan?.y) {
+            card.close();
+            resize();
+        }
         controls?.sync(v);
         if (v.weather !== was.weather)
             world.env.quickWeather();
@@ -262,11 +299,7 @@ async function start() {
     if (!wallpaper && query.get('quick') === '1')
         quick?.show();
     debug.hidden = wallpaper || !cfg.debug;
-    sceneInput(canvas, panCamera, pan => {
-        cfg = { ...cfg, pan };
-        world.cfg = cfg;
-        if (layout) positionScene(layout.hostWidth, layout.hostHeight);
-    }, () => {
+    sceneInput(canvas, panCamera, pan => moveCamera(cfg.zoom, pan), () => {
         controls?.sync(cfg);
         if (!preview) savePrefs(storage, cfg);
     }, (x, y) => {
@@ -275,7 +308,7 @@ async function start() {
         if (cfg.notes && hit && resident) card.open(resident, hit, renderer.residentFootprints(resident), cfg.noteLanguage);
         else card.close();
         if (hit && !paused) world.react(hit, resident ?? null);
-    }, controls?.show);
+    }, controls?.show, { enabled: () => cfg.view === 'zoom', magnify });
     let disconnect = host ? observeDisplay(host, resize) : undefined;
     window.addEventListener('pagehide', () => {
         persist();

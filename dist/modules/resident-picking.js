@@ -13,8 +13,12 @@ export class ResidentPicking {
         this.bodies.push(layer);
         this.layers.push(layer);
     }
-    scenery(image, rect, center, foot, opacity = 1) {
+    scenery(image, rect, center, foot, opacity = 1, kind) {
         if (!this.bodies.length || opacity < .1)
+            return;
+        // A blade can cross a resident's body while it walks through a patch.
+        // Leave the blade painted and let the sprite's own alpha decide the tap.
+        if (kind === 'grass' || kind === 'reeds' || kind === 'fern')
             return;
         const [sx, sy, width, height] = rect;
         const x = Math.round(center - width / 2), y = Math.round(foot - height + 1);

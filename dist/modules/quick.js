@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { settings, PRESETS, plashURL } from './settings.js';
+import { settings, PRESETS, MIN_ZOOM, MAX_ZOOM, plashURL } from './settings.js';
 import { fits } from './spawning.js';
 const hours = [['auto', 'Cycle', 'auto'], ['6.5', 'Dawn', 'dawn'], ['13', 'Day', 'clear'],
     ['18.5', 'Dusk', 'dusk'], ['22.5', 'Night', 'night']];
@@ -119,7 +119,13 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
       <button type="button" id="q-pick">Invite a Pokémon</button>
       <section id="q-presentation"><h3>View</h3>
         <label for="q-view">Framing</label>
-        <select id="q-view"><option value="fit">Whole scene</option><option value="adapt">Adapt to screen</option><option value="fill">Fill · Drag to explore</option><option value="integer">Integer pixels</option></select>
+        <select id="q-view"><option value="fit">Whole scene</option><option value="adapt">Adapt to screen</option><option value="fill">Fill · Drag to explore</option><option value="zoom">Custom zoom</option><option value="integer">Integer pixels</option></select>
+        <div id="q-zoom-controls" hidden>
+          <label for="q-zoom">Zoom</label>
+          <input type="range" id="q-zoom" min="${MIN_ZOOM * 100}" max="${MAX_ZOOM * 100}" step="1" value="100" aria-describedby="q-crop">
+          <output id="q-zoom-value" for="q-zoom" aria-hidden="true">100%</output>
+          <button type="button" id="q-zoom-reset" aria-label="Reset to 100% and center the map">Reset to 100%</button>
+        </div>
         <label id="q-anchor-label" for="q-anchor">Focus</label><select id="q-anchor"><option value="center">Center</option><option value="meadow">Meadow</option><option value="lake">Lake</option><option value="custom" disabled hidden>Custom position</option></select>
         <p id="q-crop" hidden aria-live="polite"></p>
       </section>
@@ -143,6 +149,7 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
     const search = el('q-search'), results = el('q-results');
     let previousFocus = null;
     const frame = el('q-view'), anchor = el('q-anchor');
+    const zoomControls = el('q-zoom-controls'), zoom = el('q-zoom'), zoomValue = el('q-zoom-value');
     const keys = el('q-shortcuts');
     const notes = el('q-notes');
     const language = el('q-note-language');
@@ -154,17 +161,35 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
         keys.checked = cfg.shortcuts;
         notes.checked = cfg.notes;
         language.value = cfg.noteLanguage;
-        anchor.hidden = el('q-anchor-label').hidden = cfg.view !== 'fill' || fraction > .999;
+        const customZoom = cfg.view === 'zoom';
+        zoomControls.hidden = !customZoom;
+        if (customZoom) {
+            const percent = Math.round(cfg.zoom * 100);
+            zoom.value = String(percent);
+            zoomValue.value = percent + '%';
+            zoom.setAttribute('aria-valuetext', zoomValue.value);
+        }
+        anchor.hidden = el('q-anchor-label').hidden = !(customZoom || cfg.view === 'fill') || fraction > .999;
         const note = el('q-crop');
-        note.hidden = anchor.hidden;
+        note.hidden = !customZoom && anchor.hidden;
         if (!note.hidden) {
-            const hint = 'Drag the map or focus it and use the arrow keys to explore.';
-            note.textContent = fraction < .5 ? Math.round(fraction * 100) + '% of the scene fits. ' + hint + ' Choose Whole scene to see the entire map.' : hint;
+            let hint = 'Drag the map or focus it and use the arrow keys to explore.';
+            if (customZoom)
+                hint = 'Scroll or pinch the map to zoom. Drag to explore cropped areas, or focus the map and use the arrow keys.';
+            else if (fraction < .5)
+                hint = Math.round(fraction * 100) + '% of the scene fits. ' + hint + ' Choose Whole scene to see the entire map.';
+            if (note.textContent !== hint)
+                note.textContent = hint;
         }
     }
     box.addEventListener('viewchange', viewSettings);
     frame.onchange = () => { change(settings({ view: frame.value }, get())); viewSettings(); };
     anchor.onchange = () => { change(settings({ anchor: anchor.value }, get())); viewSettings(); };
+    zoom.oninput = () => { change(settings({ zoom: zoom.valueAsNumber / 100 }, get())); viewSettings(); };
+    el('q-zoom-reset').onclick = () => {
+        change(settings({ zoom: MIN_ZOOM, anchor: 'center', pan: null }, get()), true);
+        viewSettings();
+    };
     notes.onchange = () => change(settings({ notes: notes.checked }, get()));
     language.onchange = () => change(settings({ noteLanguage: language.value }, get()));
     keys.onchange = () => {

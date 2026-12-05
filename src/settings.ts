@@ -6,11 +6,16 @@ export const PRESETS = {
     lively: { density: 1.35, speed: 1.17, spawns: 1.35, events: 1.5, ambient: 1.12 }
 };
 export type Preset = keyof typeof PRESETS;
-export type View = 'fit' | 'adapt' | 'fill' | 'integer';
+export type View = 'fit' | 'adapt' | 'fill' | 'integer' | 'zoom';
+export const MIN_ZOOM = 1, MAX_ZOOM = 4;
+export function clampZoom(value: number) {
+    return Number.isFinite(value) ? clamp(value, MIN_ZOOM, MAX_ZOOM) : MIN_ZOOM;
+}
 export type Anchor = 'center' | 'meadow' | 'lake';
 export type NoteLanguage = 'en' | 'es';
 export type Settings = {
     view: View;
+    zoom: number;
     anchor: Anchor;
     pan: Point | null;
     shortcuts: boolean;
@@ -33,10 +38,10 @@ export type Settings = {
     debug: boolean;
 };
 export const DEFAULTS: Settings = {
-    view: 'fit', anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
+    view: 'fit', zoom: MIN_ZOOM, anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
-    density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
+    zoom: [MIN_ZOOM, MAX_ZOOM], density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
 };
 function readPan(value: unknown): Point | undefined {
     let coordinates: unknown[] = [];
@@ -64,7 +69,7 @@ export function settings(raw: unknown, base: Settings = DEFAULTS): Settings {
     }
     c.seed = Math.trunc(c.seed);
     if (r.view === 'auto') c.view = 'fit';
-    else if (r.view === 'fit' || r.view === 'adapt' || r.view === 'fill' || r.view === 'integer') c.view = r.view;
+    else if (r.view === 'fit' || r.view === 'adapt' || r.view === 'fill' || r.view === 'integer' || r.view === 'zoom') c.view = r.view;
     if (r.anchor === 'center' || r.anchor === 'meadow' || r.anchor === 'lake') {
         c.anchor = r.anchor;
         c.pan = null;
@@ -111,6 +116,7 @@ export function wallpaperLink(c: Settings, base: string): string {
     const q = url.searchParams;
     q.set('wallpaper', '1');
     q.set('view', c.view);
+    if (c.view === 'zoom') q.set('zoom', String(clampZoom(c.zoom)));
     q.set('anchor', c.anchor);
     if (c.pan) q.set('pan', [c.pan.x, c.pan.y].join(','));
     if (!c.shortcuts) q.set('shortcuts', '0');

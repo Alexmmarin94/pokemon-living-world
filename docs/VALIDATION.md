@@ -1,5 +1,28 @@
 # Validation
 
+## Custom zoom in v1.9.0
+
+At 1920 × 1080, a centered 105% view removed both side borders and cropped
+27 pixels from the top and bottom. In Chromium, 300 one-point adjustments of
+the Zoom slider from 100% to 400% landed at the same canvas coordinates as
+opening the 400% center link directly. The measured difference was zero pixels
+on both axes at 1920 × 1080 and 1366 × 768.
+
+The zoom fixture exercises mouse-wheel zoom, two-finger pinch, dragging,
+keyboard controls, reset and reopening a copied Plash URL. It also checks
+that the browser handles pinch gestures in Whole scene and that both
+standalone HTML files can zoom and reset with network access blocked.
+[Custom zoom browser checks](../tests/custom-zoom-browser.mjs) · [Display controls](DISPLAY.md#custom-zoom)
+
+With the compiled release, a desktop click through tall grass opened Eevee’s
+field note. On a 390 × 844 touch viewport at 200% zoom, taps through grass and
+reeds also opened its note. The fixture checks which resident is in front
+when two overlap and verifies that empty grass, transparent gaps in a sprite
+and a solid tree crown leave the card closed. In a separate Torchic pose,
+204 of 204 body pixels could be selected through the grass, up from 119
+before the change. The solid tree still blocked all 204.
+[Grass and field-note browser checks](../tests/grass-picking-browser.mjs)
+
 ## Framed arrivals and field notes in v1.8.0
 
 The default Whole scene view and the optional Adapt to screen view keep all
