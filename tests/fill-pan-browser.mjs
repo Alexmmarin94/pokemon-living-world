@@ -118,7 +118,17 @@ export async function fillPanBrowser(browser, base, engine) {
     await chooseAnchor(page,'center');
     const canvas = page.locator('#clearing');
     assert.ok(await canvas.evaluate(el => el.tabIndex >= 0),'The cropped map can receive keyboard focus');
-    await canvas.focus();
+    await openQuick(page);
+    const keptFocus = await page.evaluate(async () => {
+        const panel = document.querySelector('#quick');
+        const closed = new Promise(resolve => panel.addEventListener('close', resolve, { once:true }));
+        document.querySelector('#q-close').click();
+        const map = document.querySelector('#clearing');
+        map.focus();
+        await closed;
+        return document.activeElement === map;
+    });
+    assert.ok(keptFocus, 'Closing Quick settings preserves a new focus on the map');
     await page.keyboard.press('ArrowRight');
     assert.ok((await rect(page)).x < center.x-1,'Right arrow looks farther right');
     await page.keyboard.press('ArrowLeft');

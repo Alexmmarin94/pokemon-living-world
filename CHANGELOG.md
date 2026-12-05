@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.7.1 — December 5, 2026
+
+- Keep keyboard focus on the map when it is selected immediately after closing
+  Quick settings, so successive arrow keys continue to pan the Fill view.
+
 ## v1.7.0 — December 5, 2026
 
 - Let Auto trim a little outer scenery on 16:9 and 16:10 screens. As the aspect

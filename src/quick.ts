@@ -304,7 +304,8 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         trigger.setAttribute('aria-expanded', 'false');
         results.replaceChildren();
         box.remove();
-        if (!document.querySelector<HTMLDialogElement>('#settings')?.open)
+        // The close event can arrive after the next key press has moved focus.
+        if (document.activeElement === document.body && !document.querySelector<HTMLDialogElement>('#settings')?.open)
             (previousFocus?.isConnected && previousFocus !== document.body ? previousFocus : trigger).focus({ preventScroll: true });
     });
     function show() {
