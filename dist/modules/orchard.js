@@ -1,6 +1,7 @@
 import { Random } from './random.js';
 // Positions of the lowest pixel of each fruit, relative to the trunk.
 export const branches = [[-7, -10], [6, -13], [0, -5]];
+export const orchardTreeCount = 6;
 export const cultivars = ['Oran', 'Pecha', 'Sitrus', 'Cheri'];
 export function validCrop(c) {
     return !!c && Number.isInteger(c.kind) && c.kind >= 0 && c.kind < cultivars.length &&
@@ -14,11 +15,11 @@ export class Orchard {
     growth;
     previewSeconds = 0;
     bites = 0;
-    constructor(seed, growth, crops, count = 2, neighbors = [1, 0, 3, 2]) {
+    constructor(seed, growth, crops, count = 2, neighbors = [1, 0, 3, 2, 5, 4]) {
         this.seed = seed;
         this.neighbors = neighbors;
         const stagger = new Random((seed ^ 0xa53cd9e1) >>> 0);
-        const start = [.86, 1, stagger.between(.35, .50), stagger.between(.62, .78)];
+        const start = [.86, 1, stagger.between(.35, .50), stagger.between(.62, .78), 1, stagger.between(.64, .79)];
         this.growth = Array.from({ length: count }, (_, i) => growth?.[i] ?? start[i] ?? .33);
         this.crops = this.growth.map((_, i) => {
             const c = crops?.[i];

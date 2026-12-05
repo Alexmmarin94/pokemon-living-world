@@ -131,6 +131,12 @@ export class Navigation {
             path.push(this.point(p));
         return path.reverse();
     }
+    clearNewPlot(p, knownTrees) {
+        if (knownTrees >= this.map.berries.length || this.can(this.index(p), 'land') || this.isWater(p))
+            return p;
+        const onNewPlot = this.map.berries.slice(knownTrees).some(([x, y]) => Math.abs(p.x - x) <= 14 && Math.abs(p.y - y) <= 12);
+        return onNewPlot ? this.nearest(p, 'land') : p;
+    }
     nearestPerch(p, rng) {
         const choices = this.map.perches.map(asPoint).sort((a, b) => distance(a, p) - distance(b, p));
         return rng.pick(choices.slice(0, 3));

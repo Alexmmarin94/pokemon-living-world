@@ -2,7 +2,7 @@ import { cleanNeighborhood } from './neighborhood.js';
 import { cleanCozy } from './cozy-scenes.js';
 import { cleanSpecial } from './special-visits.js';
 import { Seasons, cleanSeason, surfaceWetness } from './seasons.js';
-import { Orchard, validCrop } from './orchard.js';
+import { orchardTreeCount, Orchard, validCrop } from './orchard.js';
 import { clamp } from './types.js';
 import { Random } from './random.js';
 import { WEATHERS } from './settings.js';
@@ -21,10 +21,10 @@ export function cleanHabitat(raw) {
     if (!raw || typeof raw !== 'object')
         return;
     const r = raw;
-    if (!Array.isArray(r.berries) || ![2, 3, 4].includes(r.berries.length) || !r.berries.every(Number.isFinite) ||
+    if (!Array.isArray(r.berries) || ![2, 3, 4, orchardTreeCount].includes(r.berries.length) || !r.berries.every(Number.isFinite) ||
         ![r.blooms, r.mushrooms, r.weatherLeft, r.cycleHour].every(Number.isFinite) || !WEATHERS.includes(r.weather))
         return;
-    const count = r.berries.length === 4 ? 4 : 2;
+    const count = r.berries.length === 3 ? 2 : r.berries.length;
     const crops = Array.isArray(r.crops) && r.crops.length >= count ?
         Array.from({ length: count }, (_, i) => validCrop(r.crops[i]) ? { ...r.crops[i] } : undefined) : undefined;
     return {

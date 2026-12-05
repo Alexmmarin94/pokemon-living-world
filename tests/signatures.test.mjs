@@ -177,26 +177,26 @@ test('Fire requires company and remains dry, uses a back-facing Sit, then fades 
     }
 });
 
-test('The two groves reserve and harvest separately, while old and current crops reload', () => {
+test('All three groves reserve and harvest separately, while old and current crops reload', () => {
     const w = make();
-    for (const grove of ['upper','lower']) {
+    for (const grove of ['upper','lower','lakeside']) {
         const fixture = make();
         demo(fixture, 'G-24', 'signature-pair', { grove });
         assert.ok(fixture.cozy.scene, grove);
         const trees = fixture.cozy.scene.players.map(p => p.tree).sort();
-        assert.deepEqual(trees, grove === 'upper' ? [0, 1] : [2, 3]);
+        assert.deepEqual(trees, grove === 'upper' ? [0, 1] : grove === 'lower' ? [2, 3] : [4,5]);
         wait(fixture, () => !fixture.cozy.busy);
         assert.ok(trees.every(i => fixture.env.orchard.crops[i].picked === 1));
     }
     const save = w.env.snapshot();
-    for (const count of [2, 3, 4]) {
-        const berries = [1, .87, .44, .75].slice(0, count);
+    for (const count of [2, 3, 4, 6]) {
+        const berries = [1, .87, .44, .75, .85, 1].slice(0, count);
         const crops = save.crops.slice(0, count);
         crops[0] = { round: 45, kind: 2, picked: 1 };
         const habitat = cleanHabitat({ ...save, berries, crops });
         const restored = new World(map, species, w.cfg, stamp, ids, { habitat, offline: 0 });
         assert.deepEqual(restored.env.orchard.crops[0], crops[0]);
-        assert.equal(restored.env.berries.length, 4);
+        assert.equal(restored.env.berries.length, 6);
         assert.deepEqual(restored.env.berries.slice(0, count === 3 ? 2 : count), berries.slice(0, count === 3 ? 2 : count));
         assert.notEqual(restored.env.orchard.crops[2].kind, restored.env.orchard.crops[3].kind);
     }

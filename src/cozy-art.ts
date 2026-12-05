@@ -70,8 +70,12 @@ export function drawCozyGround(c: Ctx, w: World, t: number, night: number) {
     for (const p of [...w.cozy.traces, ...w.cozy.objects]) {
         c.globalAlpha = .92;
         if (p.kind === 'leaf') {
-            dot(c, p.x - 2, p.y, '#899f69', 5, 2);
-            dot(c, p.x - 1, p.y - 1, '#bac38b', 3, 1);
+            const y=p.y-(p.lift ?? 0);
+            if (p.lift) dot(c,p.x-2,p.y+1,'#697c57',5);
+            dot(c,p.x-3,y,'#778450',6,2);
+            dot(c,p.x-2,y-1,'#b3bb6e',5,2);
+            dot(c,p.x,y-2,'#d7c987',3);
+            dot(c,p.x+3,y-2,'#7c7954');
         } else {
             dot(c, p.x - 2, p.y, '#8e8170', p.kind === 'twig' ? 5 : 4);
             dot(c, p.x, p.y - 1, '#b7a982', 2);

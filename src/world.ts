@@ -63,6 +63,8 @@ export class World {
         this.neighbors = new Neighborhood(cfg.seed, memory);
         this.nextUid = memory?.visitSerial ?? 1;
         this.cozy = new CozyScenes(cfg.seed, saved?.habitat.cozy);
+        const knownTrees = saved?.habitat.berries.length ?? map.berries.length;
+        for (const gift of this.cozy.gifts) Object.assign(gift,this.nav.clearNewPlot(gift,knownTrees));
         this.specials = new SpecialVisits(cfg.seed, saved?.habitat.specials);
         this.spawner = new Spawner(species, rates);
         this.mew = species.find(s => s.special === 'mythic');
@@ -80,7 +82,7 @@ export class World {
         this.calmIn = this.rng.between(450, 1320);
         this.neighbors.season(this);
         if (memory) {
-            this.neighbors.restore(this, memory);
+            this.neighbors.restore(this, memory, knownTrees);
             return;
         }
         const cap = caps(cfg);

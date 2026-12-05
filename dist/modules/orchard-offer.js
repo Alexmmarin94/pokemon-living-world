@@ -1,5 +1,21 @@
 import { routeTo } from './cozy-sites.js';
 import { distance } from './types.js';
+export function harvestPairs(w, residents) {
+    const choices = [];
+    for (const [tree, [x, y]] of w.map.berries.entries()) {
+        if (!w.env.orchard.ready(tree) || w.residents.some(a => a.berry === tree))
+            continue;
+        const origin = { x, y: y + 12 };
+        const nearby = residents.map(a => ({ a, walk: distance(a, origin) }))
+            .filter(p => p.walk < 82).sort((a, b) => a.walk - b.walk);
+        for (const [i, first] of nearby.entries()) {
+            for (const second of nearby.slice(i + 1)) {
+                choices.push({ origin, pair: [first.a, second.a], walk: first.walk + second.walk });
+            }
+        }
+    }
+    return choices.sort((a, b) => a.walk - b.walk);
+}
 export function offerPlaces(w, donor, guest, source, fixed = false) {
     const side = donor.x > guest.x ? 1 : -1;
     const offsets = fixed ? [[0, 0]] : [[0, 14], [12, 17], [-12, 17], [0, 24], [19, 4], [-19, 4], [-28, -8], [30, -9], [-32, -17], [38, -14], [-22, -32], [8, -35]];

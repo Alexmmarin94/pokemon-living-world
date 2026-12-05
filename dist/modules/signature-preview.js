@@ -60,7 +60,7 @@ const gathering = {
     'G-26': [land(54, 300, 169), water(258, 343, 167)],
     'G-27': [land(197, 275, 164), land(133, 298, 173)],
     'G-28': [land(273, 222, 169), land(43, 248, 178)],
-    'G-29': [land(152, 222, 169), land(133, 248, 178)],
+    'G-29': [land(152, 222, 169), land(133, 236, 140)],
     'G-30': [land(161, 220, 170), land(831, 248, 178)]
 };
 export function signaturePreview(w, mode, query) {
@@ -71,7 +71,8 @@ export function signaturePreview(w, mode, query) {
     const action = query.get('action')?.toUpperCase();
     const id = Number(query.get('species')) || 161;
     const key = Object.hasOwn(moments, raw) ? raw : undefined;
-    const point = (query.get('grove') === 'lower' ? { x: 218, y: 271 } : { x: 66, y: 202 });
+    const grove = query.get('grove');
+    const point = (grove === 'lakeside' ? { x: 244, y: 110 } : grove === 'lower' ? { x: 218, y: 271 } : { x: 66, y: 202 });
     const orchard = mode === 'signature-orchard' || ['G-02', 'G-24'].includes(raw) || key === 'P-01' || id === 25 && mode === 'signature';
     if (orchard)
         for (let i = 0; i < w.env.orchard.growth.length; i++)
@@ -96,9 +97,11 @@ export function signaturePreview(w, mode, query) {
     const leadSpot = key && moments[key].leads.includes(id) ? fixtures[key]?.[0] : undefined;
     const soloFixture = leadSpot && at(id, leadSpot[3], leadSpot[1], leadSpot[2]);
     const cast = mode === 'signature' ? [soloFixture ?? fallback] :
-        mode === 'signature-orchard' || group === 'G-24' && query.get('grove') === 'lower' ?
-            [land(25, 201, 276), land(417, 265, 276)] :
-            key ? fixtures[key] : group ? gathering[group] ?? samples[group] ?? [] : [];
+        (mode === 'signature-orchard' || group === 'G-24') && grove === 'lakeside' ?
+            [land(25, 236, 117), land(417, 278, 117)] :
+            mode === 'signature-orchard' || group === 'G-24' && grove === 'lower' ?
+                [land(25, 201, 276), land(417, 265, 276)] :
+                key ? fixtures[key] : group ? gathering[group] ?? samples[group] ?? [] : [];
     const actors = cast.flatMap(([n, x, y, medium]) => {
         const a = previewResident(w, n, x, y, medium);
         if (!a)

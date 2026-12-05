@@ -202,6 +202,7 @@ export type Beat = {
     cue?: Cue;
     motion?: 'near' | 'back' | 'side' | 'shore' | 'shelter' | 'current' | 'eddy' | 'cross' | 'turn' | 'trail' | 'rally' | 'spread' | 'touch' | 'veer';
     pace?: number;
+    destination?: { x: number; y: number };
     face?: 'partner' | 'lake' | 'left' | 'right';
 };
 type Moment = {

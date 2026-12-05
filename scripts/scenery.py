@@ -164,7 +164,7 @@ for y,xs in [(11,[0,32,64,96,128,160,192,256,288,320,400,432,464,496]),
              (329,[160,192,224,256,288,320,352]),(126,[100]),(222,[245])]:
     for x in xs:tree(x,y)
 for x,ys in [(16,[128,144,160,207]),(504,[129,145,161,177,193,209]),(88,[269,284]),(248,[68,84]),
-             (280,[236]),(480,[83]),(40,[193]),(336,[247,264]),(272,[105])]:
+             (280,[236]),(480,[83]),(40,[193]),(336,[247,264])]:
     for y in ys:tree(x,y,"cedar")
 
 tuft=chart([".d....dd....d..","..b..dbg...db.d","..dbdbgd..bgdb.","dd.dbgg..bgdb..",
@@ -205,8 +205,8 @@ for x,y,n,m,c in [(128,92,2,2,0),(44,110,3,1,0),(56,210,3,2,0),(148,254,1,2,1),
         for i in range(n):flowers.append([x+i*14,y+j*14,c])
 
 # Berry plots use a looser, ochre soil pattern on top of the grass tile.
-# Four low berry trees with separately animated crowns and ripening clusters.
-for x,y in [(58,196),(86,196),(216,268),(244,272)]:
+# Append new trees after the original groves to preserve the saved crop indices.
+for x,y in [(58,196),(86,196),(216,268),(244,272),(244,105),(272,105)]:
     ground.rect(x-12,y-7,24,12,"825854")
     ground.rect(x-12,y-8,24,11,"aa7763")
     ground.rect(x-11,y-8,22,1,"ba8973")

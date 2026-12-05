@@ -21,7 +21,7 @@ function until(w, ready, limit = 80) {
     assert.ok(ready());
 }
 
-test('All four actual trees pass their individual cultivar, occupied branch and fixed world origin to the eating resident', () => {
+test('All six actual trees pass their individual cultivar, occupied branch and fixed world origin to the eating resident', () => {
     for(const [tree,coords] of map.berries.entries()) {
         const w = create({weather:tree%2 ? 'rain':'clear'}), [x,y] = coords;
         const a = previewResident(w,25,tree === 3 ? 265 : x+9,tree === 3 ? 276 : y+6,'land');

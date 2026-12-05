@@ -49,3 +49,20 @@ test('The guest can approach and eat the final berry even after the tree resets'
     assert.ok(!w.env.orchard.ready(0));assert.equal(w.env.orchard.bites,1);
     assert.equal(w.cozy.gifts.length,0);
 });
+
+test('A shared harvest starts beside the waiting neighbors and uses a real pondside berry', () => {
+    const w = make();
+    w.residents.length = 0;
+    previewResident(w, 25, 117, 207, 'land');
+    previewResident(w, 417, 134, 218, 'land');
+    const local = [previewResident(w, 263, 240, 121, 'land'), previewResident(w, 650, 268, 124, 'land')];
+    w.env.orchard.growth.fill(1);
+    assert.ok(w.cozy.tryCommunity(w, 'G-24'));
+    const scene = w.cozy.scene;
+    assert.deepEqual(new Set(scene.players.map(p => p.a)), new Set(local));
+    wait(w, () => scene.gift?.carrying);
+    const gift = scene.gift;
+    assert.ok([4, 5].includes(gift.tree));
+    wait(w, () => local.some(a => a.state === 'eat' && a.snack?.origin?.x === gift.x));
+    assert.ok(!w.cozy.gifts.includes(gift));
+});

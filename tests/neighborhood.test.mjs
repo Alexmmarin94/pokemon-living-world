@@ -156,3 +156,33 @@ test('Malformed or expired memories cannot add unbounded identities, visits or p
     assert.equal(cleaned.records.find(n=>n.id===rec.id).bonds.length,1);
     assert.equal(cleanNeighborhood({}),undefined);
 });
+
+test('A four-tree save keeps its active visitor and dropped gift when a new trunk takes their old square', () => {
+    const {w,a}=neighbors();
+    const [x,y]=map.berries[4];
+    // This was open grass in the four-tree map; the new left crop occupies it.
+    const patch={x,y};
+    assert.equal(w.nav.can(w.nav.index(patch),'land'),false);
+    Object.assign(a,patch,{prev:{...patch}});
+    w.cozy.gifts.push({id:1,...patch,kind:2,left:87,tree:3,slot:1});
+    const old=w.snapshot(), original=w.env.orchard.crops.slice(0,4);
+    old.berries=old.berries.slice(0,4); old.crops=old.crops.slice(0,4);
+    const restored=make(w.cfg.seed,{habitat:old,offline:0});
+    const visitor=restored.residents.find(p=>p.uid===a.uid);
+    assert.ok(visitor);
+    assert.equal(visitor.identity,a.identity);assert.equal(visitor.shiny,a.shiny);
+    assert.equal(visitor.visitLeft,a.visitLeft);
+    const fruit=restored.cozy.gifts[0];
+    assert.deepEqual(restored.env.orchard.crops.slice(0,4),original);
+    assert.equal(restored.env.berries.length,6);
+    assert.equal(restored.cozy.gifts.length,1);
+    assert.equal(fruit.kind,2);assert.equal(fruit.tree,3);assert.equal(fruit.slot,1);
+    for(const entity of [visitor,fruit]) {
+        assert.ok(restored.nav.can(restored.nav.index(entity),'land'));
+        assert.ok(Math.hypot(entity.x-x,entity.y-y)<=16);
+    }
+    fruit.tree=5;
+    const again=make(w.cfg.seed,memory(restored));
+    assert.deepEqual(again.cozy.gifts,restored.cozy.gifts);
+    assert.deepEqual(again.env.orchard.crops,restored.env.orchard.crops);
+});

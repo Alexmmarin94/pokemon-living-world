@@ -7,7 +7,7 @@ import type { Action } from './cozy-profiles.js';
 import type { World } from './world.js';
 
 export type Program = { id: string; beats: Beat[]; length: number; elapsed: number; cursor: number };
-export type Keepsake = Point & { kind: 'leaf' | 'twig' | 'pebble' };
+export type Keepsake = Point & { kind: 'leaf' | 'twig' | 'pebble'; lift?: number };
 export const sid = (id: string, beats: Beat[], length: number): Program => ({ id, beats, length, elapsed: 0, cursor: 0 });
 
 export function fits(w: World, moment: MomentId, a: Resident) {

@@ -11,14 +11,21 @@ import { settings } from '../dist/modules/settings.js';
 const map=JSON.parse(fs.readFileSync(new URL('../public/art/map.json',import.meta.url)));
 test('Visual improvements preserve the approved navigation, supports, and layout',()=>{
     const {grid,water,props,berries,grass,perches,deck,waterfall}=map;
-    const newPlots = new Map([[32, [26, 27]], [33, [26, 27, 29, 30, 31]], [34, [29, 30, 31]]]);
+    const newPlots = new Map([[12,[29,30,31]],[13,[29,30,31,33,34]],[32, [26, 27]], [33, [26, 27, 29, 30, 31]], [34, [29, 30, 31]]]);
     const originalGrid = grid.map((row, y) => [...row].map((cell, x) => {
+        if (y===11 && [33,34].includes(x)) {
+            assert.equal(cell,'g');
+            return '#'; // The removed northwestern cedar occupied these cells.
+        }
         if (!newPlots.get(y)?.includes(x)) return cell;
         assert.equal(cell, '#');
         return 'g';
     }).join(''));
-    assert.deepEqual(berries, [[58,196], [86,196], [216,268], [244,272]]);
-    const originalProps = props.filter(p => p.k !== 'berry' || !berries.slice(2).some(([x, y]) => p.x === x && p.y === y));
+    assert.deepEqual(berries, [[58,196], [86,196], [216,268], [244,272], [244,105], [272,105]]);
+    const originalProps = props.flatMap(p => {
+        if (p.k !== 'berry' || !berries.slice(2).some(([x,y]) => p.x===x && p.y===y)) return [p];
+        return p.x===272 && p.y===105 ? [{...p,k:'cedar'}] : [];
+    });
     const geometry = { grid: originalGrid, water, props: originalProps.map(({ x, y, k }) => ({ x, y, k })),
         berries: berries.slice(0, 2), grass, perches, deck, waterfall };
     assert.equal(createHash('sha256').update(JSON.stringify(geometry)).digest('hex'),

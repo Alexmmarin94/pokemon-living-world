@@ -12,6 +12,7 @@ export type Snack = {
 };
 // Positions of the lowest pixel of each fruit, relative to the trunk.
 export const branches = [[-7, -10], [6, -13], [0, -5]] as const;
+export const orchardTreeCount = 6;
 export const cultivars = ['Oran', 'Pecha', 'Sitrus', 'Cheri'] as const;
 export function validCrop(c?: Crop): c is Crop {
     return !!c && Number.isInteger(c.kind) && c.kind >= 0 && c.kind < cultivars.length &&
@@ -24,9 +25,9 @@ export class Orchard {
     previewSeconds = 0;
     bites = 0;
     constructor(private readonly seed: number, growth?: number[], crops?: (Crop | undefined)[], count = 2,
-                private readonly neighbors = [1, 0, 3, 2]) {
+                private readonly neighbors = [1, 0, 3, 2, 5, 4]) {
         const stagger = new Random((seed ^ 0xa53cd9e1) >>> 0);
-        const start = [.86, 1, stagger.between(.35, .50), stagger.between(.62, .78)];
+        const start = [.86, 1, stagger.between(.35, .50), stagger.between(.62, .78), 1, stagger.between(.64, .79)];
         this.growth = Array.from({ length: count }, (_, i) => growth?.[i] ?? start[i] ?? .33);
         this.crops = this.growth.map((_, i) => {
             const c = crops?.[i];

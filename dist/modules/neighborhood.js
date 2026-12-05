@@ -319,7 +319,7 @@ export class Neighborhood {
             this.reached(w, a);
         return true;
     }
-    restore(w, saved) {
+    restore(w, saved, knownTrees) {
         const limits = caps(w.cfg);
         if (w.cfg.density <= 0)
             return;
@@ -330,10 +330,11 @@ export class Neighborhood {
                 w.residents.filter(b => b.lane === v.lane).length >= limits[v.lane] + (v.invited ? 2 : 0))
                 continue;
             const mode = s.abilities.includes('swim') && s.abilities.includes('walk') ? 'amphibious' : v.lane;
+            const position = mode === 'land' || mode === 'amphibious' ? w.nav.clearNewPlot(v, knownTrees) : v;
             if (v.lane !== 'air' && (v.x < 0 || v.y < 0 || v.x >= w.map.width || v.y >= w.map.height ||
-                !w.nav.can(w.nav.index(v), mode)))
+                !w.nav.can(w.nav.index(position), mode)))
                 continue;
-            const a = makeResident(v.uid, s, v.lane, coords(v), new Random((this.seed ^ v.uid) >>> 0), true, v.shiny);
+            const a = makeResident(v.uid, s, v.lane, coords(position), new Random((this.seed ^ v.uid) >>> 0), true, v.shiny);
             Object.assign(a, { identity: v.identity, regular: v.regular, invited: v.invited, age: v.age,
                 visitLeft: v.left, dir: v.dir, depth: v.depth, homeAt: v.homeAt, recognized: v.recognized?.slice(-4) });
             if (v.lane === 'air' && v.flight) {
