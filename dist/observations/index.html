@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five minutes in the clearing · Pokémon Living World</title>
+<style>
+:root{color-scheme:dark;font:100%/1.6 system-ui,sans-serif;background:#192720;color:#ecf0df}body{max-width:64rem;margin:auto;padding:clamp(1rem,3vw,2.5rem)}
+a{color:#c6dfa0;text-underline-offset:.2em}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:1.5rem 0 .4rem}p{max-width:67ch}video{display:block;width:100%;height:auto;aspect-ratio:1024/600;background:#18281e;image-rendering:pixelated}nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.2rem 0}nav a{display:inline-block;padding:.35rem .85rem;border:1px solid #718268;border-radius:.3rem;color:#ecf0df;text-decoration:none}a[aria-current]{background:#d2dfa7;color:#1b2821}a:focus-visible,video:focus-visible{outline:3px solid #f5d875;outline-offset:3px}small{color:#cfdbc4}
+</style></head>
+<body><a href="../">Return to the live clearing</a>
+<h1>Five minutes in the clearing</h1>
+<p>Watch an ordinary session at normal speed. Each recording uses the same seed and the full 1024 × 600 view. The camera stays still and every quiet stretch is included.</p>
+<nav aria-label="Recordings"><a href="?profile=natural">Natural</a><a href="?profile=ultra-chill">Calm</a><a href="?profile=lively">Lively</a><a href="?profile=natural-evening">Natural, later in the day</a></nav>
+<video aria-label="Five minutes in the clearing" controls playsinline preload="metadata" width="1024" height="600" src="natural.mp4"></video>
+<p id="info">Natural · Seed 67081 · Minutes 4–9 · Silent</p>
+<p><a id="direct" href="natural.mp4">Open the video file</a> · <a href="https://github.com/Alexmmarin94/pokemon-living-world/blob/v1.6.0/docs/LIVING_MEADOW_VALIDATION.md">Read the observation results</a></p>
+<script>
+const names = {natural:'Natural','ultra-chill':'Calm',lively:'Lively','natural-evening':'Natural, later in the day'};
+const requested = new URLSearchParams(location.search).get('profile');
+const selected = Object.hasOwn(names,requested) ? requested : 'natural';
+const file = selected + '.mp4';
+document.querySelector('video').src=file;
+document.querySelector('#direct').href=file;
+document.querySelector('#info').textContent=names[selected]+' · Seed 67081 · Minutes '+(selected==='natural-evening'?'17–22':'4–9')+' · Silent';
+document.querySelector('nav a[href="?profile='+selected+'"]').setAttribute('aria-current','page');
+</script></body></html>

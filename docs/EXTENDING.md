@@ -19,6 +19,42 @@ The complete original release is preserved at `v1.0.0`. The English website and
 interface are introduced in `v1.1.0`. Read [AGENTS.md](../AGENTS.md), the
 [README](../README.md), and [asset notices](../THIRD_PARTY_NOTICES.md) first.
 
+## Extend a local reaction
+
+Follow the landed petal through the engine. A blossom and wind create a world
+point, the petal drifts there, and the landing calls
+`w.cozy.notice(w, point, 'petal', event.id)`. The witness code checks for a
+nearby available resident. The responding resident can interrupt a walk, turn
+to the landing and recover its previous goal. Keep the trigger and the point
+together when adding an environmental signal. A lake variant must use a
+reachable water cell and ripple at the waterline. A land variant can leave a
+short-lived object on open ground. Check both with the witness absent and a
+departure already in progress.
+[Weather cues](../src/meadow-weather.ts) · [Witness responses](../src/cozy-witnesses.ts)
+
+For a new resident, start with the species recipe below. As a worked example,
+trace Lotad (270) through the species data, its signature groups, its
+shallow-water home and the leaf moment P-08. Register a new species in its
+own name with an appropriate travel mode and genuine normal/shiny sprites.
+Add a compatible role to the appropriate group and test a clear slot, a blocked
+shore and a missing native pose. The renderer can use an ordinary compatible
+idle or swim sheet while the body turns or waits. Assign a native clip only
+when its direction, offsets and paired shiny frames have been checked.
+[Resident identities](../src/signatures.ts) · [Neighborhood code](../src/neighborhood.ts) · [Home and bond rules](NEIGHBORS.md) ·
+[All 150 rendered routines](SPECIES_ROUTINES.md) · [Moment routes](../src/moment-direction.ts) · [Asset requirements](ASSETS.md)
+
+Camera settings belong to presentation. Project input through the displayed map
+rectangle into the 512 × 300 world and send only accepted world points into the
+simulation. Use the resize and camera-invariance tests when extending framing.
+[Display guide and test matrix](DISPLAY.md)
+
+For a cue that changes swimming lanes, see how `water-replies.ts` searches for
+a second leg that is both visible and safe near the shore. To extend berry
+hand-offs, carry the existing fruit record through each phase in `orchard-offer.ts`
+and `CozyScenes`. A single harvested slot should correspond to one edible item.
+[Water replies](../src/water-replies.ts) · [Offer positions](../src/orchard-offer.ts) ·
+[Transfer tests](../tests/orchard-offer.test.mjs)
+
 ## Start a future Codex conversation
 
 Copy this prompt and replace the requested change:
@@ -184,7 +220,9 @@ setting needs validation, defaults, controls, URL support, and old-save handling
 
 Current keys are `living-world.settings.v2` and `living-world.habitat.v1`.
 `readPrefs()` migrates v1 preferences; `cleanHabitat()` validates the environment.
-Crops, weather, cycle, and Mew's wait persist; active visitors do not. Sleep
+Crops, the weather cycle, extraordinary clocks and bounded neighborhood records persist.
+Ordinary active visits can resume with their identity and flight. Scene reservations and
+witness reactions are rebuilt from valid local conditions. Sleep
 recovery is capped at four hours. Demos keep their progress separate from the
 wallpaper, and `wallpaper=1` ignores demo setup. Do not clear storage to avoid
 writing a migration. Changing language must not change these keys or URL values.

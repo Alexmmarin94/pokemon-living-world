@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.6.0 — December 5, 2026
+
+- Added seed-specific regular visitors, favorite places, remembered acquaintances and local reactions to events, objects and other residents.
+- Reworked the 31 signature moments and shared routines with role-specific movement, timing, habitat and recovery after special visits.
+- Added whole-scene, fill and integer-pixel framing, accessible quick controls, independent pause and reduced-motion presentation.
+- Added ordinary five-minute recordings, full-frame display comparisons and a fixed-seed before-and-after audit.
+  [Recordings](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) · [Display guide](docs/DISPLAY.md) · [Measurements](docs/LIVING_MEADOW_VALIDATION.md)
+
 ## v1.5.0 — December 4, 2026
 
 - Give the 142 ordinary residents context-aware signatures, add 31 named moments

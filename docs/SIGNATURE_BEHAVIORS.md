@@ -6,13 +6,12 @@ start a brief recognizable behavior or respond to another resident. Weather,
 habitat, a reachable slot, available fruit, and time left before departure
 determine which opportunities they can use.
 
-In Natural, the scheduler usually waits 35–57 active seconds after starting a
-small routine and 135–235 seconds after starting a shared scene before looking
-again. Position and context can make the actual wait longer. Calm spreads the
-opportunities out, and Lively brings them closer together. Recent routines and
-casts are less likely to repeat. Ordinary conversations and rare visitor
-clocks run through their existing systems. See the measured results in
-[Validation](VALIDATION.md#signature-behaviors-v150).
+The current catalog lists the preferred site, everyday action, named and shared scenes,
+bundled gestures and available fallback for every species. The field observation report
+measures timing and variety across unattended sessions. [Species routines and shared scenes](SPECIES_ROUTINES.md) · [Living meadow validation](LIVING_MEADOW_VALIDATION.md)
+
+The original release measurements and captures below document the introduction of the
+signature system in v1.5.0. The live demo links open the current version. [Original validation](VALIDATION.md#signature-behaviors-v150)
 
 ## Watch the clearing
 
@@ -34,10 +33,13 @@ all demo parameters.
   · [The same trees after dark](captures/signatures/orchard-night.png)
   · [Snack at the lower grove](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-24&seed=5200&grove=lower)
 
-The clips are recorded at the clearing’s native 512 × 300 resolution. Native
-motion comes from the credited SpriteCollab sheets. Branch calls, slow flight,
-safe swim legs, nearby light, and improvised object movement use the world’s own
-systems. The footage is silent.
+The silent GIFs are prepared demonstrations from the v1.6 renderer at the clearing’s native 512 × 300 resolution. In the Piplup clip, its body tips sideways beside the dock, then gets up and poses. Those are supported native sheets. Mantine's group uses its regular swim sheets and physical routes through wide water. Look for its broad sweep and the gap before the smaller swimmer follows. The [unprepared recordings and frequency measurements](LIVING_MEADOW_VALIDATION.md) show how often a passing observer can see a shared act.
+
+The night fire has separate places on either side and room for a north-facing sitter to the south. The flame emerges between the bodies, lights the grass, then falls back to embers. A pixel check sampled the fire's full-warmth frames in Chromium and WebKit at 1024 × 600 and at a 320 CSS-pixel viewport. All 140 sampled full-warmth frames in each run retained the bright center. The compact image shows the shiny cast. [Full fire at 1024 × 600](captures/signatures/campfire-rest.png) · [Compact fire](captures/signatures/campfire-compact.png) · [Embers](captures/signatures/campfire-embers.png)
+
+The Gyarados clip starts at the actual invitation. The fish react to the growing shadow, the amphibian seeks dry ground, and the aquatic visitors leave room before Gyarados surfaces. The capture checks the channel refuge during the warning, the exceptional visit and the end of recovery. [Warning](captures/lake-polish/lake-warning.png) · [Full emergence](captures/lake-polish/gyarados.png)
+
+To reproduce the gallery, run `node tests/signature-captures.mjs /tmp/clearing-gallery chromium` after building. For the small-screen replay, run `node tests/signature-captures.mjs /tmp/clearing-compact webkit --compact --shiny campfire gyarados P-12 P-15`. The output includes phase screenshots, decoded native roles and the final-canvas flame counts.
 
 ## Named moments
 
@@ -50,14 +52,14 @@ systems. The footage is silent.
 | [P-05](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-05&seed=5200) | Foongus | Holds the Poké Ball disguise from its native Shake sheet while a companion investigates. | [GIF](captures/signatures/P-05.gif) |
 | [P-06](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-06&seed=5200) | Sentret | Balances on its tail and looks both ways. A companion can rest and take over. | [GIF](captures/signatures/P-06.gif) |
 | [P-07](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-07&seed=5200) | Slowpoke and Shellder | Hold different sides of the bank while Shellder moves and makes ripples. | [GIF](captures/signatures/P-07.gif) |
-| [P-08](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-08&seed=5200) | Lotad | Keeps its leaf above the water and takes short turns along the shallows. | [GIF](captures/signatures/P-08.gif) |
+| [P-08](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-08&seed=5200) | Lotad | Floats with its leaf mostly still. A nearby disturbance draws a short drift in the shallows. | [GIF](captures/signatures/P-08.gif) |
 | [P-09](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-09&seed=5200) | Jigglypuff and sleepy companions | Use DeepBreath, spaced notes and a companion’s genuine sleep pose. | [GIF](captures/signatures/P-09.gif) |
 | [P-10](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-10&seed=5200) | Politoed and Poliwag | Answer a dry-bank RearUp and note with a ripple and movement. | Live demo |
 | [P-11](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-11&seed=5200) | Ludicolo and companions | Uses the dry-bank Emit step facing both ways while companions answer with ripples. | [GIF](captures/signatures/P-11.gif) |
 | [P-12](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-12&seed=5200) | Piplup | Trips, recovers and poses using three native sheets, with a nearby reaction. | [GIF](captures/signatures/P-12.gif) |
 | [P-13](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-13&seed=5200) | Dewpider | Takes surface pauses and trades ripples at a safe distance. | [GIF](captures/signatures/P-13.gif) |
 | [P-14](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-14&seed=5200) | Wooloo and Spheal | Wooloo tumbles in a supported side direction. Spheal can use RearUp. | [GIF](captures/signatures/P-14.gif) |
-| [P-15](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-15&seed=5200) | Mantine and small swimmers | Follow staggered legs in wide water with gaps and surface pauses. | [GIF](captures/signatures/P-15.gif) |
+| [P-15](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-15&seed=5200) | Mantine and small swimmers | Mantine sweeps through a broad arc in wide water. Smaller swimmers follow its wake at a distance. | [GIF](captures/signatures/P-15.gif) |
 | [P-16](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-16&seed=5200) | Espeon | Turns toward cover and settles during rain or on a recently wet bank. | Live demo |
 | [P-17](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-17&seed=5200) | Swablu and Altaria | Cross with a soft formation offset. DeepBreath is reserved for a supported stationary pose. | Live demo |
 | [P-18](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-18&seed=5200) | Bidoof and Bibarel | Inspect and nudge a small twig along dry ground. | [GIF](captures/signatures/P-18.gif) |
@@ -72,8 +74,8 @@ systems. The footage is silent.
 | [P-27](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-27&seed=5200) | Oshawott | Investigates a small pebble near shore and uses its native Pose on land. | Live demo |
 | [P-28](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-28&seed=5200) | Clefairy | Takes turns using its native dance on a full moon and rests afterward. | Live demo |
 | [P-29](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-29&seed=5200) | Altaria | Glides with a softer wing beat and takes a staggered formation with Swablu. | Live demo |
-| [P-30](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-30&seed=5200) | Wishiwashi | Uses staggered swim legs and pauses in a small group of ordinary sprites. | Live demo |
-| [P-31](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-31&seed=5200) | Magikarp | Uses the approved upright swim and moves between the main lake and the safe channel. | Live demo |
+| [P-30](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-30&seed=5200) | Wishiwashi | The small swimmers close the gap, turn and drift apart in their original forms. | [GIF](captures/signatures/P-30.gif) |
+| [P-31](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-31&seed=5200) | Magikarp | Advances with short bursts and drifts. The approved normal and shiny swim sheets keep the fish upright. | [GIF](captures/signatures/P-31.gif) |
 
 ## Shared routines
 
@@ -83,6 +85,8 @@ guest occupies a separate safe slot. A compatible guest on the south side can
 use the real north-facing Sit sheet. Other guests use Sleep or Idle. The fire
 fades after the host leaves or during a shower. It uses no permanent scenery or
 separate spawn.
+
+In the orchard, watch the carrier's hand and the space between the two visitors. A real fruit comes off its original branch, travels on the near side of its carrier and rests on the ground for at least 3.25 seconds before the guest walks up from the other side. The final berry remains edible after its tree starts a new crop. At the upper orchard, nearby flowers can make the stationary fruit harder to distinguish at native size. The walk, wait and pickup give three further ways to follow the exchange. [Orchard handoff](captures/signatures/G-02.gif) · [Two-diner picnic](captures/signatures/G-24.gif) · [Pikachu and Pichu](captures/signatures/P-01.gif)
 
 The orchard keeps the original upper trees at (58, 196) and (86, 196). Two more
 trees grow in the lower meadow at (216, 268) and (244, 272). Each tree has its
@@ -112,13 +116,13 @@ after the visit.
 | [G-10](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-10&seed=5200) | Open flowers and pollinators |
 | [G-11](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-11&seed=5200) | Companion flights |
 | [G-12](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-12&seed=5200) | Travel with the breeze |
-| [G-13](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-13&seed=5200) | Calls from a branch |
+| [G-13](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-13&seed=5200) | Calls from a branch. [Clip](captures/signatures/G-13.gif) |
 | [G-14](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-14&seed=5200) | The current and the channel |
 | [G-15](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-15&seed=5200) | Swim in single file |
 | [G-16](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-16&seed=5200) | Surface and rest |
 | [G-17](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-17&seed=5200) | Answer a ripple |
 | [G-18](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-18&seed=5200) | Friends across the shore |
-| [G-19](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-19&seed=5200) | Night lights on the lake |
+| [G-19](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-19&seed=5200) | Night lights on the lake. [Clip](captures/signatures/G-19.gif) |
 | [G-20](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-20&seed=5200) | Twigs and pebbles |
 | [G-21](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-21&seed=5200) | Settle together |
 | [G-22](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-22&seed=5200) | A cautious greeting |

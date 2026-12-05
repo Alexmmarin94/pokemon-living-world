@@ -1,0 +1,1119 @@
+{"time":19.375,"episode":1,"stage":"signal","family":"G-01","source":1,"kind":"step","point":{"x":284,"y":167.17550000000006}}
+{"time":25.25,"episode":2,"stage":"signal","family":"G-01","source":1,"kind":"step","point":{"x":276,"y":176.93399999999997}}
+{"time":25.25,"episode":2,"stage":"candidate","family":"G-01","source":1,"actor":2,"kind":"step","point":{"x":276,"y":176.93399999999997}}
+{"time":26.125,"episode":2,"stage":"response","family":"G-01","source":1,"actor":2,"kind":"step","point":{"x":276,"y":176.93399999999997}}
+{"time":26.125,"stage":"response-verified","episode":2,"source":1,"actor":2,"kind":"face","point":[244,140]}
+{"time":27.125,"episode":2,"stage":"route","family":"G-01","source":1,"actor":2,"kind":"step","point":{"x":276,"y":176.93399999999997}}
+{"time":27.125,"stage":"response-verified","episode":2,"source":1,"actor":2,"kind":"walk","point":[244,140]}
+{"time":27.5,"episode":2,"stage":"response","family":"G-01","source":1,"actor":2,"kind":"step","reason":"approached","point":{"x":276,"y":176.93399999999997}}
+{"time":28.125,"stage":"onscreen-2s","episode":2,"source":1,"actor":2,"kind":"face"}
+{"time":29,"episode":2,"stage":"arrival","family":"G-01","source":1,"actor":2,"kind":"step","point":{"x":276,"y":176.93399999999997}}
+{"time":29,"episode":2,"stage":"consequence","family":"G-01","source":1,"actor":2,"kind":"step","point":{"x":276,"y":176.93399999999997}}
+{"time":29,"stage":"response-verified","episode":2,"source":1,"actor":2,"kind":"face","point":[252,148]}
+{"time":38.125,"episode":2,"stage":"finish","family":"G-01","source":1,"actor":2,"kind":"step","point":{"x":276,"y":176.93399999999997}}
+{"time":61.625,"stage":"opportunity","probe":1,"family":"P-15","actors":[6,4]}
+{"time":61.625,"episode":3,"stage":"candidate","family":"P-15","source":6,"kind":"rays","point":{"x":425.32903125762795,"y":167.51795285191787}}
+{"time":61.625,"stage":"path-accepted","probe":1,"family":"P-15","actors":[6,4],"episode":3}
+{"time":61.625,"stage":"actor-arrived","episode":3,"actor":6,"point":[431.8662363233102,137.97914627295432]}
+{"time":61.625,"stage":"actor-arrived","episode":3,"actor":4,"point":[418.7918261919457,197.0567594308814]}
+{"time":61.75,"episode":3,"stage":"arrival","family":"P-15","source":6,"kind":"rays","point":{"x":425.32903125762795,"y":167.51795285191787}}
+{"time":61.75,"episode":3,"stage":"signal","family":"P-15","source":6,"kind":"call","point":{"x":431.8662363233102,"y":137.97914627295432}}
+{"time":65.625,"episode":3,"stage":"response","family":"P-15","source":6,"actor":4,"kind":"call","point":{"x":425.32903125762795,"y":167.51795285191787}}
+{"time":65.625,"stage":"response-verified","episode":3,"source":6,"actor":4,"kind":"walk","point":[418.7918261919457,197.0567594308814]}
+{"time":67.5,"stage":"onscreen-2s","episode":3,"source":6,"actor":4,"kind":"walk"}
+{"time":69.125,"episode":4,"stage":"signal","family":"G-20","source":2,"kind":"object","point":{"x":236,"y":124}}
+{"time":70.875,"episode":5,"stage":"signal","family":"Orchard bite","source":3,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":71.625,"stage":"response-verified","episode":3,"source":6,"actor":4,"kind":"walk","point":[420,172]}
+{"time":71.75,"episode":6,"stage":"signal","family":"G-20","source":2,"kind":"step","point":{"x":239.55874999999992,"y":124}}
+{"time":73.375,"episode":7,"stage":"signal","family":"Orchard bite","source":3,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":74.625,"episode":8,"stage":"signal","family":"G-20","source":2,"kind":"object","point":{"x":244,"y":124}}
+{"time":75.875,"episode":9,"stage":"signal","family":"Orchard bite","source":3,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":78.25,"episode":10,"stage":"signal","family":"G-20","source":2,"kind":"step","point":{"x":247.19374999999994,"y":124}}
+{"time":78.875,"episode":11,"stage":"signal","family":"Orchard bite","source":3,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":79.625,"stage":"response-verified","episode":3,"source":6,"actor":4,"kind":"walk","point":[420,180]}
+{"time":81.375,"episode":12,"stage":"signal","family":"Orchard bite","source":3,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":82.125,"episode":13,"stage":"signal","family":"G-20","source":2,"kind":"rest","point":{"x":252,"y":124}}
+{"time":83.875,"episode":14,"stage":"signal","family":"Orchard bite","source":3,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":84.625,"episode":3,"stage":"consequence","family":"P-15","source":6,"kind":"call","point":{"x":425.32903125762795,"y":167.51795285191787}}
+{"time":84.625,"episode":3,"stage":"finish","family":"P-15","source":6,"kind":"call","point":{"x":425.32903125762795,"y":167.51795285191787}}
+{"time":98.375,"episode":15,"stage":"signal","family":"Orchard bite","source":8,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":100.875,"episode":16,"stage":"signal","family":"Orchard bite","source":8,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":103.375,"episode":17,"stage":"signal","family":"Orchard bite","source":8,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":115.625,"episode":18,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":115.625,"episode":19,"stage":"signal","family":"P-15","source":6,"kind":"call","point":{"x":406.32846485385,"y":147.74076900097415}}
+{"time":115.625,"episode":19,"stage":"candidate","family":"P-15","source":6,"actor":9,"kind":"call","point":{"x":406.32846485385,"y":147.74076900097415}}
+{"time":116.375,"episode":19,"stage":"response","family":"P-15","source":6,"actor":9,"kind":"call","point":{"x":406.32846485385,"y":147.74076900097415}}
+{"time":116.375,"stage":"response-verified","episode":19,"source":6,"actor":9,"kind":"body","point":[350.60265599486684,95.70933282821956]}
+{"time":117.125,"episode":20,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":117.375,"episode":19,"stage":"route","family":"P-15","source":6,"actor":9,"kind":"call","point":{"x":406.32846485385,"y":147.74076900097415}}
+{"time":117.375,"stage":"response-verified","episode":19,"source":6,"actor":9,"kind":"walk","point":[350.60265599486684,95.70933282821956]}
+{"time":118,"episode":19,"stage":"response","family":"P-15","source":6,"actor":9,"kind":"call","reason":"approached","point":{"x":406.32846485385,"y":147.74076900097415}}
+{"time":118.375,"stage":"onscreen-2s","episode":19,"source":6,"actor":9,"kind":"body"}
+{"time":118.625,"episode":21,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":120.125,"episode":22,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":121.625,"episode":23,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":123.125,"episode":24,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":124,"episode":19,"stage":"arrival","family":"P-15","source":6,"actor":9,"kind":"call","point":{"x":406.32846485385,"y":147.74076900097415}}
+{"time":124,"episode":19,"stage":"consequence","family":"P-15","source":6,"actor":9,"kind":"call","point":{"x":406.32846485385,"y":147.74076900097415}}
+{"time":124,"stage":"response-verified","episode":19,"source":6,"actor":9,"kind":"body","point":[372,116]}
+{"time":124.625,"episode":25,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":126.125,"episode":26,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":127.625,"episode":27,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":129.125,"episode":28,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":130.375,"episode":19,"stage":"finish","family":"P-15","source":6,"actor":9,"kind":"call","point":{"x":406.32846485385,"y":147.74076900097415}}
+{"time":130.625,"episode":29,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":132.125,"episode":30,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":133.625,"episode":31,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":135.125,"episode":32,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":136.625,"episode":33,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":138.125,"episode":34,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":139.625,"episode":35,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":141.125,"episode":36,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":142.625,"episode":37,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":144.125,"episode":38,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":145.625,"episode":39,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":147.125,"episode":40,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":148.625,"episode":41,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":150.125,"episode":42,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":151.625,"episode":43,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":153.125,"episode":44,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":154.625,"episode":45,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":248,"y":127}}
+{"time":179.75,"episode":46,"stage":"signal","family":"P-08","source":9,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":179.75,"episode":46,"stage":"candidate","family":"P-08","source":9,"actor":6,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":180.625,"episode":46,"stage":"response","family":"P-08","source":9,"actor":6,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":180.625,"stage":"response-verified","episode":46,"source":9,"actor":6,"kind":"body","point":[360.4830147256889,135.26100137886556]}
+{"time":181.625,"episode":46,"stage":"route","family":"P-08","source":9,"actor":6,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":181.625,"stage":"response-verified","episode":46,"source":9,"actor":6,"kind":"walk","point":[360.4830147256889,135.26100137886556]}
+{"time":182.375,"episode":46,"stage":"response","family":"P-08","source":9,"actor":6,"kind":"step","reason":"approached","point":{"x":356,"y":176.89983999999998}}
+{"time":182.625,"stage":"onscreen-2s","episode":46,"source":9,"actor":6,"kind":"body"}
+{"time":183.375,"episode":46,"stage":"arrival","family":"P-08","source":9,"actor":6,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":183.375,"episode":46,"stage":"consequence","family":"P-08","source":9,"actor":6,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":183.375,"stage":"response-verified","episode":46,"source":9,"actor":6,"kind":"body","point":[356,140]}
+{"time":213,"episode":47,"stage":"signal","family":"G-09","source":10,"kind":"rest","point":{"x":227,"y":125}}
+{"time":213,"episode":47,"stage":"candidate","family":"G-09","source":10,"actor":5,"kind":"rest","point":{"x":227,"y":125}}
+{"time":213.75,"episode":47,"stage":"response","family":"G-09","source":10,"actor":5,"kind":"rest","point":{"x":227,"y":125}}
+{"time":214.75,"episode":47,"stage":"arrival","family":"G-09","source":10,"actor":5,"kind":"rest","point":{"x":227,"y":125}}
+{"time":214.75,"episode":47,"stage":"consequence","family":"G-09","source":10,"actor":5,"kind":"rest","point":{"x":227,"y":125}}
+{"time":221.625,"episode":46,"stage":"finish","family":"P-08","source":9,"actor":6,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":253.75,"episode":47,"stage":"finish","family":"G-09","source":10,"actor":5,"kind":"rest","point":{"x":227,"y":125}}
+{"time":259.625,"stage":"opportunity","probe":2,"family":"P-08","actors":[9,15]}
+{"time":259.625,"episode":48,"stage":"candidate","family":"P-08","source":9,"kind":"lotus","point":{"x":344.9475243481713,"y":156}}
+{"time":259.625,"stage":"path-accepted","probe":2,"family":"P-08","actors":[9,15],"episode":48}
+{"time":259.625,"stage":"actor-arrived","episode":48,"actor":9,"point":[340,148]}
+{"time":259.625,"stage":"actor-arrived","episode":48,"actor":15,"point":[349.89504869634266,164]}
+{"time":259.75,"episode":48,"stage":"arrival","family":"P-08","source":9,"kind":"lotus","point":{"x":344.9475243481713,"y":156}}
+{"time":259.75,"episode":48,"stage":"signal","family":"P-08","source":9,"kind":"step","point":{"x":340,"y":148}}
+{"time":260,"episode":49,"stage":"signal","family":"G-08","source":11,"kind":"light","point":{"x":140,"y":174.85514347073894}}
+{"time":263.875,"episode":48,"stage":"response","family":"P-08","source":9,"actor":15,"kind":"step","point":{"x":344.9475243481713,"y":156}}
+{"time":263.875,"stage":"response-verified","episode":48,"source":9,"actor":15,"kind":"body","point":[349.89504869634266,164]}
+{"time":265,"stage":"response-verified","episode":48,"source":9,"actor":15,"kind":"walk","point":[349.89504869634266,164]}
+{"time":265.75,"stage":"onscreen-2s","episode":48,"source":9,"actor":15,"kind":"body"}
+{"time":266,"episode":50,"stage":"signal","family":"G-08","source":11,"kind":"rest","point":{"x":140,"y":174.85514347073894}}
+{"time":269.125,"stage":"response-verified","episode":48,"source":9,"actor":15,"kind":"face","point":[332,156]}
+{"time":272.625,"stage":"response-verified","episode":48,"source":9,"actor":15,"kind":"walk","point":[332,156]}
+{"time":281.625,"episode":48,"stage":"consequence","family":"P-08","source":9,"kind":"step","point":{"x":344.9475243481713,"y":156}}
+{"time":281.625,"episode":48,"stage":"finish","family":"P-08","source":9,"kind":"step","point":{"x":344.9475243481713,"y":156}}
+{"time":286.375,"episode":51,"stage":"signal","family":"Orchard bite","source":8,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":288.875,"episode":52,"stage":"signal","family":"Orchard bite","source":8,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":291.375,"episode":53,"stage":"signal","family":"Orchard bite","source":8,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":321.5,"episode":54,"stage":"signal","family":"G-06","source":17,"kind":"rest","point":{"x":252,"y":228}}
+{"time":328.375,"episode":55,"stage":"signal","family":"G-06","source":17,"kind":"rest","point":{"x":252,"y":228}}
+{"time":369.125,"episode":56,"stage":"signal","family":"P-14","source":19,"kind":"stumble","point":{"x":428,"y":228}}
+{"time":369.125,"episode":56,"stage":"candidate","family":"P-14","source":19,"actor":18,"kind":"stumble","point":{"x":428,"y":228}}
+{"time":370,"episode":56,"stage":"response","family":"P-14","source":19,"actor":18,"kind":"stumble","point":{"x":428,"y":228}}
+{"time":370,"stage":"response-verified","episode":56,"source":19,"actor":18,"kind":"stop","point":[433.03657081246604,228]}
+{"time":371,"episode":56,"stage":"arrival","family":"P-14","source":19,"actor":18,"kind":"stumble","point":{"x":428,"y":228}}
+{"time":371,"episode":56,"stage":"consequence","family":"P-14","source":19,"actor":18,"kind":"stumble","point":{"x":428,"y":228}}
+{"time":371.875,"stage":"onscreen-2s","episode":56,"source":19,"actor":18,"kind":"stop"}
+{"time":379,"episode":56,"stage":"finish","family":"P-14","source":19,"actor":18,"kind":"stumble","point":{"x":428,"y":228}}
+{"time":391.625,"stage":"opportunity","probe":3,"family":"G-14","actors":[9,15]}
+{"time":391.625,"episode":57,"stage":"candidate","family":"G-14","source":9,"kind":"wake","point":{"x":348,"y":148}}
+{"time":391.625,"stage":"path-accepted","probe":3,"family":"G-14","actors":[9,15],"episode":57}
+{"time":391.625,"stage":"actor-arrived","episode":57,"actor":9,"point":[356,148]}
+{"time":391.625,"stage":"actor-arrived","episode":57,"actor":15,"point":[340,148]}
+{"time":391.75,"episode":57,"stage":"arrival","family":"G-14","source":9,"kind":"wake","point":{"x":348,"y":148}}
+{"time":391.75,"episode":57,"stage":"signal","family":"G-14","source":9,"kind":"ripple","point":{"x":356,"y":148}}
+{"time":394.125,"episode":57,"stage":"response","family":"G-14","source":9,"actor":15,"kind":"ripple","point":{"x":348,"y":148}}
+{"time":394.125,"stage":"response-verified","episode":57,"source":9,"actor":15,"kind":"face","point":[340,148]}
+{"time":396,"stage":"onscreen-2s","episode":57,"source":9,"actor":15,"kind":"face"}
+{"time":396.125,"stage":"response-verified","episode":57,"source":9,"actor":15,"kind":"walk","point":[340,148]}
+{"time":400.125,"stage":"response-verified","episode":57,"source":9,"actor":15,"kind":"face","point":[321.10170849898486,132]}
+{"time":402.625,"stage":"response-verified","episode":57,"source":9,"actor":15,"kind":"walk","point":[316,132]}
+{"time":405.125,"episode":58,"stage":"signal","family":"P-24","source":18,"kind":"step","point":{"x":436,"y":236}}
+{"time":407.625,"stage":"response-verified","episode":57,"source":9,"actor":15,"kind":"face","point":[342.9263050915333,138.73157627288333]}
+{"time":410.625,"episode":57,"stage":"consequence","family":"G-14","source":9,"kind":"ripple","point":{"x":348,"y":148}}
+{"time":410.625,"episode":57,"stage":"finish","family":"G-14","source":9,"kind":"ripple","point":{"x":348,"y":148}}
+{"time":416.5,"episode":59,"stage":"signal","family":"P-24","source":18,"kind":"step","point":{"x":436,"y":239.64999999999998}}
+{"time":456.125,"episode":60,"stage":"signal","family":"P-18","source":20,"kind":"object","point":{"x":292,"y":268}}
+{"time":456.125,"episode":60,"stage":"candidate","family":"P-18","source":20,"actor":17,"kind":"object","point":{"x":292,"y":268}}
+{"time":456.875,"episode":60,"stage":"response","family":"P-18","source":20,"actor":17,"kind":"object","point":{"x":292,"y":268}}
+{"time":457.875,"episode":60,"stage":"route","family":"P-18","source":20,"actor":17,"kind":"object","point":{"x":292,"y":268}}
+{"time":458.25,"episode":60,"stage":"response","family":"P-18","source":20,"actor":17,"kind":"object","reason":"approached","point":{"x":292,"y":268}}
+{"time":460.125,"episode":60,"stage":"arrival","family":"P-18","source":20,"actor":17,"kind":"object","point":{"x":292,"y":268}}
+{"time":460.125,"episode":60,"stage":"consequence","family":"P-18","source":20,"actor":17,"kind":"object","point":{"x":292,"y":268}}
+{"time":468.875,"episode":60,"stage":"finish","family":"P-18","source":20,"actor":17,"kind":"object","point":{"x":292,"y":268}}
+{"time":511.625,"episode":61,"stage":"signal","family":"G-06","source":15,"kind":"rest","point":{"x":356,"y":180}}
+{"time":519.625,"episode":62,"stage":"signal","family":"G-06","source":15,"kind":"rest","point":{"x":356,"y":180}}
+{"time":525.125,"episode":63,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":311,"y":271}}
+{"time":525.125,"episode":63,"stage":"candidate","family":"Discovered twig","actor":20,"kind":"object","point":{"x":311,"y":271}}
+{"time":525.75,"episode":63,"stage":"response","family":"Discovered twig","actor":20,"kind":"object","point":{"x":311,"y":271}}
+{"time":526.75,"episode":63,"stage":"arrival","family":"Discovered twig","actor":20,"kind":"object","point":{"x":311,"y":271}}
+{"time":526.75,"episode":63,"stage":"consequence","family":"Discovered twig","actor":20,"kind":"object","point":{"x":311,"y":271}}
+{"time":531.75,"episode":63,"stage":"finish","family":"Discovered twig","actor":20,"kind":"object","point":{"x":311,"y":271}}
+{"time":546.625,"episode":64,"stage":"signal","family":"G-08","source":22,"kind":"step","point":{"x":268,"y":268}}
+{"time":551,"episode":65,"stage":"signal","family":"G-08","source":22,"kind":"light","point":{"x":268,"y":268}}
+{"time":557,"episode":66,"stage":"signal","family":"G-08","source":22,"kind":"rest","point":{"x":268,"y":268}}
+{"time":570.125,"stage":"opportunity","probe":4,"family":"G-26","actors":[26,9]}
+{"time":570.125,"episode":67,"stage":"candidate","family":"G-26","source":26,"kind":"shore","point":{"x":315,"y":166}}
+{"time":570.125,"episode":67,"stage":"route","family":"G-26","source":26,"kind":"shore","point":{"x":315,"y":166}}
+{"time":570.125,"stage":"path-accepted","probe":4,"family":"G-26","actors":[26,9],"episode":67}
+{"time":572,"stage":"actor-arrived","episode":67,"actor":9,"point":[340,172]}
+{"time":578,"stage":"actor-arrived","episode":67,"actor":26,"point":[284,172]}
+{"time":578.125,"episode":67,"stage":"arrival","family":"G-26","source":26,"kind":"shore","point":{"x":315,"y":166}}
+{"time":578.125,"episode":67,"stage":"signal","family":"G-26","source":26,"kind":"step","point":{"x":284,"y":172}}
+{"time":587,"episode":67,"stage":"response","family":"G-26","source":26,"actor":9,"kind":"step","point":{"x":315,"y":166}}
+{"time":587,"stage":"response-verified","episode":67,"source":26,"actor":9,"kind":"walk","point":[340,172]}
+{"time":588.875,"stage":"onscreen-2s","episode":67,"source":26,"actor":9,"kind":"walk"}
+{"time":595,"episode":67,"stage":"consequence","family":"G-26","source":26,"kind":"step","point":{"x":315,"y":166}}
+{"time":595,"episode":67,"stage":"finish","family":"G-26","source":26,"kind":"step","point":{"x":315,"y":166}}
+{"time":604.875,"episode":68,"stage":"signal","family":"G-06","source":27,"kind":"rest","point":{"x":116,"y":132}}
+{"time":611.75,"episode":69,"stage":"signal","family":"G-06","source":27,"kind":"rest","point":{"x":116,"y":132}}
+{"time":614.625,"episode":70,"stage":"signal","family":"Orchard bite","source":28,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":617.125,"episode":71,"stage":"signal","family":"Orchard bite","source":28,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":619.625,"episode":72,"stage":"signal","family":"Orchard bite","source":28,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":619.625,"episode":72,"stage":"candidate","family":"Orchard bite","source":28,"actor":22,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":620.5,"episode":72,"stage":"response","family":"Orchard bite","source":28,"actor":22,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":621.5,"episode":72,"stage":"route","family":"Orchard bite","source":28,"actor":22,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":621.875,"episode":72,"stage":"response","family":"Orchard bite","source":28,"actor":22,"kind":"fruit","reason":"approached","point":{"x":260,"y":268}}
+{"time":623.375,"episode":72,"stage":"arrival","family":"Orchard bite","source":28,"actor":22,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":623.375,"episode":72,"stage":"consequence","family":"Orchard bite","source":28,"actor":22,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":646.25,"episode":73,"stage":"signal","family":"G-06","source":26,"kind":"rest","point":{"x":260,"y":228}}
+{"time":646.25,"episode":73,"stage":"candidate","family":"G-06","source":26,"actor":9,"kind":"rest","point":{"x":260,"y":228}}
+{"time":647,"episode":73,"stage":"response","family":"G-06","source":26,"actor":9,"kind":"rest","point":{"x":260,"y":228}}
+{"time":647,"stage":"response-verified","episode":73,"source":26,"actor":9,"kind":"face","point":[251.16373507319318,180.83626492680682]}
+{"time":648,"episode":73,"stage":"route","family":"G-06","source":26,"actor":9,"kind":"rest","point":{"x":260,"y":228}}
+{"time":648,"stage":"response-verified","episode":73,"source":26,"actor":9,"kind":"walk","point":[251.16373507319318,180.83626492680682]}
+{"time":648.625,"episode":73,"stage":"response","family":"G-06","source":26,"actor":9,"kind":"rest","reason":"approached","point":{"x":260,"y":228}}
+{"time":649,"stage":"onscreen-2s","episode":73,"source":26,"actor":9,"kind":"face"}
+{"time":652.375,"episode":72,"stage":"abort","family":"Orchard bite","source":28,"actor":22,"kind":"fruit","reason":"interrupted","point":{"x":260,"y":268}}
+{"time":653.125,"episode":73,"stage":"arrival","family":"G-06","source":26,"actor":9,"kind":"rest","point":{"x":260,"y":228}}
+{"time":653.125,"episode":73,"stage":"consequence","family":"G-06","source":26,"actor":9,"kind":"rest","point":{"x":260,"y":228}}
+{"time":653.125,"stage":"response-verified","episode":73,"source":26,"actor":9,"kind":"body","point":[252,204]}
+{"time":691,"episode":73,"stage":"finish","family":"G-06","source":26,"actor":9,"kind":"rest","point":{"x":260,"y":228}}
+{"time":695.25,"episode":74,"stage":"signal","family":"P-21","source":28,"kind":"step","point":{"x":292,"y":240.57812500000006}}
+{"time":705.375,"episode":75,"stage":"signal","family":"P-21","source":28,"kind":"rest","point":{"x":292,"y":228}}
+{"time":715.625,"episode":76,"stage":"signal","family":"Orchard bite","source":27,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":717.125,"stage":"opportunity","probe":5,"family":"G-26","actors":[28,9]}
+{"time":717.125,"episode":77,"stage":"candidate","family":"G-26","source":28,"kind":"shore","point":{"x":315,"y":166}}
+{"time":717.125,"episode":77,"stage":"route","family":"G-26","source":28,"kind":"shore","point":{"x":315,"y":166}}
+{"time":717.125,"stage":"path-accepted","probe":5,"family":"G-26","actors":[28,9],"episode":77}
+{"time":718.125,"episode":78,"stage":"signal","family":"Orchard bite","source":27,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":720.125,"stage":"actor-arrived","episode":77,"actor":9,"point":[340,172]}
+{"time":720.625,"episode":79,"stage":"signal","family":"Orchard bite","source":27,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":722.75,"stage":"actor-arrived","episode":77,"actor":28,"point":[284,172]}
+{"time":722.875,"episode":77,"stage":"arrival","family":"G-26","source":28,"kind":"shore","point":{"x":315,"y":166}}
+{"time":722.875,"episode":77,"stage":"signal","family":"G-26","source":28,"kind":"step","point":{"x":284,"y":172}}
+{"time":731.75,"episode":77,"stage":"response","family":"G-26","source":28,"actor":9,"kind":"step","point":{"x":315,"y":166}}
+{"time":731.75,"stage":"response-verified","episode":77,"source":28,"actor":9,"kind":"walk","point":[340,172]}
+{"time":733.625,"stage":"onscreen-2s","episode":77,"source":28,"actor":9,"kind":"walk"}
+{"time":739.625,"episode":80,"stage":"signal","family":"G-16","source":29,"kind":"object","point":{"x":436,"y":76}}
+{"time":739.75,"episode":77,"stage":"consequence","family":"G-26","source":28,"kind":"step","point":{"x":315,"y":166}}
+{"time":739.75,"episode":77,"stage":"finish","family":"G-26","source":28,"kind":"step","point":{"x":315,"y":166}}
+{"time":742.25,"episode":81,"stage":"signal","family":"G-16","source":29,"kind":"step","point":{"x":439.07124999999985,"y":76}}
+{"time":745.375,"episode":82,"stage":"signal","family":"G-16","source":29,"kind":"object","point":{"x":444,"y":76}}
+{"time":749.125,"episode":83,"stage":"signal","family":"G-16","source":29,"kind":"step","point":{"x":447.3074999999999,"y":76}}
+{"time":756.75,"episode":84,"stage":"signal","family":"G-16","source":29,"kind":"rest","point":{"x":452,"y":92}}
+{"time":800.5,"episode":85,"stage":"signal","family":"P-14","source":33,"kind":"stumble","point":{"x":196,"y":108}}
+{"time":800.5,"episode":85,"stage":"candidate","family":"P-14","source":33,"actor":26,"kind":"stumble","point":{"x":196,"y":108}}
+{"time":801.375,"episode":85,"stage":"response","family":"P-14","source":33,"actor":26,"kind":"stumble","point":{"x":196,"y":108}}
+{"time":801.375,"stage":"response-verified","episode":85,"source":33,"actor":26,"kind":"face","point":[276,132]}
+{"time":802.375,"episode":85,"stage":"route","family":"P-14","source":33,"actor":26,"kind":"stumble","point":{"x":196,"y":108}}
+{"time":802.375,"stage":"response-verified","episode":85,"source":33,"actor":26,"kind":"walk","point":[276,132]}
+{"time":802.75,"episode":85,"stage":"response","family":"P-14","source":33,"actor":26,"kind":"stumble","reason":"approached","point":{"x":196,"y":108}}
+{"time":803.375,"stage":"onscreen-2s","episode":85,"source":33,"actor":26,"kind":"face"}
+{"time":806.75,"episode":85,"stage":"arrival","family":"P-14","source":33,"actor":26,"kind":"stumble","point":{"x":196,"y":108}}
+{"time":806.75,"episode":85,"stage":"consequence","family":"P-14","source":33,"actor":26,"kind":"stumble","point":{"x":196,"y":108}}
+{"time":806.75,"stage":"response-verified","episode":85,"source":33,"actor":26,"kind":"face","point":[252,124]}
+{"time":811.625,"episode":85,"stage":"abort","family":"P-14","source":33,"actor":26,"kind":"stumble","reason":"interrupted","point":{"x":196,"y":108}}
+{"time":813.125,"episode":86,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":449,"y":79}}
+{"time":813.125,"episode":86,"stage":"candidate","family":"Discovered twig","actor":29,"kind":"object","point":{"x":449,"y":79}}
+{"time":813.875,"episode":86,"stage":"response","family":"Discovered twig","actor":29,"kind":"object","point":{"x":449,"y":79}}
+{"time":814.875,"episode":86,"stage":"route","family":"Discovered twig","actor":29,"kind":"object","point":{"x":449,"y":79}}
+{"time":815.375,"episode":86,"stage":"response","family":"Discovered twig","actor":29,"kind":"object","reason":"approached","point":{"x":449,"y":79}}
+{"time":820.125,"episode":86,"stage":"arrival","family":"Discovered twig","actor":29,"kind":"object","point":{"x":449,"y":79}}
+{"time":820.125,"episode":86,"stage":"consequence","family":"Discovered twig","actor":29,"kind":"object","point":{"x":449,"y":79}}
+{"time":827.875,"episode":86,"stage":"finish","family":"Discovered twig","actor":29,"kind":"object","point":{"x":449,"y":79}}
+{"time":849.625,"episode":87,"stage":"signal","family":"P-20","source":34,"kind":"ripple","point":{"x":316,"y":116}}
+{"time":849.625,"episode":87,"stage":"candidate","family":"P-20","source":34,"actor":9,"kind":"ripple","point":{"x":316,"y":116}}
+{"time":850.375,"episode":87,"stage":"response","family":"P-20","source":34,"actor":9,"kind":"ripple","point":{"x":316,"y":116}}
+{"time":850.375,"stage":"response-verified","episode":87,"source":34,"actor":9,"kind":"face","point":[362.5412053869991,177.02023982737384]}
+{"time":851.375,"episode":87,"stage":"route","family":"P-20","source":34,"actor":9,"kind":"ripple","point":{"x":316,"y":116}}
+{"time":852,"episode":87,"stage":"response","family":"P-20","source":34,"actor":9,"kind":"ripple","reason":"approached","point":{"x":316,"y":116}}
+{"time":856.875,"episode":87,"stage":"arrival","family":"P-20","source":34,"actor":9,"kind":"ripple","point":{"x":316,"y":116}}
+{"time":856.875,"episode":87,"stage":"consequence","family":"P-20","source":34,"actor":9,"kind":"ripple","point":{"x":316,"y":116}}
+{"time":864.375,"episode":87,"stage":"finish","family":"P-20","source":34,"actor":9,"kind":"ripple","point":{"x":316,"y":116}}
+{"time":912.125,"episode":88,"stage":"signal","family":"G-18","source":15,"kind":"step","point":{"x":447.04999999999995,"y":172}}
+{"time":912.125,"episode":88,"stage":"candidate","family":"G-18","source":15,"actor":31,"kind":"step","point":{"x":447.04999999999995,"y":172}}
+{"time":913.125,"episode":88,"stage":"response","family":"G-18","source":15,"actor":31,"kind":"step","point":{"x":447.04999999999995,"y":172}}
+{"time":913.125,"stage":"response-verified","episode":88,"source":15,"actor":31,"kind":"face","point":[399.19986956449554,153.6198132156993]}
+{"time":914.125,"episode":88,"stage":"route","family":"G-18","source":15,"actor":31,"kind":"step","point":{"x":447.04999999999995,"y":172}}
+{"time":914.125,"stage":"response-verified","episode":88,"source":15,"actor":31,"kind":"walk","point":[399.19986956449554,153.6198132156993]}
+{"time":914.625,"episode":88,"stage":"response","family":"G-18","source":15,"actor":31,"kind":"step","reason":"approached","point":{"x":447.04999999999995,"y":172}}
+{"time":915.125,"stage":"onscreen-2s","episode":88,"source":15,"actor":31,"kind":"face"}
+{"time":920.375,"episode":88,"stage":"arrival","family":"G-18","source":15,"actor":31,"kind":"step","point":{"x":447.04999999999995,"y":172}}
+{"time":920.375,"episode":88,"stage":"consequence","family":"G-18","source":15,"actor":31,"kind":"step","point":{"x":447.04999999999995,"y":172}}
+{"time":920.375,"stage":"response-verified","episode":88,"source":15,"actor":31,"kind":"body","point":[428,164]}
+{"time":939.5,"episode":89,"stage":"signal","family":"Orchard bite","source":39,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":942,"episode":90,"stage":"signal","family":"Orchard bite","source":39,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":943.25,"episode":88,"stage":"abort","family":"G-18","source":15,"actor":31,"kind":"step","reason":"interrupted","point":{"x":447.04999999999995,"y":172}}
+{"time":944.5,"episode":91,"stage":"signal","family":"Orchard bite","source":39,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":956,"episode":92,"stage":"signal","family":"G-03","source":33,"kind":"rest","point":{"x":220,"y":188}}
+{"time":969.125,"stage":"opportunity","probe":6,"family":"G-30","actors":[36,39]}
+{"time":969.125,"episode":93,"stage":"candidate","family":"G-30","source":36,"kind":"affection","point":{"x":80.02391479876454,"y":161.58565112074126}}
+{"time":969.125,"stage":"path-accepted","probe":6,"family":"G-30","actors":[36,39],"episode":93}
+{"time":969.125,"stage":"actor-arrived","episode":93,"actor":36,"point":[95.67544225572436,161.79473464656536]}
+{"time":969.125,"stage":"actor-arrived","episode":93,"actor":39,"point":[64.37238734180472,161.37656759491716]}
+{"time":969.25,"episode":93,"stage":"arrival","family":"G-30","source":36,"kind":"affection","point":{"x":80.02391479876454,"y":161.58565112074126}}
+{"time":969.25,"episode":93,"stage":"signal","family":"G-30","source":36,"kind":"step","point":{"x":95.67544225572436,"y":161.79473464656536}}
+{"time":973.125,"episode":93,"stage":"response","family":"G-30","source":36,"actor":39,"kind":"step","point":{"x":80.02391479876454,"y":161.58565112074126}}
+{"time":973.125,"stage":"response-verified","episode":93,"source":36,"actor":39,"kind":"walk","point":[64.37238734180472,161.37656759491716]}
+{"time":975,"stage":"onscreen-2s","episode":93,"source":36,"actor":39,"kind":"walk"}
+{"time":976.125,"stage":"response-verified","episode":93,"source":36,"actor":39,"kind":"face","point":[88.80011016355184,164]}
+{"time":986.125,"episode":93,"stage":"consequence","family":"G-30","source":36,"kind":"step","point":{"x":80.02391479876454,"y":161.58565112074126}}
+{"time":986.125,"episode":93,"stage":"finish","family":"G-30","source":36,"kind":"step","point":{"x":80.02391479876454,"y":161.58565112074126}}
+{"time":1006.625,"episode":94,"stage":"signal","family":"C-E02","kind":"light","point":{"x":387,"y":141}}
+{"time":1006.625,"episode":94,"stage":"candidate","family":"C-E02","actor":43,"kind":"light","point":{"x":387,"y":141}}
+{"time":1007.25,"episode":95,"stage":"signal","family":"G-06","source":41,"kind":"step","point":{"x":354.4966914987268,"y":183.0066170025462}}
+{"time":1007.625,"episode":94,"stage":"response","family":"C-E02","actor":43,"kind":"light","point":{"x":387,"y":141}}
+{"time":1008.625,"episode":94,"stage":"route","family":"C-E02","actor":43,"kind":"light","point":{"x":387,"y":141}}
+{"time":1009,"episode":94,"stage":"response","family":"C-E02","actor":43,"kind":"light","reason":"approached","point":{"x":387,"y":141}}
+{"time":1014,"episode":94,"stage":"arrival","family":"C-E02","actor":43,"kind":"light","point":{"x":387,"y":141}}
+{"time":1014,"episode":94,"stage":"consequence","family":"C-E02","actor":43,"kind":"light","point":{"x":387,"y":141}}
+{"time":1016.375,"episode":96,"stage":"signal","family":"G-06","source":41,"kind":"ripple","point":{"x":348,"y":196}}
+{"time":1020.625,"episode":94,"stage":"finish","family":"C-E02","actor":43,"kind":"light","point":{"x":387,"y":141}}
+{"time":1033.625,"episode":97,"stage":"signal","family":"G-05","source":42,"kind":"step","point":{"x":452.6211893230324,"y":219.3788106769676}}
+{"time":1038.5,"episode":98,"stage":"signal","family":"G-05","source":42,"kind":"step","point":{"x":452.4034668294709,"y":222.40047696658286}}
+{"time":1038.5,"episode":98,"stage":"candidate","family":"G-05","source":42,"actor":41,"kind":"step","point":{"x":452.4034668294709,"y":222.40047696658286}}
+{"time":1039.25,"episode":98,"stage":"response","family":"G-05","source":42,"actor":41,"kind":"step","point":{"x":452.4034668294709,"y":222.40047696658286}}
+{"time":1039.25,"stage":"response-verified","episode":98,"source":42,"actor":41,"kind":"body","point":[411.3891507862759,194.1836284007795]}
+{"time":1040.25,"episode":98,"stage":"route","family":"G-05","source":42,"actor":41,"kind":"step","point":{"x":452.4034668294709,"y":222.40047696658286}}
+{"time":1040.25,"stage":"response-verified","episode":98,"source":42,"actor":41,"kind":"walk","point":[411.3891507862759,194.1836284007795]}
+{"time":1040.875,"episode":98,"stage":"response","family":"G-05","source":42,"actor":41,"kind":"step","reason":"approached","point":{"x":452.4034668294709,"y":222.40047696658286}}
+{"time":1041.5,"stage":"onscreen-2s","episode":98,"source":42,"actor":41,"kind":"body"}
+{"time":1046.75,"episode":98,"stage":"arrival","family":"G-05","source":42,"actor":41,"kind":"step","point":{"x":452.4034668294709,"y":222.40047696658286}}
+{"time":1046.75,"episode":98,"stage":"consequence","family":"G-05","source":42,"actor":41,"kind":"step","point":{"x":452.4034668294709,"y":222.40047696658286}}
+{"time":1046.75,"stage":"response-verified","episode":98,"source":42,"actor":41,"kind":"body","point":[436,204]}
+{"time":1050.25,"episode":98,"stage":"finish","family":"G-05","source":42,"actor":41,"kind":"step","point":{"x":452.4034668294709,"y":222.40047696658286}}
+{"time":1074.125,"episode":99,"stage":"signal","family":"P-18","source":44,"kind":"object","point":{"x":228,"y":68}}
+{"time":1076.5,"episode":100,"stage":"signal","family":"P-18","source":44,"kind":"step","point":{"x":231.64999999999998,"y":68}}
+{"time":1079,"episode":101,"stage":"signal","family":"P-18","source":44,"kind":"object","point":{"x":236,"y":68}}
+{"time":1082.625,"episode":102,"stage":"signal","family":"Orchard bite","source":33,"kind":"fruit","point":{"x":204,"y":268}}
+{"time":1083,"episode":103,"stage":"signal","family":"P-18","source":44,"kind":"object","point":{"x":236,"y":68}}
+{"time":1085.125,"episode":104,"stage":"signal","family":"Orchard bite","source":33,"kind":"fruit","point":{"x":204,"y":268}}
+{"time":1085.5,"episode":105,"stage":"signal","family":"P-18","source":44,"kind":"step","point":{"x":236,"y":71.64999999999998}}
+{"time":1087.625,"episode":106,"stage":"signal","family":"Orchard bite","source":33,"kind":"fruit","point":{"x":204,"y":268}}
+{"time":1097.125,"episode":107,"stage":"signal","family":"P-18","source":44,"kind":"rest","point":{"x":236,"y":84}}
+{"time":1131.125,"stage":"opportunity","probe":7,"family":"G-27","actors":[33,44]}
+{"time":1131.125,"episode":108,"stage":"candidate","family":"G-27","source":33,"kind":"moon","point":{"x":286,"y":165}}
+{"time":1131.125,"episode":108,"stage":"route","family":"G-27","source":33,"kind":"moon","point":{"x":286,"y":165}}
+{"time":1131.125,"stage":"path-accepted","probe":7,"family":"G-27","actors":[33,44],"episode":108}
+{"time":1133,"stage":"actor-arrived","episode":108,"actor":44,"point":[268,164]}
+{"time":1136,"episode":109,"stage":"signal","family":"G-14","source":43,"kind":"step","point":{"x":351.03613309984905,"y":170.48193345007547}}
+{"time":1138.625,"stage":"actor-arrived","episode":108,"actor":33,"point":[284,164]}
+{"time":1138.75,"episode":108,"stage":"arrival","family":"G-27","source":33,"kind":"moon","point":{"x":286,"y":165}}
+{"time":1138.75,"episode":108,"stage":"signal","family":"G-27","source":33,"kind":"step","point":{"x":284,"y":164}}
+{"time":1141.625,"episode":108,"stage":"response","family":"G-27","source":33,"actor":44,"kind":"step","point":{"x":286,"y":165}}
+{"time":1141.625,"stage":"response-verified","episode":108,"source":33,"actor":44,"kind":"face","point":[268,164]}
+{"time":1143.5,"stage":"onscreen-2s","episode":108,"source":33,"actor":44,"kind":"face"}
+{"time":1143.625,"episode":110,"stage":"signal","family":"G-14","source":43,"kind":"step","point":{"x":361.5909999999999,"y":165.80674999999994}}
+{"time":1143.625,"episode":110,"stage":"candidate","family":"G-14","source":43,"actor":50,"kind":"step","point":{"x":361.5909999999999,"y":165.80674999999994}}
+{"time":1144.5,"episode":110,"stage":"response","family":"G-14","source":43,"actor":50,"kind":"step","point":{"x":361.5909999999999,"y":165.80674999999994}}
+{"time":1145.5,"episode":110,"stage":"route","family":"G-14","source":43,"actor":50,"kind":"step","point":{"x":361.5909999999999,"y":165.80674999999994}}
+{"time":1145.5,"stage":"response-verified","episode":110,"source":43,"actor":50,"kind":"walk","point":[364,132]}
+{"time":1146.125,"episode":110,"stage":"response","family":"G-14","source":43,"actor":50,"kind":"step","reason":"approached","point":{"x":361.5909999999999,"y":165.80674999999994}}
+{"time":1147.5,"stage":"onscreen-2s","episode":110,"source":43,"actor":50,"kind":"walk"}
+{"time":1148.625,"stage":"response-verified","episode":108,"source":33,"actor":44,"kind":"body","point":[268,164]}
+{"time":1149.125,"episode":110,"stage":"arrival","family":"G-14","source":43,"actor":50,"kind":"step","point":{"x":361.5909999999999,"y":165.80674999999994}}
+{"time":1149.125,"episode":110,"stage":"consequence","family":"G-14","source":43,"actor":50,"kind":"step","point":{"x":361.5909999999999,"y":165.80674999999994}}
+{"time":1149.125,"stage":"response-verified","episode":110,"source":43,"actor":50,"kind":"body","point":[364,148]}
+{"time":1149.375,"episode":111,"stage":"signal","family":"Orchard bite","source":48,"kind":"fruit","point":{"x":228,"y":284}}
+{"time":1151.875,"episode":112,"stage":"signal","family":"Orchard bite","source":48,"kind":"fruit","point":{"x":228,"y":284}}
+{"time":1154.375,"episode":113,"stage":"signal","family":"Orchard bite","source":48,"kind":"fruit","point":{"x":228,"y":284}}
+{"time":1154.5,"episode":110,"stage":"finish","family":"G-14","source":43,"actor":50,"kind":"step","point":{"x":361.5909999999999,"y":165.80674999999994}}
+{"time":1155.625,"episode":108,"stage":"consequence","family":"G-27","source":33,"kind":"step","point":{"x":286,"y":165}}
+{"time":1155.625,"episode":108,"stage":"finish","family":"G-27","source":33,"kind":"step","point":{"x":286,"y":165}}
+{"time":1156.625,"episode":114,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":239,"y":71}}
+{"time":1156.625,"episode":114,"stage":"candidate","family":"Discovered twig","actor":47,"kind":"object","point":{"x":239,"y":71}}
+{"time":1157.625,"episode":114,"stage":"response","family":"Discovered twig","actor":47,"kind":"object","point":{"x":239,"y":71}}
+{"time":1158.625,"episode":114,"stage":"route","family":"Discovered twig","actor":47,"kind":"object","point":{"x":239,"y":71}}
+{"time":1159,"episode":114,"stage":"response","family":"Discovered twig","actor":47,"kind":"object","reason":"approached","point":{"x":239,"y":71}}
+{"time":1163.875,"episode":114,"stage":"arrival","family":"Discovered twig","actor":47,"kind":"object","point":{"x":239,"y":71}}
+{"time":1163.875,"episode":114,"stage":"consequence","family":"Discovered twig","actor":47,"kind":"object","point":{"x":239,"y":71}}
+{"time":1169.625,"episode":114,"stage":"finish","family":"Discovered twig","actor":47,"kind":"object","point":{"x":239,"y":71}}
+{"time":1174.25,"episode":115,"stage":"signal","family":"P-08","source":50,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":1179.875,"episode":116,"stage":"signal","family":"P-08","source":50,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":1179.875,"episode":116,"stage":"candidate","family":"P-08","source":50,"actor":33,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":1180.625,"episode":116,"stage":"response","family":"P-08","source":50,"actor":33,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":1181.625,"episode":116,"stage":"route","family":"P-08","source":50,"actor":33,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":1181.625,"stage":"response-verified","episode":116,"source":50,"actor":33,"kind":"walk","point":[284,164]}
+{"time":1182.25,"episode":116,"stage":"response","family":"P-08","source":50,"actor":33,"kind":"ripple","reason":"approached","point":{"x":356,"y":172}}
+{"time":1183.625,"stage":"onscreen-2s","episode":116,"source":50,"actor":33,"kind":"walk"}
+{"time":1188.125,"stage":"opportunity","probe":8,"family":"P-09","actors":[47,51]}
+{"time":1188.125,"episode":117,"stage":"candidate","family":"P-09","source":47,"kind":"lullaby","point":{"x":217.41430691719168,"y":67.73137448779633}}
+{"time":1188.125,"stage":"path-accepted","probe":8,"family":"P-09","actors":[47,51],"episode":117}
+{"time":1188.125,"stage":"actor-arrived","episode":117,"actor":47,"point":[202.53060563912447,68]}
+{"time":1188.125,"stage":"actor-arrived","episode":117,"actor":51,"point":[232.2980081952589,67.46274897559265]}
+{"time":1188.25,"episode":117,"stage":"arrival","family":"P-09","source":47,"kind":"lullaby","point":{"x":217.41430691719168,"y":67.73137448779633}}
+{"time":1188.25,"episode":117,"stage":"signal","family":"P-09","source":47,"kind":"step","point":{"x":202.53060563912447,"y":68}}
+{"time":1191,"episode":117,"stage":"response","family":"P-09","source":47,"actor":51,"kind":"step","point":{"x":217.41430691719168,"y":67.73137448779633}}
+{"time":1191.625,"episode":116,"stage":"arrival","family":"P-08","source":50,"actor":33,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":1191.625,"episode":116,"stage":"consequence","family":"P-08","source":50,"actor":33,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":1191.625,"stage":"response-verified","episode":116,"source":50,"actor":33,"kind":"face","point":[308,148]}
+{"time":1192.125,"stage":"response-verified","episode":117,"source":47,"actor":51,"kind":"walk","point":[232.2980081952589,67.46274897559265]}
+{"time":1193.625,"episode":116,"stage":"finish","family":"P-08","source":50,"actor":33,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":1194.125,"stage":"onscreen-2s","episode":117,"source":47,"actor":51,"kind":"walk"}
+{"time":1197.125,"stage":"response-verified","episode":117,"source":47,"actor":51,"kind":"body","point":[220,68]}
+{"time":1199.125,"stage":"response-verified","episode":117,"source":47,"actor":51,"kind":"body","point":[220,68]}
+{"time":1207.125,"episode":118,"stage":"signal","family":"Orchard bite","source":48,"kind":"fruit","point":{"x":100,"y":204}}
+{"time":1209.625,"episode":119,"stage":"signal","family":"Orchard bite","source":48,"kind":"fruit","point":{"x":100,"y":204}}
+{"time":1212.125,"episode":120,"stage":"signal","family":"G-16","source":52,"kind":"ripple","point":{"x":332,"y":180}}
+{"time":1212.125,"episode":120,"stage":"candidate","family":"G-16","source":52,"actor":50,"kind":"ripple","point":{"x":332,"y":180}}
+{"time":1212.125,"episode":121,"stage":"signal","family":"Orchard bite","source":48,"kind":"fruit","point":{"x":100,"y":204}}
+{"time":1213,"episode":120,"stage":"response","family":"G-16","source":52,"actor":50,"kind":"ripple","point":{"x":332,"y":180}}
+{"time":1213,"stage":"response-verified","episode":120,"source":52,"actor":50,"kind":"face","point":[324,148]}
+{"time":1213.125,"episode":117,"stage":"consequence","family":"P-09","source":47,"kind":"step","point":{"x":217.41430691719168,"y":67.73137448779633}}
+{"time":1213.125,"episode":117,"stage":"finish","family":"P-09","source":47,"kind":"step","point":{"x":217.41430691719168,"y":67.73137448779633}}
+{"time":1214,"episode":120,"stage":"arrival","family":"G-16","source":52,"actor":50,"kind":"ripple","point":{"x":332,"y":180}}
+{"time":1214,"episode":120,"stage":"consequence","family":"G-16","source":52,"actor":50,"kind":"ripple","point":{"x":332,"y":180}}
+{"time":1214,"stage":"response-verified","episode":120,"source":52,"actor":50,"kind":"body","point":[324,148]}
+{"time":1214.875,"stage":"onscreen-2s","episode":120,"source":52,"actor":50,"kind":"face"}
+{"time":1254.375,"episode":122,"stage":"signal","family":"P-09","source":47,"kind":"light","point":{"x":202.53060563912447,"y":68}}
+{"time":1256,"episode":120,"stage":"finish","family":"G-16","source":52,"actor":50,"kind":"ripple","point":{"x":332,"y":180}}
+{"time":1259.5,"episode":123,"stage":"signal","family":"P-09","source":47,"kind":"light","point":{"x":202.53060563912447,"y":68}}
+{"time":1259.5,"episode":123,"stage":"candidate","family":"P-09","source":47,"actor":51,"kind":"light","point":{"x":202.53060563912447,"y":68}}
+{"time":1260.5,"episode":123,"stage":"response","family":"P-09","source":47,"actor":51,"kind":"light","point":{"x":202.53060563912447,"y":68}}
+{"time":1261.5,"episode":123,"stage":"route","family":"P-09","source":47,"actor":51,"kind":"light","point":{"x":202.53060563912447,"y":68}}
+{"time":1261.5,"stage":"response-verified","episode":123,"source":47,"actor":51,"kind":"walk","point":[220,68]}
+{"time":1262.125,"episode":123,"stage":"response","family":"P-09","source":47,"actor":51,"kind":"light","reason":"approached","point":{"x":202.53060563912447,"y":68}}
+{"time":1263.5,"stage":"onscreen-2s","episode":123,"source":47,"actor":51,"kind":"walk"}
+{"time":1266.375,"episode":123,"stage":"arrival","family":"P-09","source":47,"actor":51,"kind":"light","point":{"x":202.53060563912447,"y":68}}
+{"time":1266.375,"episode":123,"stage":"consequence","family":"P-09","source":47,"actor":51,"kind":"light","point":{"x":202.53060563912447,"y":68}}
+{"time":1266.375,"stage":"response-verified","episode":123,"source":47,"actor":51,"kind":"face","point":[236,76]}
+{"time":1275.125,"stage":"opportunity","probe":9,"family":"G-14","actors":[50,52]}
+{"time":1275.125,"episode":124,"stage":"candidate","family":"G-14","source":50,"kind":"wake","point":{"x":348,"y":148}}
+{"time":1275.125,"stage":"path-accepted","probe":9,"family":"G-14","actors":[50,52],"episode":124}
+{"time":1275.125,"stage":"actor-arrived","episode":124,"actor":50,"point":[356,148]}
+{"time":1275.125,"stage":"actor-arrived","episode":124,"actor":52,"point":[340,148]}
+{"time":1275.25,"episode":124,"stage":"arrival","family":"G-14","source":50,"kind":"wake","point":{"x":348,"y":148}}
+{"time":1275.25,"episode":124,"stage":"signal","family":"G-14","source":50,"kind":"ripple","point":{"x":356,"y":148}}
+{"time":1277.625,"episode":124,"stage":"response","family":"G-14","source":50,"actor":52,"kind":"ripple","point":{"x":348,"y":148}}
+{"time":1277.625,"stage":"response-verified","episode":124,"source":50,"actor":52,"kind":"face","point":[340,148]}
+{"time":1279.5,"stage":"onscreen-2s","episode":124,"source":50,"actor":52,"kind":"face"}
+{"time":1279.625,"stage":"response-verified","episode":124,"source":50,"actor":52,"kind":"walk","point":[340,148]}
+{"time":1283.625,"stage":"response-verified","episode":124,"source":50,"actor":52,"kind":"face","point":[317.11770849898494,132]}
+{"time":1286.125,"stage":"response-verified","episode":124,"source":50,"actor":52,"kind":"walk","point":[316,132]}
+{"time":1291.125,"stage":"response-verified","episode":124,"source":50,"actor":52,"kind":"face","point":[346.47702664206554,139.61925666051638]}
+{"time":1294.125,"episode":124,"stage":"consequence","family":"G-14","source":50,"kind":"ripple","point":{"x":348,"y":148}}
+{"time":1294.125,"episode":124,"stage":"finish","family":"G-14","source":50,"kind":"ripple","point":{"x":348,"y":148}}
+{"time":1304.5,"episode":123,"stage":"finish","family":"P-09","source":47,"actor":51,"kind":"light","point":{"x":202.53060563912447,"y":68}}
+{"time":1309.75,"episode":125,"stage":"signal","family":"G-01","source":53,"kind":"step","point":{"x":188,"y":119.07100000000003}}
+{"time":1318.375,"episode":126,"stage":"signal","family":"G-01","source":53,"kind":"rest","point":{"x":180,"y":132}}
+{"time":1350.625,"episode":127,"stage":"signal","family":"G-06","source":55,"kind":"rest","point":{"x":316,"y":196}}
+{"time":1358.625,"episode":128,"stage":"signal","family":"G-06","source":55,"kind":"rest","point":{"x":316,"y":196}}
+{"time":1387.375,"episode":129,"stage":"signal","family":"G-14","source":52,"kind":"step","point":{"x":375.03613309984905,"y":162.48193345007547}}
+{"time":1387.375,"episode":129,"stage":"candidate","family":"G-14","source":52,"actor":55,"kind":"step","point":{"x":375.03613309984905,"y":162.48193345007547}}
+{"time":1388.375,"episode":129,"stage":"response","family":"G-14","source":52,"actor":55,"kind":"step","point":{"x":375.03613309984905,"y":162.48193345007547}}
+{"time":1388.375,"stage":"response-verified","episode":129,"source":52,"actor":55,"kind":"face","point":[356,148]}
+{"time":1389.375,"episode":129,"stage":"arrival","family":"G-14","source":52,"actor":55,"kind":"step","point":{"x":375.03613309984905,"y":162.48193345007547}}
+{"time":1389.375,"episode":129,"stage":"consequence","family":"G-14","source":52,"actor":55,"kind":"step","point":{"x":375.03613309984905,"y":162.48193345007547}}
+{"time":1390.25,"stage":"onscreen-2s","episode":129,"source":52,"actor":55,"kind":"face"}
+{"time":1394.375,"episode":129,"stage":"finish","family":"G-14","source":52,"actor":55,"kind":"step","point":{"x":375.03613309984905,"y":162.48193345007547}}
+{"time":1424.625,"episode":130,"stage":"signal","family":"P-14","source":33,"kind":"stumble","point":{"x":284,"y":196}}
+{"time":1424.625,"episode":130,"stage":"candidate","family":"P-14","source":33,"actor":58,"kind":"stumble","point":{"x":284,"y":196}}
+{"time":1425.5,"episode":130,"stage":"response","family":"P-14","source":33,"actor":58,"kind":"stumble","point":{"x":284,"y":196}}
+{"time":1425.5,"stage":"response-verified","episode":130,"source":33,"actor":58,"kind":"face","point":[324,150.61763224535878]}
+{"time":1426.5,"episode":130,"stage":"route","family":"P-14","source":33,"actor":58,"kind":"stumble","point":{"x":284,"y":196}}
+{"time":1426.5,"stage":"response-verified","episode":130,"source":33,"actor":58,"kind":"walk","point":[324,150.61763224535878]}
+{"time":1426.875,"episode":130,"stage":"response","family":"P-14","source":33,"actor":58,"kind":"stumble","reason":"approached","point":{"x":284,"y":196}}
+{"time":1427.5,"stage":"onscreen-2s","episode":130,"source":33,"actor":58,"kind":"face"}
+{"time":1433,"episode":130,"stage":"arrival","family":"P-14","source":33,"actor":58,"kind":"stumble","point":{"x":284,"y":196}}
+{"time":1433,"episode":130,"stage":"consequence","family":"P-14","source":33,"actor":58,"kind":"stumble","point":{"x":284,"y":196}}
+{"time":1433,"stage":"response-verified","episode":130,"source":33,"actor":58,"kind":"face","point":[284,148]}
+{"time":1438.5,"episode":130,"stage":"finish","family":"P-14","source":33,"actor":58,"kind":"stumble","point":{"x":284,"y":196}}
+{"time":1444.625,"stage":"opportunity","probe":10,"family":"G-29","actors":[33,58]}
+{"time":1444.625,"episode":131,"stage":"candidate","family":"G-29","source":33,"kind":"affection","point":{"x":302.49869630213084,"y":169.61142702889046}}
+{"time":1444.625,"stage":"path-accepted","probe":10,"family":"G-29","actors":[33,58],"episode":131}
+{"time":1444.625,"stage":"actor-arrived","episode":131,"actor":33,"point":[284,191.22285405778092]}
+{"time":1444.625,"stage":"actor-arrived","episode":131,"actor":58,"point":[320.99739260426173,148]}
+{"time":1444.75,"episode":131,"stage":"arrival","family":"G-29","source":33,"kind":"affection","point":{"x":302.49869630213084,"y":169.61142702889046}}
+{"time":1445.625,"episode":131,"stage":"signal","family":"G-29","source":33,"kind":"step","point":{"x":284,"y":191.22285405778092}}
+{"time":1447.625,"episode":131,"stage":"response","family":"G-29","source":33,"actor":58,"kind":"step","point":{"x":302.49869630213084,"y":169.61142702889046}}
+{"time":1447.625,"stage":"response-verified","episode":131,"source":33,"actor":58,"kind":"walk","point":[320.99739260426173,148]}
+{"time":1449.5,"stage":"onscreen-2s","episode":131,"source":33,"actor":58,"kind":"walk"}
+{"time":1453.625,"stage":"response-verified","episode":131,"source":33,"actor":58,"kind":"walk","point":[308,148]}
+{"time":1461.625,"episode":131,"stage":"consequence","family":"G-29","source":33,"kind":"step","point":{"x":302.49869630213084,"y":169.61142702889046}}
+{"time":1461.625,"episode":131,"stage":"finish","family":"G-29","source":33,"kind":"step","point":{"x":302.49869630213084,"y":169.61142702889046}}
+{"time":1464.25,"episode":132,"stage":"signal","family":"G-18","source":56,"kind":"step","point":{"x":463.6500000000001,"y":164}}
+{"time":1503.25,"episode":133,"stage":"signal","family":"G-18","source":55,"kind":"step","point":{"x":328.95000000000005,"y":156}}
+{"time":1512,"episode":134,"stage":"signal","family":"Orchard bite","source":57,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":1514.5,"episode":135,"stage":"signal","family":"Orchard bite","source":57,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":1517,"episode":136,"stage":"signal","family":"Orchard bite","source":57,"kind":"fruit","point":{"x":260,"y":268}}
+{"time":1524.125,"stage":"opportunity","probe":11,"family":"P-14","actors":[33,62]}
+{"time":1524.125,"episode":137,"stage":"candidate","family":"P-14","source":33,"kind":"greet","point":{"x":171.97750094911015,"y":220.02249905088985}}
+{"time":1524.125,"stage":"path-accepted","probe":11,"family":"P-14","actors":[33,62],"episode":137}
+{"time":1524.125,"stage":"actor-arrived","episode":137,"actor":33,"point":[196,188]}
+{"time":1524.125,"stage":"actor-arrived","episode":137,"actor":62,"point":[147.95500189822033,252.04499810177967]}
+{"time":1524.25,"episode":137,"stage":"arrival","family":"P-14","source":33,"kind":"greet","point":{"x":171.97750094911015,"y":220.02249905088985}}
+{"time":1524.25,"episode":137,"stage":"signal","family":"P-14","source":33,"kind":"stumble","point":{"x":196,"y":188}}
+{"time":1527,"episode":137,"stage":"response","family":"P-14","source":33,"actor":62,"kind":"stumble","point":{"x":171.97750094911015,"y":220.02249905088985}}
+{"time":1527,"stage":"response-verified","episode":137,"source":33,"actor":62,"kind":"walk","point":[147.95500189822033,252.04499810177967]}
+{"time":1528.875,"stage":"onscreen-2s","episode":137,"source":33,"actor":62,"kind":"walk"}
+{"time":1529.125,"stage":"response-verified","episode":137,"source":33,"actor":62,"kind":"face","point":[140,236]}
+{"time":1532.125,"stage":"response-verified","episode":137,"source":33,"actor":62,"kind":"walk","point":[140,236]}
+{"time":1541.125,"episode":137,"stage":"consequence","family":"P-14","source":33,"kind":"stumble","point":{"x":171.97750094911015,"y":220.02249905088985}}
+{"time":1541.125,"episode":137,"stage":"finish","family":"P-14","source":33,"kind":"stumble","point":{"x":171.97750094911015,"y":220.02249905088985}}
+{"time":1543.125,"episode":138,"stage":"signal","family":"Orchard bite","source":57,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":1545.375,"episode":139,"stage":"signal","family":"G-15","source":61,"kind":"step","point":{"x":392.9999999999999,"y":124}}
+{"time":1545.625,"episode":140,"stage":"signal","family":"Orchard bite","source":57,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":1548.125,"episode":141,"stage":"signal","family":"Orchard bite","source":57,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":1554.25,"episode":142,"stage":"signal","family":"G-15","source":61,"kind":"step","point":{"x":376.9999999999999,"y":132}}
+{"time":1562.625,"episode":143,"stage":"signal","family":"G-15","source":61,"kind":"ripple","point":{"x":364,"y":124}}
+{"time":1562.625,"episode":143,"stage":"candidate","family":"G-15","source":61,"actor":55,"kind":"ripple","point":{"x":364,"y":124}}
+{"time":1563.625,"episode":143,"stage":"response","family":"G-15","source":61,"actor":55,"kind":"ripple","point":{"x":364,"y":124}}
+{"time":1563.625,"stage":"response-verified","episode":143,"source":61,"actor":55,"kind":"face","point":[316,152.75002462181033]}
+{"time":1564.625,"episode":143,"stage":"arrival","family":"G-15","source":61,"actor":55,"kind":"ripple","point":{"x":364,"y":124}}
+{"time":1564.625,"episode":143,"stage":"consequence","family":"G-15","source":61,"actor":55,"kind":"ripple","point":{"x":364,"y":124}}
+{"time":1565.5,"stage":"onscreen-2s","episode":143,"source":61,"actor":55,"kind":"face"}
+{"time":1569.625,"episode":143,"stage":"finish","family":"G-15","source":61,"actor":55,"kind":"ripple","point":{"x":364,"y":124}}
+{"time":1586,"episode":144,"stage":"signal","family":"G-08","source":62,"kind":"light","point":{"x":154.61274418119177,"y":276}}
+{"time":1592,"episode":145,"stage":"signal","family":"G-08","source":62,"kind":"rest","point":{"x":154.61274418119177,"y":276}}
+{"time":1660.625,"episode":146,"stage":"signal","family":"G-17","source":61,"kind":"ripple","point":{"x":356,"y":180}}
+{"time":1663.5,"episode":147,"stage":"signal","family":"G-17","source":61,"kind":"ripple","point":{"x":356,"y":180}}
+{"time":1667.375,"episode":148,"stage":"signal","family":"G-17","source":61,"kind":"step","point":{"x":354.5724942031642,"y":182.85501159367163}}
+{"time":1673.375,"episode":149,"stage":"signal","family":"G-17","source":61,"kind":"ripple","point":{"x":348,"y":196}}
+{"time":1732.625,"stage":"opportunity","probe":12,"family":"G-26","actors":[57,66]}
+{"time":1732.625,"episode":150,"stage":"candidate","family":"G-26","source":57,"kind":"shore","point":{"x":315,"y":166}}
+{"time":1732.625,"episode":150,"stage":"route","family":"G-26","source":57,"kind":"shore","point":{"x":315,"y":166}}
+{"time":1732.625,"stage":"path-accepted","probe":12,"family":"G-26","actors":[57,66],"episode":150}
+{"time":1736.625,"episode":151,"stage":"signal","family":"G-06","source":54,"kind":"rest","point":{"x":236,"y":228}}
+{"time":1738.5,"stage":"actor-arrived","episode":150,"actor":66,"point":[340,172]}
+{"time":1738.625,"stage":"actor-arrived","episode":150,"actor":57,"point":[284,172]}
+{"time":1738.75,"episode":150,"stage":"arrival","family":"G-26","source":57,"kind":"shore","point":{"x":315,"y":166}}
+{"time":1738.75,"episode":150,"stage":"signal","family":"G-26","source":57,"kind":"step","point":{"x":284,"y":172}}
+{"time":1743.5,"episode":152,"stage":"signal","family":"G-06","source":54,"kind":"rest","point":{"x":236,"y":228}}
+{"time":1755.625,"episode":150,"stage":"consequence","family":"G-26","source":57,"kind":"step","point":{"x":315,"y":166}}
+{"time":1755.625,"episode":150,"stage":"finish","family":"G-26","source":57,"kind":"step","point":{"x":315,"y":166}}
+{"time":1766.75,"episode":153,"stage":"signal","family":"G-16","source":67,"kind":"ripple","point":{"x":316,"y":148}}
+{"time":1766.75,"episode":153,"stage":"candidate","family":"G-16","source":67,"actor":66,"kind":"ripple","point":{"x":316,"y":148}}
+{"time":1767.625,"episode":153,"stage":"response","family":"G-16","source":67,"actor":66,"kind":"ripple","point":{"x":316,"y":148}}
+{"time":1767.625,"stage":"response-verified","episode":153,"source":67,"actor":66,"kind":"face","point":[340,172]}
+{"time":1768.625,"episode":153,"stage":"route","family":"G-16","source":67,"actor":66,"kind":"ripple","point":{"x":316,"y":148}}
+{"time":1768.625,"stage":"response-verified","episode":153,"source":67,"actor":66,"kind":"walk","point":[340,172]}
+{"time":1769.125,"episode":153,"stage":"response","family":"G-16","source":67,"actor":66,"kind":"ripple","reason":"approached","point":{"x":316,"y":148}}
+{"time":1769.625,"stage":"onscreen-2s","episode":153,"source":67,"actor":66,"kind":"face"}
+{"time":1770.875,"episode":153,"stage":"arrival","family":"G-16","source":67,"actor":66,"kind":"ripple","point":{"x":316,"y":148}}
+{"time":1770.875,"episode":153,"stage":"consequence","family":"G-16","source":67,"actor":66,"kind":"ripple","point":{"x":316,"y":148}}
+{"time":1770.875,"stage":"response-verified","episode":153,"source":67,"actor":66,"kind":"body","point":[332,164]}
+{"time":1778.625,"episode":153,"stage":"finish","family":"G-16","source":67,"actor":66,"kind":"ripple","point":{"x":316,"y":148}}
+{"time":1806.125,"episode":154,"stage":"signal","family":"G-11","source":70,"kind":"step","point":{"x":246.74037371968163,"y":222.01551376313358}}
+{"time":1811,"episode":155,"stage":"signal","family":"G-11","source":70,"kind":"step","point":{"x":245,"y":222}}
+{"time":1860,"episode":156,"stage":"signal","family":"P-14","source":65,"kind":"object","point":{"x":316,"y":140}}
+{"time":1860,"episode":156,"stage":"candidate","family":"P-14","source":65,"actor":67,"kind":"object","point":{"x":316,"y":140}}
+{"time":1861,"episode":156,"stage":"response","family":"P-14","source":65,"actor":67,"kind":"object","point":{"x":316,"y":140}}
+{"time":1861,"stage":"response-verified","episode":156,"source":65,"actor":67,"kind":"face","point":[359.9311794023961,145.8685199716198]}
+{"time":1861.75,"episode":156,"stage":"abort","family":"P-14","source":65,"actor":67,"kind":"object","reason":"interrupted","point":{"x":316,"y":140}}
+{"time":1908.5,"episode":157,"stage":"signal","family":"G-14","source":73,"kind":"step","point":{"x":392.95000000000005,"y":140}}
+{"time":1916.5,"episode":158,"stage":"signal","family":"G-14","source":73,"kind":"step","point":{"x":376.95000000000005,"y":148}}
+{"time":1916.5,"episode":158,"stage":"candidate","family":"G-14","source":73,"actor":65,"kind":"step","point":{"x":376.95000000000005,"y":148}}
+{"time":1917.25,"episode":158,"stage":"response","family":"G-14","source":73,"actor":65,"kind":"step","point":{"x":376.95000000000005,"y":148}}
+{"time":1917.25,"stage":"response-verified","episode":158,"source":73,"actor":65,"kind":"body","point":[341.35975310432343,127.73404257469979]}
+{"time":1918.25,"episode":158,"stage":"route","family":"G-14","source":73,"actor":65,"kind":"step","point":{"x":376.95000000000005,"y":148}}
+{"time":1918.25,"stage":"response-verified","episode":158,"source":73,"actor":65,"kind":"walk","point":[341.35975310432343,127.73404257469979]}
+{"time":1918.625,"episode":158,"stage":"response","family":"G-14","source":73,"actor":65,"kind":"step","reason":"approached","point":{"x":376.95000000000005,"y":148}}
+{"time":1919.25,"stage":"onscreen-2s","episode":158,"source":73,"actor":65,"kind":"body"}
+{"time":1920.875,"episode":158,"stage":"arrival","family":"G-14","source":73,"actor":65,"kind":"step","point":{"x":376.95000000000005,"y":148}}
+{"time":1920.875,"episode":158,"stage":"consequence","family":"G-14","source":73,"actor":65,"kind":"step","point":{"x":376.95000000000005,"y":148}}
+{"time":1920.875,"stage":"response-verified","episode":158,"source":73,"actor":65,"kind":"body","point":[348,140]}
+{"time":1927.25,"episode":158,"stage":"finish","family":"G-14","source":73,"actor":65,"kind":"step","point":{"x":376.95000000000005,"y":148}}
+{"time":1930.625,"stage":"opportunity","probe":13,"family":"G-26","actors":[71,73]}
+{"time":1930.625,"episode":159,"stage":"candidate","family":"G-26","source":71,"kind":"shore","point":{"x":315,"y":166}}
+{"time":1930.625,"episode":159,"stage":"route","family":"G-26","source":71,"kind":"shore","point":{"x":315,"y":166}}
+{"time":1930.625,"stage":"path-accepted","probe":13,"family":"G-26","actors":[71,73],"episode":159}
+{"time":1935.25,"stage":"actor-arrived","episode":159,"actor":73,"point":[340,172]}
+{"time":1937.625,"stage":"actor-arrived","episode":159,"actor":71,"point":[284,172]}
+{"time":1937.75,"episode":159,"stage":"arrival","family":"G-26","source":71,"kind":"shore","point":{"x":315,"y":166}}
+{"time":1937.75,"episode":159,"stage":"signal","family":"G-26","source":71,"kind":"step","point":{"x":284,"y":172}}
+{"time":1946.625,"episode":159,"stage":"response","family":"G-26","source":71,"actor":73,"kind":"step","point":{"x":315,"y":166}}
+{"time":1946.625,"stage":"response-verified","episode":159,"source":71,"actor":73,"kind":"walk","point":[340,172]}
+{"time":1948.5,"stage":"onscreen-2s","episode":159,"source":71,"actor":73,"kind":"walk"}
+{"time":1954.625,"episode":159,"stage":"consequence","family":"G-26","source":71,"kind":"step","point":{"x":315,"y":166}}
+{"time":1954.625,"episode":159,"stage":"finish","family":"G-26","source":71,"kind":"step","point":{"x":315,"y":166}}
+{"time":1985.25,"episode":160,"stage":"signal","family":"G-03","source":74,"kind":"object","point":{"x":260,"y":228}}
+{"time":1987.875,"episode":161,"stage":"signal","family":"G-03","source":74,"kind":"step","point":{"x":263.2175,"y":228}}
+{"time":1990.875,"episode":162,"stage":"signal","family":"G-03","source":74,"kind":"object","point":{"x":268,"y":228}}
+{"time":1994.625,"episode":163,"stage":"signal","family":"G-03","source":74,"kind":"step","point":{"x":268,"y":231.46499999999992}}
+{"time":2002,"episode":164,"stage":"signal","family":"G-03","source":74,"kind":"rest","point":{"x":276,"y":244}}
+{"time":2032.125,"episode":165,"stage":"signal","family":"P-15","source":77,"kind":"ripple","point":{"x":380,"y":132}}
+{"time":2032.125,"episode":165,"stage":"candidate","family":"P-15","source":77,"actor":75,"kind":"ripple","point":{"x":380,"y":132}}
+{"time":2033.125,"episode":165,"stage":"response","family":"P-15","source":77,"actor":75,"kind":"ripple","point":{"x":380,"y":132}}
+{"time":2033.125,"stage":"response-verified","episode":165,"source":77,"actor":75,"kind":"face","point":[356,156]}
+{"time":2034.125,"episode":165,"stage":"route","family":"P-15","source":77,"actor":75,"kind":"ripple","point":{"x":380,"y":132}}
+{"time":2034.125,"stage":"response-verified","episode":165,"source":77,"actor":75,"kind":"walk","point":[356,156]}
+{"time":2034.75,"episode":165,"stage":"response","family":"P-15","source":77,"actor":75,"kind":"ripple","reason":"approached","point":{"x":380,"y":132}}
+{"time":2035.125,"stage":"onscreen-2s","episode":165,"source":77,"actor":75,"kind":"face"}
+{"time":2036.75,"episode":165,"stage":"arrival","family":"P-15","source":77,"actor":75,"kind":"ripple","point":{"x":380,"y":132}}
+{"time":2036.75,"episode":165,"stage":"consequence","family":"P-15","source":77,"actor":75,"kind":"ripple","point":{"x":380,"y":132}}
+{"time":2036.75,"stage":"response-verified","episode":165,"source":77,"actor":75,"kind":"body","point":[364,148]}
+{"time":2037.125,"episode":166,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2038.625,"episode":167,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2040.125,"episode":168,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2041.625,"episode":169,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2043.125,"episode":165,"stage":"finish","family":"P-15","source":77,"actor":75,"kind":"ripple","point":{"x":380,"y":132}}
+{"time":2043.125,"episode":170,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2044.625,"episode":171,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2046.125,"episode":172,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2047.625,"episode":173,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2049.125,"episode":174,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2050.625,"episode":175,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2052.125,"episode":176,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2053.625,"episode":177,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2055.125,"episode":178,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2056.625,"episode":179,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2058.125,"episode":180,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2059.625,"episode":181,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2061.125,"episode":182,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2062.625,"episode":183,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2064.125,"episode":184,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2065.625,"episode":185,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2067.125,"episode":186,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2068.625,"episode":187,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2070.125,"episode":188,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2071.625,"episode":189,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2073.125,"episode":190,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2074.625,"episode":191,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":271,"y":231}}
+{"time":2082.125,"stage":"opportunity","probe":14,"family":"G-28","actors":[78,80]}
+{"time":2082.125,"episode":192,"stage":"candidate","family":"G-28","source":78,"kind":"object","point":{"x":212.92777938304454,"y":88.987134326711}}
+{"time":2082.125,"stage":"path-accepted","probe":14,"family":"G-28","actors":[78,80],"episode":192}
+{"time":2082.125,"stage":"actor-arrived","episode":192,"actor":78,"point":[211.8812901126671,68]}
+{"time":2082.125,"stage":"actor-arrived","episode":192,"actor":80,"point":[213.974268653422,109.974268653422]}
+{"time":2082.25,"episode":192,"stage":"arrival","family":"G-28","source":78,"kind":"object","point":{"x":212.92777938304454,"y":88.987134326711}}
+{"time":2082.25,"episode":192,"stage":"signal","family":"G-28","source":78,"kind":"object","point":{"x":211.8812901126671,"y":68}}
+{"time":2083.625,"episode":193,"stage":"signal","family":"P-30","source":79,"kind":"ripple","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2084.75,"episode":194,"stage":"signal","family":"P-30","source":79,"kind":"light","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2084.75,"episode":194,"stage":"candidate","family":"P-30","source":79,"actor":77,"kind":"light","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2085.125,"episode":192,"stage":"response","family":"G-28","source":78,"actor":80,"kind":"object","point":{"x":212.92777938304454,"y":88.987134326711}}
+{"time":2085.125,"stage":"response-verified","episode":192,"source":78,"actor":80,"kind":"face","point":[213.974268653422,109.974268653422]}
+{"time":2085.5,"episode":194,"stage":"response","family":"P-30","source":79,"actor":77,"kind":"light","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2085.5,"stage":"response-verified","episode":194,"source":79,"actor":77,"kind":"face","point":[414.50003041757395,124.2808420256203]}
+{"time":2086.5,"episode":194,"stage":"route","family":"P-30","source":79,"actor":77,"kind":"light","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2086.5,"stage":"response-verified","episode":194,"source":79,"actor":77,"kind":"walk","point":[414.50003041757395,124.2808420256203]}
+{"time":2087,"episode":194,"stage":"response","family":"P-30","source":79,"actor":77,"kind":"light","reason":"approached","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2087,"stage":"onscreen-2s","episode":192,"source":78,"actor":80,"kind":"face"}
+{"time":2087.5,"stage":"onscreen-2s","episode":194,"source":79,"actor":77,"kind":"face"}
+{"time":2091.625,"episode":194,"stage":"arrival","family":"P-30","source":79,"actor":77,"kind":"light","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2091.625,"episode":194,"stage":"consequence","family":"P-30","source":79,"actor":77,"kind":"light","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2091.625,"stage":"response-verified","episode":194,"source":79,"actor":77,"kind":"body","point":[388,124]}
+{"time":2097.5,"episode":194,"stage":"finish","family":"P-30","source":79,"actor":77,"kind":"light","point":{"x":337.67597006361416,"y":124.17661542143418}}
+{"time":2099.125,"episode":192,"stage":"consequence","family":"G-28","source":78,"kind":"object","point":{"x":212.92777938304454,"y":88.987134326711}}
+{"time":2099.125,"episode":192,"stage":"finish","family":"G-28","source":78,"kind":"object","point":{"x":212.92777938304454,"y":88.987134326711}}
+{"time":2146.25,"episode":195,"stage":"signal","family":"G-06","source":75,"kind":"step","point":{"x":354.4966914987268,"y":183.0066170025462}}
+{"time":2149.625,"stage":"opportunity","probe":15,"family":"C-E03","actors":[77,79]}
+{"time":2149.625,"episode":196,"stage":"candidate","family":"C-E03","source":77,"kind":"school","point":{"x":399.07399209097844,"y":113.20974954977373}}
+{"time":2149.625,"episode":196,"stage":"route","family":"C-E03","source":77,"kind":"school","point":{"x":399.07399209097844,"y":113.20974954977373}}
+{"time":2149.625,"stage":"path-accepted","probe":15,"family":"C-E03","actors":[77,79],"episode":196}
+{"time":2152,"stage":"actor-arrived","episode":196,"actor":77,"point":[396,116]}
+{"time":2153.5,"stage":"actor-arrived","episode":196,"actor":79,"point":[412,116]}
+{"time":2153.625,"episode":196,"stage":"arrival","family":"C-E03","source":77,"kind":"school","point":{"x":399.07399209097844,"y":113.20974954977373}}
+{"time":2153.625,"episode":196,"stage":"signal","family":"C-E03","source":77,"kind":"ripple","point":{"x":396,"y":116}}
+{"time":2153.75,"episode":197,"stage":"signal","family":"Orchard bite","source":85,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":2155.375,"episode":198,"stage":"signal","family":"G-06","source":75,"kind":"ripple","point":{"x":348,"y":196}}
+{"time":2155.5,"episode":196,"stage":"response","family":"C-E03","source":77,"actor":79,"kind":"ripple","point":{"x":399.07399209097844,"y":113.20974954977373}}
+{"time":2155.5,"stage":"response-verified","episode":196,"source":77,"actor":79,"kind":"walk","point":[412,116]}
+{"time":2156.25,"episode":199,"stage":"signal","family":"Orchard bite","source":85,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":2157.375,"stage":"onscreen-2s","episode":196,"source":77,"actor":79,"kind":"walk"}
+{"time":2158.75,"episode":200,"stage":"signal","family":"Orchard bite","source":85,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":2158.75,"episode":201,"stage":"signal","family":"Orchard bite","source":82,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":2161.25,"episode":202,"stage":"signal","family":"Orchard bite","source":82,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":2161.25,"episode":202,"stage":"candidate","family":"Orchard bite","source":82,"actor":85,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":2162,"episode":202,"stage":"response","family":"Orchard bite","source":82,"actor":85,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":2162,"stage":"response-verified","episode":202,"source":82,"actor":85,"kind":"stop","point":[76,198.55608751038096]}
+{"time":2162.5,"stage":"response-verified","episode":196,"source":77,"actor":79,"kind":"walk","point":[404,116]}
+{"time":2163,"episode":202,"stage":"arrival","family":"Orchard bite","source":82,"actor":85,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":2163,"episode":202,"stage":"consequence","family":"Orchard bite","source":82,"actor":85,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":2163.75,"episode":203,"stage":"signal","family":"Orchard bite","source":82,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":2163.875,"stage":"onscreen-2s","episode":202,"source":82,"actor":85,"kind":"stop"}
+{"time":2166.5,"stage":"response-verified","episode":196,"source":77,"actor":79,"kind":"walk","point":[377.3282056212065,121.33435887575867]}
+{"time":2171.5,"episode":196,"stage":"consequence","family":"C-E03","source":77,"kind":"ripple","point":{"x":399.07399209097844,"y":113.20974954977373}}
+{"time":2171.5,"episode":196,"stage":"finish","family":"C-E03","source":77,"kind":"ripple","point":{"x":399.07399209097844,"y":113.20974954977373}}
+{"time":2186.75,"episode":204,"stage":"signal","family":"G-08","source":84,"kind":"light","point":{"x":228,"y":172}}
+{"time":2192.75,"episode":205,"stage":"signal","family":"G-08","source":84,"kind":"rest","point":{"x":228,"y":172}}
+{"time":2192.75,"episode":205,"stage":"candidate","family":"G-08","source":84,"actor":80,"kind":"rest","point":{"x":228,"y":172}}
+{"time":2193.375,"episode":205,"stage":"response","family":"G-08","source":84,"actor":80,"kind":"rest","point":{"x":228,"y":172}}
+{"time":2193.375,"stage":"response-verified","episode":205,"source":84,"actor":80,"kind":"face","point":[270.48639854732124,166.48639854732122]}
+{"time":2194.375,"episode":205,"stage":"route","family":"G-08","source":84,"actor":80,"kind":"rest","point":{"x":228,"y":172}}
+{"time":2194.375,"stage":"response-verified","episode":205,"source":84,"actor":80,"kind":"walk","point":[270.48639854732124,166.48639854732122]}
+{"time":2194.75,"episode":205,"stage":"response","family":"G-08","source":84,"actor":80,"kind":"rest","reason":"approached","point":{"x":228,"y":172}}
+{"time":2195.375,"stage":"onscreen-2s","episode":205,"source":84,"actor":80,"kind":"face"}
+{"time":2196.375,"episode":205,"stage":"arrival","family":"G-08","source":84,"actor":80,"kind":"rest","point":{"x":228,"y":172}}
+{"time":2196.375,"episode":205,"stage":"consequence","family":"G-08","source":84,"actor":80,"kind":"rest","point":{"x":228,"y":172}}
+{"time":2196.375,"stage":"response-verified","episode":205,"source":84,"actor":80,"kind":"face","point":[260,172]}
+{"time":2198,"episode":202,"stage":"finish","family":"Orchard bite","source":82,"actor":85,"kind":"fruit","point":{"x":76,"y":204}}
+{"time":2227.875,"episode":206,"stage":"signal","family":"G-15","source":77,"kind":"step","point":{"x":312.8499999999999,"y":100}}
+{"time":2227.875,"episode":206,"stage":"candidate","family":"G-15","source":77,"actor":79,"kind":"step","point":{"x":312.8499999999999,"y":100}}
+{"time":2228.875,"episode":206,"stage":"response","family":"G-15","source":77,"actor":79,"kind":"step","point":{"x":312.8499999999999,"y":100}}
+{"time":2228.875,"stage":"response-verified","episode":206,"source":77,"actor":79,"kind":"body","point":[355.72350512139917,122.71094552449486]}
+{"time":2229.875,"episode":206,"stage":"route","family":"G-15","source":77,"actor":79,"kind":"step","point":{"x":312.8499999999999,"y":100}}
+{"time":2229.875,"stage":"response-verified","episode":206,"source":77,"actor":79,"kind":"walk","point":[355.72350512139917,122.71094552449486]}
+{"time":2230.875,"episode":206,"stage":"response","family":"G-15","source":77,"actor":79,"kind":"step","reason":"approached","point":{"x":312.8499999999999,"y":100}}
+{"time":2231,"stage":"onscreen-2s","episode":206,"source":77,"actor":79,"kind":"body"}
+{"time":2235.125,"episode":207,"stage":"signal","family":"Orchard bite","source":84,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":2237.625,"episode":208,"stage":"signal","family":"Orchard bite","source":84,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":2240.125,"episode":209,"stage":"signal","family":"Orchard bite","source":84,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":2240.875,"episode":206,"stage":"arrival","family":"G-15","source":77,"actor":79,"kind":"step","point":{"x":312.8499999999999,"y":100}}
+{"time":2240.875,"episode":206,"stage":"consequence","family":"G-15","source":77,"actor":79,"kind":"step","point":{"x":312.8499999999999,"y":100}}
+{"time":2240.875,"stage":"response-verified","episode":206,"source":77,"actor":79,"kind":"body","point":[332,108]}
+{"time":2245.375,"episode":205,"stage":"finish","family":"G-08","source":84,"actor":80,"kind":"rest","point":{"x":228,"y":172}}
+{"time":2247.125,"stage":"opportunity","probe":16,"family":"P-14","actors":[85,84]}
+{"time":2247.125,"episode":210,"stage":"candidate","family":"P-14","source":85,"kind":"greet","point":{"x":224,"y":214.4918785668496}}
+{"time":2247.125,"stage":"path-accepted","probe":16,"family":"P-14","actors":[85,84],"episode":210}
+{"time":2247.125,"stage":"actor-arrived","episode":210,"actor":85,"point":[220,188]}
+{"time":2247.125,"stage":"actor-arrived","episode":210,"actor":84,"point":[228,240.9837571336992]}
+{"time":2247.25,"episode":210,"stage":"arrival","family":"P-14","source":85,"kind":"greet","point":{"x":224,"y":214.4918785668496}}
+{"time":2247.25,"episode":210,"stage":"signal","family":"P-14","source":85,"kind":"stumble","point":{"x":220,"y":188}}
+{"time":2250,"episode":210,"stage":"response","family":"P-14","source":85,"actor":84,"kind":"stumble","point":{"x":224,"y":214.4918785668496}}
+{"time":2250,"stage":"response-verified","episode":210,"source":85,"actor":84,"kind":"walk","point":[228,240.9837571336992]}
+{"time":2251.875,"stage":"onscreen-2s","episode":210,"source":85,"actor":84,"kind":"walk"}
+{"time":2252.125,"stage":"response-verified","episode":210,"source":85,"actor":84,"kind":"face","point":[236,228]}
+{"time":2255.125,"stage":"response-verified","episode":210,"source":85,"actor":84,"kind":"walk","point":[236,228]}
+{"time":2264.125,"episode":210,"stage":"consequence","family":"P-14","source":85,"kind":"stumble","point":{"x":224,"y":214.4918785668496}}
+{"time":2264.125,"episode":210,"stage":"finish","family":"P-14","source":85,"kind":"stumble","point":{"x":224,"y":214.4918785668496}}
+{"time":2275.625,"episode":211,"stage":"signal","family":"G-20","source":80,"kind":"object","point":{"x":220,"y":116}}
+{"time":2275.625,"episode":211,"stage":"candidate","family":"G-20","source":80,"actor":84,"kind":"object","point":{"x":220,"y":116}}
+{"time":2276.25,"episode":211,"stage":"response","family":"G-20","source":80,"actor":84,"kind":"object","point":{"x":220,"y":116}}
+{"time":2276.25,"stage":"response-verified","episode":211,"source":80,"actor":84,"kind":"face","point":[196,188]}
+{"time":2277.25,"episode":211,"stage":"route","family":"G-20","source":80,"actor":84,"kind":"object","point":{"x":220,"y":116}}
+{"time":2277.25,"stage":"response-verified","episode":211,"source":80,"actor":84,"kind":"walk","point":[196,188]}
+{"time":2277.625,"episode":211,"stage":"response","family":"G-20","source":80,"actor":84,"kind":"object","reason":"approached","point":{"x":220,"y":116}}
+{"time":2278.25,"stage":"onscreen-2s","episode":211,"source":80,"actor":84,"kind":"face"}
+{"time":2279.875,"episode":206,"stage":"finish","family":"G-15","source":77,"actor":79,"kind":"step","point":{"x":312.8499999999999,"y":100}}
+{"time":2281.625,"episode":211,"stage":"arrival","family":"G-20","source":80,"actor":84,"kind":"object","point":{"x":220,"y":116}}
+{"time":2281.625,"episode":211,"stage":"consequence","family":"G-20","source":80,"actor":84,"kind":"object","point":{"x":220,"y":116}}
+{"time":2281.625,"stage":"response-verified","episode":211,"source":80,"actor":84,"kind":"body","point":[204,164]}
+{"time":2311.25,"episode":211,"stage":"finish","family":"G-20","source":80,"actor":84,"kind":"object","point":{"x":220,"y":116}}
+{"time":2326.125,"episode":212,"stage":"signal","family":"G-08","source":84,"kind":"light","point":{"x":228,"y":172}}
+{"time":2332.125,"episode":213,"stage":"signal","family":"G-08","source":84,"kind":"rest","point":{"x":228,"y":172}}
+{"time":2340.125,"stage":"opportunity","probe":17,"family":"G-14","actors":[75,88]}
+{"time":2340.125,"episode":214,"stage":"candidate","family":"G-14","source":75,"kind":"wake","point":{"x":370.1363675986006,"y":182.91481814456847}}
+{"time":2340.125,"stage":"path-accepted","probe":17,"family":"G-14","actors":[75,88],"episode":214}
+{"time":2340.125,"stage":"actor-arrived","episode":214,"actor":75,"point":[361.3310567092026,184.03153881988055]}
+{"time":2340.125,"stage":"actor-arrived","episode":214,"actor":88,"point":[378.9416784879986,181.7980974692564]}
+{"time":2340.25,"episode":214,"stage":"arrival","family":"G-14","source":75,"kind":"wake","point":{"x":370.1363675986006,"y":182.91481814456847}}
+{"time":2340.25,"episode":214,"stage":"signal","family":"G-14","source":75,"kind":"ripple","point":{"x":361.3310567092026,"y":184.03153881988055}}
+{"time":2342.625,"episode":214,"stage":"response","family":"G-14","source":75,"actor":88,"kind":"ripple","point":{"x":370.1363675986006,"y":182.91481814456847}}
+{"time":2342.625,"stage":"response-verified","episode":214,"source":75,"actor":88,"kind":"body","point":[378.9416784879986,181.7980974692564]}
+{"time":2344.5,"stage":"onscreen-2s","episode":214,"source":75,"actor":88,"kind":"body"}
+{"time":2344.625,"stage":"response-verified","episode":214,"source":75,"actor":88,"kind":"walk","point":[378.9416784879986,181.7980974692564]}
+{"time":2351.125,"stage":"response-verified","episode":214,"source":75,"actor":88,"kind":"walk","point":[356,188]}
+{"time":2356.125,"stage":"response-verified","episode":214,"source":75,"actor":88,"kind":"face","point":[381.25746596278395,194.31436649069596]}
+{"time":2359.125,"episode":214,"stage":"consequence","family":"G-14","source":75,"kind":"ripple","point":{"x":370.1363675986006,"y":182.91481814456847}}
+{"time":2359.125,"episode":214,"stage":"finish","family":"G-14","source":75,"kind":"ripple","point":{"x":370.1363675986006,"y":182.91481814456847}}
+{"time":2359.625,"episode":215,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":232,"y":119}}
+{"time":2359.625,"episode":215,"stage":"candidate","family":"Discovered twig","actor":84,"kind":"object","point":{"x":232,"y":119}}
+{"time":2360.25,"episode":215,"stage":"response","family":"Discovered twig","actor":84,"kind":"object","point":{"x":232,"y":119}}
+{"time":2361.25,"episode":215,"stage":"route","family":"Discovered twig","actor":84,"kind":"object","point":{"x":232,"y":119}}
+{"time":2361.625,"episode":215,"stage":"response","family":"Discovered twig","actor":84,"kind":"object","reason":"approached","point":{"x":232,"y":119}}
+{"time":2366.125,"episode":215,"stage":"arrival","family":"Discovered twig","actor":84,"kind":"object","point":{"x":232,"y":119}}
+{"time":2366.125,"episode":215,"stage":"consequence","family":"Discovered twig","actor":84,"kind":"object","point":{"x":232,"y":119}}
+{"time":2368.375,"episode":215,"stage":"abort","family":"Discovered twig","actor":84,"kind":"object","reason":"interrupted","point":{"x":232,"y":119}}
+{"time":2378.125,"episode":216,"stage":"signal","family":"Orchard bite","source":91,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":2380.625,"episode":217,"stage":"signal","family":"Orchard bite","source":91,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":2383.125,"episode":218,"stage":"signal","family":"Orchard bite","source":91,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":2383.375,"episode":219,"stage":"signal","family":"G-14","source":92,"kind":"step","point":{"x":385.1825543483503,"y":170.59127717417516}}
+{"time":2383.375,"episode":219,"stage":"candidate","family":"G-14","source":92,"actor":90,"kind":"step","point":{"x":385.1825543483503,"y":170.59127717417516}}
+{"time":2384.25,"episode":219,"stage":"response","family":"G-14","source":92,"actor":90,"kind":"step","point":{"x":385.1825543483503,"y":170.59127717417516}}
+{"time":2384.25,"stage":"response-verified","episode":219,"source":92,"actor":90,"kind":"face","point":[348,148]}
+{"time":2385.25,"episode":219,"stage":"route","family":"G-14","source":92,"actor":90,"kind":"step","point":{"x":385.1825543483503,"y":170.59127717417516}}
+{"time":2385.25,"stage":"response-verified","episode":219,"source":92,"actor":90,"kind":"walk","point":[348,148]}
+{"time":2385.75,"episode":219,"stage":"response","family":"G-14","source":92,"actor":90,"kind":"step","reason":"approached","point":{"x":385.1825543483503,"y":170.59127717417516}}
+{"time":2386.25,"stage":"onscreen-2s","episode":219,"source":92,"actor":90,"kind":"face"}
+{"time":2389.125,"episode":219,"stage":"arrival","family":"G-14","source":92,"actor":90,"kind":"step","point":{"x":385.1825543483503,"y":170.59127717417516}}
+{"time":2389.125,"episode":219,"stage":"consequence","family":"G-14","source":92,"actor":90,"kind":"step","point":{"x":385.1825543483503,"y":170.59127717417516}}
+{"time":2389.125,"stage":"response-verified","episode":219,"source":92,"actor":90,"kind":"body","point":[364,156]}
+{"time":2394.25,"episode":219,"stage":"finish","family":"G-14","source":92,"actor":90,"kind":"step","point":{"x":385.1825543483503,"y":170.59127717417516}}
+{"time":2421.125,"stage":"opportunity","probe":18,"family":"P-08","actors":[88,90]}
+{"time":2421.125,"episode":220,"stage":"candidate","family":"P-08","source":88,"kind":"lotus","point":{"x":340,"y":148}}
+{"time":2421.125,"stage":"path-accepted","probe":18,"family":"P-08","actors":[88,90],"episode":220}
+{"time":2421.125,"stage":"actor-arrived","episode":220,"actor":88,"point":[332,148]}
+{"time":2421.125,"stage":"actor-arrived","episode":220,"actor":90,"point":[348,148]}
+{"time":2421.25,"episode":220,"stage":"arrival","family":"P-08","source":88,"kind":"lotus","point":{"x":340,"y":148}}
+{"time":2421.25,"episode":220,"stage":"signal","family":"P-08","source":88,"kind":"step","point":{"x":332,"y":148}}
+{"time":2421.25,"episode":220,"stage":"candidate","family":"P-08","source":88,"actor":75,"kind":"step","point":{"x":332,"y":148}}
+{"time":2422.25,"episode":220,"stage":"response","family":"P-08","source":88,"actor":75,"kind":"step","point":{"x":332,"y":148}}
+{"time":2423.25,"episode":220,"stage":"arrival","family":"P-08","source":88,"actor":75,"kind":"step","point":{"x":332,"y":148}}
+{"time":2423.25,"episode":220,"stage":"consequence","family":"P-08","source":88,"actor":75,"kind":"step","point":{"x":332,"y":148}}
+{"time":2425.375,"episode":220,"stage":"response","family":"P-08","source":88,"actor":90,"kind":"step","point":{"x":340,"y":148}}
+{"time":2425.375,"stage":"response-verified","episode":220,"source":88,"actor":90,"kind":"body","point":[348,148]}
+{"time":2426.5,"stage":"response-verified","episode":220,"source":88,"actor":90,"kind":"walk","point":[348,148]}
+{"time":2427.25,"stage":"onscreen-2s","episode":220,"source":88,"actor":90,"kind":"body"}
+{"time":2434.125,"stage":"response-verified","episode":220,"source":88,"actor":90,"kind":"walk","point":[345.4261313164809,145.42613131648093]}
+{"time":2439.125,"stage":"response-verified","episode":220,"source":88,"actor":90,"kind":"face","point":[364,156]}
+{"time":2443.125,"episode":220,"stage":"consequence","family":"P-08","source":88,"kind":"step","point":{"x":340,"y":148}}
+{"time":2443.125,"episode":220,"stage":"finish","family":"P-08","source":88,"kind":"step","point":{"x":340,"y":148}}
+{"time":2445.75,"episode":221,"stage":"signal","family":"G-15","source":92,"kind":"step","point":{"x":447.1500000000001,"y":188}}
+{"time":2451.875,"episode":222,"stage":"signal","family":"G-15","source":92,"kind":"step","point":{"x":452,"y":184.85000000000002}}
+{"time":2458.875,"episode":223,"stage":"signal","family":"G-15","source":92,"kind":"ripple","point":{"x":460,"y":180}}
+{"time":2469.25,"episode":220,"stage":"finish","family":"P-08","source":88,"actor":75,"kind":"step","point":{"x":332,"y":148}}
+{"time":2488.25,"episode":224,"stage":"signal","family":"P-08","source":88,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":2493.875,"episode":225,"stage":"signal","family":"P-08","source":88,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":2500.875,"episode":226,"stage":"signal","family":"P-08","source":88,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":2500.875,"episode":226,"stage":"candidate","family":"P-08","source":88,"actor":90,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":2501.75,"episode":226,"stage":"response","family":"P-08","source":88,"actor":90,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":2501.75,"stage":"response-verified","episode":226,"source":88,"actor":90,"kind":"body","point":[354.0959293481799,173.55621924840273]}
+{"time":2502.75,"episode":226,"stage":"arrival","family":"P-08","source":88,"actor":90,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":2502.75,"episode":226,"stage":"consequence","family":"P-08","source":88,"actor":90,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":2503.625,"stage":"onscreen-2s","episode":226,"source":88,"actor":90,"kind":"body"}
+{"time":2530.625,"stage":"opportunity","probe":19,"family":"G-26","actors":[88,92]}
+{"time":2530.625,"episode":227,"stage":"candidate","family":"G-26","source":88,"kind":"shore","point":{"x":315,"y":166}}
+{"time":2530.625,"episode":227,"stage":"route","family":"G-26","source":88,"kind":"shore","point":{"x":315,"y":166}}
+{"time":2530.625,"stage":"path-accepted","probe":19,"family":"G-26","actors":[88,92],"episode":227}
+{"time":2531.875,"stage":"actor-arrived","episode":227,"actor":92,"point":[332,172]}
+{"time":2538,"stage":"actor-arrived","episode":227,"actor":88,"point":[284,172]}
+{"time":2538.125,"episode":227,"stage":"arrival","family":"G-26","source":88,"kind":"shore","point":{"x":315,"y":166}}
+{"time":2538.125,"episode":227,"stage":"signal","family":"G-26","source":88,"kind":"step","point":{"x":284,"y":172}}
+{"time":2539.5,"episode":228,"stage":"signal","family":"G-11","source":97,"kind":"step","point":{"x":250.8252464865895,"y":156.63644302579755}}
+{"time":2542.75,"episode":226,"stage":"finish","family":"P-08","source":88,"actor":90,"kind":"ripple","point":{"x":356,"y":172}}
+{"time":2555,"episode":227,"stage":"consequence","family":"G-26","source":88,"kind":"step","point":{"x":315,"y":166}}
+{"time":2555,"episode":227,"stage":"finish","family":"G-26","source":88,"kind":"step","point":{"x":315,"y":166}}
+{"time":2590.125,"episode":229,"stage":"signal","family":"G-14","source":90,"kind":"step","point":{"x":320.95000000000005,"y":124}}
+{"time":2590.125,"episode":229,"stage":"candidate","family":"G-14","source":90,"actor":92,"kind":"step","point":{"x":320.95000000000005,"y":124}}
+{"time":2591.75,"episode":229,"stage":"route","family":"G-14","source":90,"actor":92,"kind":"step","point":{"x":320.95000000000005,"y":124}}
+{"time":2591.75,"stage":"response-verified","episode":229,"source":90,"actor":92,"kind":"walk","point":[332,172]}
+{"time":2592.25,"episode":229,"stage":"response","family":"G-14","source":90,"actor":92,"kind":"step","reason":"approached","point":{"x":320.95000000000005,"y":124}}
+{"time":2593.75,"stage":"onscreen-2s","episode":229,"source":90,"actor":92,"kind":"walk"}
+{"time":2596.375,"episode":229,"stage":"arrival","family":"G-14","source":90,"actor":92,"kind":"step","point":{"x":320.95000000000005,"y":124}}
+{"time":2596.375,"episode":229,"stage":"consequence","family":"G-14","source":90,"actor":92,"kind":"step","point":{"x":320.95000000000005,"y":124}}
+{"time":2596.375,"stage":"response-verified","episode":229,"source":90,"actor":92,"kind":"body","point":[332,148]}
+{"time":2617,"episode":230,"stage":"signal","family":"Orchard bite","source":98,"kind":"fruit","point":{"x":84,"y":212}}
+{"time":2619.5,"episode":231,"stage":"signal","family":"Orchard bite","source":98,"kind":"fruit","point":{"x":84,"y":212}}
+{"time":2622,"episode":232,"stage":"signal","family":"Orchard bite","source":98,"kind":"fruit","point":{"x":84,"y":212}}
+{"time":2627.375,"episode":229,"stage":"abort","family":"G-14","source":90,"actor":92,"kind":"step","reason":"interrupted","point":{"x":320.95000000000005,"y":124}}
+{"time":2655.875,"episode":233,"stage":"signal","family":"G-18","source":88,"kind":"step","point":{"x":383.46000000000004,"y":188}}
+{"time":2667.125,"stage":"opportunity","probe":20,"family":"G-14","actors":[88,90]}
+{"time":2667.125,"episode":234,"stage":"candidate","family":"G-14","source":88,"kind":"wake","point":{"x":368,"y":164}}
+{"time":2667.125,"stage":"path-accepted","probe":20,"family":"G-14","actors":[88,90],"episode":234}
+{"time":2667.125,"stage":"actor-arrived","episode":234,"actor":88,"point":[396,180]}
+{"time":2667.125,"stage":"actor-arrived","episode":234,"actor":90,"point":[340,148]}
+{"time":2667.25,"episode":234,"stage":"arrival","family":"G-14","source":88,"kind":"wake","point":{"x":368,"y":164}}
+{"time":2667.25,"episode":234,"stage":"signal","family":"G-14","source":88,"kind":"ripple","point":{"x":396,"y":180}}
+{"time":2669.625,"episode":234,"stage":"response","family":"G-14","source":88,"actor":90,"kind":"ripple","point":{"x":368,"y":164}}
+{"time":2669.625,"stage":"response-verified","episode":234,"source":88,"actor":90,"kind":"face","point":[340,148]}
+{"time":2671.5,"stage":"onscreen-2s","episode":234,"source":88,"actor":90,"kind":"face"}
+{"time":2671.625,"stage":"response-verified","episode":234,"source":88,"actor":90,"kind":"walk","point":[340,148]}
+{"time":2678.125,"stage":"response-verified","episode":234,"source":88,"actor":90,"kind":"walk","point":[356,164]}
+{"time":2683.125,"stage":"response-verified","episode":234,"source":88,"actor":90,"kind":"face","point":[382.9263050915333,170.73157627288333]}
+{"time":2686.125,"episode":234,"stage":"consequence","family":"G-14","source":88,"kind":"ripple","point":{"x":368,"y":164}}
+{"time":2686.125,"episode":234,"stage":"finish","family":"G-14","source":88,"kind":"ripple","point":{"x":368,"y":164}}
+{"time":2701,"episode":235,"stage":"signal","family":"G-15","source":100,"kind":"step","point":{"x":343.1500000000001,"y":108}}
+{"time":2701,"episode":235,"stage":"candidate","family":"G-15","source":100,"actor":90,"kind":"step","point":{"x":343.1500000000001,"y":108}}
+{"time":2701.875,"episode":235,"stage":"response","family":"G-15","source":100,"actor":90,"kind":"step","point":{"x":343.1500000000001,"y":108}}
+{"time":2701.875,"stage":"response-verified","episode":235,"source":100,"actor":90,"kind":"face","point":[346.8503274040516,145.47009351635322]}
+{"time":2702.875,"episode":235,"stage":"route","family":"G-15","source":100,"actor":90,"kind":"step","point":{"x":343.1500000000001,"y":108}}
+{"time":2702.875,"stage":"response-verified","episode":235,"source":100,"actor":90,"kind":"walk","point":[346.8503274040516,145.47009351635322]}
+{"time":2703.375,"episode":235,"stage":"response","family":"G-15","source":100,"actor":90,"kind":"step","reason":"approached","point":{"x":343.1500000000001,"y":108}}
+{"time":2703.875,"stage":"onscreen-2s","episode":235,"source":100,"actor":90,"kind":"face"}
+{"time":2705.625,"episode":235,"stage":"arrival","family":"G-15","source":100,"actor":90,"kind":"step","point":{"x":343.1500000000001,"y":108}}
+{"time":2705.625,"episode":235,"stage":"consequence","family":"G-15","source":100,"actor":90,"kind":"step","point":{"x":343.1500000000001,"y":108}}
+{"time":2705.625,"stage":"response-verified","episode":235,"source":100,"actor":90,"kind":"body","point":[348,132]}
+{"time":2711.875,"episode":235,"stage":"finish","family":"G-15","source":100,"actor":90,"kind":"step","point":{"x":343.1500000000001,"y":108}}
+{"time":2746.625,"episode":236,"stage":"signal","family":"G-16","source":103,"kind":"ripple","point":{"x":332,"y":204}}
+{"time":2752,"episode":237,"stage":"signal","family":"G-16","source":103,"kind":"step","point":{"x":332,"y":200.35000000000002}}
+{"time":2760.625,"episode":238,"stage":"signal","family":"G-16","source":103,"kind":"rest","point":{"x":324,"y":196}}
+{"time":2797.625,"episode":239,"stage":"signal","family":"G-18","source":105,"kind":"step","point":{"x":470.5809397513309,"y":145.4190602486691}}
+{"time":2797.625,"episode":239,"stage":"candidate","family":"G-18","source":105,"actor":100,"kind":"step","point":{"x":470.5809397513309,"y":145.4190602486691}}
+{"time":2798.25,"episode":239,"stage":"response","family":"G-18","source":105,"actor":100,"kind":"step","point":{"x":470.5809397513309,"y":145.4190602486691}}
+{"time":2798.25,"stage":"response-verified","episode":239,"source":105,"actor":100,"kind":"body","point":[439.138215578195,140.48026746679935]}
+{"time":2799.25,"episode":239,"stage":"arrival","family":"G-18","source":105,"actor":100,"kind":"step","point":{"x":470.5809397513309,"y":145.4190602486691}}
+{"time":2799.25,"episode":239,"stage":"consequence","family":"G-18","source":105,"actor":100,"kind":"step","point":{"x":470.5809397513309,"y":145.4190602486691}}
+{"time":2800.125,"stage":"onscreen-2s","episode":239,"source":105,"actor":100,"kind":"body"}
+{"time":2804.25,"episode":239,"stage":"finish","family":"G-18","source":105,"actor":100,"kind":"step","point":{"x":470.5809397513309,"y":145.4190602486691}}
+{"time":2815.625,"stage":"opportunity","probe":21,"family":"G-29","actors":[101,107]}
+{"time":2815.625,"episode":240,"stage":"candidate","family":"G-29","source":101,"kind":"affection","point":{"x":92,"y":161.51710475166635}}
+{"time":2815.625,"stage":"path-accepted","probe":21,"family":"G-29","actors":[101,107],"episode":240}
+{"time":2815.625,"stage":"actor-arrived","episode":240,"actor":101,"point":[108,167.03420950333268]}
+{"time":2815.625,"stage":"actor-arrived","episode":240,"actor":107,"point":[76,156]}
+{"time":2815.75,"episode":240,"stage":"arrival","family":"G-29","source":101,"kind":"affection","point":{"x":92,"y":161.51710475166635}}
+{"time":2816.625,"episode":240,"stage":"signal","family":"G-29","source":101,"kind":"step","point":{"x":108,"y":167.03420950333268}}
+{"time":2818.625,"episode":240,"stage":"response","family":"G-29","source":101,"actor":107,"kind":"step","point":{"x":92,"y":161.51710475166635}}
+{"time":2818.625,"stage":"response-verified","episode":240,"source":101,"actor":107,"kind":"walk","point":[76,156]}
+{"time":2821,"stage":"onscreen-2s","episode":240,"source":101,"actor":107,"kind":"walk"}
+{"time":2824.625,"stage":"response-verified","episode":240,"source":101,"actor":107,"kind":"walk","point":[92,164]}
+{"time":2832.625,"episode":240,"stage":"consequence","family":"G-29","source":101,"kind":"step","point":{"x":92,"y":161.51710475166635}}
+{"time":2832.625,"episode":240,"stage":"finish","family":"G-29","source":101,"kind":"step","point":{"x":92,"y":161.51710475166635}}
+{"time":2833.125,"episode":241,"stage":"signal","family":"G-18","source":90,"kind":"step","point":{"x":336.95000000000005,"y":132}}
+{"time":2833.125,"episode":241,"stage":"candidate","family":"G-18","source":90,"actor":88,"kind":"step","point":{"x":336.95000000000005,"y":132}}
+{"time":2833.75,"episode":241,"stage":"response","family":"G-18","source":90,"actor":88,"kind":"step","point":{"x":336.95000000000005,"y":132}}
+{"time":2834.75,"episode":241,"stage":"arrival","family":"G-18","source":90,"actor":88,"kind":"step","point":{"x":336.95000000000005,"y":132}}
+{"time":2834.75,"episode":241,"stage":"consequence","family":"G-18","source":90,"actor":88,"kind":"step","point":{"x":336.95000000000005,"y":132}}
+{"time":2856.5,"episode":242,"stage":"signal","family":"Orchard bite","source":107,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":2859,"episode":243,"stage":"signal","family":"Orchard bite","source":107,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":2861.5,"episode":244,"stage":"signal","family":"Orchard bite","source":107,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":2872.75,"episode":241,"stage":"finish","family":"G-18","source":90,"actor":88,"kind":"step","point":{"x":336.95000000000005,"y":132}}
+{"time":2887.25,"episode":245,"stage":"signal","family":"P-08","source":88,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":2887.25,"episode":245,"stage":"candidate","family":"P-08","source":88,"actor":90,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":2888.125,"episode":245,"stage":"response","family":"P-08","source":88,"actor":90,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":2888.125,"stage":"response-verified","episode":245,"source":88,"actor":90,"kind":"face","point":[324,140]}
+{"time":2889.125,"episode":245,"stage":"route","family":"P-08","source":88,"actor":90,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":2889.125,"stage":"response-verified","episode":245,"source":88,"actor":90,"kind":"walk","point":[324,140]}
+{"time":2889.625,"episode":245,"stage":"response","family":"P-08","source":88,"actor":90,"kind":"step","reason":"approached","point":{"x":356,"y":176.89983999999998}}
+{"time":2890.125,"stage":"onscreen-2s","episode":245,"source":88,"actor":90,"kind":"face"}
+{"time":2890.75,"episode":245,"stage":"arrival","family":"P-08","source":88,"actor":90,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":2890.75,"episode":245,"stage":"consequence","family":"P-08","source":88,"actor":90,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":2890.75,"stage":"response-verified","episode":245,"source":88,"actor":90,"kind":"face","point":[324,148]}
+{"time":2900.25,"episode":246,"stage":"signal","family":"Orchard bite","source":107,"kind":"fruit","point":{"x":204,"y":268}}
+{"time":2902.75,"episode":247,"stage":"signal","family":"Orchard bite","source":107,"kind":"fruit","point":{"x":204,"y":268}}
+{"time":2905.25,"episode":248,"stage":"signal","family":"Orchard bite","source":107,"kind":"fruit","point":{"x":204,"y":268}}
+{"time":2929.125,"episode":245,"stage":"finish","family":"P-08","source":88,"actor":90,"kind":"step","point":{"x":356,"y":176.89983999999998}}
+{"time":2937.75,"episode":249,"stage":"signal","family":"G-18","source":104,"kind":"step","point":{"x":399.6500000000001,"y":164}}
+{"time":2937.75,"episode":249,"stage":"candidate","family":"G-18","source":104,"actor":88,"kind":"step","point":{"x":399.6500000000001,"y":164}}
+{"time":2938.375,"episode":249,"stage":"response","family":"G-18","source":104,"actor":88,"kind":"step","point":{"x":399.6500000000001,"y":164}}
+{"time":2938.375,"stage":"response-verified","episode":249,"source":104,"actor":88,"kind":"face","point":[348,148]}
+{"time":2939.375,"episode":249,"stage":"route","family":"G-18","source":104,"actor":88,"kind":"step","point":{"x":399.6500000000001,"y":164}}
+{"time":2939.375,"stage":"response-verified","episode":249,"source":104,"actor":88,"kind":"walk","point":[348,148]}
+{"time":2940,"episode":249,"stage":"response","family":"G-18","source":104,"actor":88,"kind":"step","reason":"approached","point":{"x":399.6500000000001,"y":164}}
+{"time":2940.375,"stage":"onscreen-2s","episode":249,"source":104,"actor":88,"kind":"face"}
+{"time":2945.5,"episode":249,"stage":"arrival","family":"G-18","source":104,"actor":88,"kind":"step","point":{"x":399.6500000000001,"y":164}}
+{"time":2945.5,"episode":249,"stage":"consequence","family":"G-18","source":104,"actor":88,"kind":"step","point":{"x":399.6500000000001,"y":164}}
+{"time":2945.5,"stage":"response-verified","episode":249,"source":104,"actor":88,"kind":"body","point":[372,156]}
+{"time":2951.375,"episode":249,"stage":"finish","family":"G-18","source":104,"actor":88,"kind":"step","point":{"x":399.6500000000001,"y":164}}
+{"time":2967.125,"episode":250,"stage":"signal","family":"G-17","source":110,"kind":"object","point":{"x":420,"y":212}}
+{"time":2967.125,"episode":250,"stage":"candidate","family":"G-17","source":110,"actor":104,"kind":"object","point":{"x":420,"y":212}}
+{"time":2967.75,"episode":250,"stage":"response","family":"G-17","source":110,"actor":104,"kind":"object","point":{"x":420,"y":212}}
+{"time":2967.75,"stage":"response-verified","episode":250,"source":110,"actor":104,"kind":"face","point":[449.42115322404055,196]}
+{"time":2968.75,"episode":250,"stage":"arrival","family":"G-17","source":110,"actor":104,"kind":"object","point":{"x":420,"y":212}}
+{"time":2968.75,"episode":250,"stage":"consequence","family":"G-17","source":110,"actor":104,"kind":"object","point":{"x":420,"y":212}}
+{"time":2969.625,"stage":"onscreen-2s","episode":250,"source":110,"actor":104,"kind":"face"}
+{"time":2977.75,"episode":250,"stage":"finish","family":"G-17","source":110,"actor":104,"kind":"object","point":{"x":420,"y":212}}
+{"time":2988.125,"stage":"opportunity","probe":22,"family":"G-18","actors":[88,104]}
+{"time":2988.125,"episode":251,"stage":"candidate","family":"G-18","source":88,"kind":"shore","point":{"x":436,"y":192}}
+{"time":2988.125,"episode":251,"stage":"route","family":"G-18","source":88,"kind":"shore","point":{"x":436,"y":192}}
+{"time":2988.125,"stage":"path-accepted","probe":22,"family":"G-18","actors":[88,104],"episode":251}
+{"time":2990,"stage":"actor-arrived","episode":251,"actor":88,"point":[420,204]}
+{"time":2990.625,"stage":"actor-arrived","episode":251,"actor":104,"point":[468,204]}
+{"time":2990.75,"episode":251,"stage":"arrival","family":"G-18","source":88,"kind":"shore","point":{"x":436,"y":192}}
+{"time":2990.75,"episode":251,"stage":"signal","family":"G-18","source":88,"kind":"step","point":{"x":420,"y":204}}
+{"time":2990.75,"episode":251,"stage":"candidate","family":"G-18","source":88,"actor":110,"kind":"step","point":{"x":420,"y":204}}
+{"time":2991.625,"episode":251,"stage":"response","family":"G-18","source":88,"actor":110,"kind":"step","point":{"x":420,"y":204}}
+{"time":2991.625,"stage":"response-verified","episode":251,"source":88,"actor":110,"kind":"face","point":[436,228]}
+{"time":2992.625,"episode":251,"stage":"response","family":"G-18","source":88,"actor":104,"kind":"step","point":{"x":436,"y":192}}
+{"time":2992.625,"stage":"response-verified","episode":251,"source":88,"actor":104,"kind":"face","point":[468,204]}
+{"time":2992.625,"episode":251,"stage":"route","family":"G-18","source":88,"actor":110,"kind":"step","point":{"x":420,"y":204}}
+{"time":2992.625,"stage":"response-verified","episode":251,"source":88,"actor":110,"kind":"walk","point":[436,228]}
+{"time":2993,"episode":251,"stage":"response","family":"G-18","source":88,"actor":110,"kind":"step","reason":"approached","point":{"x":420,"y":204}}
+{"time":2993.75,"stage":"onscreen-2s","episode":251,"source":88,"actor":110,"kind":"face"}
+{"time":2994.5,"episode":251,"stage":"arrival","family":"G-18","source":88,"actor":110,"kind":"step","point":{"x":420,"y":204}}
+{"time":2994.5,"episode":251,"stage":"consequence","family":"G-18","source":88,"actor":110,"kind":"step","point":{"x":420,"y":204}}
+{"time":2994.5,"stage":"response-verified","episode":251,"source":88,"actor":110,"kind":"face","point":[428,220]}
+{"time":2994.5,"stage":"onscreen-2s","episode":251,"source":88,"actor":104,"kind":"face"}
+{"time":2995.125,"stage":"response-verified","episode":251,"source":88,"actor":104,"kind":"walk","point":[468,204]}
+{"time":2998.625,"stage":"response-verified","episode":251,"source":88,"actor":104,"kind":"face","point":[488.83999999999946,196]}
+{"time":3001.625,"episode":251,"stage":"finish","family":"G-18","source":88,"actor":110,"kind":"step","point":{"x":420,"y":204}}
+{"time":3001.625,"stage":"response-verified","episode":251,"source":88,"actor":104,"kind":"walk","point":[492,204]}
+{"time":3008.625,"episode":251,"stage":"consequence","family":"G-18","source":88,"kind":"step","point":{"x":436,"y":192}}
+{"time":3008.625,"episode":251,"stage":"finish","family":"G-18","source":88,"kind":"step","point":{"x":436,"y":192}}
+{"time":3021.75,"episode":252,"stage":"signal","family":"P-21","source":112,"kind":"step","point":{"x":200.57812500000006,"y":236}}
+{"time":3025.625,"episode":253,"stage":"signal","family":"Discovered twig","kind":"object","point":{"x":434,"y":215}}
+{"time":3025.625,"episode":253,"stage":"candidate","family":"Discovered twig","actor":88,"kind":"object","point":{"x":434,"y":215}}
+{"time":3027.25,"episode":253,"stage":"route","family":"Discovered twig","actor":88,"kind":"object","point":{"x":434,"y":215}}
+{"time":3027.875,"episode":253,"stage":"response","family":"Discovered twig","actor":88,"kind":"object","reason":"approached","point":{"x":434,"y":215}}
+{"time":3029.125,"episode":253,"stage":"arrival","family":"Discovered twig","actor":88,"kind":"object","point":{"x":434,"y":215}}
+{"time":3029.125,"episode":253,"stage":"consequence","family":"Discovered twig","actor":88,"kind":"object","point":{"x":434,"y":215}}
+{"time":3031.875,"episode":254,"stage":"signal","family":"P-21","source":112,"kind":"rest","point":{"x":188,"y":236}}
+{"time":3039.25,"episode":253,"stage":"finish","family":"Discovered twig","actor":88,"kind":"object","point":{"x":434,"y":215}}
+{"time":3052.625,"episode":255,"stage":"signal","family":"Orchard bite","source":112,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":3055.125,"episode":256,"stage":"signal","family":"Orchard bite","source":112,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":3057.625,"episode":257,"stage":"signal","family":"Orchard bite","source":112,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":3070.625,"episode":258,"stage":"signal","family":"P-30","source":116,"kind":"ripple","point":{"x":372.98509330084096,"y":188.67465390860576}}
+{"time":3070.625,"episode":258,"stage":"candidate","family":"P-30","source":116,"actor":115,"kind":"ripple","point":{"x":372.98509330084096,"y":188.67465390860576}}
+{"time":3071.625,"episode":258,"stage":"response","family":"P-30","source":116,"actor":115,"kind":"ripple","point":{"x":372.98509330084096,"y":188.67465390860576}}
+{"time":3072.625,"episode":258,"stage":"route","family":"P-30","source":116,"actor":115,"kind":"ripple","point":{"x":372.98509330084096,"y":188.67465390860576}}
+{"time":3072.625,"stage":"response-verified","episode":258,"source":116,"actor":115,"kind":"walk","point":[452,212]}
+{"time":3073,"episode":258,"stage":"response","family":"P-30","source":116,"actor":115,"kind":"ripple","reason":"approached","point":{"x":372.98509330084096,"y":188.67465390860576}}
+{"time":3074.625,"stage":"onscreen-2s","episode":258,"source":116,"actor":115,"kind":"walk"}
+{"time":3077.75,"episode":258,"stage":"arrival","family":"P-30","source":116,"actor":115,"kind":"ripple","point":{"x":372.98509330084096,"y":188.67465390860576}}
+{"time":3077.75,"episode":258,"stage":"consequence","family":"P-30","source":116,"actor":115,"kind":"ripple","point":{"x":372.98509330084096,"y":188.67465390860576}}
+{"time":3077.75,"stage":"response-verified","episode":258,"source":116,"actor":115,"kind":"face","point":[420,212]}
+{"time":3081.625,"episode":258,"stage":"finish","family":"P-30","source":116,"actor":115,"kind":"ripple","point":{"x":372.98509330084096,"y":188.67465390860576}}
+{"time":3138.625,"episode":259,"stage":"signal","family":"P-14","source":117,"kind":"stumble","point":{"x":220,"y":180}}
+{"time":3142.5,"episode":260,"stage":"signal","family":"P-14","source":117,"kind":"rest","point":{"x":220,"y":180}}
+{"time":3151.5,"episode":261,"stage":"signal","family":"P-14","source":117,"kind":"rest","point":{"x":220,"y":180}}
+{"time":3162.125,"stage":"opportunity","probe":23,"family":"G-27","actors":[117,119]}
+{"time":3162.125,"episode":262,"stage":"candidate","family":"G-27","source":117,"kind":"moon","point":{"x":286,"y":165}}
+{"time":3162.125,"episode":262,"stage":"route","family":"G-27","source":117,"kind":"moon","point":{"x":286,"y":165}}
+{"time":3162.125,"stage":"path-accepted","probe":23,"family":"G-27","actors":[117,119],"episode":262}
+{"time":3164.25,"episode":263,"stage":"signal","family":"Orchard bite","source":101,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3164.25,"episode":263,"stage":"candidate","family":"Orchard bite","source":101,"actor":120,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3164.875,"episode":263,"stage":"response","family":"Orchard bite","source":101,"actor":120,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3164.875,"stage":"response-verified","episode":263,"source":101,"actor":120,"kind":"face","point":[148,252]}
+{"time":3165.875,"episode":263,"stage":"route","family":"Orchard bite","source":101,"actor":120,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3165.875,"stage":"response-verified","episode":263,"source":101,"actor":120,"kind":"walk","point":[148,252]}
+{"time":3166.25,"episode":263,"stage":"response","family":"Orchard bite","source":101,"actor":120,"kind":"fruit","reason":"approached","point":{"x":100,"y":196}}
+{"time":3166.75,"episode":264,"stage":"signal","family":"Orchard bite","source":101,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3166.875,"stage":"onscreen-2s","episode":263,"source":101,"actor":120,"kind":"face"}
+{"time":3168.625,"stage":"actor-arrived","episode":262,"actor":117,"point":[284,164]}
+{"time":3169.25,"episode":265,"stage":"signal","family":"Orchard bite","source":101,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3169.375,"stage":"actor-arrived","episode":262,"actor":119,"point":[268,164]}
+{"time":3169.5,"episode":262,"stage":"arrival","family":"G-27","source":117,"kind":"moon","point":{"x":286,"y":165}}
+{"time":3169.5,"episode":262,"stage":"signal","family":"G-27","source":117,"kind":"step","point":{"x":284,"y":164}}
+{"time":3170.75,"episode":263,"stage":"arrival","family":"Orchard bite","source":101,"actor":120,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3170.75,"episode":263,"stage":"consequence","family":"Orchard bite","source":101,"actor":120,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3172.375,"episode":262,"stage":"response","family":"G-27","source":117,"actor":119,"kind":"step","point":{"x":286,"y":165}}
+{"time":3172.375,"stage":"response-verified","episode":262,"source":117,"actor":119,"kind":"face","point":[268,164]}
+{"time":3174.25,"stage":"onscreen-2s","episode":262,"source":117,"actor":119,"kind":"face"}
+{"time":3179.375,"stage":"response-verified","episode":262,"source":117,"actor":119,"kind":"body","point":[268,164]}
+{"time":3186.375,"episode":262,"stage":"consequence","family":"G-27","source":117,"kind":"step","point":{"x":286,"y":165}}
+{"time":3186.375,"episode":262,"stage":"finish","family":"G-27","source":117,"kind":"step","point":{"x":286,"y":165}}
+{"time":3189.125,"episode":266,"stage":"signal","family":"G-06","source":101,"kind":"rest","point":{"x":100,"y":180}}
+{"time":3189.125,"episode":266,"stage":"candidate","family":"G-06","source":101,"actor":113,"kind":"rest","point":{"x":100,"y":180}}
+{"time":3189.875,"episode":266,"stage":"response","family":"G-06","source":101,"actor":113,"kind":"rest","point":{"x":100,"y":180}}
+{"time":3189.875,"stage":"response-verified","episode":266,"source":101,"actor":113,"kind":"face","point":[148,220]}
+{"time":3190.875,"episode":266,"stage":"route","family":"G-06","source":101,"actor":113,"kind":"rest","point":{"x":100,"y":180}}
+{"time":3190.875,"stage":"response-verified","episode":266,"source":101,"actor":113,"kind":"walk","point":[148,220]}
+{"time":3191.25,"episode":266,"stage":"response","family":"G-06","source":101,"actor":113,"kind":"rest","reason":"approached","point":{"x":100,"y":180}}
+{"time":3191.875,"stage":"onscreen-2s","episode":266,"source":101,"actor":113,"kind":"face"}
+{"time":3195.75,"episode":266,"stage":"arrival","family":"G-06","source":101,"actor":113,"kind":"rest","point":{"x":100,"y":180}}
+{"time":3195.75,"episode":266,"stage":"consequence","family":"G-06","source":101,"actor":113,"kind":"rest","point":{"x":100,"y":180}}
+{"time":3195.75,"stage":"response-verified","episode":266,"source":101,"actor":113,"kind":"body","point":[124,204]}
+{"time":3214.875,"episode":263,"stage":"finish","family":"Orchard bite","source":101,"actor":120,"kind":"fruit","point":{"x":100,"y":196}}
+{"time":3232.875,"episode":266,"stage":"finish","family":"G-06","source":101,"actor":113,"kind":"rest","point":{"x":100,"y":180}}
+{"time":3251.125,"episode":267,"stage":"signal","family":"G-06","source":119,"kind":"rest","point":{"x":316,"y":196}}
+{"time":3251.125,"episode":267,"stage":"candidate","family":"G-06","source":119,"actor":116,"kind":"rest","point":{"x":316,"y":196}}
+{"time":3252.75,"episode":267,"stage":"route","family":"G-06","source":119,"actor":116,"kind":"rest","point":{"x":316,"y":196}}
+{"time":3252.75,"stage":"response-verified","episode":267,"source":119,"actor":116,"kind":"walk","point":[340,148]}
+{"time":3253.75,"episode":267,"stage":"response","family":"G-06","source":119,"actor":116,"kind":"rest","reason":"approached","point":{"x":316,"y":196}}
+{"time":3254.875,"stage":"onscreen-2s","episode":267,"source":119,"actor":116,"kind":"walk"}
+{"time":3263.75,"episode":267,"stage":"arrival","family":"G-06","source":119,"actor":116,"kind":"rest","point":{"x":316,"y":196}}
+{"time":3263.75,"episode":267,"stage":"consequence","family":"G-06","source":119,"actor":116,"kind":"rest","point":{"x":316,"y":196}}
+{"time":3263.75,"stage":"response-verified","episode":267,"source":119,"actor":116,"kind":"body","point":[324,172]}
+{"time":3264.25,"episode":267,"stage":"abort","family":"G-06","source":119,"actor":116,"kind":"rest","reason":"interrupted","point":{"x":316,"y":196}}
+{"time":3281.625,"episode":268,"stage":"signal","family":"G-08","source":120,"kind":"step","point":{"x":68,"y":204}}
+{"time":3283.875,"episode":269,"stage":"signal","family":"Orchard bite","source":101,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":3286,"episode":270,"stage":"signal","family":"G-08","source":120,"kind":"light","point":{"x":68,"y":204}}
+{"time":3286.375,"episode":271,"stage":"signal","family":"Orchard bite","source":101,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":3288.125,"stage":"opportunity","probe":24,"family":"C-E04","actors":[122,124]}
+{"time":3288.125,"episode":272,"stage":"candidate","family":"C-E04","source":122,"kind":"moon","point":{"x":286,"y":165}}
+{"time":3288.125,"episode":272,"stage":"route","family":"C-E04","source":122,"kind":"moon","point":{"x":286,"y":165}}
+{"time":3288.125,"stage":"path-accepted","probe":24,"family":"C-E04","actors":[122,124],"episode":272}
+{"time":3288.875,"episode":273,"stage":"signal","family":"Orchard bite","source":101,"kind":"fruit","point":{"x":76,"y":196}}
+{"time":3292,"episode":274,"stage":"signal","family":"G-08","source":120,"kind":"rest","point":{"x":68,"y":204}}
+{"time":3292,"episode":274,"stage":"candidate","family":"G-08","source":120,"actor":101,"kind":"rest","point":{"x":68,"y":204}}
+{"time":3292.75,"episode":274,"stage":"response","family":"G-08","source":120,"actor":101,"kind":"rest","point":{"x":68,"y":204}}
+{"time":3292.75,"stage":"response-verified","episode":274,"source":120,"actor":101,"kind":"face","point":[76,191.2571562274855]}
+{"time":3293.75,"episode":274,"stage":"arrival","family":"G-08","source":120,"actor":101,"kind":"rest","point":{"x":68,"y":204}}
+{"time":3293.75,"episode":274,"stage":"consequence","family":"G-08","source":120,"actor":101,"kind":"rest","point":{"x":68,"y":204}}
+{"time":3293.75,"stage":"response-verified","episode":274,"source":120,"actor":101,"kind":"body","point":[76,191.2571562274855]}
+{"time":3293.875,"stage":"actor-arrived","episode":272,"actor":122,"point":[284,164]}
+{"time":3299,"stage":"actor-arrived","episode":272,"actor":124,"point":[268,164]}
+{"time":3299.125,"episode":272,"stage":"arrival","family":"C-E04","source":122,"kind":"moon","point":{"x":286,"y":165}}
+{"time":3299.125,"episode":272,"stage":"signal","family":"C-E04","source":122,"kind":"step","point":{"x":284,"y":164}}
+{"time":3301,"episode":272,"stage":"response","family":"C-E04","source":122,"actor":124,"kind":"step","point":{"x":286,"y":165}}
+{"time":3301,"stage":"response-verified","episode":272,"source":122,"actor":124,"kind":"face","point":[268,164]}
+{"time":3302.875,"stage":"onscreen-2s","episode":272,"source":122,"actor":124,"kind":"face"}
+{"time":3304,"stage":"response-verified","episode":272,"source":122,"actor":124,"kind":"body","point":[268,164]}
+{"time":3316,"episode":272,"stage":"consequence","family":"C-E04","source":122,"kind":"step","point":{"x":286,"y":165}}
+{"time":3316,"episode":272,"stage":"finish","family":"C-E04","source":122,"kind":"step","point":{"x":286,"y":165}}
+{"time":3333.75,"episode":275,"stage":"signal","family":"G-18","source":126,"kind":"step","point":{"x":324,"y":183.14999999999998}}
+{"time":3333.75,"episode":275,"stage":"candidate","family":"G-18","source":126,"actor":122,"kind":"step","point":{"x":324,"y":183.14999999999998}}
+{"time":3334.625,"episode":275,"stage":"response","family":"G-18","source":126,"actor":122,"kind":"step","point":{"x":324,"y":183.14999999999998}}
+{"time":3334.625,"stage":"response-verified","episode":275,"source":126,"actor":122,"kind":"face","point":[284,164]}
+{"time":3335.625,"episode":275,"stage":"route","family":"G-18","source":126,"actor":122,"kind":"step","point":{"x":324,"y":183.14999999999998}}
+{"time":3335.625,"stage":"response-verified","episode":275,"source":126,"actor":122,"kind":"walk","point":[284,164]}
+{"time":3336,"episode":275,"stage":"response","family":"G-18","source":126,"actor":122,"kind":"step","reason":"approached","point":{"x":324,"y":183.14999999999998}}
+{"time":3336.625,"stage":"onscreen-2s","episode":275,"source":126,"actor":122,"kind":"face"}
+{"time":3338.25,"episode":275,"stage":"arrival","family":"G-18","source":126,"actor":122,"kind":"step","point":{"x":324,"y":183.14999999999998}}
+{"time":3338.25,"episode":275,"stage":"consequence","family":"G-18","source":126,"actor":122,"kind":"step","point":{"x":324,"y":183.14999999999998}}
+{"time":3338.25,"stage":"response-verified","episode":275,"source":126,"actor":122,"kind":"face","point":[284,180]}
+{"time":3344.75,"episode":274,"stage":"finish","family":"G-08","source":120,"actor":101,"kind":"rest","point":{"x":68,"y":204}}
+{"time":3346.625,"episode":275,"stage":"finish","family":"G-18","source":126,"actor":122,"kind":"step","point":{"x":324,"y":183.14999999999998}}
+{"time":3349.625,"stage":"opportunity","probe":25,"family":"G-14","actors":[119,123]}
+{"time":3349.625,"episode":276,"stage":"candidate","family":"G-14","source":119,"kind":"wake","point":{"x":342.82302017341857,"y":162.33161064192825}}
+{"time":3349.625,"stage":"path-accepted","probe":25,"family":"G-14","actors":[119,123],"episode":276}
+{"time":3349.625,"stage":"actor-arrived","episode":276,"actor":119,"point":[354.6851795432366,162.32870511419088]}
+{"time":3349.625,"stage":"actor-arrived","episode":276,"actor":123,"point":[330.96086080360055,162.33451616966562]}
+{"time":3349.75,"episode":276,"stage":"arrival","family":"G-14","source":119,"kind":"wake","point":{"x":342.82302017341857,"y":162.33161064192825}}
+{"time":3349.75,"episode":276,"stage":"signal","family":"G-14","source":119,"kind":"ripple","point":{"x":354.6851795432366,"y":162.32870511419088}}
+{"time":3352.125,"episode":276,"stage":"response","family":"G-14","source":119,"actor":123,"kind":"ripple","point":{"x":342.82302017341857,"y":162.33161064192825}}
+{"time":3352.125,"stage":"response-verified","episode":276,"source":119,"actor":123,"kind":"body","point":[330.96086080360055,162.33451616966562]}
+{"time":3354,"stage":"onscreen-2s","episode":276,"source":119,"actor":123,"kind":"body"}
+{"time":3354.125,"stage":"response-verified","episode":276,"source":119,"actor":123,"kind":"walk","point":[330.96086080360055,162.33451616966562]}
+{"time":3358.125,"stage":"response-verified","episode":276,"source":119,"actor":123,"kind":"face","point":[355.1634102929001,148.4789345428266]}
+{"time":3360.625,"stage":"response-verified","episode":276,"source":119,"actor":123,"kind":"walk","point":[356,148]}
+{"time":3365.625,"stage":"response-verified","episode":276,"source":119,"actor":123,"kind":"face","point":[380.85505085372324,154.2137627134308]}
+{"time":3368.625,"episode":276,"stage":"consequence","family":"G-14","source":119,"kind":"ripple","point":{"x":342.82302017341857,"y":162.33161064192825}}
+{"time":3368.625,"episode":276,"stage":"finish","family":"G-14","source":119,"kind":"ripple","point":{"x":342.82302017341857,"y":162.33161064192825}}
+{"time":3381.5,"episode":277,"stage":"signal","family":"G-08","source":122,"kind":"light","point":{"x":228,"y":172}}
+{"time":3381.5,"episode":277,"stage":"candidate","family":"G-08","source":122,"actor":124,"kind":"light","point":{"x":228,"y":172}}
+{"time":3382.125,"episode":277,"stage":"response","family":"G-08","source":122,"actor":124,"kind":"light","point":{"x":228,"y":172}}
+{"time":3382.125,"stage":"response-verified","episode":277,"source":122,"actor":124,"kind":"face","point":[284,140]}
+{"time":3383.125,"episode":277,"stage":"route","family":"G-08","source":122,"actor":124,"kind":"light","point":{"x":228,"y":172}}
+{"time":3383.125,"stage":"response-verified","episode":277,"source":122,"actor":124,"kind":"walk","point":[284,140]}
+{"time":3383.75,"episode":277,"stage":"response","family":"G-08","source":122,"actor":124,"kind":"light","reason":"approached","point":{"x":228,"y":172}}
+{"time":3384.125,"stage":"onscreen-2s","episode":277,"source":122,"actor":124,"kind":"face"}
+{"time":3390.125,"episode":277,"stage":"arrival","family":"G-08","source":122,"actor":124,"kind":"light","point":{"x":228,"y":172}}
+{"time":3390.125,"episode":277,"stage":"consequence","family":"G-08","source":122,"actor":124,"kind":"light","point":{"x":228,"y":172}}
+{"time":3390.125,"stage":"response-verified","episode":277,"source":122,"actor":124,"kind":"body","point":[260,156]}
+{"time":3436.125,"episode":277,"stage":"finish","family":"G-08","source":122,"actor":124,"kind":"light","point":{"x":228,"y":172}}
+{"time":3440.375,"episode":278,"stage":"signal","family":"G-18","source":123,"kind":"step","point":{"x":367.37500000000006,"y":140}}
+{"time":3487.625,"stage":"opportunity","probe":26,"family":"G-14","actors":[123,131]}
+{"time":3487.625,"episode":279,"stage":"candidate","family":"G-14","source":123,"kind":"wake","point":{"x":354.51089430570937,"y":145.48910569429066}}
+{"time":3487.625,"episode":279,"stage":"route","family":"G-14","source":123,"kind":"wake","point":{"x":354.51089430570937,"y":145.48910569429066}}
+{"time":3487.625,"stage":"path-accepted","probe":26,"family":"G-14","actors":[123,131],"episode":279}
+{"time":3488.125,"stage":"actor-arrived","episode":279,"actor":123,"point":[364,140]}
+{"time":3489.5,"stage":"actor-arrived","episode":279,"actor":131,"point":[332,156]}
+{"time":3489.625,"episode":279,"stage":"arrival","family":"G-14","source":123,"kind":"wake","point":{"x":354.51089430570937,"y":145.48910569429066}}
+{"time":3489.625,"episode":279,"stage":"signal","family":"G-14","source":123,"kind":"ripple","point":{"x":364,"y":140}}
+{"time":3489.625,"episode":279,"stage":"candidate","family":"G-14","source":123,"actor":132,"kind":"ripple","point":{"x":364,"y":140}}
+{"time":3490.625,"episode":279,"stage":"response","family":"G-14","source":123,"actor":132,"kind":"ripple","point":{"x":364,"y":140}}
+{"time":3490.625,"stage":"response-verified","episode":279,"source":123,"actor":132,"kind":"flight-lane","point":[320.5473685816305,168.40653502311187]}
+{"time":3490.625,"episode":279,"stage":"consequence","family":"G-14","source":123,"actor":132,"kind":"ripple","point":{"x":364,"y":140}}
+{"time":3490.625,"stage":"response-verified","episode":279,"source":123,"actor":132,"kind":"flight-lane","point":[320.5473685816305,168.40653502311187]}
+{"time":3492,"episode":279,"stage":"response","family":"G-14","source":123,"actor":131,"kind":"ripple","point":{"x":354.51089430570937,"y":145.48910569429066}}
+{"time":3492,"stage":"response-verified","episode":279,"source":123,"actor":131,"kind":"face","point":[332,156]}
+{"time":3492.5,"stage":"onscreen-2s","episode":279,"source":123,"actor":132,"kind":"flight-lane"}
+{"time":3493.875,"stage":"onscreen-2s","episode":279,"source":123,"actor":131,"kind":"face"}
+{"time":3494,"stage":"response-verified","episode":279,"source":123,"actor":131,"kind":"walk","point":[332,156]}
+{"time":3494.75,"episode":279,"stage":"finish","family":"G-14","source":123,"actor":132,"kind":"ripple","point":{"x":364,"y":140}}
+{"time":3498,"stage":"response-verified","episode":279,"source":123,"actor":131,"kind":"face","point":[316,156]}
+{"time":3500.5,"stage":"response-verified","episode":279,"source":123,"actor":131,"kind":"walk","point":[316,156]}
+{"time":3505.5,"stage":"response-verified","episode":279,"source":123,"actor":131,"kind":"face","point":[342.9263050915333,162.73157627288333]}
+{"time":3508.5,"episode":279,"stage":"consequence","family":"G-14","source":123,"kind":"ripple","point":{"x":354.51089430570937,"y":145.48910569429066}}
+{"time":3508.5,"episode":279,"stage":"finish","family":"G-14","source":123,"kind":"ripple","point":{"x":354.51089430570937,"y":145.48910569429066}}
+{"time":3526.875,"episode":280,"stage":"signal","family":"G-06","source":133,"kind":"rest","point":{"x":260,"y":228}}
+{"time":3527.625,"episode":281,"stage":"signal","family":"Orchard bite","source":129,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":3530.125,"episode":282,"stage":"signal","family":"Orchard bite","source":129,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":3532.625,"episode":283,"stage":"signal","family":"Orchard bite","source":129,"kind":"fruit","point":{"x":228,"y":268}}
+{"time":3533.75,"episode":284,"stage":"signal","family":"G-06","source":133,"kind":"rest","point":{"x":260,"y":228}}
+{"time":3557.75,"episode":285,"stage":"signal","family":"P-08","source":134,"kind":"step","point":{"x":361.80785584123703,"y":177.80785584123663}}
+{"time":3557.75,"episode":285,"stage":"candidate","family":"P-08","source":134,"actor":130,"kind":"step","point":{"x":361.80785584123703,"y":177.80785584123663}}
+{"time":3558.625,"episode":285,"stage":"response","family":"P-08","source":134,"actor":130,"kind":"step","point":{"x":361.80785584123703,"y":177.80785584123663}}
+{"time":3558.625,"stage":"response-verified","episode":285,"source":134,"actor":130,"kind":"face","point":[388,203.55924228077032]}
+{"time":3559.625,"episode":285,"stage":"arrival","family":"P-08","source":134,"actor":130,"kind":"step","point":{"x":361.80785584123703,"y":177.80785584123663}}
+{"time":3559.625,"episode":285,"stage":"consequence","family":"P-08","source":134,"actor":130,"kind":"step","point":{"x":361.80785584123703,"y":177.80785584123663}}
+{"time":3560.5,"stage":"onscreen-2s","episode":285,"source":134,"actor":130,"kind":"face"}
+{"time":3564.625,"episode":285,"stage":"finish","family":"P-08","source":134,"actor":130,"kind":"step","point":{"x":361.80785584123703,"y":177.80785584123663}}
+{"time":3576.125,"stage":"opportunity","probe":27,"family":"P-05","actors":[135,133]}
+{"time":3576.125,"episode":286,"stage":"candidate","family":"P-05","source":135,"kind":"object","point":{"x":178.94335470402342,"y":162.94335470402342}}
+{"time":3576.125,"stage":"path-accepted","probe":27,"family":"P-05","actors":[135,133],"episode":286}
+{"time":3576.125,"stage":"actor-arrived","episode":286,"actor":135,"point":[196,132]}
+{"time":3576.125,"stage":"actor-arrived","episode":286,"actor":133,"point":[161.88670940804684,193.88670940804684]}
+{"time":3576.25,"episode":286,"stage":"arrival","family":"P-05","source":135,"kind":"object","point":{"x":178.94335470402342,"y":162.94335470402342}}
+{"time":3576.25,"episode":286,"stage":"signal","family":"P-05","source":135,"kind":"step","point":{"x":196,"y":132}}
+{"time":3578.125,"episode":286,"stage":"response","family":"P-05","source":135,"actor":133,"kind":"step","point":{"x":178.94335470402342,"y":162.94335470402342}}
+{"time":3578.125,"stage":"response-verified","episode":286,"source":135,"actor":133,"kind":"walk","point":[161.88670940804684,193.88670940804684]}
+{"time":3580,"stage":"onscreen-2s","episode":286,"source":135,"actor":133,"kind":"walk"}
+{"time":3582.125,"stage":"response-verified","episode":286,"source":135,"actor":133,"kind":"face","point":[164,163.05454592922837]}
+{"time":3585.125,"stage":"response-verified","episode":286,"source":135,"actor":133,"kind":"walk","point":[169.90112716552352,142.09887283447648]}
+{"time":3588.125,"stage":"response-verified","episode":286,"source":135,"actor":133,"kind":"face","point":[156,148]}
+{"time":3589.625,"episode":287,"stage":"signal","family":"G-16","source":130,"kind":"ripple","point":{"x":372,"y":220}}
+{"time":3593.125,"episode":286,"stage":"consequence","family":"P-05","source":135,"kind":"step","point":{"x":178.94335470402342,"y":162.94335470402342}}
+{"time":3593.125,"episode":286,"stage":"finish","family":"P-05","source":135,"kind":"step","point":{"x":178.94335470402342,"y":162.94335470402342}}
+{"time":3595,"episode":288,"stage":"signal","family":"G-16","source":130,"kind":"step","point":{"x":374.5809397513309,"y":217.4190602486691}}

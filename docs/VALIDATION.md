@@ -1,5 +1,9 @@
 # Validation
 
+## Neighbors and screens in v1.6.0
+
+[Natural frequency and recurrence](LIVING_MEADOW_VALIDATION.md) · [Unedited sessions and blind glances](MEADOW_GALLERY.md) · [Screen and control tests](DISPLAY.md) · [Build, offline and endurance checks](RELEASE_CHECKS.md)
+
 ## Signature behaviors: v1.5.0
 
 A 96-hour seeded sample used the normal simulation with no invitations or

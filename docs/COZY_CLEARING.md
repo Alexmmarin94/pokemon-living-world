@@ -23,18 +23,18 @@ wait for the current conversation or event to finish.
 
 | Demo | Query |
 | --- | --- |
-| Articuno | `?preview=legendary-flight&species=144&time=18.5&weather=clear&seed=5200` |
-| Zapdos | `?preview=legendary-flight&species=145&time=18.5&weather=clear&seed=5200` |
-| Moltres | `?preview=legendary-flight&species=146&time=18.5&weather=clear&seed=5200` |
+| Articuno | `?preview=legendary-flight&species=144&time=18:30&weather=clear&seed=5200` |
+| Zapdos | `?preview=legendary-flight&species=145&time=18:30&weather=clear&seed=5200` |
+| Moltres | `?preview=legendary-flight&species=146&time=18:30&weather=clear&seed=5200` |
 | Reverse any flight | Add `&direction=west`. Add `&shinyChance=1` for the shiny form. |
 | Entei and the road | `?preview=legendary-run&species=244&time=14&weather=clear&seed=5200` |
 | Gyarados | `?preview=gyarados&time=14&weather=clear&seed=5200` |
 | Lotad at the surface | `?preview=cozy-species&species=270&seed=5200` |
 | Altaria gliding | `?preview=cozy-species&species=334&seed=5200` |
 | A berry gift | `?preview=cozy-species&species=417&seed=5200` |
-| After a shower | `?preview=cozy-moment&moment=after-rain&time=18.5&weather=clear&seed=5200` |
-| Dawn in spring | `?preview=cozy-moment&season=spring&time=6.9&weather=clear&seed=5200` |
-| A winter morning | `?preview=cozy-moment&season=winter&time=7.3&weather=overcast&seed=5200` |
+| After a shower | `?preview=cozy-moment&moment=after-rain&time=18:30&weather=clear&seed=5200` |
+| Dawn in spring | `?preview=cozy-moment&season=spring&time=6:54&weather=clear&seed=5200` |
+| A winter morning | `?preview=cozy-moment&season=winter&time=7:18&weather=overcast&seed=5200` |
 
 The sky trio shares its own persistent clock. A naturally selected flyover
 resets only that clock to twelve active hours plus a short delay. Gyarados and

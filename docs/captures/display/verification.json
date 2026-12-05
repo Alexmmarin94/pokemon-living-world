@@ -1,0 +1,275 @@
+{
+  "runner": "Playwright on Linux",
+  "reference": "v1.5.0 standalone viewer",
+  "framingState": "Signature P-12, seed 5200, clear sky, 13:00, paused via quick settings",
+  "timingMethod": "Elapsed CPU-side time submitting ForestFrame.paint in the headless engine at DPR 1. Auto mode cycles through 390x844, 1366x768 and 1720x720. Three warm-up samples and repeated callbacks at the same size are excluded. Cache values are per call from batches of 256. GPU compositing is outside this timing. Values near zero are subject to browser timer precision.",
+  "engines": {
+    "chromium": {
+      "version": "151.0.7922.34",
+      "verifiedLayouts": 102,
+      "viewportSizesCssPx": [
+        [
+          1024,
+          600
+        ],
+        [
+          512,
+          300
+        ],
+        [
+          1366,
+          768
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1280,
+          800
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          3440,
+          1440
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          320,
+          568
+        ],
+        [
+          251,
+          138
+        ]
+      ],
+      "dpr": [
+        1,
+        1.25,
+        1.5,
+        2,
+        3
+      ],
+      "testedViews": [
+        "auto",
+        "fill",
+        "integer"
+      ],
+      "pointerAndCropChanges": 4,
+      "representativeContrast": {
+        "secondaryText": 4.84,
+        "selectedText": 6.86,
+        "cropNote": 6.73,
+        "fieldBorder": 3.54,
+        "advancedText": 7.62,
+        "advancedField": 4.94
+      },
+      "forestPaintCostMs": {
+        "redrawMs": {
+          "samples": 29,
+          "p50": 0.7,
+          "p95": 1.8
+        },
+        "cachedMs": {
+          "samples": 30,
+          "p50": 0.000391,
+          "p95": 0.003125
+        }
+      },
+      "crossings": {
+        "altaria-portrait": {
+          "fps": 15,
+          "seconds": 20.6,
+          "samples": 294,
+          "initial": {
+            "x": 560,
+            "y": 168,
+            "species": 334
+          },
+          "final": {
+            "x": -48,
+            "y": 145,
+            "species": 334
+          }
+        },
+        "articuno-ultrawide": {
+          "fps": 15,
+          "seconds": 14.2,
+          "samples": 198,
+          "initial": {
+            "x": -33,
+            "y": 111,
+            "species": 144
+          },
+          "final": {
+            "x": 552,
+            "y": 122,
+            "species": 144
+          }
+        }
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "verifiedLayouts": 102,
+      "viewportSizesCssPx": [
+        [
+          1024,
+          600
+        ],
+        [
+          512,
+          300
+        ],
+        [
+          1366,
+          768
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1280,
+          800
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          3440,
+          1440
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          320,
+          568
+        ],
+        [
+          251,
+          138
+        ]
+      ],
+      "dpr": [
+        1,
+        1.25,
+        1.5,
+        2,
+        3
+      ],
+      "testedViews": [
+        "auto",
+        "fill",
+        "integer"
+      ],
+      "pointerAndCropChanges": 4,
+      "representativeContrast": {
+        "secondaryText": 4.84,
+        "selectedText": 6.86,
+        "cropNote": 6.73,
+        "fieldBorder": 3.54,
+        "advancedText": 7.62,
+        "advancedField": 4.94
+      },
+      "forestPaintCostMs": {
+        "redrawMs": {
+          "samples": 29,
+          "p50": 1,
+          "p95": 1
+        },
+        "cachedMs": {
+          "samples": 30,
+          "p50": 0,
+          "p95": 0.003906
+        }
+      },
+      "surroundRgb": {
+        "06:30": [
+          83,
+          81,
+          67
+        ],
+        "13:00": [
+          65,
+          87,
+          64
+        ],
+        "22:30": [
+          25,
+          36,
+          50
+        ]
+      }
+    }
+  },
+  "correctedBuildVerification": {
+    "revision": "d64f10c7a98fe0991f83edfe4a30ef2260412db8",
+    "engineVersions": {
+      "chromium": "151.0.7922.34",
+      "webkit": "26.5"
+    },
+    "refreshedCaptures": [
+      "same-world.png",
+      "desktop-before-after.png",
+      "webkit-forest-light.png"
+    ],
+    "results": {
+      "chromium": {
+        "layouts": 102,
+        "pointerAndCropChanges": 4,
+        "result": "passed",
+        "forestPaintCostMs": {
+          "redrawMs": {
+            "samples": 29,
+            "p50": 1.4,
+            "p95": 8
+          },
+          "cachedMs": {
+            "samples": 30,
+            "p50": 0.000391,
+            "p95": 0.001172
+          }
+        },
+        "crossingSeconds": {
+          "altaria-portrait": 20.6,
+          "articuno-ultrawide": 14.2
+        }
+      },
+      "webkit": {
+        "layouts": 102,
+        "pointerAndCropChanges": 4,
+        "result": "passed",
+        "forestPaintCostMs": {
+          "redrawMs": {
+            "samples": 29,
+            "p50": 1,
+            "p95": 8
+          },
+          "cachedMs": {
+            "samples": 30,
+            "p50": 0,
+            "p95": 0.003906
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1215 @@
+{
+  "description": "Source timestamps for the recorded nine-second glances. The second glance starts 45 seconds after the first. Each unordered set of four control windows contains no scheduled social scene.",
+  "before": {
+    "cases": [
+      {
+        "case": 1,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 5457,
+        "second": 5502,
+        "duration": 9
+      },
+      {
+        "case": 2,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 1412,
+        "second": 1457,
+        "duration": 9
+      },
+      {
+        "case": 3,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 1679,
+        "second": 1724,
+        "duration": 9
+      },
+      {
+        "case": 4,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 1218,
+        "second": 1263,
+        "duration": 9
+      },
+      {
+        "case": 5,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 3137,
+        "second": 3182,
+        "duration": 9
+      },
+      {
+        "case": 6,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 7200,
+        "second": 7245,
+        "duration": 9
+      },
+      {
+        "case": 7,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 2631,
+        "second": 2676,
+        "duration": 9
+      },
+      {
+        "case": 8,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 308,
+        "second": 353,
+        "duration": 9
+      },
+      {
+        "case": 9,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 2156,
+        "second": 2201,
+        "duration": 9
+      },
+      {
+        "case": 10,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 3600,
+        "second": 3645,
+        "duration": 9
+      },
+      {
+        "case": 11,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 1933,
+        "second": 1978,
+        "duration": 9
+      },
+      {
+        "case": 12,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 554,
+        "second": 599,
+        "duration": 9
+      },
+      {
+        "case": 13,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 2699,
+        "second": 2744,
+        "duration": 9
+      },
+      {
+        "case": 14,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 1017,
+        "second": 1062,
+        "duration": 9
+      },
+      {
+        "case": 15,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 803,
+        "second": 848,
+        "duration": 9
+      },
+      {
+        "case": 16,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 2412,
+        "second": 2457,
+        "duration": 9
+      }
+    ],
+    "answerKey": [
+      {
+        "case": 1,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 5457
+      },
+      {
+        "case": 2,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 1412,
+        "id": "G-15",
+        "zone": "water",
+        "lead": 116,
+        "peer": 129,
+        "uid": 57,
+        "otherUid": 61,
+        "kind": "walk"
+      },
+      {
+        "case": 3,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 1679,
+        "id": "G-29",
+        "zone": "meadow",
+        "lead": 406,
+        "peer": 179,
+        "uid": 63,
+        "otherUid": 64,
+        "kind": "walk"
+      },
+      {
+        "case": 4,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 1218,
+        "id": "G-14",
+        "zone": "water",
+        "lead": 194,
+        "peer": 270,
+        "uid": 49,
+        "otherUid": 51,
+        "kind": "walk"
+      },
+      {
+        "case": 5,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 3137,
+        "id": "G-29",
+        "zone": "meadow",
+        "lead": 399,
+        "peer": 509,
+        "uid": 125,
+        "otherUid": 128,
+        "kind": "walk"
+      },
+      {
+        "case": 6,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 7200
+      },
+      {
+        "case": 7,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 2631,
+        "id": "C-E03",
+        "zone": "water",
+        "lead": 226,
+        "peer": 118,
+        "uid": 101,
+        "otherUid": 105,
+        "kind": "walk"
+      },
+      {
+        "case": 8,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 308,
+        "id": "G-29",
+        "zone": "meadow",
+        "lead": 273,
+        "peer": 744,
+        "uid": 14,
+        "otherUid": 16,
+        "kind": "walk"
+      },
+      {
+        "case": 9,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 2156,
+        "id": "G-16",
+        "zone": "water",
+        "lead": 183,
+        "peer": 580,
+        "uid": 83,
+        "otherUid": 89,
+        "kind": "walk"
+      },
+      {
+        "case": 10,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 3600
+      },
+      {
+        "case": 11,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 1933
+      },
+      {
+        "case": 12,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 554,
+        "id": "G-18",
+        "zone": "water",
+        "lead": 60,
+        "peer": 54,
+        "uid": 22,
+        "otherUid": 31,
+        "kind": "body"
+      },
+      {
+        "case": 13,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 2699,
+        "id": "G-26",
+        "zone": "bank",
+        "lead": 158,
+        "peer": 183,
+        "uid": 107,
+        "otherUid": 104,
+        "kind": "walk"
+      },
+      {
+        "case": 14,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 1017,
+        "id": "G-27",
+        "zone": "meadow",
+        "lead": 580,
+        "peer": 272,
+        "uid": 43,
+        "otherUid": 44,
+        "kind": "body"
+      },
+      {
+        "case": 15,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 803,
+        "id": "G-26",
+        "zone": "bank",
+        "lead": 399,
+        "peer": 60,
+        "uid": 34,
+        "otherUid": 38,
+        "kind": "walk"
+      },
+      {
+        "case": 16,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 2412,
+        "id": "G-28",
+        "zone": "meadow",
+        "lead": 585,
+        "peer": 58,
+        "uid": 95,
+        "otherUid": 96,
+        "kind": "walk"
+      }
+    ],
+    "lastingCases": [
+      {
+        "seed": 4101,
+        "first": 308,
+        "second": 353,
+        "id": "G-29",
+        "zone": "meadow",
+        "lead": 273,
+        "peer": 744,
+        "uid": 14,
+        "otherUid": 16,
+        "kind": "walk"
+      },
+      {
+        "seed": 4101,
+        "first": 1017,
+        "second": 1062,
+        "id": "G-27",
+        "zone": "meadow",
+        "lead": 580,
+        "peer": 272,
+        "uid": 43,
+        "otherUid": 44,
+        "kind": "body"
+      },
+      {
+        "seed": 4101,
+        "first": 1679,
+        "second": 1724,
+        "id": "G-29",
+        "zone": "meadow",
+        "lead": 406,
+        "peer": 179,
+        "uid": 63,
+        "otherUid": 64,
+        "kind": "walk"
+      },
+      {
+        "seed": 4101,
+        "first": 3137,
+        "second": 3182,
+        "id": "G-29",
+        "zone": "meadow",
+        "lead": 399,
+        "peer": 509,
+        "uid": 125,
+        "otherUid": 128,
+        "kind": "walk"
+      },
+      {
+        "seed": 4101,
+        "first": 5220,
+        "second": 5265,
+        "id": "G-29",
+        "zone": "meadow",
+        "lead": 659,
+        "peer": 736,
+        "uid": 199,
+        "otherUid": 204,
+        "kind": "walk"
+      },
+      {
+        "seed": 4101,
+        "first": 6241,
+        "second": 6286,
+        "id": "G-29",
+        "zone": "bank",
+        "lead": 400,
+        "peer": 751,
+        "uid": 241,
+        "otherUid": 248,
+        "kind": "walk"
+      }
+    ]
+  },
+  "after": {
+    "cases": [
+      {
+        "case": 1,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 5438,
+        "second": 5483,
+        "duration": 9
+      },
+      {
+        "case": 2,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 177,
+        "second": 222,
+        "duration": 9
+      },
+      {
+        "case": 3,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 644,
+        "second": 689,
+        "duration": 9
+      },
+      {
+        "case": 4,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 113,
+        "second": 158,
+        "duration": 9
+      },
+      {
+        "case": 5,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 24963,
+        "second": 25008,
+        "duration": 9
+      },
+      {
+        "case": 6,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 7388,
+        "second": 7433,
+        "duration": 9
+      },
+      {
+        "case": 7,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 13542,
+        "second": 13587,
+        "duration": 9
+      },
+      {
+        "case": 8,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 23,
+        "second": 68,
+        "duration": 9
+      },
+      {
+        "case": 9,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 260,
+        "second": 305,
+        "duration": 9
+      },
+      {
+        "case": 10,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 3980,
+        "second": 4025,
+        "duration": 9
+      },
+      {
+        "case": 11,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 1955,
+        "second": 2000,
+        "duration": 9
+      },
+      {
+        "case": 12,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 62,
+        "second": 107,
+        "duration": 9
+      },
+      {
+        "case": 13,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 24377,
+        "second": 24422,
+        "duration": 9
+      },
+      {
+        "case": 14,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 584,
+        "second": 629,
+        "duration": 9
+      },
+      {
+        "case": 15,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 367,
+        "second": 412,
+        "duration": 9
+      },
+      {
+        "case": 16,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 5852,
+        "second": 5897,
+        "duration": 9
+      }
+    ],
+    "answerKey": [
+      {
+        "case": 1,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 5438
+      },
+      {
+        "case": 2,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 177,
+        "id": "P-08",
+        "zone": "water",
+        "lead": 270,
+        "peer": 131,
+        "uid": 9,
+        "otherUid": 6,
+        "kind": "body"
+      },
+      {
+        "case": 3,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 644,
+        "id": "G-06",
+        "zone": "meadow",
+        "lead": 659,
+        "peer": 270,
+        "uid": 26,
+        "otherUid": 9,
+        "kind": "face"
+      },
+      {
+        "case": 4,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 113,
+        "id": "P-15",
+        "zone": "water",
+        "lead": 131,
+        "peer": 270,
+        "uid": 6,
+        "otherUid": 9,
+        "kind": "body"
+      },
+      {
+        "case": 5,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 24963,
+        "id": "P-03",
+        "zone": "air",
+        "lead": 314,
+        "peer": 116,
+        "uid": 859,
+        "otherUid": 857,
+        "kind": "face"
+      },
+      {
+        "case": 6,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 7388
+      },
+      {
+        "case": 7,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 13542,
+        "id": "G-13",
+        "zone": "air",
+        "lead": 661,
+        "peer": 226,
+        "uid": 472,
+        "otherUid": 464,
+        "kind": "face"
+      },
+      {
+        "case": 8,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 23,
+        "id": "G-01",
+        "zone": "meadow",
+        "lead": 263,
+        "peer": 659,
+        "uid": 1,
+        "otherUid": 2,
+        "kind": "face"
+      },
+      {
+        "case": 9,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 260,
+        "id": "P-08",
+        "zone": "water",
+        "lead": 270,
+        "peer": 194,
+        "uid": 9,
+        "otherUid": 15,
+        "kind": "body"
+      },
+      {
+        "case": 10,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 3980
+      },
+      {
+        "case": 11,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 1955
+      },
+      {
+        "case": 12,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 62,
+        "id": "P-15",
+        "zone": "water",
+        "lead": 131,
+        "peer": 194,
+        "uid": 6,
+        "otherUid": 4,
+        "kind": "walk"
+      },
+      {
+        "case": 13,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 24377,
+        "id": "G-11",
+        "zone": "air",
+        "lead": 16,
+        "peer": 172,
+        "uid": 842,
+        "otherUid": 837,
+        "kind": "face"
+      },
+      {
+        "case": 14,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 584,
+        "id": "G-26",
+        "zone": "bank",
+        "lead": 659,
+        "peer": 270,
+        "uid": 26,
+        "otherUid": 9,
+        "kind": "walk"
+      },
+      {
+        "case": 15,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 367,
+        "id": "P-14",
+        "zone": "bank",
+        "lead": 831,
+        "peer": 273,
+        "uid": 19,
+        "otherUid": 18,
+        "kind": "stop"
+      },
+      {
+        "case": 16,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 5852,
+        "id": "P-03",
+        "zone": "air",
+        "lead": 313,
+        "peer": 116,
+        "uid": 212,
+        "otherUid": 203,
+        "kind": "body"
+      }
+    ],
+    "lastingCases": [
+      {
+        "seed": 4101,
+        "first": 644,
+        "second": 689,
+        "id": "G-06",
+        "zone": "meadow",
+        "lead": 659,
+        "peer": 270,
+        "uid": 26,
+        "otherUid": 9,
+        "kind": "face"
+      },
+      {
+        "seed": 4101,
+        "first": 970,
+        "second": 1015,
+        "id": "G-30",
+        "zone": "grove",
+        "lead": 161,
+        "peer": 265,
+        "uid": 36,
+        "otherUid": 39,
+        "kind": "walk"
+      },
+      {
+        "seed": 4101,
+        "first": 1138,
+        "second": 1183,
+        "id": "G-27",
+        "zone": "bank",
+        "lead": 831,
+        "peer": 399,
+        "uid": 33,
+        "otherUid": 44,
+        "kind": "face"
+      },
+      {
+        "seed": 4101,
+        "first": 1444,
+        "second": 1489,
+        "id": "G-29",
+        "zone": "bank",
+        "lead": 831,
+        "peer": 183,
+        "uid": 33,
+        "otherUid": 58,
+        "kind": "walk"
+      },
+      {
+        "seed": 4101,
+        "first": 2159,
+        "second": 2204,
+        "id": "Orchard bite",
+        "zone": "grove",
+        "lead": 263,
+        "peer": 831,
+        "uid": 82,
+        "otherUid": 85,
+        "kind": "stop"
+      },
+      {
+        "seed": 4101,
+        "first": 2190,
+        "second": 2235,
+        "id": "G-08",
+        "zone": "meadow",
+        "lead": 179,
+        "peer": 659,
+        "uid": 84,
+        "otherUid": 80,
+        "kind": "face"
+      }
+    ]
+  },
+  "initialIntegrated": {
+    "cases": [
+      {
+        "case": 1,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 5570,
+        "second": 5615,
+        "duration": 9
+      },
+      {
+        "case": 2,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 648,
+        "second": 693,
+        "duration": 9
+      },
+      {
+        "case": 3,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 222,
+        "second": 267,
+        "duration": 9
+      },
+      {
+        "case": 4,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 543,
+        "second": 588,
+        "duration": 9
+      },
+      {
+        "case": 5,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 22072,
+        "second": 22117,
+        "duration": 9
+      },
+      {
+        "case": 6,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 7320,
+        "second": 7365,
+        "duration": 9
+      },
+      {
+        "case": 7,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 5218,
+        "second": 5263,
+        "duration": 9
+      },
+      {
+        "case": 8,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 23,
+        "second": 68,
+        "duration": 9
+      },
+      {
+        "case": 9,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 683,
+        "second": 728,
+        "duration": 9
+      },
+      {
+        "case": 10,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 3731,
+        "second": 3776,
+        "duration": 9
+      },
+      {
+        "case": 11,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 1804,
+        "second": 1849,
+        "duration": 9
+      },
+      {
+        "case": 12,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 445,
+        "second": 490,
+        "duration": 9
+      },
+      {
+        "case": 13,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 5783,
+        "second": 5828,
+        "duration": 9
+      },
+      {
+        "case": 14,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 188,
+        "second": 233,
+        "duration": 9
+      },
+      {
+        "case": 15,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 69,
+        "second": 114,
+        "duration": 9
+      },
+      {
+        "case": 16,
+        "seed": 4101,
+        "preset": "natural",
+        "stamp": 0,
+        "first": 1301,
+        "second": 1346,
+        "duration": 9
+      }
+    ],
+    "answerKey": [
+      {
+        "case": 1,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 5570
+      },
+      {
+        "case": 2,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 648,
+        "id": "G-14",
+        "zone": "water",
+        "lead": 270,
+        "peer": 270,
+        "uid": 17,
+        "otherUid": 26,
+        "kind": "face"
+      },
+      {
+        "case": 3,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 222,
+        "id": "C-E06",
+        "zone": "meadow",
+        "lead": 653,
+        "peer": 265,
+        "uid": 13,
+        "otherUid": 9,
+        "kind": "face"
+      },
+      {
+        "case": 4,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 543,
+        "id": "G-17",
+        "zone": "water",
+        "lead": 60,
+        "peer": 79,
+        "uid": 21,
+        "otherUid": 6,
+        "kind": "face"
+      },
+      {
+        "case": 5,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 22072,
+        "id": "G-13",
+        "zone": "air",
+        "lead": 661,
+        "peer": 175,
+        "uid": 725,
+        "otherUid": 721,
+        "kind": "face"
+      },
+      {
+        "case": 6,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 7320
+      },
+      {
+        "case": 7,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 5218,
+        "id": "G-13",
+        "zone": "air",
+        "lead": 276,
+        "peer": 272,
+        "uid": 188,
+        "otherUid": 182,
+        "kind": "face"
+      },
+      {
+        "case": 8,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 23,
+        "id": "G-01",
+        "zone": "meadow",
+        "lead": 263,
+        "peer": 659,
+        "uid": 1,
+        "otherUid": 2,
+        "kind": "face"
+      },
+      {
+        "case": 9,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 683,
+        "id": "G-18",
+        "zone": "water",
+        "lead": 79,
+        "peer": 270,
+        "uid": 6,
+        "otherUid": 17,
+        "kind": "body"
+      },
+      {
+        "case": 10,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 3731
+      },
+      {
+        "case": 11,
+        "category": "control",
+        "seed": 4101,
+        "firstGlance": 1804
+      },
+      {
+        "case": 12,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 445,
+        "id": "P-08",
+        "zone": "water",
+        "lead": 270,
+        "peer": 580,
+        "uid": 17,
+        "otherUid": 19,
+        "kind": "face"
+      },
+      {
+        "case": 13,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 5783,
+        "id": "G-13",
+        "zone": "air",
+        "lead": 163,
+        "peer": 25,
+        "uid": 208,
+        "otherUid": 187,
+        "kind": "face"
+      },
+      {
+        "case": 14,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 188,
+        "id": "P-24",
+        "zone": "bank",
+        "lead": 273,
+        "peer": 183,
+        "uid": 12,
+        "otherUid": 5,
+        "kind": "body"
+      },
+      {
+        "case": 15,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 69,
+        "id": "G-24",
+        "zone": "grove",
+        "lead": 399,
+        "peer": 744,
+        "uid": 3,
+        "otherUid": 7,
+        "kind": "fruit"
+      },
+      {
+        "case": 16,
+        "category": "episode",
+        "seed": 4101,
+        "firstGlance": 1301,
+        "id": "P-03",
+        "zone": "air",
+        "lead": 313,
+        "peer": 400,
+        "uid": 53,
+        "otherUid": 49,
+        "kind": "body"
+      }
+    ],
+    "lastingCases": [
+      {
+        "seed": 4101,
+        "first": 69,
+        "second": 114,
+        "id": "G-24",
+        "zone": "grove",
+        "lead": 399,
+        "peer": 744,
+        "uid": 3,
+        "otherUid": 7,
+        "kind": "fruit"
+      },
+      {
+        "seed": 4101,
+        "first": 369,
+        "second": 414,
+        "id": "G-29",
+        "zone": "bank",
+        "lead": 270,
+        "peer": 653,
+        "uid": 17,
+        "otherUid": 13,
+        "kind": "face"
+      },
+      {
+        "seed": 4101,
+        "first": 1510,
+        "second": 1555,
+        "id": "G-06",
+        "zone": "bank",
+        "lead": 590,
+        "peer": 183,
+        "uid": 55,
+        "otherUid": 52,
+        "kind": "face"
+      },
+      {
+        "seed": 4101,
+        "first": 1557,
+        "second": 1602,
+        "id": "G-05",
+        "zone": "meadow",
+        "lead": 43,
+        "peer": 831,
+        "uid": 54,
+        "otherUid": 35,
+        "kind": "face"
+      },
+      {
+        "seed": 4101,
+        "first": 1645,
+        "second": 1690,
+        "id": "G-27",
+        "zone": "bank",
+        "lead": 831,
+        "peer": 179,
+        "uid": 35,
+        "otherUid": 57,
+        "kind": "face"
+      },
+      {
+        "seed": 4101,
+        "first": 2071,
+        "second": 2116,
+        "id": "G-30",
+        "zone": "meadow",
+        "lead": 470,
+        "peer": 585,
+        "uid": 64,
+        "otherUid": 65,
+        "kind": "walk"
+      }
+    ]
+  }
+}

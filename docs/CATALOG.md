@@ -2,7 +2,7 @@
 
 Each resident has a stable signature ID. Follow its demo link for its selected
 habits, or browse the named scenes and group choreography.
-[Signature index](SIGNATURE_BEHAVIORS.md#resident-index)
+[Signature index](SIGNATURE_BEHAVIORS.md#resident-index) · [Role, movement and native sheets for every species](SPECIES_ROUTINES.md)
 
 Every visitor uses a single Pokédex ID, one native pixel scale and an independent
 1/2048 shiny roll. The table counts a species once under its primary habitat. Lake

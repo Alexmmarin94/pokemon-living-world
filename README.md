@@ -14,7 +14,7 @@ adding another source of sound. These are the preferences behind this project;
 people with ADHD can have very different sensory and attention needs.
 
 **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
-**[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30)** ·
+**[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=auto)** ·
 [Extension guide](docs/EXTENDING.md)
 
 Designed especially for small displays, such as a **7-inch screen at 1024 × 600**.
@@ -35,14 +35,16 @@ This is an unofficial fan project. [Full credits and licenses](THIRD_PARTY_NOTIC
 3. Paste this complete public URL and click **Add**:
 
    ```text
-   https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30
+   https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=auto
    ```
 
 4. Under **Show on**, choose the display where you want the wallpaper.
 5. Keep zoom at **100%**, opacity at **100%**, and periodic reload **off**.
 6. Leave Plash running. To change the world, enable **Browsing Mode** in Plash,
    press **A** or move the pointer to the map’s upper-left corner and click the
-   gear, then turn Browsing Mode off when finished.
+   gear. Under **Framing**, leave **Auto · Whole scene** selected for the full map.
+   Choose **Copy Plash URL** to use the same settings on a second monitor.
+   Turn Browsing Mode off when finished.
 
 **This HTTPS link works directly on the web.** You do not need Python, Node.js,
 a downloaded folder, or an open Terminal window. An internet connection is
@@ -84,14 +86,33 @@ on that same computer.** It is not a public address and needs no translation.
 | Advanced settings | **S**, comma, a long press on the scenery, or **More settings** in the browser viewer. |
 | React to the scene | Click a Pokémon, the water, or the grass. |
 
-The gear stays inside the visible map, even when green margins surround it.
-It appears when the pointer approaches that corner or when focused with **Tab**;
-on touchscreens it stays visible. **A** opens settings regardless of pointer position.
+The gear stays inside the visible map and remains visible in the browser viewer.
+In wallpaper mode it fades while idle. Move the pointer, focus it with **Tab**,
+or use touch to reveal it. **A** opens quick settings while shortcuts are enabled.
+[Framing and controls on different screens](docs/DISPLAY.md)
 
 Wallpaper mode hides advanced settings and debug output. Quick settings remain
 available; append `&controls=0` to hide them too. In Plash, enable **Browsing Mode**
 to interact with the wallpaper. Changes in a separate browser window do not
 synchronize live with Plash. Explicit URL parameters are applied again on reload.
+
+## Neighbors and screens in v1.6.0
+
+A seed gives a few regular visitors a favorite corner. A returning neighbor can
+wait at a crossing for a familiar companion. Look for changes in direction or
+pace after a small signal, a swimmer resurfacing across from another, or a
+fire Pokémon leaving glowing embers on the grass after its guests move away.
+
+**Auto** keeps the entire clearing in view. Wider or taller screens gain a forest
+surround. **Fill** enlarges the scene and lets you choose which area to keep in
+view. **Integer pixels** uses whole device-pixel steps on displays that have room.
+
+[Meet the regulars](docs/NEIGHBORS.md) ·
+[Watch five unedited minutes](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
+[Compare the same world on different screens](docs/DISPLAY.md) ·
+[Read the frequency and recurrence measurements](docs/LIVING_MEADOW_VALIDATION.md) ·
+[Engine commit d64f10c](https://github.com/Alexmmarin94/pokemon-living-world/commit/d64f10c7a98fe0991f83edfe4a30ef2260412db8) ·
+[Complete v1.6.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.6.0)
 
 ## What happens in the clearing
 
@@ -99,7 +120,7 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
   visitors. Every individual has an independent **1/2048** shiny chance.
   Fish swim upright, amphibians move between land and water, and flying Pokémon
   glide, hover or perch where their own poses and the map support it.
-  [Complete roster and routines](docs/CATALOG.md).
+  [Complete roster](docs/CATALOG.md) · [Species routines and native poses](docs/SPECIES_ROUTINES.md).
 - **Quiet routines:** familiar visitors return to particular shady spots and
   parts of the shore. Sometimes Pokémon share a berry, rest together, follow a
   companion or say goodbye before leaving. Watch Sentret balance on its tail,
@@ -157,7 +178,7 @@ habitat. The population adjusts gradually when the profile changes.
 
 ### Special visits and seasonal previews
 
-[Watch Articuno](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=legendary-flight&species=144&time=18.5&weather=clear&seed=5200) ·
+[Watch Articuno](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=legendary-flight&species=144&time=18:30&weather=clear&seed=5200) ·
 [See Lotad float](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=cozy-species&species=270&seed=5200) ·
 [Watch Volbeat and Illumise](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=cozy&scene=C-P01&seed=5200) ·
 [Browse the complete demo and comparison gallery](docs/COZY_CLEARING.md)
@@ -207,7 +228,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.5.0.zip)
+Download the [complete English version](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.6.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -220,7 +241,7 @@ folder. This requires Python 3; keep its Terminal window open. Then follow the
 same **Add Website… → Add → Show on** steps using this local URL instead:
 
 ```text
-http://127.0.0.1:4173/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30
+http://127.0.0.1:4173/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=auto
 ```
 
 Here the server and Plash must run on the **same Mac**. Stop the server with
@@ -239,8 +260,8 @@ Nothing in the project installs a background service automatically.
 ## Saved progress and URL options
 
 Settings, berries, flowers, mushrooms, wetness, seasons, automatic weather, cycle
-phase, moon phase, berry gifts, shiny randomness, and all special-visit timers are saved in local browser storage when available. Visits restart
-on reload. Special-visit timers pause while closed; seasons use elapsed real time. Returning from sleep recovers at most four hours of growth and cycle
+phase, moon phase, berry gifts, shiny randomness, and all special-visit timers are saved in local browser storage when available. Ordinary visitors can return to the same physical visit on reload,
+including their shiny palette and remembered neighbors. Interrupted choreography releases its reservations. Special-visit timers pause while closed; seasons use elapsed real time. Returning from sleep recovers at most four hours of growth and cycle
 progress. The hosted website, local files, local server, and Plash can have
 separate storage; moving between them does not transfer your saved world.
 
