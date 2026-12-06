@@ -10,6 +10,7 @@ export function framedEdges(layout: Presentation) {
 }
 
 export type FramedEdges = ReturnType<typeof framedEdges>;
+export const EDGE_FADE_PIXELS = 16;
 
 // A character emerges as a whole after its sampled sprite cell enters the clearing.
 // The same distance rule fades it out before any painted pixels can be cut.
@@ -17,6 +18,6 @@ export function edgeOpacity(edges: FramedEdges, x: number, y: number, width: num
     if (!edges) return 1;
     const distance = Math.min(edges.left ? x : Infinity, edges.right ? 512 - x - width : Infinity,
         edges.top ? y : Infinity, edges.bottom ? 300 - y - height : Infinity);
-    const t = clamp(distance / 16, 0, 1);
+    const t = clamp(distance / EDGE_FADE_PIXELS, 0, 1);
     return t * t * (3 - 2 * t);
 }

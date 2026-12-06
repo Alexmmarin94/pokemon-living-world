@@ -1,5 +1,15 @@
 # Validation
 
+## Continuous trail crossings in v1.12.1
+
+An invited Sentret could previously linger for 11 seconds in the north fade
+while watching Articuno. The crossing test now checks movement through the
+fade during a flyover and a legendary run. Both trail openings are reserved
+for crossings, and the first ordinary walking row on either side fully
+reveals the largest ground poses in both palettes. A saved arrival continues
+from its recorded position. Older walkers saved in the fade resume inside
+the clearing. [Trail tests](../tests/resident-visits.test.mjs)
+
 ## Arrivals and farewells in v1.12.0
 
 Ten one-hour Natural runs in clear daylight and at night produced 605 trail

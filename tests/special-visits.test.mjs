@@ -109,10 +109,10 @@ test('Both directions traverse the complete road continuously in four to five vi
 });
 test('Accepting a blocked scene does not immediately move residents or consume shiny rolls',()=>{
     const w=create();
-    const blocker=w.residents[0];blocker.x=224;blocker.y=40;blocker.prev={x:224,y:40};
+    const blocker=w.residents[0];blocker.x=224;blocker.y=72;blocker.prev={x:224,y:72};
     const before=w.shinyRandom.state;
     assert.equal(w.specials.start(w,243),true);assert.equal(w.shinyRandom.state,before);
-    assert.deepEqual([blocker.x,blocker.y],[224,40]);
+    assert.deepEqual([blocker.x,blocker.y],[224,72]);
     arrive(w);while(w.specials.active)w.step(STEP,stamp+w.time*1000);
     w.residents.length=0;assert.ok(w.specials.start(w,130));arrive(w);
     const a=w.specials.active.actor;assert.ok(w.nav.isWater(a));

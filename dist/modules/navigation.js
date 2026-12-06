@@ -1,4 +1,7 @@
 import { asPoint, distance } from './types.js';
+import { EDGE_FADE_PIXELS } from './frame-edges.js';
+// Clear the largest ground poses at native scale, including a small idle bob.
+const HEADROOM = 44, FOOTROOM = 20;
 export class Navigation {
     map;
     width;
@@ -10,11 +13,43 @@ export class Navigation {
     portals;
     trailEnds;
     grassCover;
+    trailMarginCells;
     constructor(map) {
         this.map = map;
         this.width = map.grid[0].length;
         this.height = map.grid.length;
         this.count = this.width * this.height;
+        this.trailMarginCells = new Uint8Array(this.count);
+        this.trailEnds = [0, this.height - 1].flatMap(row => {
+            const start = map.grid[row].indexOf('p');
+            if (start < 0)
+                return [];
+            let end = start;
+            while (map.grid[row][end + 1] === 'p')
+                end++;
+            const column = Math.floor((start + end) / 2);
+            const north = row === 0, step = north ? 1 : -1;
+            const firstWalkingRow = north ? Math.ceil((EDGE_FADE_PIXELS + HEADROOM) / map.cell) :
+                Math.floor((map.height - EDGE_FADE_PIXELS - FOOTROOM) / map.cell) - 1;
+            let inside = row;
+            while ((Math.abs(inside - row) < 6 || (inside - firstWalkingRow) * step < 0) &&
+                map.grid[inside + step]?.[column] === 'p')
+                inside += step;
+            if (inside === row || (inside - firstWalkingRow) * step < 0)
+                return [];
+            // Keep ordinary ground poses inside the map while leaving space for the southern orchard.
+            if (north)
+                this.trailMarginCells.fill(1, 0, firstWalkingRow * this.width);
+            else
+                this.trailMarginCells.fill(1, Math.floor((map.height - FOOTROOM) / map.cell) * this.width);
+            // The pavement and its shoulder also need the full visual clearance for a fade.
+            const left = Math.max(0, start - 1), right = Math.min(this.width, end + 2);
+            for (let r = row; r !== firstWalkingRow; r += step)
+                this.trailMarginCells.fill(1, r * this.width + left, r * this.width + right);
+            const landing = this.point(inside * this.width + column);
+            return [{ landing, edge: { x: landing.x, y: north ? 0 : map.height - 1 },
+                    outside: { x: landing.x, y: north ? -map.cell : map.height + map.cell } }];
+        });
         const outlet = map.props.filter(p => p.k === 'rock' && p.y > map.height * .75 &&
             map.water[p.y]?.some(([left, right]) => right - left < 6 * map.cell && p.x >= left && p.x <= right))
             .sort((a, b) => b.y - a.y)[0];
@@ -36,25 +71,6 @@ export class Navigation {
             land: [...land, ...shore], water: this.points.water.filter(p => p.y < 12 || p.y > 285 || map.water[Math.floor(p.y)]?.some(([a, b]) => Math.min(Math.abs(a - p.x), Math.abs(b - p.x)) < 14)),
             air: [{ x: -26, y: 67 }, { x: 539, y: 130 }, { x: -24, y: 240 }, { x: 538, y: 48 }, { x: 285, y: -25 }, { x: 425, y: 323 }]
         };
-        // Follow the paved strip inward from the two open ends of the map.
-        this.trailEnds = [0, this.height - 1].flatMap(row => {
-            const start = map.grid[row].indexOf('p');
-            if (start < 0)
-                return [];
-            let end = start;
-            while (map.grid[row][end + 1] === 'p')
-                end++;
-            const column = Math.floor((start + end) / 2);
-            const step = row === 0 ? 1 : -1;
-            let inside = row;
-            while (Math.abs(inside - row) < 6 && map.grid[inside + step]?.[column] === 'p')
-                inside += step;
-            if (inside === row)
-                return [];
-            const landing = this.point(inside * this.width + column);
-            return [{ landing, edge: { x: landing.x, y: row === 0 ? 0 : map.height - 1 },
-                    outside: { x: landing.x, y: row === 0 ? -map.cell : map.height + map.cell } }];
-        });
         // Feet just behind the front tuft draw below its blades in the painter's order.
         this.grassCover = map.props.filter(p => p.k === 'grass').map(p => ({ x: p.x, y: p.y - 1 }))
             .filter(p => this.can(this.index(p), 'land') && !this.isWater(p));
@@ -69,10 +85,16 @@ export class Navigation {
     can(i, mode) {
         if (!this.terrain(i, mode))
             return false;
-        if (mode === 'air' || mode === 'land' || (Math.floor(i / this.width) + 1) * this.map.cell <= this.lakeSouthLimit)
+        if (mode === 'air')
             return true;
         const row = Math.floor(i / this.width), tile = this.map.grid[row][i % this.width];
-        return tile !== 'w' && tile !== 's';
+        if (tile === 'w' || tile === 's')
+            return (row + 1) * this.map.cell <= this.lakeSouthLimit;
+        return this.trailMarginCells[i] === 0;
+    }
+    inTrailMargin(p) {
+        const index = this.index({ x: p.x, y: Math.min(this.map.height - 1, Math.max(0, p.y)) });
+        return this.trailMarginCells[index] === 1;
     }
     terrain(i, mode) {
         if (i < 0 || i >= this.count)

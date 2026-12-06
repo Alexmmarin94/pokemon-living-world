@@ -171,7 +171,8 @@ export class SpecialVisits {
     }
     admire(w) {
         for (const a of w.residents) {
-            if (a.flight && a.state !== 'perch' || a.state === 'hide' || a.state === 'arrive' && a.passage !== 'trail' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
+            if (a.passage === 'trail' && w.nav.inTrailMargin(a) || a.flight && a.state !== 'perch' || a.state === 'hide' ||
+                a.state === 'arrive' && a.passage !== 'trail' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
                 a.x < 8 || a.x > 504 || a.y < 8 || a.y >= 297 || a.shelterAlpha && a.shelterAlpha < .5)
                 continue;
             this.watchers.add(a.uid);
@@ -257,7 +258,9 @@ export class SpecialVisits {
         if (v.kind === 'lake' && v.age >= 8)
             return;
         for (const observer of w.residents) {
-            if (this.arrival?.retreats.has(observer.uid) || v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' || distance(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
+            if (observer.passage === 'trail' && w.nav.inTrailMargin(observer) || this.arrival?.retreats.has(observer.uid) ||
+                v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' ||
+                distance(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
                 continue;
             v.seen.add(observer.uid);
             observer.path = [];

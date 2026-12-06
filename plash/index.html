@@ -1817,6 +1817,11 @@ function move(a, dt, speed) {
     }
 }
 function depart(a, nav, r) {
+    // A replacement invitation can shorten a visit once its walker is all the way inside.
+    if (a.state === 'arrive' && a.passage === 'trail') {
+        a.visitLeft = Math.min(a.visitLeft, 1);
+        return;
+    }
     a.partner = undefined;
     a.berry = undefined;
     a.snack = undefined;
@@ -6370,6 +6375,7 @@ function feather(c, width, depth, margin, base, phase) {
 "./frame-edges.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.EDGE_FADE_PIXELS = void 0;
 exports.framedEdges = framedEdges;
 exports.edgeOpacity = edgeOpacity;
 const types_js_1 = require("./types.js");
@@ -6380,13 +6386,14 @@ function framedEdges(layout) {
     const bottom = layout.hostHeight - layout.y - layout.height >= .75;
     return left || right || top || bottom ? { left, right, top, bottom } : undefined;
 }
+exports.EDGE_FADE_PIXELS = 16;
 // A character emerges as a whole after its sampled sprite cell enters the clearing.
 // The same distance rule fades it out before any painted pixels can be cut.
 function edgeOpacity(edges, x, y, width, height) {
     if (!edges)
         return 1;
     const distance = Math.min(edges.left ? x : Infinity, edges.right ? 512 - x - width : Infinity, edges.top ? y : Infinity, edges.bottom ? 300 - y - height : Infinity);
-    const t = (0, types_js_1.clamp)(distance / 16, 0, 1);
+    const t = (0, types_js_1.clamp)(distance / exports.EDGE_FADE_PIXELS, 0, 1);
     return t * t * (3 - 2 * t);
 }
 
@@ -7632,6 +7639,9 @@ function directLeg(w, p, b, used, origin, other, object, key) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Navigation = void 0;
 const types_js_1 = require("./types.js");
+const frame_edges_js_1 = require("./frame-edges.js");
+// Clear the largest ground poses at native scale, including a small idle bob.
+const HEADROOM = 44, FOOTROOM = 20;
 class Navigation {
     map;
     width;
@@ -7643,11 +7653,43 @@ class Navigation {
     portals;
     trailEnds;
     grassCover;
+    trailMarginCells;
     constructor(map) {
         this.map = map;
         this.width = map.grid[0].length;
         this.height = map.grid.length;
         this.count = this.width * this.height;
+        this.trailMarginCells = new Uint8Array(this.count);
+        this.trailEnds = [0, this.height - 1].flatMap(row => {
+            const start = map.grid[row].indexOf('p');
+            if (start < 0)
+                return [];
+            let end = start;
+            while (map.grid[row][end + 1] === 'p')
+                end++;
+            const column = Math.floor((start + end) / 2);
+            const north = row === 0, step = north ? 1 : -1;
+            const firstWalkingRow = north ? Math.ceil((frame_edges_js_1.EDGE_FADE_PIXELS + HEADROOM) / map.cell) :
+                Math.floor((map.height - frame_edges_js_1.EDGE_FADE_PIXELS - FOOTROOM) / map.cell) - 1;
+            let inside = row;
+            while ((Math.abs(inside - row) < 6 || (inside - firstWalkingRow) * step < 0) &&
+                map.grid[inside + step]?.[column] === 'p')
+                inside += step;
+            if (inside === row || (inside - firstWalkingRow) * step < 0)
+                return [];
+            // Keep ordinary ground poses inside the map while leaving space for the southern orchard.
+            if (north)
+                this.trailMarginCells.fill(1, 0, firstWalkingRow * this.width);
+            else
+                this.trailMarginCells.fill(1, Math.floor((map.height - FOOTROOM) / map.cell) * this.width);
+            // The pavement and its shoulder also need the full visual clearance for a fade.
+            const left = Math.max(0, start - 1), right = Math.min(this.width, end + 2);
+            for (let r = row; r !== firstWalkingRow; r += step)
+                this.trailMarginCells.fill(1, r * this.width + left, r * this.width + right);
+            const landing = this.point(inside * this.width + column);
+            return [{ landing, edge: { x: landing.x, y: north ? 0 : map.height - 1 },
+                    outside: { x: landing.x, y: north ? -map.cell : map.height + map.cell } }];
+        });
         const outlet = map.props.filter(p => p.k === 'rock' && p.y > map.height * .75 &&
             map.water[p.y]?.some(([left, right]) => right - left < 6 * map.cell && p.x >= left && p.x <= right))
             .sort((a, b) => b.y - a.y)[0];
@@ -7669,25 +7711,6 @@ class Navigation {
             land: [...land, ...shore], water: this.points.water.filter(p => p.y < 12 || p.y > 285 || map.water[Math.floor(p.y)]?.some(([a, b]) => Math.min(Math.abs(a - p.x), Math.abs(b - p.x)) < 14)),
             air: [{ x: -26, y: 67 }, { x: 539, y: 130 }, { x: -24, y: 240 }, { x: 538, y: 48 }, { x: 285, y: -25 }, { x: 425, y: 323 }]
         };
-        // Follow the paved strip inward from the two open ends of the map.
-        this.trailEnds = [0, this.height - 1].flatMap(row => {
-            const start = map.grid[row].indexOf('p');
-            if (start < 0)
-                return [];
-            let end = start;
-            while (map.grid[row][end + 1] === 'p')
-                end++;
-            const column = Math.floor((start + end) / 2);
-            const step = row === 0 ? 1 : -1;
-            let inside = row;
-            while (Math.abs(inside - row) < 6 && map.grid[inside + step]?.[column] === 'p')
-                inside += step;
-            if (inside === row)
-                return [];
-            const landing = this.point(inside * this.width + column);
-            return [{ landing, edge: { x: landing.x, y: row === 0 ? 0 : map.height - 1 },
-                    outside: { x: landing.x, y: row === 0 ? -map.cell : map.height + map.cell } }];
-        });
         // Feet just behind the front tuft draw below its blades in the painter's order.
         this.grassCover = map.props.filter(p => p.k === 'grass').map(p => ({ x: p.x, y: p.y - 1 }))
             .filter(p => this.can(this.index(p), 'land') && !this.isWater(p));
@@ -7702,10 +7725,16 @@ class Navigation {
     can(i, mode) {
         if (!this.terrain(i, mode))
             return false;
-        if (mode === 'air' || mode === 'land' || (Math.floor(i / this.width) + 1) * this.map.cell <= this.lakeSouthLimit)
+        if (mode === 'air')
             return true;
         const row = Math.floor(i / this.width), tile = this.map.grid[row][i % this.width];
-        return tile !== 'w' && tile !== 's';
+        if (tile === 'w' || tile === 's')
+            return (row + 1) * this.map.cell <= this.lakeSouthLimit;
+        return this.trailMarginCells[i] === 0;
+    }
+    inTrailMargin(p) {
+        const index = this.index({ x: p.x, y: Math.min(this.map.height - 1, Math.max(0, p.y)) });
+        return this.trailMarginCells[index] === 1;
     }
     terrain(i, mode) {
         if (i < 0 || i >= this.count)
@@ -8144,9 +8173,14 @@ class Neighborhood {
                 w.residents.filter(b => b.lane === v.lane).length >= limits[v.lane] + (v.invited ? 2 : 0))
                 continue;
             const mode = s.abilities.includes('swim') && s.abilities.includes('walk') ? 'amphibious' : v.lane;
-            const position = mode === 'land' || mode === 'amphibious' ? w.nav.clearNewPlot(v, knownTrees) : v;
-            if (v.lane !== 'air' && (v.x < 0 || v.y < 0 || v.x >= w.map.width || v.y >= w.map.height ||
-                !w.nav.can(w.nav.index(position), mode)))
+            if (v.lane !== 'air' && (v.x < 0 || v.y < 0 || v.x >= w.map.width || v.y >= w.map.height))
+                continue;
+            const entry = v.arrival;
+            const trail = entry?.passage === 'trail' && v.lane === 'land' ? (0, resident_visits_js_1.trailLeg)(w.nav, v) : undefined;
+            let position = mode === 'land' || mode === 'amphibious' ? w.nav.clearNewPlot(v, knownTrees) : v;
+            if (!trail && (mode === 'land' || mode === 'amphibious') && w.nav.inTrailMargin(position) && !w.nav.isWater(position))
+                position = w.nav.nearest(position, 'land');
+            if (v.lane !== 'air' && !trail && !w.nav.can(w.nav.index(position), mode))
                 continue;
             const a = (0, behaviour_js_1.makeResident)(v.uid, s, v.lane, coords(position), new random_js_1.Random((this.seed ^ v.uid) >>> 0), true, v.shiny);
             Object.assign(a, { identity: v.identity, regular: v.regular, invited: v.invited, age: v.age,
@@ -8160,15 +8194,11 @@ class Neighborhood {
             }
             else {
                 (0, behaviour_js_1.setState)(a, w.nav.isWater(a) ? 'surface' : 'idle', 2.5);
-                const entry = v.arrival;
-                if (entry?.passage === 'trail' && a.lane === 'land') {
-                    const end = (0, resident_visits_js_1.trailLeg)(w.nav, a);
-                    if (end) {
-                        a.passage = 'trail';
-                        a.path = [end.landing];
-                        (0, behaviour_js_1.facing)(a, end.landing);
-                        (0, behaviour_js_1.setState)(a, 'arrive', 9999);
-                    }
+                if (trail) {
+                    a.passage = 'trail';
+                    a.path = [trail.landing];
+                    (0, behaviour_js_1.facing)(a, trail.landing);
+                    (0, behaviour_js_1.setState)(a, 'arrive', 9999);
                 }
                 else if (entry?.passage === 'grass' && a.lane === 'land' && (0, resident_visits_js_1.grassArrivalAt)(w.nav, s.id, a)) {
                     a.passage = 'grass';
@@ -8939,10 +8969,12 @@ function residentOpacity(a, progress) {
         alpha *= progress;
     return alpha;
 }
-function residentEdges(a, framed) {
-    if (a.passage !== 'trail')
+function residentEdges(a, framed, wet) {
+    if (a.passage === 'trail')
+        return { left: !!framed?.left, right: !!framed?.right, top: true, bottom: true };
+    if (!framed || wet || a.lane === 'air' || a.species.appearance === 'extraordinary')
         return framed;
-    return { left: !!framed?.left, right: !!framed?.right, top: true, bottom: true };
+    return { ...framed, top: false, bottom: false };
 }
 class Renderer {
     canvas;
@@ -9172,7 +9204,7 @@ class Renderer {
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? (0, types_js_1.clamp)(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
-            const exposure = (0, frame_edges_js_1.edgeOpacity)(residentEdges(a, this.frameEdges), x, dy, sheet.w, h);
+            const exposure = (0, frame_edges_js_1.edgeOpacity)(residentEdges(a, this.frameEdges, wet), x, dy, sheet.w, h);
             const opacity = exposure * hide * (0, types_js_1.clamp)(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
             if (opacity <= 0)
                 return;
@@ -9395,7 +9427,7 @@ class Renderer {
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
             const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
-            const edges = residentEdges(a, this.frameEdges), outline = edges && this.assets.reference(a.species);
+            const edges = residentEdges(a, this.frameEdges, wet), outline = edges && this.assets.reference(a.species);
             const exposure = outline ? (0, frame_edges_js_1.edgeOpacity)(edges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
             const surface = passage ? (0, types_js_1.clamp)((.70 - a.depth) / .49, 0, 1) : 1;
             this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * surface * (1 - .28 * e.current.cloud));
@@ -11956,7 +11988,8 @@ class SpecialVisits {
     }
     admire(w) {
         for (const a of w.residents) {
-            if (a.flight && a.state !== 'perch' || a.state === 'hide' || a.state === 'arrive' && a.passage !== 'trail' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
+            if (a.passage === 'trail' && w.nav.inTrailMargin(a) || a.flight && a.state !== 'perch' || a.state === 'hide' ||
+                a.state === 'arrive' && a.passage !== 'trail' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
                 a.x < 8 || a.x > 504 || a.y < 8 || a.y >= 297 || a.shelterAlpha && a.shelterAlpha < .5)
                 continue;
             this.watchers.add(a.uid);
@@ -12042,7 +12075,9 @@ class SpecialVisits {
         if (v.kind === 'lake' && v.age >= 8)
             return;
         for (const observer of w.residents) {
-            if (this.arrival?.retreats.has(observer.uid) || v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' || (0, types_js_1.distance)(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
+            if (observer.passage === 'trail' && w.nav.inTrailMargin(observer) || this.arrival?.retreats.has(observer.uid) ||
+                v.seen.has(observer.uid) || observer.flight || observer.state === 'hide' || observer.state === 'depart' ||
+                (0, types_js_1.distance)(a, observer) > (v.kind === 'lake' ? (w.nav.isWater(observer) ? 96 : 180) : 76))
                 continue;
             v.seen.add(observer.uid);
             observer.path = [];

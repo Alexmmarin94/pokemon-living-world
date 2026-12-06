@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { makeResident } from '../dist/modules/behaviour.js';
+import { depart, makeResident } from '../dist/modules/behaviour.js';
+import { edgeOpacity } from '../dist/modules/frame-edges.js';
 import { landEntrance, trailLeg } from '../dist/modules/resident-visits.js';
 import { Random } from '../dist/modules/random.js';
 import { settings } from '../dist/modules/settings.js';
@@ -9,6 +10,7 @@ import { STEP, World } from '../dist/modules/world.js';
 
 const read = name => JSON.parse(readFileSync(new URL('../dist/art/' + name + '.json', import.meta.url)));
 const map = read('map'), species = read('species');
+const pack = JSON.parse(readFileSync(new URL('../dist/local-assets/residents/pack.json', import.meta.url)));
 const clock = Date.UTC(2026, 11, 6, 12);
 const shiny = new Set(species.map(s => s.id));
 function create(opts = {}, saved) {
@@ -48,6 +50,71 @@ test('Invited walkers enter through both paved openings and walk all the way out
         assert.equal(a.y, openings[i].outside.y);
     }
     assert.equal(wentOutside.size, 2);
+});
+
+test('Ordinary dry navigation and the largest poses stay clear of both fade bands', () => {
+    const { nav } = create();
+    const [north, south] = nav.trailEnds;
+    const frame = { top: true, bottom: true, left: false, right: false };
+    for (const end of [north, south]) {
+        assert.ok(nav.inTrailMargin(end.edge));
+        assert.ok(!nav.inTrailMargin(end.landing));
+        for (const mode of ['land', 'amphibious']) {
+            assert.equal(nav.can(nav.index(end.edge), mode), false);
+            assert.deepEqual(nav.route(end.landing, end.edge, mode), []);
+            assert.ok(!nav.inTrailMargin(nav.nearest(end.edge, mode)));
+        }
+    }
+    const alongNorth = (_, row) => nav.can(nav.index({ x: north.edge.x, y: row * map.cell }), 'land');
+    const alongSouth = (_, row) => nav.can(nav.index({ x: south.edge.x, y: row * map.cell }), 'land');
+    const top = map.grid.findIndex(alongNorth) * map.cell;
+    const bottom = (map.grid.findLastIndex(alongSouth) + 1) * map.cell - 1;
+    for (const s of species.filter(s => s.appearance !== 'extraordinary' && s.abilities.includes('walk'))) {
+        for (const key of ['walk', 'shiny', 'idle', 'shinyIdle', 'sleep', 'shinySleep', 'dance', 'shinyDance']) {
+            const sheet = pack[s.art][key];
+            if (!sheet) continue;
+            const feet = sheet.feet ?? [sheet.anchorY];
+            assert.equal(edgeOpacity(frame, north.edge.x, top - Math.max(...feet), sheet.w, sheet.h), 1, s.name + ' ' + key);
+            assert.equal(edgeOpacity(frame, south.edge.x, bottom - Math.min(...feet), sheet.w, sheet.h), 1, s.name + ' ' + key);
+        }
+    }
+});
+
+test('An invited walker keeps moving through the fade band during legendary flyovers and runs', () => {
+    for (const [id, lane] of [[144, 'air'], [245, 'land']]) {
+        const w = create({ density: .65, events: 1 });
+        w.residents.length = 0;
+        w.rng.next = () => .01;
+        assert.equal(w.invite(161, 'land'), 'arriving');
+        const guest = w.residents[0];
+        until(w, () => guest.y >= 29.5, 6);
+        assert.equal(w.invite(id, lane), 'preparing');
+        let flyover = false;
+        for (let i = 0; i < 7 / STEP && w.nav.inTrailMargin(guest); i++) {
+            const before = guest.y;
+            advance(w);
+            assert.ok(guest.y > before);
+            assert.ok(!w.specials.watching(guest));
+            flyover ||= !!w.specials.active?.roared;
+        }
+        assert.ok(!w.nav.inTrailMargin(guest));
+        if (lane === 'air') assert.ok(flyover);
+        else until(w, () => w.specials.active?.actor.species.id === id, 12);
+    }
+});
+
+test('A replacement visit lets the incoming walker reach the interior before sending it away', () => {
+    const w = create();
+    assert.equal(w.invite(25, 'land'), 'arriving');
+    const guest = w.residents[0];
+    const end = trailLeg(w.nav, guest);
+    advance(w);
+    depart(guest, w.nav, w.rng);
+    assert.equal(guest.state, 'arrive');
+    assert.deepEqual(guest.path, [end.landing]);
+    until(w, () => guest.state !== 'arrive', 12);
+    assert.equal(guest.y, end.landing.y);
+    until(w, () => guest.state === 'depart', 4);
 });
 
 test('Only reviewed small visitors can fade at an actual grass tuft', () => {
@@ -143,4 +210,19 @@ test('Reopening the world continues an arrival at its current position and depth
         assert.equal(a.passage, prior.passage);
     }
     until(copy, () => copy.residents.every(a => a.state !== 'arrive'), 12);
+});
+
+test('An older save with a walker resting at the faded border reopens in the interior', () => {
+    const opts = { density: .65 }, w = create(opts);
+    w.residents.length = 0;
+    assert.equal(w.invite(161, 'land'), 'arriving');
+    const guest = w.residents[0];
+    Object.assign(guest, { state: 'idle', passage: undefined, path: [] });
+    assert.ok(w.nav.inTrailMargin(guest));
+    const copy = create(opts, { habitat: w.snapshot(), offline: 3 });
+    const restored = copy.residents[0];
+    assert.equal(restored.identity, guest.identity);
+    assert.equal(restored.lane, 'land');
+    assert.ok(!copy.nav.inTrailMargin(restored));
+    assert.ok(copy.nav.can(copy.nav.index(restored), 'land'));
 });

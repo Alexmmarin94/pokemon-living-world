@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.12.1 — December 7, 2026
+
+- Reserve the north and south fade bands for trail arrivals and departures.
+  Incoming walkers clear the fade before wandering or reacting to a visit.
+
 ## v1.12.0 — December 7, 2026
 
 - Walkers use the open ends of the trail to enter and leave. Small Pokémon

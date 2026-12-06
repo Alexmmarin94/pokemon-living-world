@@ -23,10 +23,12 @@ function residentOpacity(a, progress) {
         alpha *= progress;
     return alpha;
 }
-function residentEdges(a, framed) {
-    if (a.passage !== 'trail')
+function residentEdges(a, framed, wet) {
+    if (a.passage === 'trail')
+        return { left: !!framed?.left, right: !!framed?.right, top: true, bottom: true };
+    if (!framed || wet || a.lane === 'air' || a.species.appearance === 'extraordinary')
         return framed;
-    return { left: !!framed?.left, right: !!framed?.right, top: true, bottom: true };
+    return { ...framed, top: false, bottom: false };
 }
 export class Renderer {
     canvas;
@@ -256,7 +258,7 @@ export class Renderer {
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
-            const exposure = edgeOpacity(residentEdges(a, this.frameEdges), x, dy, sheet.w, h);
+            const exposure = edgeOpacity(residentEdges(a, this.frameEdges, wet), x, dy, sheet.w, h);
             const opacity = exposure * hide * clamp(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
             if (opacity <= 0)
                 return;
@@ -479,7 +481,7 @@ export class Renderer {
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
             const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
-            const edges = residentEdges(a, this.frameEdges), outline = edges && this.assets.reference(a.species);
+            const edges = residentEdges(a, this.frameEdges, wet), outline = edges && this.assets.reference(a.species);
             const exposure = outline ? edgeOpacity(edges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
             const surface = passage ? clamp((.70 - a.depth) / .49, 0, 1) : 1;
             this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * surface * (1 - .28 * e.current.cloud));

@@ -114,6 +114,11 @@ export function move(a: Resident, dt: number, speed: number) {
     }
 }
 export function depart(a: Resident, nav: Navigation, r: Random) {
+    // A replacement invitation can shorten a visit once its walker is all the way inside.
+    if (a.state === 'arrive' && a.passage === 'trail') {
+        a.visitLeft = Math.min(a.visitLeft, 1);
+        return;
+    }
     a.partner = undefined;
     a.berry = undefined;
     a.snack = undefined;

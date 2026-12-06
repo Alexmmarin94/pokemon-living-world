@@ -277,7 +277,8 @@ test('A full simulated day at production tick resolution stays bounded', () => {
             assert.ok(fits(a.species, a.lane));
             if (a.lane !== 'air') {
                 const outside = a.y < 0 || a.y >= w.map.height;
-                assert.ok(outside ? a.state === 'depart' && a.passage === 'trail' && trailLeg(w.nav, a) : w.nav.can(w.nav.index(a), a.mode),
+                const crossing = a.passage === 'trail' && ['arrive', 'depart'].includes(a.state) && trailLeg(w.nav, a);
+                assert.ok(crossing || !outside && w.nav.can(w.nav.index(a), a.mode),
                     'Invalid movement for ' + a.species.name + ' at ' + a.x + ',' + a.y);
             }
         }
@@ -752,7 +753,7 @@ test('Manual visits bypass rarity and schedule limits while keeping their habita
     assert.ok(w.nav.isWater(a) && a.depth > .8);
     assert.equal(w.invite(25, 'land'), 'arriving');
     a = w.residents.at(-1);
-    assert.ok(w.nav.can(w.nav.index(a), 'land') && a.x > 100);
+    assert.ok(w.nav.inTrailMargin(a) && trailLeg(w.nav, a));
     const timer = w.mewIn;
     assert.equal(w.invite(151, 'air'), 'arriving');
     a = w.residents.at(-1);

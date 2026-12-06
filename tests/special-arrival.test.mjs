@@ -16,7 +16,7 @@ function place(w,id,x,y,lane='land'){
 function wait(w,predicate,seconds=25){for(let i=0;i<seconds/STEP&&!predicate();i++)tick(w);assert.ok(predicate());}
 test('The whole road clears by walking to separate reachable slots before the runner starts',()=>{
  const w=make();w.residents.length=0;
- const group=[place(w,25,224,40),place(w,133,176,120),place(w,255,128,236)];
+ const group=[place(w,25,224,72),place(w,133,176,120),place(w,255,128,236)];
  const fish=place(w,129,390,155,'water');
  const before=w.shinyRandom.state,timer=w.specials.runnerLeft;
  assert.equal(w.invite(243,'land'),'preparing');

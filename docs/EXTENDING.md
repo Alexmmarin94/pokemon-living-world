@@ -126,8 +126,11 @@ and `plash/index.html` are tracked outputs so downloads work immediately.
 only when changing that generator. All interface and documentation text is English.
 
 The trail entrances start at paved cells along the top and bottom of the map.
-Keep a clear stretch of road inside each opening so a visitor can walk into
-the clearing. For a new grass visitor, check the normal and shiny resting
+Keep the first walking row at each opening clear of the fade for the largest
+ground poses in both palettes. The trail and its shoulders inside the margin
+are reserved for crossings. The vertical fade for dry ground poses follows
+the crossing itself.
+For a new grass visitor, check the normal and shiny resting
 poses against a foreground tuft at native scale and in the wind. The saved
 visit can carry a pending arrival so a reload resumes it at the same place.
 [Arrival and departure routes](../src/resident-visits.ts) ·
