@@ -132,7 +132,11 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.9.2 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.9.2)
+[v1.10.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.10.0)
+
+Wooper, Mudkip, Psyduck, Lotad, Slowpoke, and Chinchou usually swim in
+profile. Watch for a short crossing toward the near or far bank, where
+they turn and leave a wake along their route. [See the six swimmers](docs/captures/lake-polish/directional-swim.gif)
 
 ## Returning neighbors and screen sizes
 
@@ -276,7 +280,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.9.2 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.9.2.zip)
+Download the [complete v1.10.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.10.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

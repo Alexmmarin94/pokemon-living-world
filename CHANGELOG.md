@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.10.0 — December 6, 2026
+
+- Let Wooper, Mudkip, Psyduck, Lotad, Slowpoke, and Chinchou occasionally
+  swim toward the near or far bank. They turn to match the stroke, with a
+  wake that follows the direction of travel. [See the six swimmers](docs/captures/lake-polish/directional-swim.gif)
+
 ## v1.9.2 — December 6, 2026
 
 - Keep Quick settings steady during mobile zoom and move buttons to another

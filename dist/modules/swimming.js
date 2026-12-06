@@ -1,5 +1,14 @@
 import { largeSwimmer } from './cozy-profiles.js';
 import { distance } from './types.js';
+// These pairs have been reviewed at the waterline in both directions and palettes.
+const verticalSwims = {
+    54: { normal: '54-idle.png', shiny: '54-shiny-walk.png', cycle: [0, 1, 2, 1] }, // Psyduck
+    79: { normal: '79-swim.png', shiny: '79-shinySwim.png', cycle: [0, 2] }, // Slowpoke
+    170: { normal: '170-swim.png', shiny: '170-shinySwim.png', cycle: [0, 2, 4, 2] }, // Chinchou
+    194: { normal: '194-idle.png', shiny: '194-shiny-walk.png', cycle: [0, 1] }, // Wooper
+    258: { normal: '258-idle.png', shiny: '258-shiny-walk.png', cycle: [0, 1, 2, 1] }, // Mudkip
+    270: { normal: '270-swim.png', shiny: '270-shinySwim.png', cycle: [0, 1] } // Lotad
+};
 // Straight oblique glides keep fish in profile. Check the complete path, including
 // both sides of grid corners, so a shortcut never crosses rocks or the dock.
 export function clearWater(nav, a, b, safe) {
@@ -23,8 +32,21 @@ export function swimPath(a, nav, r) {
     const length = a.species.special === 'linger' ? 46 : a.species.special === 'glide' ? 107 : 82;
     const sign = a.swimDir === 2 ? 1 : -1;
     for (let i = 0; i < 14; i++) {
-        const dx = r.between(18, length) * (i < 5 ? sign : -sign);
-        const dy = r.between(-.52, .52) * Math.abs(dx);
+        const reach = r.between(18, length), slope = r.between(-.52, .52);
+        // Use the short end of the first ordinary roll for an occasional turn across the lake.
+        // After a vertical leg, look for a lateral one before offering another.
+        if (i === 0 && verticalSwims[a.species.id] && a.state !== 'submerge' &&
+            a.dir !== 0 && a.dir !== 4 && reach < 18 + (length - 18) * .16 &&
+            nav.can(nav.index(a), 'water')) {
+            const heading = slope < 0 ? -1 : 1;
+            const x = a.x + slope * reach * .25;
+            for (const direction of [heading, -heading]) {
+                const p = { x, y: a.y + direction * reach };
+                if (clearWater(nav, a, p, safe))
+                    return [p];
+            }
+        }
+        const dx = reach * (i < 5 ? sign : -sign), dy = slope * reach;
         const p = { x: a.x + dx, y: a.y + dy };
         if (clearWater(nav, a, p, safe))
             return [p];
@@ -41,11 +63,21 @@ const poses = {
     147: [1, 2], 194: [0, 1], 258: [0, 1, 2, 1],
     535: [0, 1, 2, 1], 656: [0, 1, 2, 1], 704: [0, 1]
 };
-export function waterPose(a, rows, frames, t) {
-    const dir = rows === 1 ? 0 : a.swimDir;
-    const sequence = poses[a.species.id];
+export function waterPose(a, sheet, t) {
+    let dir = sheet.dirs === 1 ? 0 : a.swimDir;
+    let sequence = poses[a.species.id];
+    const profile = verticalSwims[a.species.id];
+    if (profile && sheet.dirs === 8 && a.state === 'swim' && a.path.length &&
+        sheet.file === 'local-assets/residents/' + (a.shiny ? profile.shiny : profile.normal)) {
+        const dx = a.x - a.prev.x, dy = a.y - a.prev.y;
+        const heading = dy > 0 ? 0 : 4;
+        if (a.dir === heading && Math.abs(dy) > .05 && Math.abs(dx) <= Math.abs(dy) * .4) {
+            dir = heading;
+            sequence = profile.cycle;
+        }
+    }
     const pace = a.species.id === 129 ? (a.path.length ? 4.5 : 2.2) : a.species.id === 270 ? .85 : a.species.primary ? (a.path.length ? 3.4 : 1.4) : 1.7;
     const tick = Math.floor(t * pace + a.phase);
-    const frame = sequence ? sequence[tick % sequence.length] % frames : tick % frames;
+    const frame = sequence ? sequence[tick % sequence.length] % sheet.frames : tick % sheet.frames;
     return { dir, frame };
 }

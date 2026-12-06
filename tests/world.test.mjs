@@ -351,7 +351,7 @@ test('Swimming fish stay in profile in all travel directions and glide over trav
     assert.ok(fish);
     for (let dir = 0; dir < 8; dir++)
         for (let i = 0; i < 20; i++) {
-            const pose = waterPose({ ...fish, dir }, 8, 4, i / 3);
+            const pose = waterPose({ ...fish, dir }, pack['129'].swim, i / 3);
             assert.ok([2, 6].includes(pose.dir) && pose.frame >= 0 && pose.frame < 4);
         }
     let distance = 0;
@@ -473,18 +473,66 @@ test('All lake species keep valid profile poses, including shiny variants', asyn
             if (shiny && !set.shiny)
                 continue;
             const a = makeResident(55, s, 'water', { x: 364, y: 140 }, w.rng, true, shiny);
-            const f = s.id === 129 || s.primary ? (shiny ? set.shinySwim : set.swim) : (shiny ? set.shiny : (amphibious ? set.idle : set.walk));
+            const f = s.id === 129 || s.primary ? (shiny ? set.shinySwim : set.swim) :
+                (shiny ? set.shinyIdle ?? set.shiny : (amphibious ? set.idle : set.walk));
             assert.equal(f.dirs, 8);
             for (let tick = 0; tick < 240; tick++) {
                 a.dir = tick % 8;
                 a.swimDir = (tick % 2) ? 2 : 6;
-                const pose = waterPose(a, f.dirs, f.frames, tick * STEP);
+                const pose = waterPose(a, f, tick * STEP);
                 assert.equal(pose.dir, a.swimDir);
                 assert.ok(pose.frame >= 0 && pose.frame < f.frames);
                 if ([656, 258, 535].includes(s.id))
                     assert.ok(pose.frame < 3);
             }
         }
+    }
+});
+test('Reviewed swimmers face the actual vertical movement in both palettes', async () => {
+    const { waterPose } = await import('../dist/modules/swimming.js');
+    const w = create();
+    for (const id of [54, 79, 170, 194, 258, 270]) {
+        const s = species.find(s => s.id === id), set = pack[s.art];
+        for (const shiny of [false, true]) {
+            const a = makeResident(55, s, 'water', { x: 388, y: 149 }, w.rng, true, shiny);
+            const sheet = s.primary ? (shiny ? set.shinySwim : set.swim) : (shiny ? set.shiny : set.idle);
+            a.path = [{ x: a.x, y: a.y + 16 }];
+            a.state = 'swim';
+            a.swimDir = 2;
+            for (const direction of [0, 4]) {
+                a.dir = direction;
+                a.prev = { x: a.x - .1, y: a.y + (direction === 0 ? -1 : 1) };
+                const frames = new Set();
+                for (let tick = 0; tick < 120; tick++) {
+                    const pose = waterPose(a, sheet, tick * STEP);
+                    assert.equal(pose.dir, direction, s.name);
+                    assert.ok(pose.frame >= 0 && pose.frame < sheet.frames);
+                    frames.add(pose.frame);
+                }
+                assert.ok(frames.size > 1, s.name + ' animates while it faces a vertical stroke');
+                assert.equal(waterPose(a, { ...sheet, file: 'local-assets/custom/walk.png' }, 1).dir, 2);
+                assert.equal(waterPose({ ...a, state: 'submerge' }, sheet, 1).dir, 2);
+                assert.equal(waterPose({ ...a, prev: { x: a.x - 1, y: a.prev.y } }, sheet, 1).dir, 2);
+            }
+        }
+    }
+});
+test('A short open-water leg can turn north or south, then returns to lateral routes', async () => {
+    const { swimPath, clearWater } = await import('../dist/modules/swimming.js');
+    const w = create(), point = { x: 388, y: 149 };
+    const wooper = makeResident(55, species.find(s => s.id === 194), 'water', point, w.rng, true, false);
+    const draws = preferred => ({
+        between: (lo, hi) => lo + (hi - lo) * (lo === 18 ? .05 : preferred)
+    });
+    for (const side of [.25, .75]) {
+        wooper.dir = 2;
+        const [end] = swimPath(wooper, w.nav, draws(side));
+        assert.ok(end && Math.abs(end.x - point.x) < 4 && Math.abs(end.y - point.y) >= 18);
+        assert.equal(Math.sign(end.y - point.y), side < .5 ? -1 : 1);
+        assert.ok(clearWater(w.nav, point, end));
+        wooper.dir = side < .5 ? 4 : 0;
+        const [next] = swimPath(wooper, w.nav, draws(side));
+        assert.ok(next && Math.abs(next.x - point.x) > Math.abs(next.y - point.y));
     }
 });
 test('Branches ripen gradually, lose one fruit per bite, and change kind after the last one', () => {

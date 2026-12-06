@@ -216,7 +216,7 @@ export class Renderer {
             if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
                 dir = sky.x > a.x ? 3 : 5;
             if (wet) {
-                ({ dir, frame } = waterPose(a, sheet.dirs, sheet.frames, t));
+                ({ dir, frame } = waterPose(a, sheet, t));
                 if (a.species.special === 'leap' && sheet === base)
                     frame = 0;
             }
@@ -244,14 +244,21 @@ export class Renderer {
             if (opacity <= 0)
                 return;
             if (wet && jump < 2 && depth < .58) {
-                const sign = a.swimDir === 2 ? 1 : -1, half = Math.round(a.species.size * .42);
+                const vertical = sheet.dirs === 8 && (dir === 0 || dir === 4);
+                const sign = vertical ? (dir === 0 ? 1 : -1) : (a.swimDir === 2 ? 1 : -1);
+                const half = Math.round(a.species.size * .42);
                 const edge = Math.round(entryX), line = Math.round(entryY);
-                const streak = (dx, offset, len, alpha) => {
-                    const x = edge + sign * dx - (sign === 1 ? len - 1 : 0), y = line + offset;
-                    if (y >= w.nav.lakeSouthLimit || !w.nav.isWater({ x, y }) || !w.nav.isWater({ x: x + len - 1, y }))
+                const streak = (along, offset, len, alpha) => {
+                    if (len <= 0)
+                        return;
+                    const start = sign * along - (sign === 1 ? len - 1 : 0);
+                    const x = edge + (vertical ? offset : start), y = line + (vertical ? start : offset);
+                    const width = vertical ? 1 : len, height = vertical ? len : 1;
+                    const end = { x: x + width - 1, y: y + height - 1 };
+                    if (end.y >= w.nav.lakeSouthLimit || !w.nav.isWater({ x, y }) || !w.nav.isWater(end))
                         return;
                     c.globalAlpha = opacity * alpha;
-                    c.fillRect(x, y, len, 1);
+                    c.fillRect(x, y, width, height);
                 };
                 c.fillStyle = '#c4f1ff';
                 streak(half, 0, 2, .75);
@@ -261,7 +268,8 @@ export class Renderer {
                     // Broken parallel strokes travel back along both sides of the wake.
                     const shift = Math.floor(a.gait * .50) % 7;
                     // Current can carry a resting fish tail-first. The wake follows actual travel.
-                    const wake = Math.abs(a.x - a.prev.x) > .02 ? Math.sign(a.x - a.prev.x) * sign : 1;
+                    const motion = vertical ? a.y - a.prev.y : a.x - a.prev.x;
+                    const wake = Math.abs(motion) > .02 ? Math.sign(motion) * sign : 1;
                     for (let bank = -1; bank <= 1; bank += 2) {
                         streak(wake * (-half + 3), 2 * bank, 5, .57);
                         streak(wake * (-half - 2), 3 * bank, 5, .44);

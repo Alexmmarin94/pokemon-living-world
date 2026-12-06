@@ -9068,7 +9068,7 @@ class Renderer {
             if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
                 dir = sky.x > a.x ? 3 : 5;
             if (wet) {
-                ({ dir, frame } = (0, swimming_js_1.waterPose)(a, sheet.dirs, sheet.frames, t));
+                ({ dir, frame } = (0, swimming_js_1.waterPose)(a, sheet, t));
                 if (a.species.special === 'leap' && sheet === base)
                     frame = 0;
             }
@@ -9096,14 +9096,21 @@ class Renderer {
             if (opacity <= 0)
                 return;
             if (wet && jump < 2 && depth < .58) {
-                const sign = a.swimDir === 2 ? 1 : -1, half = Math.round(a.species.size * .42);
+                const vertical = sheet.dirs === 8 && (dir === 0 || dir === 4);
+                const sign = vertical ? (dir === 0 ? 1 : -1) : (a.swimDir === 2 ? 1 : -1);
+                const half = Math.round(a.species.size * .42);
                 const edge = Math.round(entryX), line = Math.round(entryY);
-                const streak = (dx, offset, len, alpha) => {
-                    const x = edge + sign * dx - (sign === 1 ? len - 1 : 0), y = line + offset;
-                    if (y >= w.nav.lakeSouthLimit || !w.nav.isWater({ x, y }) || !w.nav.isWater({ x: x + len - 1, y }))
+                const streak = (along, offset, len, alpha) => {
+                    if (len <= 0)
+                        return;
+                    const start = sign * along - (sign === 1 ? len - 1 : 0);
+                    const x = edge + (vertical ? offset : start), y = line + (vertical ? start : offset);
+                    const width = vertical ? 1 : len, height = vertical ? len : 1;
+                    const end = { x: x + width - 1, y: y + height - 1 };
+                    if (end.y >= w.nav.lakeSouthLimit || !w.nav.isWater({ x, y }) || !w.nav.isWater(end))
                         return;
                     c.globalAlpha = opacity * alpha;
-                    c.fillRect(x, y, len, 1);
+                    c.fillRect(x, y, width, height);
                 };
                 c.fillStyle = '#c4f1ff';
                 streak(half, 0, 2, .75);
@@ -9113,7 +9120,8 @@ class Renderer {
                     // Broken parallel strokes travel back along both sides of the wake.
                     const shift = Math.floor(a.gait * .50) % 7;
                     // Current can carry a resting fish tail-first. The wake follows actual travel.
-                    const wake = Math.abs(a.x - a.prev.x) > .02 ? Math.sign(a.x - a.prev.x) * sign : 1;
+                    const motion = vertical ? a.y - a.prev.y : a.x - a.prev.x;
+                    const wake = Math.abs(motion) > .02 ? Math.sign(motion) * sign : 1;
                     for (let bank = -1; bank <= 1; bank += 2) {
                         streak(wake * (-half + 3), 2 * bank, 5, .57);
                         streak(wake * (-half - 2), 3 * bank, 5, .44);
@@ -11896,6 +11904,15 @@ exports.swimPath = swimPath;
 exports.waterPose = waterPose;
 const cozy_profiles_js_1 = require("./cozy-profiles.js");
 const types_js_1 = require("./types.js");
+// These pairs have been reviewed at the waterline in both directions and palettes.
+const verticalSwims = {
+    54: { normal: '54-idle.png', shiny: '54-shiny-walk.png', cycle: [0, 1, 2, 1] }, // Psyduck
+    79: { normal: '79-swim.png', shiny: '79-shinySwim.png', cycle: [0, 2] }, // Slowpoke
+    170: { normal: '170-swim.png', shiny: '170-shinySwim.png', cycle: [0, 2, 4, 2] }, // Chinchou
+    194: { normal: '194-idle.png', shiny: '194-shiny-walk.png', cycle: [0, 1] }, // Wooper
+    258: { normal: '258-idle.png', shiny: '258-shiny-walk.png', cycle: [0, 1, 2, 1] }, // Mudkip
+    270: { normal: '270-swim.png', shiny: '270-shinySwim.png', cycle: [0, 1] } // Lotad
+};
 // Straight oblique glides keep fish in profile. Check the complete path, including
 // both sides of grid corners, so a shortcut never crosses rocks or the dock.
 function clearWater(nav, a, b, safe) {
@@ -11919,8 +11936,21 @@ function swimPath(a, nav, r) {
     const length = a.species.special === 'linger' ? 46 : a.species.special === 'glide' ? 107 : 82;
     const sign = a.swimDir === 2 ? 1 : -1;
     for (let i = 0; i < 14; i++) {
-        const dx = r.between(18, length) * (i < 5 ? sign : -sign);
-        const dy = r.between(-.52, .52) * Math.abs(dx);
+        const reach = r.between(18, length), slope = r.between(-.52, .52);
+        // Use the short end of the first ordinary roll for an occasional turn across the lake.
+        // After a vertical leg, look for a lateral one before offering another.
+        if (i === 0 && verticalSwims[a.species.id] && a.state !== 'submerge' &&
+            a.dir !== 0 && a.dir !== 4 && reach < 18 + (length - 18) * .16 &&
+            nav.can(nav.index(a), 'water')) {
+            const heading = slope < 0 ? -1 : 1;
+            const x = a.x + slope * reach * .25;
+            for (const direction of [heading, -heading]) {
+                const p = { x, y: a.y + direction * reach };
+                if (clearWater(nav, a, p, safe))
+                    return [p];
+            }
+        }
+        const dx = reach * (i < 5 ? sign : -sign), dy = slope * reach;
         const p = { x: a.x + dx, y: a.y + dy };
         if (clearWater(nav, a, p, safe))
             return [p];
@@ -11937,12 +11967,22 @@ const poses = {
     147: [1, 2], 194: [0, 1], 258: [0, 1, 2, 1],
     535: [0, 1, 2, 1], 656: [0, 1, 2, 1], 704: [0, 1]
 };
-function waterPose(a, rows, frames, t) {
-    const dir = rows === 1 ? 0 : a.swimDir;
-    const sequence = poses[a.species.id];
+function waterPose(a, sheet, t) {
+    let dir = sheet.dirs === 1 ? 0 : a.swimDir;
+    let sequence = poses[a.species.id];
+    const profile = verticalSwims[a.species.id];
+    if (profile && sheet.dirs === 8 && a.state === 'swim' && a.path.length &&
+        sheet.file === 'local-assets/residents/' + (a.shiny ? profile.shiny : profile.normal)) {
+        const dx = a.x - a.prev.x, dy = a.y - a.prev.y;
+        const heading = dy > 0 ? 0 : 4;
+        if (a.dir === heading && Math.abs(dy) > .05 && Math.abs(dx) <= Math.abs(dy) * .4) {
+            dir = heading;
+            sequence = profile.cycle;
+        }
+    }
     const pace = a.species.id === 129 ? (a.path.length ? 4.5 : 2.2) : a.species.id === 270 ? .85 : a.species.primary ? (a.path.length ? 3.4 : 1.4) : 1.7;
     const tick = Math.floor(t * pace + a.phase);
-    const frame = sequence ? sequence[tick % sequence.length] % frames : tick % frames;
+    const frame = sequence ? sequence[tick % sequence.length] % sheet.frames : tick % sheet.frames;
     return { dir, frame };
 }
 

@@ -1,5 +1,19 @@
 # Validation
 
+## Directional swimming in v1.10.0
+
+The comparison uses the game's lake renderer and existing sheets on the
+same four short strokes. All six swimmers were checked moving in both
+vertical directions in their normal and shiny palettes. The route checks
+cover open water, the return to lateral glides, and sprite-sheet fallbacks.
+[Animated comparison](captures/lake-polish/directional-swim.gif)
+
+Ten one-hour Natural runs in clear daylight and ten at night showed vertical
+poses for 15.0% and 13.7% of the reviewed species' time in motion while
+swimming, respectively. All six appeared in at least one of the two sets.
+The 72-hour run per activity profile also passed its capacity and special
+visit checks. [Simulation checks](../tests/soak.mjs)
+
 ## Mobile settings and invitations in v1.9.2
 
 The mobile fixture checks that the activity labels stay on one line as the
