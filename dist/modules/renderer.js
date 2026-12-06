@@ -190,7 +190,7 @@ export class Renderer {
         const depth = wet ? a.depth : 0;
         const revealed = wet ? (1 - depth * .86) * hide : hide;
         if (revealed > .02 && depth < .88) {
-            let frame = 0;
+            let frame = 0, turning = false;
             const hasIdle = (key === 'idle' || key === 'shinyIdle' || a.dance) && art.frame !== base;
             const sleeping = key === 'sleep' || key === 'shinySleep';
             if (a.path.length || a.lane === 'air' && a.state !== 'perch') {
@@ -216,7 +216,7 @@ export class Renderer {
             if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
                 dir = sky.x > a.x ? 3 : 5;
             if (wet) {
-                ({ dir, frame } = waterPose(a, sheet, t));
+                ({ dir, frame, turning } = waterPose(a, sheet, t));
                 if (a.species.special === 'leap' && sheet === base)
                     frame = 0;
             }
@@ -244,7 +244,7 @@ export class Renderer {
             if (opacity <= 0)
                 return;
             if (wet && jump < 2 && depth < .58) {
-                const vertical = sheet.dirs === 8 && (dir === 0 || dir === 4);
+                const vertical = !turning && sheet.dirs === 8 && (dir === 0 || dir === 4);
                 const sign = vertical ? (dir === 0 ? 1 : -1) : (a.swimDir === 2 ? 1 : -1);
                 const half = Math.round(a.species.size * .42);
                 const edge = Math.round(entryX), line = Math.round(entryY);
@@ -257,7 +257,7 @@ export class Renderer {
                     const end = { x: x + width - 1, y: y + height - 1 };
                     if (end.y >= w.nav.lakeSouthLimit || !w.nav.isWater({ x, y }) || !w.nav.isWater(end))
                         return;
-                    c.globalAlpha = opacity * alpha;
+                    c.globalAlpha = opacity * alpha * (turning ? .65 : 1);
                     c.fillRect(x, y, width, height);
                 };
                 c.fillStyle = '#c4f1ff';

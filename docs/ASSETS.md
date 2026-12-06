@@ -71,12 +71,14 @@ Magikarp has dedicated `swim` and `shinySwim` sheets. Directions 2 and 6 mirror
 horizontally, preserving the crown, eye, and mouth height across its four poses.
 Keep these keys when replacing its animation.
 
-The directional swimming profiles name the exact normal and shiny sheets
-reviewed in the lake and the frame cycle used for their front and back rows.
-To extend them, inspect both palettes at the waterline in motion, then
-verify that the wake and the sprite face the same direction. Temporary asset
-fallbacks keep the profile pose. [Swimming code](../src/swimming.ts) ·
-[Rendered comparison](captures/lake-polish/directional-swim.gif)
+The swimming profiles name the exact normal and shiny sheets reviewed at
+the lake's waterline. The 36 turning profiles use one front and one back
+frame. The wake softens and continues to follow the sideways motion during
+the brief turn. Six swimmers also have frame cycles for a sustained stroke
+toward the near or far bank, where the wake follows that stroke. Temporary
+asset fallbacks keep the side pose. [Swimming code](../src/swimming.ts) ·
+[Brief turns](captures/lake-polish/swimming-turns.gif) ·
+[Sustained strokes](captures/lake-polish/directional-swim.gif)
 
 The scenery atlas includes original drawings of Oran, Pecha, Sitrus, and Cheri
 berries. [orchard.ts](../src/orchard.ts) tracks ripening, variety, and remaining

@@ -181,7 +181,9 @@ Here is Pikachu's existing catalog entry, with its current values:
    `durations`, and optionally `feet`. Rows are south, southeast, east, northeast,
    north, northwest, west, and southwest. The PNG must be `w × frames` wide and
    `h × dirs` high, with one or eight rows. See `validFrame()` in `src/assets.ts`.
-   Read `src/flight.ts` for flyers and `src/swimming.ts` for water poses. Preserve
+   Read `src/flight.ts` for flyers and `src/swimming.ts` for water poses. Add a
+   turning profile after checking the exact normal and shiny sheets at the
+   waterline. Review a sustained vertical frame cycle separately. Preserve
    Magikarp's `swim`/`shinySwim` sheets and horizontal symmetry.
 7. Update the pack credits and their documentation copy, plus
    [ASSETS.md](ASSETS.md) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
@@ -190,10 +192,10 @@ Here is Pikachu's existing catalog entry, with its current values:
    both directions, scale, resting, swimming, and flight as appropriate. Use fixed
    seeds and time settings for comparisons.
 
-`tests/world.test.mjs` checks every sheet against `pack.json`. It also currently
-expects **65 species** and **16 ordinary swimmers**. Update those counts deliberately when
-extending the catalog, while preserving all sheet, orientation, and picker
-coverage. Add tests for genuinely new capabilities; do not skip missing assets.
+`tests/world.test.mjs` checks every sheet against `pack.json` and covers the
+**43 ordinary swimmers** and their turn poses. Update the counts in the catalog
+and swimming tests when adding species. Preserve coverage for sheets, pose
+selection, and the visitor picker.
 
 ## Recipe 2: add an interaction
 

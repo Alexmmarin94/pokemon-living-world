@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.11.0 — December 6, 2026
+
+- Give 36 of the 43 ordinary lake swimmers a brief front or back pose when
+  they reverse a sideways swim, in both normal and shiny colors. They ease
+  into the turn for a quarter of a second and resume their sideways stroke.
+  [Watch the turns](docs/captures/lake-polish/swimming-turns.gif)
+
 ## v1.10.0 — December 6, 2026
 
 - Let Wooper, Mudkip, Psyduck, Lotad, Slowpoke, and Chinchou occasionally

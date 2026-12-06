@@ -14,6 +14,7 @@ import { caps, type Settings } from './settings.js';
 import { fits, Spawner, type RATES } from './spawning.js';
 import { Effects, occasion } from './events.js';
 import { decide, depart, facing, makeResident, move, setState, type Resident } from './behaviour.js';
+import { swimTurnSpeed } from './swimming.js';
 export const STEP = .125;
 export type InviteResult = 'arriving' | 'waiting' | 'occupied' | 'here' | 'invalid' | 'preparing';
 export class World {
@@ -355,6 +356,7 @@ export class World {
             a.prev.y = a.y;
             if (this.specials.watching(a)) {
                 a.prevHeight = a.altitude;
+                a.swimStroke = undefined;
                 continue;
             }
             a.age += dt;
@@ -365,10 +367,14 @@ export class World {
                     if (a.returningToLake) setState(a, 'swim', 2);
                 }
                 if (a.returningToLake) move(a, dt, Math.max(8, a.species.speed));
+                a.swimStroke = undefined;
                 continue;
             }
             a.returningToLake = false;
-            if (this.specials.control(a, this, dt) || this.cozy.control(this, a, dt)) continue;
+            if (this.specials.control(a, this, dt) || this.cozy.control(this, a, dt)) {
+                a.swimStroke = undefined;
+                continue;
+            }
             a.visitLeft -= dt;
             a.timeLeft -= dt;
             a.socialLeft -= dt;
@@ -399,7 +405,8 @@ export class World {
                 a.path = [];setState(a,'look',2);
             }
             if (a.path.length) {
-                move(a, dt, a.species.speed * a.speedFactor * this.cfg.speed * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1));
+                const speed = a.species.speed * a.speedFactor * this.cfg.speed * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
+                move(a, dt, swimTurnSpeed(a, this.nav, this.time, dt, speed));
                 if (!a.path.length) {
                     if (a.state === 'depart')
                         setState(a, 'hide', a.lane === 'air' ? 1 : 3.3);

@@ -13,7 +13,7 @@ import { fromURL, settings, DEFAULTS, caps, wallpaperLink } from '../dist/module
 import { readPrefs, readHabitat, savePrefs, saveHabitat } from '../dist/modules/persistence.js';
 import { viewport, Renderer } from '../dist/modules/renderer.js';
 import { validFrame } from '../dist/modules/assets.js';
-import { makeResident, meet, depart } from '../dist/modules/behaviour.js';
+import { makeResident, meet, depart, move, setState } from '../dist/modules/behaviour.js';
 const dist = new URL('../dist/', import.meta.url);
 const file = path => fs.readFileSync(new URL(path, dist));
 const map = JSON.parse(file('art/map.json')), species = JSON.parse(file('art/species.json'));
@@ -515,6 +515,91 @@ test('Reviewed swimmers face the actual vertical movement in both palettes', asy
                 assert.equal(waterPose({ ...a, prev: { x: a.x - 1, y: a.prev.y } }, sheet, 1).dir, 2);
             }
         }
+    }
+});
+test('Reviewed swimmers briefly face near or far on a genuine reversal in either palette', async () => {
+    const { swimTurnSpeed, waterPose } = await import('../dist/modules/swimming.js');
+    const w = create(), speed = 12;
+    const profileOnly = new Set([7, 129, 158, 183, 363, 393, 456]);
+    for (const s of species.filter(s => s.abilities.includes('swim') && s.appearance !== 'extraordinary')) {
+        const set = pack[s.art], selected = !profileOnly.has(s.id);
+        const amphibious = s.abilities.includes('walk');
+        for (const shiny of [false, true]) {
+            const sheet = s.primary || s.id === 129 ? (shiny ? set.shinySwim : set.swim) :
+                (shiny ? (amphibious ? set.shinyIdle ?? set.shiny : set.shiny) : (amphibious ? set.idle : set.walk));
+            for (const heading of [0, 4]) {
+                const a = makeResident(55, s, 'water', { x: 378, y: 132 }, w.rng, true, shiny);
+                let now = 0;
+                const step = () => {
+                    a.prev = { x: a.x, y: a.y };
+                    now += STEP;
+                    const actual = swimTurnSpeed(a, w.nav, now, STEP, speed);
+                    move(a, STEP, actual);
+                    return actual;
+                };
+                a.path = [{ x: 398, y: 132 }];
+                setState(a, 'swim', 99);
+                for (let i = 0; i < 14; i++) {
+                    assert.equal(step(), speed);
+                    assert.equal(waterPose(a, sheet, now).turning, false);
+                }
+                assert.equal(a.x, 398);
+                setState(a, 'idle', 1);
+                now += 1;
+                a.path = [{ x: 376, y: heading === 0 ? 138 : 126 }];
+                setState(a, 'swim', 99);
+                assert.equal(step(), speed * (selected ? .42 : 1), s.name);
+                const endsAt = now + .25;
+                const pose = waterPose(a, sheet, now);
+                assert.equal(pose.dir, selected ? heading : 6, s.name);
+                assert.equal(pose.turning, selected, s.name);
+                assert.ok(pose.frame >= 0 && pose.frame < sheet.frames, s.name);
+                assert.equal(waterPose(a, { ...sheet, file: 'local-assets/custom/walk.png' }, now).dir, 6);
+                assert.equal(step(), speed * (selected ? .60 : 1));
+                assert.equal(waterPose(a, sheet, endsAt - .01).turning, selected);
+                assert.equal(waterPose(a, sheet, endsAt).dir, 6);
+                assert.equal(step(), speed);
+                assert.equal(a.swimStroke?.turn, undefined);
+            }
+        }
+    }
+});
+test('Ordinary motion slows at a reversal and forgets strokes interrupted by other actions', async () => {
+    const { swimTurnSpeed } = await import('../dist/modules/swimming.js');
+    const w = create({ density: 0, events: 0 });
+    const s = species.find(s => s.id === 60), point = { x: 398, y: 132 };
+    const a = makeResident(55, s, 'water', { x: 378, y: 132 }, w.rng, true, false);
+    w.residents.splice(0, w.residents.length, a);
+    a.path = [point];
+    setState(a, 'swim', 99);
+    const advance = () => w.step(STEP, stamp + w.time * 1000);
+    for (let i = 0; i < 32 && a.path.length; i++) advance();
+    assert.equal(a.x, point.x);
+    assert.equal(a.state, 'idle');
+    a.path = [{ x: 376, y: 132 }];
+    setState(a, 'swim', 99);
+    advance();
+    const speed = s.speed * a.speedFactor;
+    assert.ok(Math.abs((point.x - a.x) / STEP - speed * .42) < 1e-8);
+    assert.equal(a.swimStroke.turn.heading, 0);
+    setState(a, 'social', 99);
+    assert.equal(a.swimStroke, undefined);
+    assert.equal(swimTurnSpeed(a, w.nav, w.time, STEP, speed), speed);
+
+    for (const details of [
+        { goal: { x: 392, y: 132 } }, // A small correction.
+        { goal: { x: 398, y: 153 } }, // A vertical glide.
+        { goal: { x: 280, y: 132 } }, // The bank is outside the lake.
+        { goal: { x: 376, y: 132 }, depth: .6 },
+        { goal: { x: 376, y: 132 }, lastAt: w.time - 2 },
+        { goal: { x: 376, y: 132 }, horizontal: 3 }
+    ]) {
+        Object.assign(a, point, {
+            state: 'swim', depth: details.depth ?? .21, path: [details.goal],
+            swimStroke: { side: 2, horizontal: details.horizontal ?? 20, lastAt: details.lastAt ?? w.time - STEP }
+        });
+        assert.equal(swimTurnSpeed(a, w.nav, w.time, STEP, speed), speed);
+        assert.equal(a.swimStroke?.turn, undefined);
     }
 });
 test('A short open-water leg can turn north or south, then returns to lateral routes', async () => {

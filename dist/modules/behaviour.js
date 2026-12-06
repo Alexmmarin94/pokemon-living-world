@@ -5,6 +5,8 @@ export function setState(a, state, seconds) {
     a.state = state;
     a.timeLeft = seconds;
     a.total = seconds;
+    if (state !== 'idle' && state !== 'swim')
+        a.swimStroke = undefined;
 }
 export function facing(a, p) {
     const dx = p.x - a.x, dy = p.y - a.y;

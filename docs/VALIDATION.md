@@ -1,5 +1,20 @@
 # Validation
 
+## Brief swimming turns in v1.11.0
+
+All 43 ordinary lake swimmers were inspected at the waterline in their normal
+and shiny palettes. The 36 selected swimmers use a quarter-second turn. The
+film follows six examples through repeatable strokes in the lake renderer.
+The engine tests exercise both headings and palettes, verify the brief change
+of pace and sheet fallback, and check that short movements and interruptions
+do not start a turn. [Watch the turns](captures/lake-polish/swimming-turns.gif) ·
+[Engine tests](../tests/world.test.mjs)
+
+Ten one-hour Natural runs in clear summer daylight and ten at night produced
+335 and 318 turns across the lake, respectively. That is about one turn every
+two minutes, with less than 0.3% of near-surface swimming time spent in the
+turn pose in either set of runs.
+
 ## Directional swimming in v1.10.0
 
 The comparison uses the game's lake renderer and existing sheets on the

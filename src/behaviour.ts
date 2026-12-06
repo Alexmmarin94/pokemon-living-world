@@ -1,6 +1,6 @@
 import type { Snack } from './orchard.js';
 import type { Flight } from './flight.js';
-import { swimPath } from './swimming.js';
+import { swimPath, type SwimStroke } from './swimming.js';
 import { distance, type Lane, type Point, type Species, type Travel } from './types.js';
 import { type Navigation } from './navigation.js';
 import { type Environment, periodWeight } from './environment.js';
@@ -42,6 +42,7 @@ export type Resident = Point & {
     flight?: Flight;
     prevHeight: number;
     swimDir: 2 | 6;
+    swimStroke?: SwimStroke;
     interaction?: 'bow' | 'play' | 'follow';
     speedFactor: number;
     shelterAlpha?: number;
@@ -53,6 +54,7 @@ export function setState(a: Resident, state: State, seconds: number) {
     a.state = state;
     a.timeLeft = seconds;
     a.total = seconds;
+    if (state !== 'idle' && state !== 'swim') a.swimStroke = undefined;
 }
 export function facing(a: Resident, p: Point) {
     const dx = p.x - a.x, dy = p.y - a.y;
