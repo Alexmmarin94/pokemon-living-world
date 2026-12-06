@@ -107,8 +107,13 @@ where residents come and go.
 ### Read a field note
 
 Tap a visible Pokémon to open its note, including where tall grass crosses
-its silhouette. Tap another to switch, or dismiss it
-with **×**, **Esc** or a tap outside the card, including the frame. Use **Field note language → Español** in Quick settings for Spanish
+its silhouette. The card uses the visible screen to size itself during a
+browser pinch and becomes narrower when the view shows a close crop of the
+clearing. If the screen is short, scroll the description below the name.
+Tap another Pokémon to switch, or dismiss the note with **×**, **Esc** or
+a tap outside the card, including the frame.
+
+Use **Field note language → Español** in Quick settings for Spanish
 descriptions. Choose **English** to switch back. Switch off
 **Show Pokémon notes** in Quick settings if you prefer the ordinary tap
 reactions on their own. Both preferences travel in a copied Plash URL.

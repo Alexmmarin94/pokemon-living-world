@@ -23,12 +23,21 @@ export function residentCard(canvas: HTMLCanvasElement) {
     function position() {
         if (!selection || !section) return;
         const view = window.visualViewport, map = canvas.getBoundingClientRect();
-        const left = (view?.offsetLeft ?? 0) + 8, top = (view?.offsetTop ?? 0) + 8;
-        const width = Math.max(1, (view?.width ?? window.innerWidth) - 16);
-        const height = Math.max(1, (view?.height ?? window.innerHeight) - 16);
-        section.style.maxWidth = width + 'px';
-        section.style.maxHeight = height + 'px';
+        const pageScale = view?.scale || 1, gap = 8 / pageScale;
+        const left = (view?.offsetLeft ?? 0) + gap, top = (view?.offsetTop ?? 0) + gap;
+        const width = Math.max(1, (view?.width ?? window.innerWidth) - 2 * gap);
+        const height = Math.max(1, (view?.height ?? window.innerHeight) - 2 * gap);
+        // Let text grow a little when the browser pinches in, while keeping room for the scene.
+        const cardScale = Math.min(1, 1.15 / pageScale);
+        const scene = canvas.parentElement?.getBoundingClientRect() ?? map;
+        const visible = Math.min(1, scene.width / Math.max(1, map.width), scene.height / Math.max(1, map.height));
+        const preferredWidth = Math.min(222, width * .62 / cardScale);
+        section.style.width = preferredWidth * (.85 + .15 * visible) + 'px';
+        section.style.maxHeight = Math.min(height / cardScale, Math.max(108, height * .48 / cardScale)) + 'px';
+        section.style.transform = cardScale === 1 ? '' : 'scale(' + cardScale + ')';
         const card = section.getBoundingClientRect(), xScale = map.width / canvas.width, yScale = map.height / canvas.height;
+        if (note.scrollHeight > note.clientHeight) note.tabIndex = 0;
+        else note.removeAttribute('tabindex');
         const x = map.left + selection.at.x * xScale, y = map.top + selection.at.y * yScale;
         const bodies = selection.bodies.map(b => ({
             left: map.left + b.x * xScale, right: map.left + (b.x + b.width) * xScale,
@@ -37,7 +46,7 @@ export function residentCard(canvas: HTMLCanvasElement) {
         }));
         const gear = document.querySelector<HTMLElement>('#quick-trigger');
         const control = gear && !gear.hidden ? gear.getBoundingClientRect() : undefined;
-        const own = bodies.filter(b => b.subject), gap = 8;
+        const own = bodies.filter(b => b.subject);
         const beside = [
             [Math.max(x, ...own.map(b => b.right)) + gap, y - card.height / 2],
             [Math.min(x, ...own.map(b => b.left)) - gap - card.width, y - card.height / 2],
@@ -64,6 +73,7 @@ export function residentCard(canvas: HTMLCanvasElement) {
         if (!text) { close(); return; }
         note.lang = value;
         note.textContent = text;
+        note.scrollTop = 0;
         position();
     }
 
@@ -85,9 +95,13 @@ export function residentCard(canvas: HTMLCanvasElement) {
             dismiss.setAttribute('aria-label', 'Close field note');
             dismiss.textContent = '×';
             dismiss.addEventListener('click', close);
+            const heading = document.createElement('header');
+            const identity = document.createElement('div');
+            identity.append(title, shiny);
+            heading.append(identity, dismiss);
             note = document.createElement('p');
             note.className = 'resident-note';
-            section.append(title, shiny, dismiss, note);
+            section.append(heading, note);
             document.body.append(section);
         }
         title.textContent = resident.species.name;

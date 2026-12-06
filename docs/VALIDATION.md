@@ -1,5 +1,13 @@
 # Validation
 
+## Field notes on zoomed screens in v1.9.1
+
+On a 320 × 480 mobile viewport at 200% browser zoom, Torchic’s Spanish note
+went from covering 90% of the width and 83% of the height to 59% and 46%.
+The browser fixture checks the touch target, card size after browser and map
+zoom, direct switching between residents, and scrolling a description while
+its close button stays in place. [Field-note browser checks](../tests/resident-card-browser.mjs)
+
 ## Custom zoom in v1.9.0
 
 At 1920 × 1080, a centered 105% view removed both side borders and cropped

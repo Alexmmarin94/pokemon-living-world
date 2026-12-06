@@ -96,6 +96,28 @@ async function fits(page) {
     const close=field(page).getByRole('button',{name:'Close field note'});
     assert.ok(await close.isVisible());
 }
+async function compactCard(page) {
+    const layout = await field(page).evaluate(async card => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const { width, height, offsetLeft, offsetTop, scale } = visualViewport;
+        const rect = card.getBoundingClientRect();
+        const close = card.querySelector('button').getBoundingClientRect();
+        const font = parseFloat(getComputedStyle(card.querySelector('.resident-note')).fontSize);
+        return {
+            width: rect.width,
+            share: [rect.width / width, rect.height / height],
+            inside: rect.left >= offsetLeft && rect.top >= offsetTop &&
+                rect.right <= offsetLeft + width && rect.bottom <= offsetTop + height,
+            close: [close.width * scale, close.height * scale],
+            font: font * close.width * scale / 44
+        };
+    });
+    assert.ok(layout.inside, 'The card fits inside the visible portion of the page: ' + JSON.stringify(layout));
+    assert.ok(layout.share[0] <= .63 && layout.share[1] <= .53, 'The card leaves most of the view free: ' + JSON.stringify(layout.share));
+    assert.ok(layout.close.every(size => size >= 43.9), 'The close button keeps a full-sized touch target');
+    assert.ok(layout.font >= 13, 'The description stays readable');
+    return layout;
+}
 async function pause(page){
     await page.locator('#quick-trigger').click();
     await page.locator('#q-pause').click();
@@ -307,6 +329,49 @@ export async function residentCardBrowser(browser,base){
         await touch.setViewportSize({width:320,height:480});
         await fits(touch);
         await field(touch).getByRole('button',{name:'Close field note'}).tap();
+        await hidden(touch);
+
+        await open(touch,base,'preview=encounter&view=fit&notes=1&noteLanguage=es');
+        await pause(touch);
+        await select(touch,255,'Torchic',true);
+        const whole = await compactCard(touch);
+        if (browser.browserType().name() === 'chromium') {
+            const cdp = await mobile.newCDPSession(touch);
+            try {
+                for (const scale of [2,3]) {
+                    await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:scale});
+                    await touch.waitForFunction(value => visualViewport.scale === value,scale);
+                    await compactCard(touch);
+                    await waitForCard(touch,'Torchic');
+                }
+                await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});
+            } finally { await cdp.detach(); }
+        }
+
+        await open(touch,base,'preview=encounter&view=zoom&zoom=3&anchor=center&notes=1&noteLanguage=es');
+        await pause(touch);
+        await select(touch,255,'Torchic',true);
+        const zoomed = await compactCard(touch);
+        assert.ok(zoomed.width < whole.width * .94, 'Close crops get a narrower card');
+        await select(touch,133,'Eevee',true);
+        assert.equal(await field(touch).count(),1,'Tapping another Pokémon directly replaces the compact card');
+        await touch.setViewportSize({width:320,height:226});
+        const note = field(touch).locator('.resident-note');
+        const close = field(touch).getByRole('button',{name:'Close field note'});
+        await touch.waitForFunction(() => {
+            const text = document.querySelector('#resident-card .resident-note');
+            return text?.tabIndex === 0 && text.scrollHeight > text.clientHeight;
+        });
+        await compactCard(touch);
+        await note.focus();
+        const header = await close.boundingBox();
+        await touch.keyboard.press('End');
+        await touch.waitForFunction(() => {
+            const text = document.querySelector('#resident-card .resident-note');
+            return text.scrollHeight - text.clientHeight - text.scrollTop < 2;
+        });
+        assert.deepEqual(await close.boundingBox(),header,'Reading the end keeps the close button in place');
+        await close.tap();
         await hidden(touch);
     } finally { await mobile.close(); }
     assert.deepEqual(errors,[]);

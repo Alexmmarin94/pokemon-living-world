@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.9.1 — December 6, 2026
+
+- Keep Pokémon field notes compact on small screens when zooming the clearing
+  or pinching the browser page. In short views, scroll the description while
+  the name and close button stay visible. [Display guide](docs/DISPLAY.md#read-a-field-note)
+
 ## v1.9.0 — December 5, 2026
 
 - Add **Custom zoom** to Quick settings. Start at the whole clearing, then

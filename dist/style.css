@@ -188,21 +188,23 @@ dialog,#quick{overscroll-behavior:contain}
 }
 
 #resident-card{
- position:fixed;z-index:4;width:222px;overflow:auto;overscroll-behavior:contain;
+ position:fixed;z-index:4;display:flex;flex-direction:column;overflow:hidden;transform-origin:top left;
  color-scheme:light;color:#293d39;background:#faf5e4;border:2px solid #47584c;
  border-radius:8px;box-shadow:0 3px 0 #29423475,0 5px 16px #243c3329;
- padding:10px 12px 11px;font-size:13px;line-height:1.42;
+ font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;
 }
 #resident-card[hidden],#resident-card [hidden]{display:none}
+#resident-card header{display:flex;align-items:center;justify-content:space-between;flex:none;padding-left:10px}
+#resident-card header>div{min-width:0}
 #resident-card h2{
- margin:0;padding:0 28px 0 0;color:#304d3e;font-family:Georgia,serif;
- font-size:17px;font-weight:600;line-height:1.25;
+ margin:0;color:#304d3e;font-family:Georgia,serif;
+ font-size:1.0625rem;font-weight:600;line-height:1.25;
 }
-#resident-card .resident-shiny{font-size:11px;font-weight:650;color:#775b18}
-#resident-card .resident-note{margin:5px 0 0}
+#resident-card .resident-shiny{font-size:.6875rem;font-weight:650;color:#775b18}
+#resident-card .resident-note{min-height:0;margin:0;padding:0 10px 9px;overflow:auto;overscroll-behavior:contain}
 #resident-card button{
- position:absolute;display:grid;place-items:center;right:0;top:0;width:44px;height:44px;
+ display:grid;place-items:center;flex:none;width:44px;height:44px;
  margin:0;padding:0;appearance:none;color:#40584b;background:transparent;
  border:0;border-radius:6px;line-height:1;font-size:22px;touch-action:manipulation;
 }
-#resident-card button:focus-visible{outline:2px solid #356f63;outline-offset:-4px}
+#resident-card :focus-visible{outline:2px solid #356f63;outline-offset:-4px}

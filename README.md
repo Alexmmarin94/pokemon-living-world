@@ -106,8 +106,9 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
 Click or tap a visitor to read a small field note about the species. When tall
 grass crosses a Pokémon, you can still tap within its silhouette. Some
 notes point out a habit to watch for or a companion to look for nearby. The
-clearing keeps moving while you read. Tap another Pokémon to switch notes, or
-close the card with **×**, **Esc**, or a tap anywhere outside it.
+clearing keeps moving while you read. The card stays compact when you zoom in.
+Tap another Pokémon to switch notes, or close the card with **×**, **Esc**,
+or a tap anywhere outside it.
 
 Notes start in English. For Spanish, open the gear, find **Field note language**
 and choose **Español**. The choice is saved on this device and included in
@@ -131,7 +132,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.9.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.9.0)
+[v1.9.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.9.1)
 
 ## Returning neighbors and screen sizes
 
@@ -275,7 +276,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.9.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.9.0.zip)
+Download the [complete v1.9.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.9.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
