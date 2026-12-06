@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.12.2 — December 7, 2026
+
+- Place the legendary runner preview's witnesses on walkable ground so they
+  can clear the trail before the run.
+
 ## v1.12.1 — December 7, 2026
 
 - Reserve the north and south fade bands for trail arrivals and departures.

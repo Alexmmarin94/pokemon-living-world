@@ -99,9 +99,7 @@ async function start() {
         }
         if (id !== 130) {
             for (const [speciesId, x, y] of [[25, 224, 40], [133, 176, 120], [255, 128, 236]]) {
-                const observer = world.spawn('land', true, assets.species.find(s => s.id === speciesId));
-                if (observer)
-                    Object.assign(observer, { x, y, prev: { x, y }, path: [], state: 'idle', timeLeft: 20 });
+                previewResident(world, speciesId, x, y, 'land');
             }
         }
         world.specials.start(world, id, false, query.get('direction') === 'north');

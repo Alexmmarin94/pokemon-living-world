@@ -132,7 +132,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.12.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.12.1)
+[v1.12.2 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.12.2)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -292,7 +292,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.12.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.12.1.zip)
+Download the [complete v1.12.2 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.12.2.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
