@@ -132,7 +132,13 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.11.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.11.0)
+[v1.12.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.12.0)
+
+New walkers usually come along the trail from the north or south and leave
+through one of those openings. Look for an occasional rustle in tall grass as
+a small Pokémon disappears into cover or peeks out. Lake visitors rise and dive
+with a ripple and a shadow under the water. Flyers cross the edge of the scene
+on the way in and out. [Watch arrivals and farewells](docs/captures/pondside/arrivals-and-farewells.gif)
 
 On a sharp reversal, 36 of the lake's 43 ordinary swimmers can slow briefly
 and face you or the far bank before continuing. The turn lasts a quarter of
@@ -285,7 +291,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.11.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.11.0.zip)
+Download the [complete v1.12.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.12.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

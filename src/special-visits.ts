@@ -188,7 +188,7 @@ export class SpecialVisits {
     }
     private admire(w: World) {
         for (const a of w.residents) {
-            if (a.flight && a.state !== 'perch' || a.state === 'hide' || a.state === 'arrive' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
+            if (a.flight && a.state !== 'perch' || a.state === 'hide' || a.state === 'arrive' && a.passage !== 'trail' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
                 a.x < 8 || a.x > 504 || a.y < 8 || a.y >= 297 || a.shelterAlpha && a.shelterAlpha < .5)
                 continue;
             this.watchers.add(a.uid);

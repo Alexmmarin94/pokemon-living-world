@@ -1,4 +1,5 @@
 import { swimPath } from './swimming.js';
+import { GRASS_FADE, LAKE_PASSAGE, lakeDeparture, landDeparture } from './resident-visits.js';
 import { distance } from './types.js';
 import { periodWeight } from './environment.js';
 export function setState(a, state, seconds) {
@@ -7,6 +8,8 @@ export function setState(a, state, seconds) {
     a.total = seconds;
     if (state !== 'idle' && state !== 'swim')
         a.swimStroke = undefined;
+    if (state !== 'arrive' && state !== 'depart' && state !== 'hide')
+        a.passage = undefined;
 }
 export function facing(a, p) {
     const dx = p.x - a.x, dy = p.y - a.y;
@@ -68,24 +71,30 @@ export function depart(a, nav, r) {
     a.snack = undefined;
     if (a.flight)
         return;
-    if (a.lane === 'water' && nav.isWater(a)) {
-        a.path = [];
-        setState(a, 'hide', 3.4);
+    const water = a.lane === 'water' || a.mode === 'amphibious' && nav.isWater(a);
+    const lake = water ? lakeDeparture(a, nav) : undefined;
+    const route = water ? lake && { passage: 'lake', path: lake } : landDeparture(a, nav, r);
+    if (route) {
+        a.passage = route.passage;
+        a.path = route.path;
+        a.visitLeft = 0;
+        a.homeGoal = undefined;
+        a.gesture = undefined;
+        if (a.path.length)
+            setState(a, 'depart', 9999);
+        else
+            beginFarewell(a);
         return;
     }
-    const points = nav.portals[a.lane].slice().sort((x, y) => distance(a, x) - distance(a, y));
-    for (const p of points) {
-        if (nav.index(a) === nav.index(p)) {
-            a.path = [];
-            setState(a, 'hide', 3.6);
-            return;
-        }
-        if (travel(a, p, nav, 'depart'))
-            return;
-    }
     // An isolated habitat keeps its visitor until it has a reachable exit.
+    a.path = [];
     a.visitLeft = 24;
     setState(a, 'look', 3);
+}
+export function beginFarewell(a) {
+    if (a.passage === 'grass')
+        a.dir = 0;
+    setState(a, 'hide', a.passage === 'lake' ? LAKE_PASSAGE : GRASS_FADE);
 }
 export function meet(a, b, _fx, r) {
     if (a.berry !== undefined || b.berry !== undefined || a.uid === b.uid || a.lane === 'air' || b.lane === 'air' || a.socialLeft > 0 || b.socialLeft > 0 || distance(a, b) > 32)

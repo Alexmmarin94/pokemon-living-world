@@ -19,6 +19,23 @@ type SceneryProp = Prop & {
 };
 import { viewport } from './display.js';
 export { viewport } from './display.js';
+
+const stateProgress = (a: Resident) => clamp(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
+const lakePassage = (a: Resident) => a.passage === 'lake' && (a.state === 'arrive' || a.state === 'hide');
+
+function residentOpacity(a: Resident, progress: number) {
+    let alpha = a.shelterAlpha ?? 1;
+    if (a.passage === 'trail' || lakePassage(a)) return alpha;
+    if (a.state === 'hide') alpha *= 1 - progress;
+    else if (a.state === 'arrive' && a.lane !== 'air') alpha *= progress;
+    return alpha;
+}
+
+function residentEdges(a: Resident, framed: FramedEdges): FramedEdges {
+    if (a.passage !== 'trail') return framed;
+    return { left: !!framed?.left, right: !!framed?.right, top: true, bottom: true };
+}
+
 export class Renderer {
     frameEdges?: FramedEdges;
     readonly ctx: CanvasRenderingContext2D;
@@ -172,9 +189,9 @@ export class Renderer {
         const sheet = art.frame, base = this.assets.reference(a.species) ?? sheet;
         // All sheets use the same pixel pitch. Transparent margins and raised wings
         // must never affect body size. Scale only the finished scene in viewport().
-        const prog = clamp(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
+        const prog = stateProgress(a);
         const jump = a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
-        const hide = (a.shelterAlpha ?? 1) * (a.state === 'hide' ? 1 - prog : a.state === 'arrive' && a.lane !== 'air' ? prog : 1);
+        const hide = residentOpacity(a, prog);
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
         const biteAge = a.total - a.timeLeft + f * .125;
         if (a.state === 'eat' && a.snack)
@@ -239,7 +256,7 @@ export class Renderer {
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
-            const exposure = edgeOpacity(this.frameEdges, x, dy, sheet.w, h);
+            const exposure = edgeOpacity(residentEdges(a, this.frameEdges), x, dy, sheet.w, h);
             const opacity = exposure * hide * clamp(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
             if (opacity <= 0) return;
             if (wet && jump < 2 && depth < .58) {
@@ -447,25 +464,33 @@ export class Renderer {
             if (a.species.id === 130)
                 continue;
             const wet = w.nav.isWater(a);
-            const m = (a.shelterAlpha ?? 1) * (a.state === 'hide' ? clamp(a.timeLeft / a.total, 0, 1) : 1);
+            const passage = wet && lakePassage(a);
+            const m = residentOpacity(a, stateProgress(a));
             const inclination = Math.sin((e.hour - 12) * Math.PI / 12);
             const extension = 1 + .24 * Math.abs(inclination) * (1 - sun.night);
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
             const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
-            const outline = this.frameEdges && this.assets.reference(a.species);
-            const exposure = outline ? edgeOpacity(this.frameEdges, px - outline.anchorX, py - altitude - outline.anchorY,
+            const edges = residentEdges(a, this.frameEdges), outline = edges && this.assets.reference(a.species);
+            const exposure = outline ? edgeOpacity(edges, px - outline.anchorX, py - altitude - outline.anchorY,
                 outline.w, outline.h) : 1;
-            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * (1 - .28 * e.current.cloud));
-            if (wet && a.depth > .55) {
-                const x = Math.round(px), y = Math.round(py - 3), body = Math.round(a.species.size * .25);
+            const surface = passage ? clamp((.70 - a.depth) / .49, 0, 1) : 1;
+            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * surface * (1 - .28 * e.current.cloud));
+            if (wet && a.depth > (passage ? .39 : .55)) {
+                const sink = passage ? clamp((a.depth - .39) / .61, 0, 1) : 0;
+                const x = Math.round(px), y = Math.round(py - 3 + sink * 7);
+                const body = Math.max(2, Math.round(a.species.size * (.25 - sink * .055)));
                 const tail = a.swimDir === 2 ? -1 : 1;
-                c.globalAlpha = exposure * a.depth * .44 * m;
+                const time = a.state === 'arrive' ? a.total - a.timeLeft : a.timeLeft;
+                const ink = passage ? .54 * Math.min(1, sink * 2.4) * clamp(time / 1.15, 0, 1) : a.depth * .44;
+                c.save();
+                c.clip(this.landscape.clip);
+                c.globalAlpha = exposure * ink * m;
                 c.fillStyle = '#273875';
                 c.fillRect(x - body, y, body * 2, 3);
                 c.fillRect(x - body + 2, y - 1, body * 2 - 4, 5);
                 c.fillRect(x + tail * body, y + Math.round(Math.sin(t * .94 + a.phase)), 2, 4);
-                c.globalAlpha = 1;
+                c.restore();
             }
         }
         this.landscape.mist(c, w, at, false);

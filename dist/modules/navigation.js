@@ -8,6 +8,8 @@ export class Navigation {
     points = { land: [], water: [], air: [], amphibious: [] };
     entries;
     portals;
+    trailEnds;
+    grassCover;
     constructor(map) {
         this.map = map;
         this.width = map.grid[0].length;
@@ -34,6 +36,28 @@ export class Navigation {
             land: [...land, ...shore], water: this.points.water.filter(p => p.y < 12 || p.y > 285 || map.water[Math.floor(p.y)]?.some(([a, b]) => Math.min(Math.abs(a - p.x), Math.abs(b - p.x)) < 14)),
             air: [{ x: -26, y: 67 }, { x: 539, y: 130 }, { x: -24, y: 240 }, { x: 538, y: 48 }, { x: 285, y: -25 }, { x: 425, y: 323 }]
         };
+        // Follow the paved strip inward from the two open ends of the map.
+        this.trailEnds = [0, this.height - 1].flatMap(row => {
+            const start = map.grid[row].indexOf('p');
+            if (start < 0)
+                return [];
+            let end = start;
+            while (map.grid[row][end + 1] === 'p')
+                end++;
+            const column = Math.floor((start + end) / 2);
+            const step = row === 0 ? 1 : -1;
+            let inside = row;
+            while (Math.abs(inside - row) < 6 && map.grid[inside + step]?.[column] === 'p')
+                inside += step;
+            if (inside === row)
+                return [];
+            const landing = this.point(inside * this.width + column);
+            return [{ landing, edge: { x: landing.x, y: row === 0 ? 0 : map.height - 1 },
+                    outside: { x: landing.x, y: row === 0 ? -map.cell : map.height + map.cell } }];
+        });
+        // Feet just behind the front tuft draw below its blades in the painter's order.
+        this.grassCover = map.props.filter(p => p.k === 'grass').map(p => ({ x: p.x, y: p.y - 1 }))
+            .filter(p => this.can(this.index(p), 'land') && !this.isWater(p));
     }
     index(p) {
         const x = Math.floor(p.x / this.map.cell), y = Math.floor(p.y / this.map.cell);

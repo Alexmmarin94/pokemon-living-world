@@ -106,6 +106,7 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | `src/world.ts` | Simulation, population, invitations, and coordination. `STEP = .125` seconds; drawing FPS is independent. |
 | `src/types.ts`, `settings.ts`, `random.ts` | Shared types, profiles and bounds, URL options, and seeded randomness. |
 | `src/behaviour.ts`, `navigation.ts` | Resident states and obstacle-aware movement. |
+| `src/resident-visits.ts` | Trail entrances, covered grass positions, and return routes to the lake. |
 | `src/spawning.ts`, `swimming.ts`, `flight.ts` | Eligible arrivals, water poses, and airborne paths. |
 | `src/encounters.ts`, `dialogue.ts` | Pair selection, approach, conversational turns, and speech bubbles. |
 | `src/special-visits.ts` | Independent active-time clocks, a bounded request queue, Gyarados and legendary routes. |
@@ -123,6 +124,14 @@ Edit sources rather than generated files. `dist/`, `Pokemon-Living-World.html`,
 and `plash/index.html` are tracked outputs so downloads work immediately.
 `npm run build` does not redraw the terrain: run `python3 scripts/scenery.py`
 only when changing that generator. All interface and documentation text is English.
+
+The trail entrances start at paved cells along the top and bottom of the map.
+Keep a clear stretch of road inside each opening so a visitor can walk into
+the clearing. For a new grass visitor, check the normal and shiny resting
+poses against a foreground tuft at native scale and in the wind. The saved
+visit can carry a pending arrival so a reload resumes it at the same place.
+[Arrival and departure routes](../src/resident-visits.ts) ·
+[Route and reload tests](../tests/resident-visits.test.mjs)
 
 ## Recipe 1: add a Pokémon
 

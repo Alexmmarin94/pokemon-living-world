@@ -1745,10 +1745,12 @@ exports.makeResident = makeResident;
 exports.travel = travel;
 exports.move = move;
 exports.depart = depart;
+exports.beginFarewell = beginFarewell;
 exports.meet = meet;
 exports.visitTree = visitTree;
 exports.decide = decide;
 const swimming_js_1 = require("./swimming.js");
+const resident_visits_js_1 = require("./resident-visits.js");
 const types_js_1 = require("./types.js");
 const environment_js_1 = require("./environment.js");
 function setState(a, state, seconds) {
@@ -1757,6 +1759,8 @@ function setState(a, state, seconds) {
     a.total = seconds;
     if (state !== 'idle' && state !== 'swim')
         a.swimStroke = undefined;
+    if (state !== 'arrive' && state !== 'depart' && state !== 'hide')
+        a.passage = undefined;
 }
 function facing(a, p) {
     const dx = p.x - a.x, dy = p.y - a.y;
@@ -1818,24 +1822,30 @@ function depart(a, nav, r) {
     a.snack = undefined;
     if (a.flight)
         return;
-    if (a.lane === 'water' && nav.isWater(a)) {
-        a.path = [];
-        setState(a, 'hide', 3.4);
+    const water = a.lane === 'water' || a.mode === 'amphibious' && nav.isWater(a);
+    const lake = water ? (0, resident_visits_js_1.lakeDeparture)(a, nav) : undefined;
+    const route = water ? lake && { passage: 'lake', path: lake } : (0, resident_visits_js_1.landDeparture)(a, nav, r);
+    if (route) {
+        a.passage = route.passage;
+        a.path = route.path;
+        a.visitLeft = 0;
+        a.homeGoal = undefined;
+        a.gesture = undefined;
+        if (a.path.length)
+            setState(a, 'depart', 9999);
+        else
+            beginFarewell(a);
         return;
     }
-    const points = nav.portals[a.lane].slice().sort((x, y) => (0, types_js_1.distance)(a, x) - (0, types_js_1.distance)(a, y));
-    for (const p of points) {
-        if (nav.index(a) === nav.index(p)) {
-            a.path = [];
-            setState(a, 'hide', 3.6);
-            return;
-        }
-        if (travel(a, p, nav, 'depart'))
-            return;
-    }
     // An isolated habitat keeps its visitor until it has a reachable exit.
+    a.path = [];
     a.visitLeft = 24;
     setState(a, 'look', 3);
+}
+function beginFarewell(a) {
+    if (a.passage === 'grass')
+        a.dir = 0;
+    setState(a, 'hide', a.passage === 'lake' ? resident_visits_js_1.LAKE_PASSAGE : resident_visits_js_1.GRASS_FADE);
 }
 function meet(a, b, _fx, r) {
     if (a.berry !== undefined || b.berry !== undefined || a.uid === b.uid || a.lane === 'air' || b.lane === 'air' || a.socialLeft > 0 || b.socialLeft > 0 || (0, types_js_1.distance)(a, b) > 32)
@@ -7631,6 +7641,8 @@ class Navigation {
     points = { land: [], water: [], air: [], amphibious: [] };
     entries;
     portals;
+    trailEnds;
+    grassCover;
     constructor(map) {
         this.map = map;
         this.width = map.grid[0].length;
@@ -7657,6 +7669,28 @@ class Navigation {
             land: [...land, ...shore], water: this.points.water.filter(p => p.y < 12 || p.y > 285 || map.water[Math.floor(p.y)]?.some(([a, b]) => Math.min(Math.abs(a - p.x), Math.abs(b - p.x)) < 14)),
             air: [{ x: -26, y: 67 }, { x: 539, y: 130 }, { x: -24, y: 240 }, { x: 538, y: 48 }, { x: 285, y: -25 }, { x: 425, y: 323 }]
         };
+        // Follow the paved strip inward from the two open ends of the map.
+        this.trailEnds = [0, this.height - 1].flatMap(row => {
+            const start = map.grid[row].indexOf('p');
+            if (start < 0)
+                return [];
+            let end = start;
+            while (map.grid[row][end + 1] === 'p')
+                end++;
+            const column = Math.floor((start + end) / 2);
+            const step = row === 0 ? 1 : -1;
+            let inside = row;
+            while (Math.abs(inside - row) < 6 && map.grid[inside + step]?.[column] === 'p')
+                inside += step;
+            if (inside === row)
+                return [];
+            const landing = this.point(inside * this.width + column);
+            return [{ landing, edge: { x: landing.x, y: row === 0 ? 0 : map.height - 1 },
+                    outside: { x: landing.x, y: row === 0 ? -map.cell : map.height + map.cell } }];
+        });
+        // Feet just behind the front tuft draw below its blades in the painter's order.
+        this.grassCover = map.props.filter(p => p.k === 'grass').map(p => ({ x: p.x, y: p.y - 1 }))
+            .filter(p => this.can(this.index(p), 'land') && !this.isWater(p));
     }
     index(p) {
         const x = Math.floor(p.x / this.map.cell), y = Math.floor(p.y / this.map.cell);
@@ -7779,6 +7813,7 @@ const flight_js_1 = require("./flight.js");
 const cozy_sites_js_1 = require("./cozy-sites.js");
 const cozy_profiles_js_1 = require("./cozy-profiles.js");
 const random_js_1 = require("./random.js");
+const resident_visits_js_1 = require("./resident-visits.js");
 const settings_js_1 = require("./settings.js");
 const types_js_1 = require("./types.js");
 const MAX_RECORDS = 28, MAX_VISITS = 20, MAX_BONDS = 3;
@@ -7822,7 +7857,11 @@ function cleanNeighborhood(raw) {
         const record = records.find(q => q.id === a.identity);
         if (record && (record.species !== a.species || record.shiny !== a.shiny))
             continue;
-        active.push({ ...a, home: pointOK(a.home) ? coords(a.home) : undefined, recognized: Array.isArray(a.recognized) ? a.recognized.filter(idOK).slice(-4) : [] });
+        const entry = a.arrival;
+        const arrival = entry && ['trail', 'grass', 'lake'].includes(entry.passage) && clockOK(entry.left) && entry.left <= resident_visits_js_1.LAKE_PASSAGE ?
+            { passage: entry.passage, left: entry.left } : undefined;
+        active.push({ ...a, arrival, home: pointOK(a.home) ? coords(a.home) : undefined,
+            recognized: Array.isArray(a.recognized) ? a.recognized.filter(idOK).slice(-4) : [] });
     }
     return { seed: s.seed, random: s.random, elapsed: s.elapsed, records, active,
         serial: Math.max(s.serial, ...records.map(q => q.id + 1), ...active.map(a => a.identity + 1)),
@@ -8119,8 +8158,30 @@ class Neighborhood {
                 a.prev = coords(a);
                 a.prevHeight = a.altitude;
             }
-            else
+            else {
                 (0, behaviour_js_1.setState)(a, w.nav.isWater(a) ? 'surface' : 'idle', 2.5);
+                const entry = v.arrival;
+                if (entry?.passage === 'trail' && a.lane === 'land') {
+                    const end = (0, resident_visits_js_1.trailLeg)(w.nav, a);
+                    if (end) {
+                        a.passage = 'trail';
+                        a.path = [end.landing];
+                        (0, behaviour_js_1.facing)(a, end.landing);
+                        (0, behaviour_js_1.setState)(a, 'arrive', 9999);
+                    }
+                }
+                else if (entry?.passage === 'grass' && a.lane === 'land' && (0, resident_visits_js_1.grassArrivalAt)(w.nav, s.id, a)) {
+                    a.passage = 'grass';
+                    (0, behaviour_js_1.setState)(a, 'arrive', resident_visits_js_1.GRASS_FADE);
+                    a.timeLeft = Math.min(entry.left, resident_visits_js_1.GRASS_FADE);
+                }
+                else if (entry?.passage === 'lake' && a.lane === 'water' && w.nav.isWater(a)) {
+                    a.passage = 'lake';
+                    a.swimDir = a.dir > 0 && a.dir < 4 ? 2 : 6;
+                    (0, behaviour_js_1.setState)(a, 'arrive', resident_visits_js_1.LAKE_PASSAGE);
+                    a.timeLeft = entry.left;
+                }
+            }
             if (v.home && v.home.x >= 0 && v.home.x < w.map.width && v.home.y >= 0 && v.home.y < w.map.height &&
                 (a.flight || w.nav.can(w.nav.index(v.home), a.mode)))
                 a.home = coords(v.home);
@@ -8134,7 +8195,8 @@ class Neighborhood {
         const active = w.residents.filter(a => a.identity && a.visitLeft > 0 && !['depart', 'hide'].includes(a.state)).slice(0, MAX_VISITS)
             .map(a => ({ ...coords(a), uid: a.uid, identity: a.identity, species: a.species.id, lane: a.lane, shiny: a.shiny,
             age: a.age, left: a.visitLeft, dir: a.dir, depth: a.depth, homeAt: a.homeAt ?? 0,
-            regular: !!a.regular, invited: !!a.invited, home: a.home && coords(a.home), recognized: a.recognized?.slice(-4), flight: a.flight && structuredClone(a.flight) }));
+            regular: !!a.regular, invited: !!a.invited, home: a.home && coords(a.home), recognized: a.recognized?.slice(-4), flight: a.flight && structuredClone(a.flight),
+            arrival: a.state === 'arrive' && a.passage ? { passage: a.passage, left: a.passage === 'trail' ? 0 : a.timeLeft } : undefined }));
         return { seed: this.seed, random: this.rng.state, serial: this.serial, visitSerial, elapsed: this.epoch + w.time,
             records: [...this.records.values()].map(n => ({ ...n, bonds: n.bonds.filter(b => b.until > this.elapsed).map(b => ({ ...b, place: coords(b.place) })) })), active };
     }
@@ -8865,6 +8927,23 @@ const types_js_1 = require("./types.js");
 const display_js_1 = require("./display.js");
 var display_js_2 = require("./display.js");
 Object.defineProperty(exports, "viewport", { enumerable: true, get: function () { return display_js_2.viewport; } });
+const stateProgress = (a) => (0, types_js_1.clamp)(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
+const lakePassage = (a) => a.passage === 'lake' && (a.state === 'arrive' || a.state === 'hide');
+function residentOpacity(a, progress) {
+    let alpha = a.shelterAlpha ?? 1;
+    if (a.passage === 'trail' || lakePassage(a))
+        return alpha;
+    if (a.state === 'hide')
+        alpha *= 1 - progress;
+    else if (a.state === 'arrive' && a.lane !== 'air')
+        alpha *= progress;
+    return alpha;
+}
+function residentEdges(a, framed) {
+    if (a.passage !== 'trail')
+        return framed;
+    return { left: !!framed?.left, right: !!framed?.right, top: true, bottom: true };
+}
 class Renderer {
     canvas;
     assets;
@@ -9023,9 +9102,9 @@ class Renderer {
         const sheet = art.frame, base = this.assets.reference(a.species) ?? sheet;
         // All sheets use the same pixel pitch. Transparent margins and raised wings
         // must never affect body size. Scale only the finished scene in viewport().
-        const prog = (0, types_js_1.clamp)(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
+        const prog = stateProgress(a);
         const jump = a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
-        const hide = (a.shelterAlpha ?? 1) * (a.state === 'hide' ? 1 - prog : a.state === 'arrive' && a.lane !== 'air' ? prog : 1);
+        const hide = residentOpacity(a, prog);
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
         const biteAge = a.total - a.timeLeft + f * .125;
         if (a.state === 'eat' && a.snack)
@@ -9093,7 +9172,7 @@ class Renderer {
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? (0, types_js_1.clamp)(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
-            const exposure = (0, frame_edges_js_1.edgeOpacity)(this.frameEdges, x, dy, sheet.w, h);
+            const exposure = (0, frame_edges_js_1.edgeOpacity)(residentEdges(a, this.frameEdges), x, dy, sheet.w, h);
             const opacity = exposure * hide * (0, types_js_1.clamp)(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
             if (opacity <= 0)
                 return;
@@ -9309,24 +9388,32 @@ class Renderer {
             if (a.species.id === 130)
                 continue;
             const wet = w.nav.isWater(a);
-            const m = (a.shelterAlpha ?? 1) * (a.state === 'hide' ? (0, types_js_1.clamp)(a.timeLeft / a.total, 0, 1) : 1);
+            const passage = wet && lakePassage(a);
+            const m = residentOpacity(a, stateProgress(a));
             const inclination = Math.sin((e.hour - 12) * Math.PI / 12);
             const extension = 1 + .24 * Math.abs(inclination) * (1 - sun.night);
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
             const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
-            const outline = this.frameEdges && this.assets.reference(a.species);
-            const exposure = outline ? (0, frame_edges_js_1.edgeOpacity)(this.frameEdges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
-            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * (1 - .28 * e.current.cloud));
-            if (wet && a.depth > .55) {
-                const x = Math.round(px), y = Math.round(py - 3), body = Math.round(a.species.size * .25);
+            const edges = residentEdges(a, this.frameEdges), outline = edges && this.assets.reference(a.species);
+            const exposure = outline ? (0, frame_edges_js_1.edgeOpacity)(edges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
+            const surface = passage ? (0, types_js_1.clamp)((.70 - a.depth) / .49, 0, 1) : 1;
+            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * surface * (1 - .28 * e.current.cloud));
+            if (wet && a.depth > (passage ? .39 : .55)) {
+                const sink = passage ? (0, types_js_1.clamp)((a.depth - .39) / .61, 0, 1) : 0;
+                const x = Math.round(px), y = Math.round(py - 3 + sink * 7);
+                const body = Math.max(2, Math.round(a.species.size * (.25 - sink * .055)));
                 const tail = a.swimDir === 2 ? -1 : 1;
-                c.globalAlpha = exposure * a.depth * .44 * m;
+                const time = a.state === 'arrive' ? a.total - a.timeLeft : a.timeLeft;
+                const ink = passage ? .54 * Math.min(1, sink * 2.4) * (0, types_js_1.clamp)(time / 1.15, 0, 1) : a.depth * .44;
+                c.save();
+                c.clip(this.landscape.clip);
+                c.globalAlpha = exposure * ink * m;
                 c.fillStyle = '#273875';
                 c.fillRect(x - body, y, body * 2, 3);
                 c.fillRect(x - body + 2, y - 1, body * 2 - 4, 5);
                 c.fillRect(x + tail * body, y + Math.round(Math.sin(t * .94 + a.phase)), 2, 4);
-                c.globalAlpha = 1;
+                c.restore();
             }
         }
         this.landscape.mist(c, w, at, false);
@@ -9572,6 +9659,91 @@ class ResidentPicking {
     }
 }
 exports.ResidentPicking = ResidentPicking;
+
+},
+"./resident-visits.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.LAKE_PASSAGE = exports.GRASS_FADE = void 0;
+exports.trailLeg = trailLeg;
+exports.landEntrance = landEntrance;
+exports.landDeparture = landDeparture;
+exports.lakeDeparture = lakeDeparture;
+exports.grassArrivalAt = grassArrivalAt;
+const types_js_1 = require("./types.js");
+exports.GRASS_FADE = 2.4;
+exports.LAKE_PASSAGE = 3.25;
+// Resting front poses with good cover from a native tuft in both palettes.
+const grassVisitors = new Set([10, 155, 258, 285, 363, 406, 517, 546, 590, 595, 704, 840]);
+function trailLeg(nav, point) {
+    return nav.trailEnds.find(end => Math.abs(point.x - end.edge.x) < .01 &&
+        point.y >= Math.min(end.outside.y, end.landing.y) && point.y <= Math.max(end.outside.y, end.landing.y));
+}
+function landEntrance(nav, id, residents, r, invited) {
+    if (!invited && grassVisitors.has(id) && r.next() < .28) {
+        const cover = nav.grassCover.filter(p => residents.every(a => a.flight || (0, types_js_1.distance)(a, p) >= 24));
+        if (cover.length)
+            return { passage: 'grass', point: r.pick(cover), path: [] };
+    }
+    const clear = nav.trailEnds.filter(end => residents.every(a => a.flight || (0, types_js_1.distance)(a, end.edge) > 22));
+    const end = r.pick(clear.length ? clear : nav.trailEnds);
+    if (end)
+        return { passage: 'trail', point: end.edge, path: [end.landing] };
+}
+function exactRoute(nav, from, goal, mode) {
+    if (nav.index(from) === nav.index(goal))
+        return (0, types_js_1.distance)(from, goal) < .01 ? [] : [goal];
+    const route = nav.route(from, goal, mode);
+    const last = route.at(-1);
+    if (!last)
+        return;
+    if ((0, types_js_1.distance)(last, goal) > .01)
+        route.push(goal);
+    return route;
+}
+function landDeparture(a, nav, r) {
+    const onTrail = trailLeg(nav, a);
+    if (onTrail)
+        return { passage: 'trail', path: [onTrail.outside] };
+    if (grassVisitors.has(a.species.id) && r.next() < .28) {
+        const cover = nav.grassCover.filter(p => (0, types_js_1.distance)(a, p) <= 68).sort((p, q) => (0, types_js_1.distance)(a, p) - (0, types_js_1.distance)(a, q));
+        for (const point of cover) {
+            const path = exactRoute(nav, a, point, 'land');
+            if (path && path.length <= 12)
+                return { passage: 'grass', path };
+        }
+    }
+    let best, length = Infinity;
+    for (const end of nav.trailEnds) {
+        const route = exactRoute(nav, a, end.landing, 'land');
+        if (!route)
+            continue;
+        const path = [...route, end.outside];
+        const span = path.reduce((total, p, i) => total + (0, types_js_1.distance)(path[i - 1] ?? a, p), 0);
+        if (span < length) {
+            best = path;
+            length = span;
+        }
+    }
+    if (best)
+        return { passage: 'trail', path: best };
+}
+function lakeDeparture(a, nav) {
+    if (nav.isWater(a) && !nav.outsideLake(a))
+        return [];
+    if (a.mode !== 'amphibious')
+        return;
+    for (const goal of [nav.nearest(a, 'water'), nav.nearest({ x: 384, y: 148 }, 'water')]) {
+        if (!nav.isWater(goal))
+            continue;
+        const route = exactRoute(nav, a, goal, a.mode);
+        if (route)
+            return route;
+    }
+}
+function grassArrivalAt(nav, id, point) {
+    return grassVisitors.has(id) && nav.grassCover.some(p => (0, types_js_1.distance)(p, point) < .01);
+}
 
 },
 "./scene-input.js":function(require,exports){
@@ -11784,7 +11956,7 @@ class SpecialVisits {
     }
     admire(w) {
         for (const a of w.residents) {
-            if (a.flight && a.state !== 'perch' || a.state === 'hide' || a.state === 'arrive' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
+            if (a.flight && a.state !== 'perch' || a.state === 'hide' || a.state === 'arrive' && a.passage !== 'trail' && a.timeLeft / a.total > .75 || a.depth >= .78 ||
                 a.x < 8 || a.x > 504 || a.y < 8 || a.y >= 297 || a.shelterAlpha && a.shelterAlpha < .5)
                 continue;
             this.watchers.add(a.uid);
@@ -12419,6 +12591,7 @@ const spawning_js_1 = require("./spawning.js");
 const events_js_1 = require("./events.js");
 const behaviour_js_1 = require("./behaviour.js");
 const swimming_js_1 = require("./swimming.js");
+const resident_visits_js_1 = require("./resident-visits.js");
 exports.STEP = .125;
 class World {
     map;
@@ -12527,6 +12700,11 @@ class World {
         if (!s)
             return;
         let p = r.pick(site ? this.nav.entries[site] : this.nav.portals[lane]);
+        const entrance = lane === 'land' && !initial ? (0, resident_visits_js_1.landEntrance)(this.nav, s.id, this.residents, r, guest) : undefined;
+        if (lane === 'land' && !initial && !entrance)
+            return;
+        if (entrance)
+            p = entrance.point;
         if (lane === 'water' && !initial) {
             // Emerge in the lake, away from the inaccessible reach above the waterfall.
             p = this.nav.near({ x: 382, y: 148 }, 'water', r, 79);
@@ -12544,10 +12722,9 @@ class World {
             else if (lane === 'water')
                 p = this.nav.near({ x: 383, y: 148 }, 'water', r, 67);
         }
-        if (guest && lane !== 'air') {
-            // Pick a visible, clear starting spot near the grass or the middle of the lake.
-            const spots = lane === 'land' ? [[217, 136], [164, 177], [253, 165], [192, 203], [204, 105]]
-                : [[375, 155], [406, 125], [403, 172], [361, 116]];
+        if (guest && lane === 'water') {
+            // Give an invited swimmer a clear stretch of water to rise through.
+            const spots = [[375, 155], [406, 125], [403, 172], [361, 116]];
             let best = -1;
             for (const [x, y] of spots) {
                 const point = this.nav.nearest({ x, y }, lane);
@@ -12581,11 +12758,24 @@ class World {
             a.invited = true;
             a.socialLeft = 5;
             a.visitLeft = 95;
-            if (lane === 'land') {
+        }
+        if (entrance) {
+            a.passage = entrance.passage;
+            a.path = entrance.path;
+            if (entrance.passage === 'trail') {
+                (0, behaviour_js_1.facing)(a, a.path[0]);
+                (0, behaviour_js_1.setState)(a, 'arrive', 9999);
+            }
+            else {
                 a.dir = 0;
-                (0, behaviour_js_1.setState)(a, 'arrive', 1.65);
+                (0, behaviour_js_1.setState)(a, 'arrive', resident_visits_js_1.GRASS_FADE);
                 this.fx.add('rustle', a, 1.85, .8);
             }
+        }
+        else if (lane === 'water' && !initial) {
+            a.passage = 'lake';
+            a.depth = 1;
+            (0, behaviour_js_1.setState)(a, 'arrive', resident_visits_js_1.LAKE_PASSAGE);
         }
         if (lane === 'air')
             (0, flight_js_1.beginFlight)(a, flock ?? (0, flight_js_1.planFlight)(a, this.map, r, this.cfg.speed, land, this.env.current.wind, this.residents.flatMap(b => b.flight?.stop && !b.flight.hover ? [b.flight.stop] : []), daily_habits_js_1.dailyHabits[a.species.id] ? (0, daily_habits_js_1.habitSite)(this, a) : undefined));
@@ -12785,7 +12975,8 @@ class World {
                 a.swimStroke = undefined;
                 continue;
             }
-            a.visitLeft -= dt;
+            if (a.state !== 'arrive' || !a.passage)
+                a.visitLeft -= dt;
             a.timeLeft -= dt;
             a.socialLeft -= dt;
             if (a.flight) {
@@ -12813,16 +13004,27 @@ class World {
                 this.residents.splice(i, 1);
                 continue;
             }
+            if (a.state === 'hide' && a.passage === 'grass' && a.timeLeft < a.total && a.timeLeft + dt >= a.total)
+                this.fx.add('rustle', a, 1.65, .65);
             if (a.path.length && this.specials.sceneLocked && this.specials.blocks(a.path[0], this) && !this.specials.blocks(a, this)) {
+                if (a.passage)
+                    continue;
                 a.path = [];
                 (0, behaviour_js_1.setState)(a, 'look', 2);
             }
             if (a.path.length) {
-                const speed = a.species.speed * a.speedFactor * this.cfg.speed * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
+                const base = a.species.speed * a.speedFactor * this.cfg.speed;
+                const speed = a.passage === 'trail' ? Math.max(base * 1.25, 8 * Math.min(1, this.cfg.speed / .7)) :
+                    base * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
                 (0, behaviour_js_1.move)(a, dt, (0, swimming_js_1.swimTurnSpeed)(a, this.nav, this.time, dt, speed));
                 if (!a.path.length) {
-                    if (a.state === 'depart')
-                        (0, behaviour_js_1.setState)(a, 'hide', a.lane === 'air' ? 1 : 3.3);
+                    if (a.state === 'depart') {
+                        if (a.passage === 'trail') {
+                            this.residents.splice(i, 1);
+                            continue;
+                        }
+                        (0, behaviour_js_1.beginFarewell)(a);
+                    }
                     else if (a.state === 'submerge')
                         a.timeLeft = Math.max(.5, a.timeLeft);
                     else if (a.state === 'shelter')
@@ -12836,16 +13038,26 @@ class World {
                 }
             }
             else if (a.timeLeft <= 0 && a.state !== 'hide') {
-                if (a.state === 'leap') {
-                    this.fx.add('splash', a, 1.1, 1.25);
-                    this.fx.add('ripple', a, 2.6, 1.6);
+                if (a.state === 'arrive' && a.passage) {
+                    (0, behaviour_js_1.setState)(a, 'idle', r.between(.7, 1.65));
                 }
-                this.decide(a);
+                else {
+                    if (a.state === 'leap') {
+                        this.fx.add('splash', a, 1.1, 1.25);
+                        this.fx.add('ripple', a, 2.6, 1.6);
+                    }
+                    this.decide(a);
+                }
             }
-            const submerge = a.state === 'submerge' || (a.state === 'hide' && this.nav.isWater(a));
-            const targetDepth = submerge ? .94 : this.nav.isWater(a) && a.lane !== 'air' && a.state !== 'leap' ? .21 : 0;
-            a.depth += (0, types_js_1.clamp)(targetDepth - a.depth, -dt * .23, dt * .26);
-            if (this.nav.isWater(a) && a.depth < .80 && a.state !== 'hide') {
+            const wet = this.nav.isWater(a);
+            const submerge = a.state === 'submerge' || a.state === 'hide' && wet;
+            const lakePassage = wet && a.passage === 'lake' && (a.state === 'arrive' || a.state === 'hide');
+            const targetDepth = submerge ? (lakePassage ? 1 : .94) : wet && a.lane !== 'air' && a.state !== 'leap' ? .21 : 0;
+            const beforeDepth = a.depth;
+            a.depth += (0, types_js_1.clamp)(targetDepth - a.depth, -dt * (lakePassage ? .34 : .23), dt * (lakePassage ? .33 : .26));
+            if (lakePassage && (beforeDepth < .57) !== (a.depth < .57))
+                this.fx.add('ripple', a, 2.1, .60 + a.species.size / 45);
+            if (wet && !lakePassage && a.depth < .80 && a.state !== 'hide') {
                 a.footprint -= dt * (a.path.length ? 1 : .43);
                 if (a.footprint <= 0) {
                     this.fx.add('ripple', a, 2.3, .52 + a.species.size / 32);

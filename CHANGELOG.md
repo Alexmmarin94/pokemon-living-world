@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.12.0 — December 7, 2026
+
+- Walkers use the open ends of the trail to enter and leave. Small Pokémon
+  whose sprites fit behind the grass can occasionally rustle a tuft and fade
+  into or out of cover. Invited walkers arrive by the trail.
+- Lake visitors surface and dive with a short ripple and a shadow beneath the
+  water. Amphibious lake visitors on the bank head back to the lake to dive.
+  [Watch arrivals and farewells](docs/captures/pondside/arrivals-and-farewells.gif)
+
 ## v1.11.0 — December 6, 2026
 
 - Give 36 of the 43 ordinary lake swimmers a brief front or back pose when

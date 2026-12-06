@@ -13,8 +13,9 @@ import { Environment } from './environment.js';
 import { caps } from './settings.js';
 import { fits, Spawner } from './spawning.js';
 import { Effects, occasion } from './events.js';
-import { decide, depart, facing, makeResident, move, setState } from './behaviour.js';
+import { beginFarewell, decide, depart, facing, makeResident, move, setState } from './behaviour.js';
 import { swimTurnSpeed } from './swimming.js';
+import { GRASS_FADE, LAKE_PASSAGE, landEntrance } from './resident-visits.js';
 export const STEP = .125;
 export class World {
     map;
@@ -123,6 +124,11 @@ export class World {
         if (!s)
             return;
         let p = r.pick(site ? this.nav.entries[site] : this.nav.portals[lane]);
+        const entrance = lane === 'land' && !initial ? landEntrance(this.nav, s.id, this.residents, r, guest) : undefined;
+        if (lane === 'land' && !initial && !entrance)
+            return;
+        if (entrance)
+            p = entrance.point;
         if (lane === 'water' && !initial) {
             // Emerge in the lake, away from the inaccessible reach above the waterfall.
             p = this.nav.near({ x: 382, y: 148 }, 'water', r, 79);
@@ -140,10 +146,9 @@ export class World {
             else if (lane === 'water')
                 p = this.nav.near({ x: 383, y: 148 }, 'water', r, 67);
         }
-        if (guest && lane !== 'air') {
-            // Pick a visible, clear starting spot near the grass or the middle of the lake.
-            const spots = lane === 'land' ? [[217, 136], [164, 177], [253, 165], [192, 203], [204, 105]]
-                : [[375, 155], [406, 125], [403, 172], [361, 116]];
+        if (guest && lane === 'water') {
+            // Give an invited swimmer a clear stretch of water to rise through.
+            const spots = [[375, 155], [406, 125], [403, 172], [361, 116]];
             let best = -1;
             for (const [x, y] of spots) {
                 const point = this.nav.nearest({ x, y }, lane);
@@ -177,11 +182,24 @@ export class World {
             a.invited = true;
             a.socialLeft = 5;
             a.visitLeft = 95;
-            if (lane === 'land') {
+        }
+        if (entrance) {
+            a.passage = entrance.passage;
+            a.path = entrance.path;
+            if (entrance.passage === 'trail') {
+                facing(a, a.path[0]);
+                setState(a, 'arrive', 9999);
+            }
+            else {
                 a.dir = 0;
-                setState(a, 'arrive', 1.65);
+                setState(a, 'arrive', GRASS_FADE);
                 this.fx.add('rustle', a, 1.85, .8);
             }
+        }
+        else if (lane === 'water' && !initial) {
+            a.passage = 'lake';
+            a.depth = 1;
+            setState(a, 'arrive', LAKE_PASSAGE);
         }
         if (lane === 'air')
             beginFlight(a, flock ?? planFlight(a, this.map, r, this.cfg.speed, land, this.env.current.wind, this.residents.flatMap(b => b.flight?.stop && !b.flight.hover ? [b.flight.stop] : []), dailyHabits[a.species.id] ? habitSite(this, a) : undefined));
@@ -381,7 +399,8 @@ export class World {
                 a.swimStroke = undefined;
                 continue;
             }
-            a.visitLeft -= dt;
+            if (a.state !== 'arrive' || !a.passage)
+                a.visitLeft -= dt;
             a.timeLeft -= dt;
             a.socialLeft -= dt;
             if (a.flight) {
@@ -409,16 +428,27 @@ export class World {
                 this.residents.splice(i, 1);
                 continue;
             }
+            if (a.state === 'hide' && a.passage === 'grass' && a.timeLeft < a.total && a.timeLeft + dt >= a.total)
+                this.fx.add('rustle', a, 1.65, .65);
             if (a.path.length && this.specials.sceneLocked && this.specials.blocks(a.path[0], this) && !this.specials.blocks(a, this)) {
+                if (a.passage)
+                    continue;
                 a.path = [];
                 setState(a, 'look', 2);
             }
             if (a.path.length) {
-                const speed = a.species.speed * a.speedFactor * this.cfg.speed * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
+                const base = a.species.speed * a.speedFactor * this.cfg.speed;
+                const speed = a.passage === 'trail' ? Math.max(base * 1.25, 8 * Math.min(1, this.cfg.speed / .7)) :
+                    base * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
                 move(a, dt, swimTurnSpeed(a, this.nav, this.time, dt, speed));
                 if (!a.path.length) {
-                    if (a.state === 'depart')
-                        setState(a, 'hide', a.lane === 'air' ? 1 : 3.3);
+                    if (a.state === 'depart') {
+                        if (a.passage === 'trail') {
+                            this.residents.splice(i, 1);
+                            continue;
+                        }
+                        beginFarewell(a);
+                    }
                     else if (a.state === 'submerge')
                         a.timeLeft = Math.max(.5, a.timeLeft);
                     else if (a.state === 'shelter')
@@ -432,16 +462,26 @@ export class World {
                 }
             }
             else if (a.timeLeft <= 0 && a.state !== 'hide') {
-                if (a.state === 'leap') {
-                    this.fx.add('splash', a, 1.1, 1.25);
-                    this.fx.add('ripple', a, 2.6, 1.6);
+                if (a.state === 'arrive' && a.passage) {
+                    setState(a, 'idle', r.between(.7, 1.65));
                 }
-                this.decide(a);
+                else {
+                    if (a.state === 'leap') {
+                        this.fx.add('splash', a, 1.1, 1.25);
+                        this.fx.add('ripple', a, 2.6, 1.6);
+                    }
+                    this.decide(a);
+                }
             }
-            const submerge = a.state === 'submerge' || (a.state === 'hide' && this.nav.isWater(a));
-            const targetDepth = submerge ? .94 : this.nav.isWater(a) && a.lane !== 'air' && a.state !== 'leap' ? .21 : 0;
-            a.depth += clamp(targetDepth - a.depth, -dt * .23, dt * .26);
-            if (this.nav.isWater(a) && a.depth < .80 && a.state !== 'hide') {
+            const wet = this.nav.isWater(a);
+            const submerge = a.state === 'submerge' || a.state === 'hide' && wet;
+            const lakePassage = wet && a.passage === 'lake' && (a.state === 'arrive' || a.state === 'hide');
+            const targetDepth = submerge ? (lakePassage ? 1 : .94) : wet && a.lane !== 'air' && a.state !== 'leap' ? .21 : 0;
+            const beforeDepth = a.depth;
+            a.depth += clamp(targetDepth - a.depth, -dt * (lakePassage ? .34 : .23), dt * (lakePassage ? .33 : .26));
+            if (lakePassage && (beforeDepth < .57) !== (a.depth < .57))
+                this.fx.add('ripple', a, 2.1, .60 + a.species.size / 45);
+            if (wet && !lakePassage && a.depth < .80 && a.state !== 'hide') {
                 a.footprint -= dt * (a.path.length ? 1 : .43);
                 if (a.footprint <= 0) {
                     this.fx.add('ripple', a, 2.3, .52 + a.species.size / 32);

@@ -1,5 +1,19 @@
 # Validation
 
+## Arrivals and farewells in v1.12.0
+
+Ten one-hour Natural runs in clear daylight and at night produced 605 trail
+arrivals and 22 grass arrivals. The trail arrivals used both openings, with
+315 from the north and 290 from the south. The runs recorded 555 trail and
+17 grass farewells. Swimmers that were on the bank returned to the water before
+diving, and the engine checks the position and depth of visitors across reload.
+[Route tests](../tests/resident-visits.test.mjs)
+
+The animated capture shows the waterline, the shadow under it, a walker at
+each trail opening, Joltik behind the grass, and a flight beyond the frame.
+The 72-hour engine checks also passed in Calm, Natural, and Lively.
+[Rendered examples](captures/pondside/arrivals-and-farewells.gif)
+
 ## Brief swimming turns in v1.11.0
 
 All 43 ordinary lake swimmers were inspected at the waterline in their normal

@@ -14,6 +14,7 @@ import { readPrefs, readHabitat, savePrefs, saveHabitat } from '../dist/modules/
 import { viewport, Renderer } from '../dist/modules/renderer.js';
 import { validFrame } from '../dist/modules/assets.js';
 import { makeResident, meet, depart, move, setState } from '../dist/modules/behaviour.js';
+import { trailLeg } from '../dist/modules/resident-visits.js';
 const dist = new URL('../dist/', import.meta.url);
 const file = path => fs.readFileSync(new URL(path, dist));
 const map = JSON.parse(file('art/map.json')), species = JSON.parse(file('art/species.json'));
@@ -274,8 +275,11 @@ test('A full simulated day at production tick resolution stays bounded', () => {
             states.add(a.state);
             count[a.lane]++;
             assert.ok(fits(a.species, a.lane));
-            if (a.lane !== 'air')
-                assert.ok(w.nav.can(w.nav.index(a), a.mode), 'Invalid movement for ' + a.species.name + ' at ' + a.x + ',' + a.y);
+            if (a.lane !== 'air') {
+                const outside = a.y < 0 || a.y >= w.map.height;
+                assert.ok(outside ? a.state === 'depart' && a.passage === 'trail' && trailLeg(w.nav, a) : w.nav.can(w.nav.index(a), a.mode),
+                    'Invalid movement for ' + a.species.name + ' at ' + a.x + ',' + a.y);
+            }
         }
         for (const l of lanes) {
             max[l] = Math.max(max[l], count[l]);

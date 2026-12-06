@@ -4,6 +4,7 @@ import { advanceFlight, type Flight } from './flight.js';
 import { findSlot, hollows, meadow, moonBank, shore } from './cozy-sites.js';
 import { habits } from './cozy-profiles.js';
 import { Random } from './random.js';
+import { GRASS_FADE, LAKE_PASSAGE, grassArrivalAt, trailLeg, type Passage } from './resident-visits.js';
 import { caps } from './settings.js';
 import { distance, type Lane, type Point, type Species, type Travel } from './types.js';
 import type { World } from './world.js';
@@ -11,7 +12,8 @@ import type { World } from './world.js';
 type Bond = { peer: number; ownVisit: number; peerVisit: number; until: number; place: Point };
 type Neighbor = { id: number; species: number; shiny: boolean; visits: number; last: number; bonds: Bond[] };
 type Visit = Point & { uid: number; identity: number; species: number; lane: Lane; shiny: boolean; age: number;
-    left: number; dir: number; depth: number; homeAt: number; regular: boolean; invited: boolean; home?: Point; recognized?: number[]; flight?: Flight };
+    left: number; dir: number; depth: number; homeAt: number; regular: boolean; invited: boolean; home?: Point; recognized?: number[];
+    flight?: Flight; arrival?: { passage: Passage; left: number } };
 export type NeighborhoodState = { seed: number; random: number; serial: number; visitSerial: number;
     elapsed: number; records: Neighbor[]; active: Visit[] };
 type Notice = 'visit' | 'restore' | 'bond' | 'home' | 'opportunity' | 'recognition';
@@ -54,7 +56,11 @@ export function cleanNeighborhood(raw: unknown): NeighborhoodState | undefined {
             active.some(b => b.identity === a.identity || b.uid === a.uid)) continue;
         const record = records.find(q => q.id === a.identity);
         if (record && (record.species !== a.species || record.shiny !== a.shiny)) continue;
-        active.push({ ...a, home: pointOK(a.home) ? coords(a.home) : undefined, recognized: Array.isArray(a.recognized) ? a.recognized.filter(idOK).slice(-4) : [] });
+        const entry = a.arrival;
+        const arrival = entry && ['trail', 'grass', 'lake'].includes(entry.passage) && clockOK(entry.left) && entry.left <= LAKE_PASSAGE ?
+            { passage: entry.passage, left: entry.left } : undefined;
+        active.push({ ...a, arrival, home: pointOK(a.home) ? coords(a.home) : undefined,
+            recognized: Array.isArray(a.recognized) ? a.recognized.filter(idOK).slice(-4) : [] });
     }
     return { seed: s.seed, random: s.random, elapsed: s.elapsed, records, active,
         serial: Math.max(s.serial, ...records.map(q => q.id + 1), ...active.map(a => a.identity + 1)),
@@ -308,7 +314,28 @@ export class Neighborhood {
                 if (advanceFlight(a)) continue;
                 a.prev = coords(a);
                 a.prevHeight = a.altitude;
-            } else setState(a,w.nav.isWater(a) ? 'surface':'idle',2.5);
+            } else {
+                setState(a,w.nav.isWater(a) ? 'surface':'idle',2.5);
+                const entry = v.arrival;
+                if (entry?.passage === 'trail' && a.lane === 'land') {
+                    const end = trailLeg(w.nav, a);
+                    if (end) {
+                        a.passage = 'trail';
+                        a.path = [end.landing];
+                        facing(a, end.landing);
+                        setState(a, 'arrive', 9999);
+                    }
+                } else if (entry?.passage === 'grass' && a.lane === 'land' && grassArrivalAt(w.nav, s.id, a)) {
+                    a.passage = 'grass';
+                    setState(a, 'arrive', GRASS_FADE);
+                    a.timeLeft = Math.min(entry.left, GRASS_FADE);
+                } else if (entry?.passage === 'lake' && a.lane === 'water' && w.nav.isWater(a)) {
+                    a.passage = 'lake';
+                    a.swimDir = a.dir > 0 && a.dir < 4 ? 2 : 6;
+                    setState(a, 'arrive', LAKE_PASSAGE);
+                    a.timeLeft = entry.left;
+                }
+            }
             if (v.home && v.home.x >= 0 && v.home.x < w.map.width && v.home.y >= 0 && v.home.y < w.map.height &&
                 (a.flight || w.nav.can(w.nav.index(v.home),a.mode))) a.home = coords(v.home);
             else if (a.regular && habits[s.id]) a.home = this.home(w,a);
@@ -320,7 +347,8 @@ export class Neighborhood {
         const active: Visit[] = w.residents.filter(a => a.identity && a.visitLeft > 0 && !['depart','hide'].includes(a.state)).slice(0,MAX_VISITS)
             .map(a => ({...coords(a), uid:a.uid,identity:a.identity!,species:a.species.id,lane:a.lane,shiny:a.shiny,
                 age:a.age,left:a.visitLeft,dir:a.dir,depth:a.depth,homeAt:a.homeAt ?? 0,
-                regular:!!a.regular,invited:!!a.invited,home:a.home && coords(a.home),recognized:a.recognized?.slice(-4),flight:a.flight && structuredClone(a.flight)}));
+                regular:!!a.regular,invited:!!a.invited,home:a.home && coords(a.home),recognized:a.recognized?.slice(-4),flight:a.flight && structuredClone(a.flight),
+                arrival:a.state === 'arrive' && a.passage ? { passage:a.passage, left:a.passage === 'trail' ? 0 : a.timeLeft } : undefined }));
         return { seed:this.seed, random:this.rng.state, serial:this.serial, visitSerial, elapsed:this.epoch + w.time,
             records:[...this.records.values()].map(n => ({...n,bonds:n.bonds.filter(b => b.until > this.elapsed).map(b => ({...b,place:coords(b.place)}))})), active };
     }
