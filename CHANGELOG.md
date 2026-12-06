@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.9.2 — December 6, 2026
+
+- Keep Quick settings steady during mobile zoom and move buttons to another
+  row when space runs out. Visitor cards grow to fit their sprite and name.
+- Open the visitor list on mobile with the keyboard tucked away until you tap
+  the search field. [Display guide](docs/DISPLAY.md#pause-touch-and-keyboard)
+
 ## v1.9.1 — December 6, 2026
 
 - Keep Pokémon field notes compact on small screens when zooming the clearing

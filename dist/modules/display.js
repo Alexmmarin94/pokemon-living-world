@@ -102,26 +102,40 @@ export function observeDisplay(host, measure) {
     }
     window.addEventListener('resize', schedule);
     const visual = window.visualViewport;
-    function keyboard() {
+    let pendingVisual = 0;
+    function updateVisibleArea() {
+        pendingVisual = 0;
         if (!visual)
             return;
         const root = document.documentElement.style;
-        root.setProperty('--visible-height', visual.height + 'px');
-        root.setProperty('--visible-top', visual.offsetTop + 'px');
-        root.setProperty('--visible-width', visual.width + 'px');
-        root.setProperty('--visible-left', visual.offsetLeft + 'px');
+        const bounds = {
+            '--visible-height': Math.floor(visual.height), '--visible-top': Math.round(visual.offsetTop),
+            '--visible-width': Math.floor(visual.width), '--visible-left': Math.round(visual.offsetLeft)
+        };
+        // A pinch or keyboard transition can send multiple fractional changes in one frame.
+        for (const [name, pixels] of Object.entries(bounds)) {
+            const value = pixels + 'px';
+            if (root.getPropertyValue(name) !== value)
+                root.setProperty(name, value);
+        }
     }
-    visual?.addEventListener('resize', keyboard);
-    visual?.addEventListener('scroll', keyboard);
-    keyboard();
+    function scheduleVisibleArea() {
+        if (!pendingVisual)
+            pendingVisual = requestAnimationFrame(updateVisibleArea);
+    }
+    visual?.addEventListener('resize', scheduleVisibleArea);
+    visual?.addEventListener('scroll', scheduleVisibleArea);
+    updateVisibleArea();
     watchDpr();
     return () => {
         if (pending)
             cancelAnimationFrame(pending);
+        if (pendingVisual)
+            cancelAnimationFrame(pendingVisual);
         observer?.disconnect();
         resolution?.removeListener(watchDpr);
         window.removeEventListener('resize', schedule);
-        visual?.removeEventListener('resize', keyboard);
-        visual?.removeEventListener('scroll', keyboard);
+        visual?.removeEventListener('resize', scheduleVisibleArea);
+        visual?.removeEventListener('scroll', scheduleVisibleArea);
     };
 }

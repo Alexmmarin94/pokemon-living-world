@@ -148,7 +148,7 @@ export async function fillPanBrowser(browser, base, engine) {
     const box = await page.locator('#quick').boundingBox();
     await page.mouse.move(box.x + box.width/2, box.y + box.height/2);
     await page.mouse.wheel(0,200);
-    await page.waitForFunction(() => document.querySelector('#quick').scrollTop > 0);
+    await page.waitForFunction(() => document.querySelector('#q-page').scrollTop > 0);
     near((await rect(page)).y,moved.y,'The panel scrolls independently of the map');
     await page.close();
 

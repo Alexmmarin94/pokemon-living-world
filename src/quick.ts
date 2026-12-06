@@ -57,11 +57,12 @@ function portrait(assets: Assets, s: Species) {
         const fit = Math.min(52 / h, 68 / w, 3);
         const size = fit >= 1 ? Math.floor(fit) : fit;
         pic.style.width = w * size + 'px';
-        pic.style.height = h * size + 'px';
-        img.style.width = f.w * f.frames * size + 'px';
-        img.style.height = f.h * f.dirs * size + 'px';
-        img.style.left = -x * size + 'px';
-        img.style.top = -(f.h * row + y) * size + 'px';
+        pic.style.aspectRatio = w + ' / ' + h;
+        // Keep the frame aligned if a narrow result card scales the portrait down.
+        img.style.width = 100 * f.w * f.frames / w + '%';
+        img.style.height = 100 * f.h * f.dirs / h + '%';
+        img.style.left = -100 * x / w + '%';
+        img.style.top = -100 * (f.h * row + y) / h + '%';
     }
     crop(0, 0, f.w, f.h);
     img.onload = () => {
@@ -245,13 +246,12 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         });
     }
     function main(focus = false) {
-        box.classList.remove('picking');
         back.hidden = picker.hidden = true;
         page.hidden = false;
         head.innerHTML = icon('gear') + 'Quick settings';
         results.replaceChildren();
         paint();
-        box.scrollTop = 0;
+        page.scrollTop = 0;
         if (focus)
             pick.focus();
     }
@@ -280,12 +280,15 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         const matches = visitors(assets.species, filter, search.value);
         const frag = document.createDocumentFragment();
         for (const s of matches) {
-            const b = button(s.name, () => choose(s));
-            b.prepend(portrait(assets, s));
+            const b = button('', () => choose(s));
+            const label = document.createElement('span');
+            label.className = 'q-visitor-name';
+            label.textContent = s.name;
+            b.append(portrait(assets, s), label);
             frag.append(b);
         }
         results.replaceChildren(frag);
-        results.scrollTop = 0;
+        picker.scrollTop = 0;
         el('q-status').textContent = matches.length ? '' : 'No matches. Try another name or habitat.';
     }
     for (const [value, label] of habitats) {
@@ -304,16 +307,15 @@ export function quickPanel(assets: Assets, get: () => Settings, change: (v: Sett
         }
     });
     pick.insertAdjacentHTML('afterbegin', icon('ball'));
-    pick.onclick = () => {
-        box.classList.add('picking');
+    pick.onclick = event => {
         head.textContent = 'Invite a Pokémon';
         back.hidden = picker.hidden = false;
         page.hidden = true;
         filter = 'all';
         search.value = '';
         list();
-        box.scrollTop = 0;
-        search.focus();
+        const touch = event.detail > 0 && window.matchMedia('(pointer: coarse)').matches;
+        (touch ? back : search).focus({ preventScroll: true });
     };
     el('q-more').hidden = !advanced;
     el('q-more').onclick = () => {

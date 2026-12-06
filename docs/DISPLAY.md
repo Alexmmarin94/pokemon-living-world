@@ -131,8 +131,10 @@ settings with one click or tap. [Day and night comparison over the canopy](captu
 
 Disable **Keyboard shortcuts** to turn off the letter keys. Search fields accept
 ordinary typing. **Escape** closes the current dialog. Closing More settings
-returns to the quick panel. The picker scrolls within the available space when
-a mobile keyboard opens.
+returns to the quick panel. As the available width narrows, Quick settings
+moves whole buttons to another row. On mobile, **Invite a Pokémon** opens the
+list for browsing. Tap the search field to bring up the keyboard. The dialog
+header stays visible while you scroll through the visitors.
 
 The system's **Reduce Motion** preference lowers atmospheric particle density
 and the intensity of small sparkle effects. Use Pause for a still picture.

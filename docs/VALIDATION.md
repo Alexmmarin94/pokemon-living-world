@@ -1,5 +1,12 @@
 # Validation
 
+## Mobile settings and invitations in v1.9.2
+
+The mobile fixture checks that the activity labels stay on one line as the
+menu moves from three columns to one. It verifies the sprite and label bounds
+for every visitor card, scrolls the full list and invites a Pokémon with
+enlarged text in a short viewport. [Mobile menu browser checks](../tests/mobile-menu-browser.mjs)
+
 ## Field notes on zoomed screens in v1.9.1
 
 On a 320 × 480 mobile viewport at 200% browser zoom, Torchic’s Spanish note
