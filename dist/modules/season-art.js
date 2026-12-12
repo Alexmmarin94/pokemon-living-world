@@ -12,10 +12,10 @@ const seasonal = {
         accent: [0x644356, 0x834f62, 0xb76e81, 0xe59a9d, 0xffc7bb, 0xffe6d3]
     },
     autumn: {
-        meadow: [0xbdaf72, 0xa18b60, 0xaa975d, 0xd7c783, 0x897247, 0xb6a668, 0x776747],
-        blades: [0x5b5e3c, 0x77743d, 0x9d8a46, 0xd4a557, 0xc8934f, 0xe9bd63],
-        crown: [0x513f48, 0x78483f, 0xa45a37, 0xd27d3d, 0xefa94d, 0xffd47c],
-        accent: [0x503847, 0x713d41, 0xa4473d, 0xcf6044, 0xee8752, 0xffb86f]
+        meadow: [0xa4b68a, 0x849b78, 0x90a17c, 0xc6cb96, 0x6a8566, 0xa4ad7e, 0x656e53],
+        blades: [0x415948, 0x596f50, 0x788856, 0xb1af6d, 0x9fa65e, 0xd2c687],
+        crown: [0x464c47, 0x636348, 0x90804f, 0xbda05b, 0xdfbb75, 0xebd499],
+        accent: [0x4b444a, 0x6e5150, 0x965e50, 0xbc7958, 0xde986a, 0xf1ba85]
     },
     winter: {
         meadow: [0xc1d6dc, 0x9bb7c8, 0xaec7d3, 0xe0eaec, 0x90adbb, 0xb3cad1, 0x829cab],
@@ -75,9 +75,9 @@ export function seasonFloor(c, map, seed, season) {
             const x = tree.x + rng.int(47) - 23, y = tree.y + rng.int(20) - 6;
             if (map.grid[Math.floor(y / map.cell)]?.[Math.floor(x / map.cell)] !== 'g')
                 continue;
-            c.fillStyle = pink ? '#da9390' : '#9b6e45';
+            c.fillStyle = pink ? '#da9390' : '#897651';
             c.fillRect(x, y, 2, 1);
-            c.fillStyle = pink ? '#ffdbcc' : i % 2 ? '#eea34b' : '#ce6742';
+            c.fillStyle = pink ? '#ffdbcc' : i % 2 ? '#e5b967' : '#c17f55';
             c.fillRect(x + i % 2, y - 1, pink ? 1 : 2, 1);
         }
     }
@@ -101,11 +101,11 @@ export function seasonalAir(c, w, t, reduced) {
             const x = Math.round(((i * 181 + 37 + wind * 1.8 + (snow ? 0 : u * 35) + wave * 6) % 534) - 11);
             const y = Math.round((snow ? -10 : (i * 107) % 255 - 6) + fall + (snow ? 0 : Math.cos(t * 2 + i)));
             c.globalAlpha = visibility * amount * Math.min(1, u * 6, (1 - u) * 5) * (w.cfg.rest ? .65 : 1);
-            c.fillStyle = snow ? '#f5fcff' : petals ? '#ffe4d5' : '#ec9c49';
+            c.fillStyle = snow ? '#f5fcff' : petals ? '#ffe4d5' : '#e5b267';
             c.fillRect(x, y, snow && i % 4 ? 1 : 2, 1);
             if (snow && i % 4)
                 continue;
-            c.fillStyle = snow ? '#cce4fa' : petals ? '#f69aa9' : i % 2 ? '#bf5f3d' : '#b47b3d';
+            c.fillStyle = snow ? '#cce4fa' : petals ? '#f69aa9' : i % 2 ? '#b67553' : '#ae8850';
             c.fillRect(x + (wave > 0 ? 1 : 0), y + 1, snow || petals ? 1 : 2, 1);
         }
     }

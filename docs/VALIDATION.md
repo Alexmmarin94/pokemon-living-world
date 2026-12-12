@@ -1,5 +1,39 @@
 # Validation
 
+## Berry animations and quiet moments in v1.14.0
+
+[Orchard tests](../tests/feeding.test.mjs) sent all 93 eligible species to
+the second tree in both palettes. Every guest reached it and began an
+ordinary 2.4-second meal. A separate [foraging test](../tests/cozy-neighbors.test.mjs)
+checks that the longer scene clock cannot rewind a bite or spend a berry twice.
+
+The [browser contact check](../tests/feeding-browser.mjs) collected the
+original alpha masks of the body and the fruit 15 milliseconds before each
+bite. Chromium and WebKit each passed 3,184 comparisons across all four
+cultivars, two approach directions and both palettes. The check rejects a
+visible gap or a scaled drawing. It cannot judge the expression or anatomy.
+The [close-ups](../README.md#at-the-berry-trees) show three examples at 4×
+viewer zoom with seed 5201, clear weather and autumn selected.
+
+The [eight-hour rest test](../tests/rest.test.mjs) used seed 5255, the Natural
+profile, automatic weather and four residents. After eight seconds to settle,
+the group was fully asleep for 89.4% of the remaining time. There were 595
+solo stirs totaling 3,038.875 seconds. The longest lasted 5.875 seconds.
+The residents yawned or stretched during 116 of those stirs. All 68 passing flyers left
+without landing. No two residents stirred together. Short trips stayed on
+the original terrain, returned to the starting spot and left visit timers
+unchanged. The tests also cover an interrupted gesture, waking up and
+reloading a sleeping group.
+
+In three one-hour daytime samples with clear skies at 13:00 in autumn,
+seeds 5255, 5349 and 5201 produced 65, 56 and 60 quiet gestures respectively.
+They occupied 125–145 seconds per hour across the whole group. Actual timing
+depends on the visitors and the pauses available between other activities.
+
+All three 72-hour activity profiles retained the visit and meeting counts
+in the table below. The automated browser runs include the offline viewer
+and wallpaper. The native macOS Plash application was not run in this check.
+
 ## Seasons and Rest mode in v1.13.0
 
 The [bedtime tests](../tests/rest.test.mjs) follow four residents for eight

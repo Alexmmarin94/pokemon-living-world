@@ -7,6 +7,8 @@ import { firelight, drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js
 import { Landscape } from './landscape.js';
 import { bubble, exchange, sleepCue } from './dialogue.js';
 import { branches } from './orchard.js';
+import { drawBites, feedingPose } from './feeding.js';
+import { quietFrame, yawnDetail } from './quiet-poses.js';
 import { waterPose } from './swimming.js';
 import { Assets } from './assets.js';
 import { Atmosphere, light } from './atmosphere.js';
@@ -112,7 +114,8 @@ export class Renderer {
             c.fillRect(p.x, p.y - 5, 1, 1);
         }
         if (style.crown) {
-            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k === 'tree' && accentTree(p.x, p.y));
+            const evergreen = p.k === 'cedar' || p.k === 'berry' || p.k === 'tree' && (p.x + 3 * p.y) % 17 < 3;
+            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k === 'tree' && accentTree(p.x, p.y), evergreen);
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
             this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y, c.globalAlpha, p.k);
         }
@@ -124,30 +127,6 @@ export class Renderer {
                 const [bx, by] = branches[slot], rect = w.map.atlas[key].base;
                 this.tile(rect, p.x + bx, p.y + by);
             }
-        }
-    }
-    private feeding(a: Resident, w: World, age: number, footY: number) {
-        const snack = a.snack!;
-        const [x, y] = w.map.berries[snack.tree];
-        const [dx, dy] = branches[snack.slot];
-        const source = snack.origin ?? { x: x + dx, y: y + dy };
-        const mouthX = a.x + Math.sign(source.x - a.x) * Math.min(7, a.species.size * .30);
-        const mouthY = footY - a.species.size * .44;
-        const t = clamp(age / .78, 0, 1);
-        const px = source.x + (mouthX - source.x) * t, py = source.y + (mouthY - source.y) * t - 4 * Math.sin(Math.PI * t);
-        if (age < 1.26) {
-            // Hold the fruit for two bites, then show a few flecks of light.
-            const key = (age < 1 ? 'ripe' : 'young') + snack.kind;
-            this.tile(w.map.atlas[key].base, px, py + Math.max(0, t * 2));
-        }
-        else if (age < 1.78) {
-            const d = (age - 1.26) / .52, c = this.ctx;
-            c.globalAlpha = 1 - d;
-            c.fillStyle = '#fff2b6';
-            for (const [vx, vy] of [[-4, 3], [3, 4], [1, -2]]) {
-                c.fillRect(Math.round(px + d * vx), Math.round(py + d * vy), 1, 1);
-            }
-            c.globalAlpha = 1;
         }
     }
     private drawShadow(x: number, y: number, rx: number, wet: boolean, alpha: number) {
@@ -162,10 +141,13 @@ export class Renderer {
         c.globalAlpha = 1;
     }
     private resident(a: Resident, w: World, f: number, t: number) {
-        const biteAge = a.total - a.timeLeft + f * .125;
-        const beat = a.state === 'social' ? exchange(a, biteAge) : undefined;
-        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f + (beat?.x ?? 0), entryY = a.prev.y + (a.y - a.prev.y) * f;
+        const stateAge = a.total - a.timeLeft + f * .125;
+        const beat = a.state === 'social' ? exchange(a, stateAge) : undefined;
         const wet = w.nav.isWater(a) && a.lane !== 'air';
+        const meal = a.state === 'eat' && a.snack && !wet && !a.flight && !a.path.length ?
+            feedingPose(a, w.map, stateAge) : undefined;
+        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f + (beat?.x ?? meal?.lean ?? 0);
+        const entryY = a.prev.y + (a.y - a.prev.y) * f;
         const inFlight = a.lane === 'air' && a.state !== 'perch';
         const mythic = a.species.special === 'mythic';
         const sleepingPose = a.state === 'sleep' && !w.specials.watching(a);
@@ -175,6 +157,8 @@ export class Renderer {
         // Keep the current idle/swim pose until the genuine resting sheet is ready.
         const nativeNap = nap?.frame.dirs === 1 ? nap : undefined;
         const profile = a.species.special === 'leap' || a.mode === 'amphibious';
+        const shuffle = w.cfg.rest && a.state === 'look' && a.gait !== a.prevGait && !wet;
+        const quiet = !wet && !shuffle && !w.specials.watching(a) ? quietFrame(a, t) : undefined;
         let key: keyof SheetSet;
         if (a.dance)
             key = a.shiny ? 'shinyDance' : 'dance';
@@ -182,6 +166,8 @@ export class Renderer {
             key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
         else if (nativeNap)
             key = sleepKey;
+        else if (shuffle)
+            key = a.shiny ? 'shiny' : 'walk';
         else if (wet && (a.species.id === 129 || a.species.primary))
             key = a.shiny ? 'shinySwim' : 'swim';
         else if (a.shiny)
@@ -196,7 +182,9 @@ export class Renderer {
             this.assets.get(a.species, a.shiny ? 'shiny' : 'idle');
         const gesture = !wet && !inFlight && !a.path.length && !w.specials.watching(a) ? a.gesture : undefined;
         const elapsed = gesture ? a.age - gesture.started + f * .125 : 0;
-        const extra = gesture && elapsed < gesture.duration ?
+        const extra = meal ? (meal.native ? this.assets.gesture(a.species, 'Eat', a.shiny, 0) : undefined) :
+            quiet?.clip ? this.assets.gesture(a.species, quiet.clip, a.shiny, quiet.dir) :
+            gesture && elapsed < gesture.duration ?
             this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
         const art = extra ?? nativeNap ?? this.assets.get(a.species, key);
         if (!art)
@@ -210,8 +198,8 @@ export class Renderer {
         const hide = residentOpacity(a, prog);
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
         if (sleepingPose) bob = wet ? .56 * Math.sin(t * .81 + a.phase) : 0;
-        if (a.state === 'eat' && a.snack)
-            bob = biteAge < .78 ? 2.6 * Math.sin(Math.PI * biteAge / .78) : biteAge < 1.7 ? Math.sin((biteAge - .78) * Math.PI * 4) * 1.2 : 0;
+        if (meal) bob = meal.lift;
+        if (quiet) bob = quiet.lift;
         if (beat) bob += beat.lift * (wet ? .62 : 1);
         const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
         const x = Math.round(entryX - sheet.anchorX), footY = entryY - altitude - jump - bob;
@@ -219,9 +207,11 @@ export class Renderer {
         const revealed = wet ? (1 - depth * .86) * hide : hide;
         if (revealed > .02 && depth < .88) {
             let frame = 0, turning = false;
-            const hasIdle = (key === 'idle' || key === 'shinyIdle' || a.dance) && art.frame !== base;
+            const hasIdle = (key === 'idle' || key === 'shinyIdle' || a.dance) && art.frame !== base &&
+                (!a.shiny || a.dance || sheet === this.assets.pack[a.species.art]?.shinyIdle ||
+                    sheet === this.assets.custom[a.species.art]?.shinyIdle);
             const sleeping = key === 'sleep' || key === 'shinySleep';
-            if (a.path.length || a.lane === 'air' && a.state !== 'perch') {
+            if (shuffle || a.path.length || a.lane === 'air' && a.state !== 'perch') {
                 const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : gait * .38;
                 frame = Math.floor(v) % sheet.frames;
                 if (inFlight && a.species.id === 334) {
@@ -248,7 +238,15 @@ export class Renderer {
                 if (a.species.special === 'leap' && sheet === base)
                     frame = 0;
             }
-            if (extra && gesture) {
+            if (meal) {
+                dir = sheet.dirs === 1 ? 0 : meal.dir;
+                frame = (meal.native ? extra : hasIdle) && meal.frame < sheet.frames ? meal.frame : 0;
+            } else if (quiet) {
+                dir = sheet.dirs === 1 ? 0 : quiet.dir;
+                frame = (quiet.clip ? extra : hasIdle) && quiet.frame < sheet.frames ? quiet.frame : 0;
+            } else if (w.cfg.rest && !wet && !nativeNap && !shuffle && !a.flight && !a.path.length) {
+                frame = 0;
+            } else if (extra && gesture) {
                 const end = Math.min(gesture.hold ?? sheet.frames - 1, sheet.frames - 1);
                 const length = sheet.durations.slice(0, end + 1).reduce((sum, d) => sum + d, 0);
                 let phase = elapsed * 18;
@@ -318,6 +316,7 @@ export class Renderer {
                 this.landscape.reflectActor(c, w, art, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, entryY, opacity, t);
             c.globalAlpha = opacity;
             c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, sheet.w, h);
+            if (quiet?.kind === 'yawn') yawnDetail(c, a, sheet.file, x + sheet.anchorX, dy + anchor, quiet.u);
             this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h, x, dy, sheet.w, h, c.globalAlpha);
             if (wet && cut > 0 && depth < .46 && h < sheet.h) {
                 const under = Math.min(sheet.h - h, cut, 3);
@@ -336,8 +335,7 @@ export class Renderer {
                     branch.y+(hand.y-branch.y)*lift-3*Math.sin(lift*Math.PI));
                 c.globalAlpha = 1;
             }
-            if (a.state === 'eat' && a.snack)
-                this.feeding(a, w, biteAge, footY);
+            if (meal) drawBites(c, this.assets.scenery, w.map, meal, { x: entryX, y: footY });
         }
     }
     private trailExposure = (id: number, x: number, y: number) => {

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { previewResident } from '../dist/modules/cozy-preview.js';
 import { exchange } from '../dist/modules/dialogue.js';
+import { quietFrame, restPoses } from '../dist/modules/quiet-poses.js';
 import { cleanHabitat, solarHour } from '../dist/modules/environment.js';
 import { SEASONS } from '../dist/modules/seasons.js';
 import { fromURL, settings, wallpaperLink } from '../dist/modules/settings.js';
@@ -63,14 +64,25 @@ test('A group says goodnight, one host kindles a dry hearth, and the same reside
     change(w, { rest: true });
     advance(w, 1);
     assert.ok(w.residents.every(a => w.rest.cue(a, w.time)?.kind === 'goodnight'));
+    for (const a of w.residents) {
+        if (w.nav.isWater(a)) {
+            assert.equal(a.quietPose, undefined);
+            continue;
+        }
+        const { start, duration } = a.quietPose;
+        assert.equal(quietFrame(a, start + duration / 2).kind, 'yawn');
+        assert.equal(quietFrame(a, start - .01), undefined);
+        assert.equal(quietFrame(a, start + duration + .01), undefined);
+    }
     assert.ok(w.env.hour > 13 && w.env.hour < 22.5);
     const hearth = w.rest.hearth;
     assert.equal(hearth.host.species.id, 155);
+    assert.ok(hearth.host.quietPose.start > hearth.lit);
     assert.ok(!w.nav.isWater(hearth.origin) && !w.nav.inTrailMargin(hearth.origin));
     assert.equal(hearth.warmth, 0);
     advance(w, 6);
     assert.equal(hearth.warmth, 1);
-    assert.ok(w.residents.every(a => a.state === 'sleep' && !w.rest.cue(a, w.time)));
+    assert.ok(w.residents.every(a => a.state === 'sleep' && !a.quietPose && !w.rest.cue(a, w.time)));
     assert.equal(w.residents.at(-1).depth, .21);
     assert.equal(w.env.hour, 22.5);
     assert.deepEqual(positions(), start);
@@ -127,7 +139,7 @@ test('Bedtime releases an interrupted shared berry and leaves no reservation or 
     w.env.orchard.growth[0] = 1;
     assert.ok(w.cozy.startPair(w, [a,b], 'gift', 'G-24', { x: 64, y: 208 }));
     change(w, { rest: true });
-    advance(w, 30);
+    advance(w, 10);
     assert.ok(!w.cozy.busy && !w.cozy.event);
     assert.ok([a,b].every(p => p.state === 'sleep' && !w.cozy.owns(p) && p.berry === undefined && !p.partner));
 });
@@ -142,7 +154,8 @@ test('Eight hours of rest keep residents and the solar clock, with only brief so
     assert.equal(w.spawn('water'), undefined);
     assert.equal(w.spawn('air'), undefined);
     advance(w, 8);
-    let active = 0, longest = 0, waking = 0, stirs = 0;
+    let active = 0, longest = 0, waking = 0, stirs = 0, lastActor, lastTime, moved = 0;
+    const poses = new Set();
     for (let i = 0; i < (8 * 3600 - 8) / STEP; i++) {
         advance(w);
         let awake = 0;
@@ -152,7 +165,24 @@ test('Eight hours of rest keep residents and the solar clock, with only brief so
                 assert.ok(!a.flight.stop && !a.flight.mythical && !a.invited);
             } else {
                 assert.ok(start.includes(a));
-                if (a.state !== 'sleep') awake++;
+                const [, x, y] = before[start.indexOf(a)];
+                assert.equal(a.y, y);
+                assert.ok(Math.abs(a.x - x) <= 7.001);
+                assert.equal(w.nav.isWater(a), w.nav.isWater({x, y}));
+                if (a.state !== 'sleep') {
+                    if (!waking) {
+                        assert.notEqual(a.uid, lastActor);
+                        if (lastTime) assert.ok(w.time - lastTime >= 32 && w.time - lastTime <= 64.125);
+                        lastTime = w.time;
+                        lastActor = a.uid;
+                    }
+                    if (Math.abs(a.x - x) >= 3.99) moved++;
+                    if (quietFrame(a, w.time)) poses.add(a.quietPose);
+                    awake++;
+                } else {
+                    assert.equal(a.x, x);
+                    assert.ok(!a.quietPose);
+                }
             }
         }
         assert.ok(awake <= 1 && !w.specials.active && !w.cozy.busy);
@@ -161,8 +191,10 @@ test('Eight hours of rest keep residents and the solar clock, with only brief so
         longest = Math.max(longest, waking);
         active += awake * STEP;
     }
-    t.diagnostic(JSON.stringify({ stirs, longest, active, flights: guests.size, sleepers: start.length }));
-    assert.ok(longest <= 4.5 && stirs > 100 && active < 8 * 3600 * .04);
+    t.diagnostic(JSON.stringify({ stirs, longest, active, poses: poses.size, flights: guests.size, sleepers: start.length }));
+    assert.ok(longest <= 6 && stirs > 510 && stirs < 700 && moved > 0);
+    assert.ok(active > 8 * 3600 * .07 && active < 8 * 3600 * .14);
+    if (waking) advance(w, 6);
     assert.ok(guests.size > 0 && guests.size <= 96);
     assert.deepEqual(residentTime(), before);
     assert.deepEqual(w.specials.snapshot(), schedule);
@@ -182,6 +214,49 @@ test('Eight hours of rest keep residents and the solar clock, with only brief so
     }
     assert.equal(w.env.hour, solarHour(w.env.cycleHour));
     assert.notEqual(w.env.cycleHour, cycle);
+});
+
+test('A mixed group stretches and yawns before sleep and during stirs. Turning Rest off cancels the gesture', () => {
+    const w = create({ rest: true });
+    w.residents.length = 0;
+    const cast = [previewResident(w, 133, 248, 177, 'land'), previewResident(w, 403, 190, 188, 'land')];
+    advance(w);
+    assert.deepEqual(cast.map(a => restPoses[a.species.id].kind), ['yawn', 'stretch']);
+    assert.ok(cast.every(a => a.quietPose));
+    const seen = new Set();
+    for (let i = 0; i < 900 / STEP && seen.size < 2; i++) {
+        advance(w);
+        for (const a of cast) {
+            const pose = quietFrame(a, w.time);
+            if (w.time > 8 && pose) seen.add(pose.kind);
+        }
+    }
+    assert.equal(seen.size, 2);
+    change(w, { rest: false });
+    advance(w);
+    assert.ok(cast.every(a => !a.quietPose && a.state !== 'sleep'));
+});
+
+test('Normal activity allows occasional solo poses in dry pauses and honors the event switch', () => {
+    const w = create(), poses = new Set(), kinds = new Set();
+    for (let i = 0; i < 3600 / STEP; i++) {
+        advance(w);
+        const active = w.residents.filter(a => quietFrame(a, w.time));
+        assert.ok(active.length <= 1);
+        for (const a of active) {
+            assert.ok(!w.nav.isWater(a) && !a.flight && !a.path.length && !a.gesture);
+            kinds.add(quietFrame(a, w.time).kind);
+            poses.add(a.quietPose);
+        }
+    }
+    assert.ok(poses.size > 20 && poses.size < 100);
+    assert.equal(kinds.size, 2);
+    change(w, { events: 0 });
+    advance(w, 4);
+    for (let i = 0; i < 120 / STEP; i++) {
+        advance(w);
+        assert.ok(w.residents.every(a => !quietFrame(a, w.time)));
+    }
 });
 
 test('A playmate answers the first hop later, with feet returning to the same spot', () => {

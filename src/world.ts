@@ -17,6 +17,7 @@ import { beginFarewell, decide, depart, facing, makeResident, move, setState, ty
 import { swimTurnSpeed } from './swimming.js';
 import { GRASS_FADE, LAKE_PASSAGE, landEntrance } from './resident-visits.js';
 import { RestMode } from './rest.js';
+import { QuietMoments } from './quiet-poses.js';
 export const STEP = .125;
 export type InviteResult = 'arriving' | 'waiting' | 'occupied' | 'here' | 'invalid' | 'preparing';
 export class World {
@@ -31,6 +32,7 @@ export class World {
     readonly cozy: CozyScenes;
     readonly neighbors: Neighborhood;
     readonly rest = new RestMode();
+    private readonly quietMoments: QuietMoments;
     time = 0;
     private nextUid = 1;
     private spawnIn: Record<Lane, number>;
@@ -60,6 +62,7 @@ export class World {
         offline: number;
     }, rates?: typeof RATES) {
         this.rng = new Random(cfg.seed);
+        this.quietMoments = new QuietMoments(cfg.seed);
         this.shinyRandom = new Random((cfg.seed ^ 0x37a4d912) >>> 0);
         if (saved?.habitat.shinyRandom !== undefined) this.shinyRandom.state = saved.habitat.shinyRandom;
         this.nav = new Navigation(map);
@@ -325,6 +328,7 @@ export class World {
             this.daytime(dt, oldWeather);
         }
         this.advanceResidents(dt);
+        if (!this.cfg.rest) this.quietMoments.step(this);
     }
     private daytime(dt: number, oldWeather: Environment['weather']) {
         const r = this.rng;

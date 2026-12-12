@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.14.0 — December 12, 2026
+
+- Give 93 land and amphibious visitors individual berry timing and placement.
+  Fruit travels from the branch or gift, gets smaller with each bite and
+  leaves a few crumbs. A long foraging routine now keeps a separate meal timer.
+- Add [close-up orchard previews](README.md#at-the-berry-trees) with a choice
+  of visitor and palette. The same poses appear in the viewer and in Plash.
+- Give 38 species a yawn or stretch during quiet daytime breaks, before
+  falling asleep and during brief solo awakenings. Sleepers can glance
+  around, surface or take a few steps and return to their resting spot.
+- Soften the autumn meadow with sage grass, patches of evergreen foliage,
+  pale gold leaves and apricot accents. Refresh the seasonal gallery.
+
 ## v1.13.0 — December 12, 2026
 
 - Choose a season in Quick settings or Plash. Flowering trees, summer water

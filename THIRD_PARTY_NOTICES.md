@@ -7,6 +7,9 @@ to Chunsoft and the individual SpriteCollab contributors listed below.
 
 Optional normal and shiny gestures, including the back-facing sitting poses,
 retain the individual SpriteCollab artist records and source revision.
+The berry and bedtime sequences reuse these sheets and the existing idle
+artwork. Timing, berry placement, crumbs, eyelid and mouth accents, and
+breath effects are drawn by the project in `feeding.ts` and `quiet-poses.ts`.
 [Gesture sheet provenance](docs/third-party/signature-sprites.json) ·
 [SpriteCollab credits](docs/third-party/CREDITS-SpriteCollab.md)
 

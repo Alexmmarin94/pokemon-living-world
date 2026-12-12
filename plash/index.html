@@ -1775,6 +1775,7 @@ const resident_visits_js_1 = require("./resident-visits.js");
 const types_js_1 = require("./types.js");
 const environment_js_1 = require("./environment.js");
 function setState(a, state, seconds) {
+    a.quietPose = undefined;
     a.state = state;
     a.timeLeft = seconds;
     a.total = seconds;
@@ -3142,7 +3143,9 @@ class CozyScenes {
                 a.shelterAlpha = 1 - .92 * Math.min(1, (17 - job.left) * .65, job.left * .65);
         }
         job.left -= dt;
-        a.timeLeft = job.left;
+        // A bite has its own 2.4-second timeline, even in a longer foraging routine.
+        if (a.state !== 'eat')
+            a.timeLeft = job.left;
         if (job.left <= 0)
             this.endSolo(w, job, true);
     }
@@ -3196,7 +3199,7 @@ class CozyScenes {
             this.signalBeat(w, a, solo.program, solo.signalLeg.beat, true);
             solo.signalLeg = undefined;
         }
-        if ((!solo || solo.program) && a.state === 'eat') {
+        if (a.state === 'eat') {
             a.timeLeft -= dt;
             if (a.timeLeft <= 0)
                 (0, behaviour_js_1.setState)(a, 'look', 3);
@@ -5791,6 +5794,182 @@ function occasion(rng, hour, w) {
 }
 
 },
+"./feeding.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.bites = void 0;
+exports.feedingPose = feedingPose;
+exports.drawBites = drawBites;
+const orchard_js_1 = require("./orchard.js");
+const types_js_1 = require("./types.js");
+exports.bites = {
+    1: ['graze', [1.07, 1.71], 9, 4, 1, -1], // Bulbasaur
+    4: ['paws', [.96, 1.49], 0, 9, 1, -1], // Charmander
+    7: ['paws', [1.04, 1.62], 0, 7, 3, 1], // Squirtle
+    10: ['nip', [.94, 1.29, 1.7], 9, 5, 1, -1], // Caterpie
+    25: ['native', [.94, 1.56], 0, 8], // Pikachu
+    35: ['paws', [1.08, 1.6], 0, 5], // Clefairy
+    37: ['muzzle', [.98, 1.57], 8, 7, 1, -1], // Vulpix
+    39: ['gulp', [1.39], 0, 4, 1, 1], // Jigglypuff
+    43: ['nip', [.95, 1.4], 0, 4, 1], // Oddish
+    54: ['paws', [1.11, 1.76], 0, 6, 1], // Psyduck
+    58: ['muzzle', [1.04, 1.55], 11, 12, 1, 1], // Growlithe
+    60: ['gulp', [1.19], 0, 7, 1], // Poliwag
+    79: ['muzzle', [1.18, 1.78], 11, 5, 1, -1], // Slowpoke
+    86: ['muzzle', [1.12, 1.68], 10, 6, 1, 1], // Seel
+    133: ['muzzle', [.93, 1.53], 9, 6, 1], // Eevee
+    134: ['muzzle', [1.04, 1.63], 11, 11, 1], // Vaporeon
+    135: ['muzzle', [.86, 1.26, 1.67], 12, 11, 1, -2], // Jolteon
+    136: ['tail', [.99, 1.54], 10, 8, 1], // Flareon
+    152: ['graze', [1.05, 1.69], 8, 6, 3, -1], // Chikorita
+    155: ['muzzle', [.94, 1.6], 8, 11, 1, -2], // Cyndaquil
+    158: ['gulp', [1.06], 0, 7, 1], // Totodile
+    161: ['paws', [.89, 1.32, 1.69], 0, 16, 2], // Sentret
+    172: ['gnaw', [.84, 1.14, 1.5], 0, 5, 1], // Pichu
+    175: ['paws', [1.09, 1.65], 0, 6, 1, 1], // Togepi
+    179: ['graze', [1.13, 1.73], 9, 4, 4, -1], // Mareep
+    183: ['paws', [1.01, 1.5], 0, 8, 1], // Marill
+    186: ['gulp', [1.32], 0, 10], // Politoed
+    194: ['gulp', [1.35], 0, 7, 1, 2], // Wooper
+    196: ['tail', [1.02, 1.58], 11, 11, 1], // Espeon
+    197: ['muzzle', [1.08, 1.67], 11, 9, 1], // Umbreon
+    252: ['paws', [.92, 1.42], 0, 9, 1], // Treecko
+    255: ['peck', [.81, 1.19, 1.61], 7, 7, 4, 1], // Torchic
+    258: ['gulp', [1.23], 0, 4, 1], // Mudkip
+    261: ['muzzle', [.88, 1.47], 9, 11, 1, -1], // Poochyena
+    263: ['tail', [.84, 1.2, 1.58], 10, 5], // Zigzagoon
+    265: ['nip', [.91, 1.33, 1.68], 10, 5, 1, -2], // Wurmple
+    270: ['peck', [1.1, 1.7], 5, 4], // Lotad
+    271: ['paws', [.96, 1.58], 0, 6, 1], // Lombre
+    272: ['gulp', [1.15], 0, 8, 1, 1], // Ludicolo
+    273: ['nip', [1, 1.47], 0, 4, 1], // Seedot
+    280: ['paws', [1.12, 1.69], 0, 5, 1], // Ralts
+    285: ['nip', [1.13, 1.65], 0, 4, 1, -1], // Shroomish
+    287: ['graze', [1.2, 1.79], 11, 10, 1], // Slakoth
+    300: ['tail', [.93, 1.46], 8, 4, 1, -1], // Skitty
+    311: ['gnaw', [.85, 1.18, 1.59], 0, 4, 1, 1], // Plusle
+    312: ['gnaw', [.91, 1.26, 1.56], 0, 4, 1], // Minun
+    341: ['claws', [.94, 1.67], 0, 4, 1, 2], // Corphish
+    363: ['gulp', [1.36], 0, 3, 1], // Spheal
+    387: ['graze', [1.16, 1.74], 10, 5, 1], // Turtwig
+    390: ['paws', [.9, 1.24, 1.66], 0, 8], // Chimchar
+    393: ['peck', [.93, 1.35, 1.73], 6, 10, 1, -1], // Piplup
+    399: ['gnaw', [.89, 1.19, 1.53], 0, 4, 1], // Bidoof
+    400: ['gnaw', [.92, 1.28, 1.62], 0, 5, 1, 1], // Bibarel
+    403: ['muzzle', [.98, 1.49], 10, 7, 1], // Shinx
+    406: ['nip', [.99, 1.44], 0, 4, 1], // Budew
+    417: ['gnaw', [.8, 1.1, 1.45], 0, 6, 1], // Pachirisu
+    427: ['paws', [.96, 1.55], 0, 8, 1], // Buneary
+    446: ['gulp', [1.02], 0, 7, 1], // Munchlax
+    470: ['tail', [1.08, 1.71], 10, 9, 1], // Leafeon
+    471: ['muzzle', [1.09, 1.66], 11, 10, 1], // Glaceon
+    501: ['paws', [1.03, 1.61], 0, 9, 1], // Oshawott
+    506: ['muzzle', [.86, 1.23, 1.58], 7, 6], // Lillipup
+    509: ['paws', [1.06, 1.65], 0, 6, 1, 1], // Purrloin
+    517: ['nip', [1.07, 1.65], 7, 5, 1], // Munna
+    540: ['nip', [.87, 1.3, 1.63], 9, 4, 1, -1], // Sewaddle
+    543: ['nip', [.94, 1.22, 1.61], 10, 3, 1], // Venipede
+    546: ['nip', [.98, 1.41], 0, 4, 1, 1], // Cottonee
+    548: ['nip', [1.09, 1.61], 0, 5, 1], // Petilil
+    557: ['claws', [1.06, 1.75], 0, 5, 1], // Dwebble
+    580: ['peck', [.88, 1.29, 1.74], 8, 14, 1, 1], // Ducklett
+    585: ['graze', [1.12, 1.72], 9, 10, 1, -2], // Deerling
+    590: ['nip', [1.1, 1.57], 0, 3, 1], // Foongus
+    595: ['nip', [.83, 1.14, 1.48], 6, 3, 1], // Joltik
+    610: ['paws', [1.04, 1.52], 0, 6], // Axew
+    650: ['paws', [.92, 1.31, 1.62], 0, 8, 1], // Chespin
+    653: ['native', [.97, 1.59], 0, 8], // Fennekin
+    656: ['gulp', [1.16], 0, 6, 1], // Froakie
+    659: ['gnaw', [.88, 1.21, 1.54], 0, 5, 1], // Bunnelby
+    664: ['nip', [.9, 1.28, 1.68], 0, 5, 1], // Scatterbug
+    672: ['graze', [1.07, 1.68], 11, 6, 1, -1], // Skiddo
+    674: ['paws', [1.12, 1.63], 0, 9, 1], // Pancham
+    677: ['paws', [1.13, 1.7], 0, 5, 1], // Espurr
+    700: ['tail', [1.03, 1.6], 9, 9, 1, -1], // Sylveon
+    704: ['gulp', [1.42], 0, 4, 1, 2], // Goomy
+    736: ['nip', [.85, 1.2, 1.52], 10, 4, 1], // Grubbin
+    744: ['muzzle', [.9, 1.44], 10, 7, 1, 1], // Rockruff
+    751: ['nip', [1.06, 1.56], 0, 8, 1], // Dewpider
+    753: ['claws', [1.02, 1.72], 0, 7, 1], // Fomantis
+    755: ['nip', [1.09, 1.67], 0, 4, 1], // Morelull
+    767: ['nip', [.84, 1.17, 1.5], 9, 4, 1], // Wimpod
+    827: ['tail', [.9, 1.51], 9, 7, 1], // Nickit
+    831: ['graze', [1.16, 1.78], 10, 4, 4, -1], // Wooloo
+    840: ['nip', [1.08, 1.63], 0, 6, 1, 2] // Applin
+};
+const ease = (n) => { const p = (0, types_js_1.clamp)(n, 0, 1); return p * p * (3 - 2 * p); };
+const pulse = (t, at, span) => Math.cos((0, types_js_1.clamp)((t - at) / span, -1, 1) * Math.PI / 2) ** 2;
+// Keep the orchard transaction separate from the visible bites. The same
+// choreography works for a branch, a dropped berry and a friend's offering.
+function feedingPose(a, map, t) {
+    const snack = a.snack;
+    const [x, y] = map.berries[snack.tree], [bx, by] = orchard_js_1.branches[snack.slot];
+    const origin = snack.origin ?? { x: x + bx, y: y + by };
+    const [style, beats, reach, height, chew = 0, rise = 0, extend = 0] = exports.bites[a.species.id] ?? ['paws', [.98, 1.53], 0, a.species.size * .4];
+    const side = origin.x < a.x ? -1 : 1;
+    const last = beats.at(-1);
+    const count = beats.filter(b => b <= t).length;
+    const bite = Math.max(...beats.map(b => pulse(t, b, beats.length === 3 ? .16 : .245)));
+    const catchFruit = pulse(t, .54, .38);
+    const swallow = pulse(t, last + .33, .29);
+    const peck = style === 'peck', low = style === 'graze', paws = style === 'paws' || style === 'gnaw';
+    const lean = reach ? side * ((peck ? 2 : 1) * bite + catchFruit) :
+        style === 'claws' ? 1 - 2 * ease((t - 1.08) / .36) : 0;
+    const lift = (style === 'gulp' ? 2 : 1) * swallow - (peck ? 2 : 1) * bite - (low ? 2 : 1) * catchFruit;
+    const frame = style === 'native' ? t < .92 ? 0 : t < 1.2 ? 1 : t < 1.52 ? 2 : t < 1.9 ? 3 : 0 :
+        bite > .27 || (style === 'tail' && swallow > .4) ? chew : 0;
+    const grip = Math.min(ease((t - .47) / .34), 1 - ease((t - last) / .28));
+    const mouthX = side * (reach + (frame ? extend : 0));
+    const mouthY = height + (frame ? rise : 0);
+    const holding = 1 - bite;
+    // A quick toss before a gulp, a low reach for grazing, and a slight
+    // side-to-side transfer when taking alternate bites with both claws.
+    const toss = style === 'gulp' ? 2 * pulse(t, last - .19, .23) : 0;
+    const handX = style === 'claws' ? (count ? 4 : -4) : style === 'native' && a.species.id === 25 ? -1 :
+        style === 'gnaw' ? side * (count % 2 ? 1 : -1) : 0;
+    const dx = mouthX + holding * (reach ? side * (peck ? 1 : .45) : handX);
+    const dy = mouthY + .5 + toss - holding * (peck || paws ? 1.5 : low ? .5 : .65) - (1 - grip) * (paws ? 2 : 0);
+    return { origin, dir: reach ? side > 0 ? 2 : 6 : 0, frame, native: style === 'native', lean, lift,
+        dx, dy, count, beats, age: t, side, kind: snack.kind };
+}
+function drawBites(c, art, map, pose, foot) {
+    const { origin, beats, age, dx, dy, side, count, kind } = pose;
+    const [sx, sy, sw, sh] = map.atlas['ripe' + kind].base;
+    const endX = foot.x + dx, endY = foot.y - dy;
+    if (count < beats.length) {
+        const u = ease((age - .06) / .54);
+        const arc = Math.min(7, 2 + Math.hypot(endX - origin.x, endY - origin.y) * .19);
+        const x = origin.x + (endX - origin.x) * u;
+        const y = origin.y + (endY - origin.y + sh / 2) * u - arc * 4 * u * (1 - u);
+        // Leave the original skin and highlight intact on the uneaten side.
+        // Recede toward the stem in single pixels rather than scaling the fruit.
+        const cut = Math.floor(count * (sh - 1) / beats.length);
+        // Bring the remaining piece back up to the lips after each bite.
+        const raise = count ? cut / 2 * ease((age - beats[count - 1]) / .18) : 0;
+        const left = Math.round(x - sw / 2), top = Math.round(y - sh + 1 - raise);
+        if (!cut)
+            c.drawImage(art, sx, sy, sw, sh, left, top, sw, sh);
+        else
+            for (let i = 0; i < sw; i++) {
+                const notch = Math.min(sh - 1, cut + ((i + count) % 3 === 0 ? 1 : 0));
+                c.drawImage(art, sx + i, sy + notch, 1, sh - notch, left + i, top + notch, 1, sh - notch);
+            }
+    }
+    const alpha = c.globalAlpha;
+    for (let i = 0; i < count; i++) {
+        const u = (age - beats[i]) / .41;
+        if (u >= 1)
+            continue;
+        c.globalAlpha = alpha * (1 - u);
+        for (const sign of [-1, 1]) {
+            c.fillStyle = sign === side ? '#fff1be' : ['#7ba7e5', '#f39997', '#f6cd61', '#df6c5a'][kind];
+            c.fillRect(Math.round(endX + sign * (2 + 4 * u)), Math.round(endY + 10 * u * u - (sign === side ? 8 : 5) * u), 1, 1);
+        }
+    }
+    c.globalAlpha = alpha;
+}
+
+},
 "./field-notes-es.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -6740,9 +6919,12 @@ class Landscape {
         }
         c.drawImage(this.base, 0, 0);
     }
-    tile(c, rect, x, y, w, accent = false) {
+    tile(c, rect, x, y, w, accent = false, evergreen = false) {
         const { from, to, mix } = w.env.season.blend;
-        const draw = (s) => c.drawImage((accent ? this.accents : this.atlases)[s], ...rect, Math.round(x - rect[2] / 2), Math.round(y - rect[3] + 1), rect[2], rect[3]);
+        const draw = (s) => {
+            const sheet = evergreen && s === 'autumn' ? this.atlases.summer : (accent ? this.accents : this.atlases)[s];
+            c.drawImage(sheet, ...rect, Math.round(x - rect[2] / 2), Math.round(y - rect[3] + 1), rect[2], rect[3]);
+        };
         draw(from);
         if (mix > 0) {
             c.globalAlpha = mix;
@@ -7154,7 +7336,7 @@ async function start() {
     if (preview === 'wetland')
         world.env.wetness = 1;
     if (preview === 'orchard')
-        (0, preview_js_1.orchardPreview)(world);
+        (0, preview_js_1.orchardPreview)(world, Number(query.get('species')));
     if (preview === 'gyarados' || preview === 'legendary-run') {
         const id = preview === 'gyarados' ? 130 : [243, 244, 245].includes(Number(query.get('species'))) ? Number(query.get('species')) : 243;
         // Clear only the isolated demonstration, never the saved world.
@@ -8620,9 +8802,10 @@ function saveHabitat(storage, seed, stamp, habitat) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.orchardPreview = orchardPreview;
 const behaviour_js_1 = require("./behaviour.js");
+const feeding_js_1 = require("./feeding.js");
 // This is only called from the non-persistent viewer. Use the real feeding,
 // movement and growth controllers so the same events can occur in the background.
-function orchardPreview(w) {
+function orchardPreview(w, species = 25) {
     w.residents.length = 0;
     function place(id, x, y, wet = false) {
         const species = w.species.find(s => s.id === id);
@@ -8648,11 +8831,14 @@ function orchardPreview(w) {
         fish.speedFactor = 1;
         fish.path = [{ x: 355, y: 148 }, { x: 404, y: 153 }, { x: 364, y: 146 }];
     }
-    const guest = place(25, 116, 204);
-    if (guest)
+    const visitor = feeding_js_1.bites[species] ? species : 25;
+    const guest = place(visitor, 116, 204);
+    if (guest) {
+        guest.shiny = w.cfg.shinyChance === 1;
         (0, behaviour_js_1.visitTree)(guest, 1, w.nav);
-    place(255, 226, 142);
-    place(258, 278, 182);
+    }
+    place(visitor === 255 ? 25 : 255, 226, 142);
+    place(visitor === 258 ? 25 : 258, 278, 182);
 }
 
 },
@@ -9062,6 +9248,149 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
 }
 
 },
+"./quiet-poses.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.QuietMoments = exports.restPoses = void 0;
+exports.startPose = startPose;
+exports.quietFrame = quietFrame;
+exports.yawnDetail = yawnDetail;
+const random_js_1 = require("./random.js");
+const stretch = (frames, clip) => ({ kind: 'stretch', frames, clip });
+const yawn = (frames, clip, front = true) => ({ kind: 'yawn', frames, clip, front });
+const reach = stretch([0, 1, 2, 3, 4, 4, 3, 1, 0], 'Pose');
+const neck = stretch([0, 1, 0, 7, 8, 8, 9, 0]);
+// Each beat selects a complete drawing. Repeat the open or extended pose
+// at the top of a breath, then let the feet settle on the original anchor.
+exports.restPoses = {
+    1: stretch([0, 1, 1, 1, 2, 2, 0]),
+    4: yawn([0]),
+    7: stretch([0, 1, 2, 3, 4, 4, 5, 6, 7, 0]),
+    10: neck,
+    25: stretch([0, 0, 1, 2, 3, 3, 4, 5, 0]),
+    37: yawn([0, 1, 2, 3, 5, 7, 4, 2, 1, 0], 'RearUp', false),
+    39: yawn([0, 1, 2, 3, 4, 5, 6, 7, 8], 'DeepBreath'),
+    54: yawn([0, 1, 2, 2, 2, 1, 0], 'Pose'),
+    79: stretch([0, 1, 1, 1, 0]),
+    133: yawn([0]),
+    152: yawn([0, 1, 2, 2, 2, 3, 0]),
+    155: yawn([0]),
+    158: yawn([0, 1, 2, 3, 3, 4, 4, 5, 6, 0]),
+    161: stretch([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'RearUp'),
+    172: stretch([0, 1, 1, 1, 2, 1, 0], 'Appeal'),
+    179: stretch([0, 1, 2, 3, 3, 4, 5, 0]),
+    194: stretch([0, 1, 1, 0]),
+    255: stretch([0, 1, 2, 3, 4, 5, 0], 'Shake'),
+    258: stretch([0, 1, 1, 1, 0]),
+    261: yawn([0, 1, 2, 2, 4, 4, 3, 0], undefined, false),
+    263: stretch([0, 1, 2, 2, 3, 4, 5, 0]),
+    311: reach, 312: reach,
+    363: stretch([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'RearUp'),
+    390: stretch([0, 1, 1, 2, 3, 4, 0]),
+    393: reach,
+    403: stretch([0, 1, 2, 3, 3, 4, 5, 6, 0]),
+    406: reach,
+    417: stretch([0, 2, 3, 4, 5, 6, 7, 0]),
+    427: stretch([0, 1, 2, 3, 3, 4, 5, 0]),
+    501: reach, 540: neck,
+    580: yawn([0, 1, 2, 2, 3, 4, 0]),
+    585: stretch([0, 1, 2, 3, 4, 5, 6, 0]),
+    672: stretch([0, 1, 2, 3, 4, 5, 6, 0]),
+    744: stretch([0, 1, 2, 2, 3, 4, 5, 6, 0]),
+    831: stretch([0, 1, 1, 2, 3, 4, 5, 0]),
+    840: stretch([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'RearUp')
+};
+// World time keeps running while the resident's visit and signature clocks pause.
+function startPose(a, start, duration) {
+    if (!exports.restPoses[a.species.id] || a.flight || a.path.length)
+        return false;
+    a.quietPose = { start, duration };
+    return true;
+}
+function quietFrame(a, t) {
+    if (!a.quietPose || a.gesture || a.dance || a.path.length ||
+        (a.state !== 'look' && a.state !== 'idle' && a.state !== 'rest'))
+        return;
+    const u = (t - a.quietPose.start) / a.quietPose.duration;
+    const pose = exports.restPoses[a.species.id];
+    if (!pose || u < 0 || u >= 1)
+        return;
+    const dir = pose.front ? 0 : a.dir > 4 ? 7 : 1;
+    const frame = pose.frames[Math.floor(u * pose.frames.length)];
+    const lift = Math.sin(u * Math.PI) ** 2 * (pose.kind === 'yawn' ? 1 : .65);
+    return { kind: pose.kind, clip: pose.clip, dir, frame, lift, u };
+}
+// Eyelids and a tiny open mouth on the front neutral drawing only. Coordinates
+// are relative to the soles. An imported sheet can have entirely different eyes.
+function yawnDetail(c, a, file, x, y, u) {
+    const id = a.species.id;
+    let height = Math.round(a.species.size * .42);
+    const silver = id === 133 && file === 'local-assets/residents/133-shiny-walk.png';
+    if ((silver || file === 'local-assets/residents/' + id + (a.shiny ? '-shinyIdle.png' : '-idle.png')) &&
+        (id === 133 || id === 4 || id === 155)) {
+        height = silver ? 7 : id === 133 ? 6 : id === 4 ? 9 : 8;
+        if (id !== 155 && u > .15 && u < .84) {
+            const span = id === 133 ? 3 : 4, top = y - (silver ? 11 : id === 133 ? 10 : 14);
+            for (const left of [x - span - (silver ? 1 : 0), x + span - 1]) {
+                c.fillStyle = silver ? '#dbd9c4' : id === 133 ? '#c89152' : a.shiny ? '#f5cf82' : '#ff875f';
+                c.fillRect(left, top, 2, 3);
+                c.fillStyle = '#482d32';
+                c.fillRect(left, top + 1, 2, 1);
+            }
+        }
+        if (u > .22 && u < .76) {
+            const open = u > .32 && u < .66;
+            c.fillStyle = '#542937';
+            c.fillRect(x - 1, y - height, 3, open ? 2 : 1);
+            if (open) {
+                c.fillRect(x, y - height - 1, 1, 1);
+                c.fillStyle = '#ec8c88';
+                c.fillRect(x, y - height + 1, 1, 1);
+            }
+        }
+    }
+    if (u < .52)
+        return;
+    const p = (u - .52) / .48, sign = a.dir > 4 ? -1 : 1;
+    const px = x + sign * Math.round(3 + 9 * p), py = y - height - Math.round(7 * p * p);
+    const alpha = c.globalAlpha;
+    c.globalAlpha *= .75 * Math.sin(Math.PI * p);
+    c.fillStyle = '#fff6db';
+    c.fillRect(px - 1, py, 3, 1);
+    c.fillRect(px, py - 1, 1, 1);
+    c.fillRect(px - 3 * sign, py + 1, 1, 1);
+    c.globalAlpha = alpha;
+}
+// Fill an existing pause without delaying a visit, a partner or a departure.
+class QuietMoments {
+    rng;
+    next;
+    last;
+    constructor(seed) {
+        this.rng = new random_js_1.Random(seed ^ 0x1748e9);
+        this.next = this.rng.between(10, 25);
+    }
+    step(w) {
+        if (w.time < this.next || !w.cfg.events)
+            return;
+        this.next = w.time + this.rng.between(3, 7);
+        if (w.specials.active || w.specials.arrival)
+            return;
+        const free = w.residents.filter(a => exports.restPoses[a.species.id] && !a.flight && !a.gesture && !a.dance &&
+            !a.partner && a.berry === undefined && !a.path.length && a.visitLeft > 4 && a.timeLeft >= 2.7 &&
+            (a.state === 'idle' || a.state === 'look' || a.state === 'rest') && !w.nav.isWater(a) && !w.cozy.owns(a));
+        if (!free.length)
+            return;
+        const other = free.filter(a => a.uid !== this.last);
+        const a = this.rng.pick(other.length ? other : free);
+        startPose(a, w.time, this.rng.between(1.95, 2.55));
+        this.last = a.uid;
+        this.next = w.time + this.rng.between(35, 68) / Math.sqrt(w.cfg.events);
+    }
+}
+exports.QuietMoments = QuietMoments;
+
+},
 "./random.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -9120,6 +9449,8 @@ const cozy_art_js_1 = require("./cozy-art.js");
 const landscape_js_1 = require("./landscape.js");
 const dialogue_js_1 = require("./dialogue.js");
 const orchard_js_1 = require("./orchard.js");
+const feeding_js_1 = require("./feeding.js");
+const quiet_poses_js_1 = require("./quiet-poses.js");
 const swimming_js_1 = require("./swimming.js");
 const atmosphere_js_1 = require("./atmosphere.js");
 const types_js_1 = require("./types.js");
@@ -9224,7 +9555,8 @@ class Renderer {
             c.fillRect(p.x, p.y - 5, 1, 1);
         }
         if (style.crown) {
-            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k === 'tree' && (0, season_art_js_1.accentTree)(p.x, p.y));
+            const evergreen = p.k === 'cedar' || p.k === 'berry' || p.k === 'tree' && (p.x + 3 * p.y) % 17 < 3;
+            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k === 'tree' && (0, season_art_js_1.accentTree)(p.x, p.y), evergreen);
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
             this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y, c.globalAlpha, p.k);
         }
@@ -9236,30 +9568,6 @@ class Renderer {
                 const [bx, by] = orchard_js_1.branches[slot], rect = w.map.atlas[key].base;
                 this.tile(rect, p.x + bx, p.y + by);
             }
-        }
-    }
-    feeding(a, w, age, footY) {
-        const snack = a.snack;
-        const [x, y] = w.map.berries[snack.tree];
-        const [dx, dy] = orchard_js_1.branches[snack.slot];
-        const source = snack.origin ?? { x: x + dx, y: y + dy };
-        const mouthX = a.x + Math.sign(source.x - a.x) * Math.min(7, a.species.size * .30);
-        const mouthY = footY - a.species.size * .44;
-        const t = (0, types_js_1.clamp)(age / .78, 0, 1);
-        const px = source.x + (mouthX - source.x) * t, py = source.y + (mouthY - source.y) * t - 4 * Math.sin(Math.PI * t);
-        if (age < 1.26) {
-            // Hold the fruit for two bites, then show a few flecks of light.
-            const key = (age < 1 ? 'ripe' : 'young') + snack.kind;
-            this.tile(w.map.atlas[key].base, px, py + Math.max(0, t * 2));
-        }
-        else if (age < 1.78) {
-            const d = (age - 1.26) / .52, c = this.ctx;
-            c.globalAlpha = 1 - d;
-            c.fillStyle = '#fff2b6';
-            for (const [vx, vy] of [[-4, 3], [3, 4], [1, -2]]) {
-                c.fillRect(Math.round(px + d * vx), Math.round(py + d * vy), 1, 1);
-            }
-            c.globalAlpha = 1;
         }
     }
     drawShadow(x, y, rx, wet, alpha) {
@@ -9274,10 +9582,13 @@ class Renderer {
         c.globalAlpha = 1;
     }
     resident(a, w, f, t) {
-        const biteAge = a.total - a.timeLeft + f * .125;
-        const beat = a.state === 'social' ? (0, dialogue_js_1.exchange)(a, biteAge) : undefined;
-        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f + (beat?.x ?? 0), entryY = a.prev.y + (a.y - a.prev.y) * f;
+        const stateAge = a.total - a.timeLeft + f * .125;
+        const beat = a.state === 'social' ? (0, dialogue_js_1.exchange)(a, stateAge) : undefined;
         const wet = w.nav.isWater(a) && a.lane !== 'air';
+        const meal = a.state === 'eat' && a.snack && !wet && !a.flight && !a.path.length ?
+            (0, feeding_js_1.feedingPose)(a, w.map, stateAge) : undefined;
+        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f + (beat?.x ?? meal?.lean ?? 0);
+        const entryY = a.prev.y + (a.y - a.prev.y) * f;
         const inFlight = a.lane === 'air' && a.state !== 'perch';
         const mythic = a.species.special === 'mythic';
         const sleepingPose = a.state === 'sleep' && !w.specials.watching(a);
@@ -9287,6 +9598,8 @@ class Renderer {
         // Keep the current idle/swim pose until the genuine resting sheet is ready.
         const nativeNap = nap?.frame.dirs === 1 ? nap : undefined;
         const profile = a.species.special === 'leap' || a.mode === 'amphibious';
+        const shuffle = w.cfg.rest && a.state === 'look' && a.gait !== a.prevGait && !wet;
+        const quiet = !wet && !shuffle && !w.specials.watching(a) ? (0, quiet_poses_js_1.quietFrame)(a, t) : undefined;
         let key;
         if (a.dance)
             key = a.shiny ? 'shinyDance' : 'dance';
@@ -9294,6 +9607,8 @@ class Renderer {
             key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
         else if (nativeNap)
             key = sleepKey;
+        else if (shuffle)
+            key = a.shiny ? 'shiny' : 'walk';
         else if (wet && (a.species.id === 129 || a.species.primary))
             key = a.shiny ? 'shinySwim' : 'swim';
         else if (a.shiny)
@@ -9308,8 +9623,10 @@ class Renderer {
             this.assets.get(a.species, a.shiny ? 'shiny' : 'idle');
         const gesture = !wet && !inFlight && !a.path.length && !w.specials.watching(a) ? a.gesture : undefined;
         const elapsed = gesture ? a.age - gesture.started + f * .125 : 0;
-        const extra = gesture && elapsed < gesture.duration ?
-            this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
+        const extra = meal ? (meal.native ? this.assets.gesture(a.species, 'Eat', a.shiny, 0) : undefined) :
+            quiet?.clip ? this.assets.gesture(a.species, quiet.clip, a.shiny, quiet.dir) :
+                gesture && elapsed < gesture.duration ?
+                    this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
         const art = extra ?? nativeNap ?? this.assets.get(a.species, key);
         if (!art)
             return;
@@ -9323,8 +9640,10 @@ class Renderer {
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
         if (sleepingPose)
             bob = wet ? .56 * Math.sin(t * .81 + a.phase) : 0;
-        if (a.state === 'eat' && a.snack)
-            bob = biteAge < .78 ? 2.6 * Math.sin(Math.PI * biteAge / .78) : biteAge < 1.7 ? Math.sin((biteAge - .78) * Math.PI * 4) * 1.2 : 0;
+        if (meal)
+            bob = meal.lift;
+        if (quiet)
+            bob = quiet.lift;
         if (beat)
             bob += beat.lift * (wet ? .62 : 1);
         const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
@@ -9333,9 +9652,11 @@ class Renderer {
         const revealed = wet ? (1 - depth * .86) * hide : hide;
         if (revealed > .02 && depth < .88) {
             let frame = 0, turning = false;
-            const hasIdle = (key === 'idle' || key === 'shinyIdle' || a.dance) && art.frame !== base;
+            const hasIdle = (key === 'idle' || key === 'shinyIdle' || a.dance) && art.frame !== base &&
+                (!a.shiny || a.dance || sheet === this.assets.pack[a.species.art]?.shinyIdle ||
+                    sheet === this.assets.custom[a.species.art]?.shinyIdle);
             const sleeping = key === 'sleep' || key === 'shinySleep';
-            if (a.path.length || a.lane === 'air' && a.state !== 'perch') {
+            if (shuffle || a.path.length || a.lane === 'air' && a.state !== 'perch') {
                 const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : gait * .38;
                 frame = Math.floor(v) % sheet.frames;
                 if (inFlight && a.species.id === 334) {
@@ -9362,7 +9683,18 @@ class Renderer {
                 if (a.species.special === 'leap' && sheet === base)
                     frame = 0;
             }
-            if (extra && gesture) {
+            if (meal) {
+                dir = sheet.dirs === 1 ? 0 : meal.dir;
+                frame = (meal.native ? extra : hasIdle) && meal.frame < sheet.frames ? meal.frame : 0;
+            }
+            else if (quiet) {
+                dir = sheet.dirs === 1 ? 0 : quiet.dir;
+                frame = (quiet.clip ? extra : hasIdle) && quiet.frame < sheet.frames ? quiet.frame : 0;
+            }
+            else if (w.cfg.rest && !wet && !nativeNap && !shuffle && !a.flight && !a.path.length) {
+                frame = 0;
+            }
+            else if (extra && gesture) {
                 const end = Math.min(gesture.hold ?? sheet.frames - 1, sheet.frames - 1);
                 const length = sheet.durations.slice(0, end + 1).reduce((sum, d) => sum + d, 0);
                 let phase = elapsed * 18;
@@ -9437,6 +9769,8 @@ class Renderer {
                 this.landscape.reflectActor(c, w, art, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, entryY, opacity, t);
             c.globalAlpha = opacity;
             c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, sheet.w, h);
+            if (quiet?.kind === 'yawn')
+                (0, quiet_poses_js_1.yawnDetail)(c, a, sheet.file, x + sheet.anchorX, dy + anchor, quiet.u);
             this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h, x, dy, sheet.w, h, c.globalAlpha);
             if (wet && cut > 0 && depth < .46 && h < sheet.h) {
                 const under = Math.min(sheet.h - h, cut, 3);
@@ -9454,8 +9788,8 @@ class Renderer {
                 this.tile(w.map.atlas['ripe' + gift.kind].base, branch.x + (hand.x - branch.x) * lift, branch.y + (hand.y - branch.y) * lift - 3 * Math.sin(lift * Math.PI));
                 c.globalAlpha = 1;
             }
-            if (a.state === 'eat' && a.snack)
-                this.feeding(a, w, biteAge, footY);
+            if (meal)
+                (0, feeding_js_1.drawBites)(c, this.assets.scenery, w.map, meal, { x: entryX, y: footY });
         }
     }
     trailExposure = (id, x, y) => {
@@ -9969,6 +10303,7 @@ exports.RestMode = void 0;
 const behaviour_js_1 = require("./behaviour.js");
 const cozy_scenes_js_1 = require("./cozy-scenes.js");
 const encounters_js_1 = require("./encounters.js");
+const quiet_poses_js_1 = require("./quiet-poses.js");
 const random_js_1 = require("./random.js");
 const types_js_1 = require("./types.js");
 // A hearth needs bare, reachable ground within a short breath of the host.
@@ -10002,6 +10337,7 @@ class RestMode {
     hearth;
     sleepers = new Map();
     stir;
+    last;
     dream;
     rng = new random_js_1.Random(0);
     nextStir = 0;
@@ -10010,12 +10346,40 @@ class RestMode {
     enter(w) {
         this.active = true;
         this.rng = new random_js_1.Random(w.cfg.seed ^ Math.floor(w.time * 8) ^ 0x5d1ef4);
-        this.nextStir = w.time + this.rng.between(105, 210);
+        this.nextStir = w.time + this.rng.between(23, 36);
         this.nextDream = w.time + this.rng.between(9, 15);
         this.nextFlight = w.time + this.rng.between(300, 540);
         w.pendingFlock = undefined;
         // Reuse the regular release paths for props, reserved fruit and witnesses.
         w.cozy.step(w, 0, w.env.weather);
+    }
+    nearby(w, a, wet) {
+        const n = (this.rng.int(2) ? -1 : 1) * (4 + this.rng.int(4));
+        for (const x of [n, -n]) {
+            const p = { x: a.x + x, y: a.y };
+            if (!(0, encounters_js_1.openLine)(w.nav, a, p, wet) || w.nav.inTrailMargin(p) ||
+                wet && w.nav.outsideLake(p) ||
+                this.hearth && (0, types_js_1.distance)(p, this.hearth.origin) < a.species.size / 2 + 8)
+                continue;
+            if (!w.residents.some(b => b !== a && !b.flight && (0, types_js_1.distance)(b, p) < (a.species.size + b.species.size) / 2 + 2))
+                return p;
+        }
+    }
+    stirOne(w, asleep) {
+        const others = asleep.filter(a => a !== this.last);
+        const a = this.last = this.rng.pick(others.length ? others : asleep);
+        const wet = w.nav.isWater(a), t = w.time;
+        const move = this.rng.next() < (wet ? .52 : quiet_poses_js_1.restPoses[a.species.id] ? .32 : .65);
+        const target = move ? this.nearby(w, a, wet) : undefined;
+        const span = this.rng.between(target ? 4.8 : 3.8, 5.85);
+        this.dream = undefined;
+        (0, behaviour_js_1.setState)(a, wet ? 'surface' : 'look', span);
+        (0, behaviour_js_1.facing)(a, target ?? (this.hearth && !wet ? this.hearth.origin : { x: 325, y: 145 }));
+        this.stir = { actor: a, start: t, end: t + span, origin: { x: a.x, y: a.y }, target, heading: a.dir };
+        if (wet)
+            w.fx.add('ripple', a, 2.8, .65);
+        else if (!target)
+            (0, quiet_poses_js_1.startPose)(a, t + .45, span * .69);
     }
     step(w, dt) {
         if (!this.active)
@@ -10026,7 +10390,9 @@ class RestMode {
             this.hearth.warmth += (0, types_js_1.clamp)(target - this.hearth.warmth, -dt * .22, dt * .55);
         }
         if (this.stir && t >= this.stir.end) {
-            const a = this.stir.actor;
+            const { actor: a, origin } = this.stir;
+            a.x = origin.x;
+            a.y = origin.y;
             (0, behaviour_js_1.setState)(a, 'sleep', 0);
             this.dream = { actor: a, start: t };
             this.stir = undefined;
@@ -10034,17 +10400,9 @@ class RestMode {
         if (t >= this.nextDream || t >= this.nextStir) {
             const asleep = [...this.sleepers.keys()].filter(a => a.state === 'sleep');
             if (t >= this.nextStir) {
-                this.nextStir = t + this.rng.between(105, 210);
-                if (asleep.length && w.cfg.events > 0) {
-                    const a = this.rng.pick(asleep);
-                    this.stir = { actor: a, end: t + this.rng.between(2.5, 4.5) };
-                    this.dream = undefined;
-                    const wet = w.nav.isWater(a);
-                    (0, behaviour_js_1.setState)(a, wet ? 'surface' : 'look', 4.5);
-                    (0, behaviour_js_1.facing)(a, this.hearth && !wet ? this.hearth.origin : { x: 325, y: 145 });
-                    if (wet)
-                        w.fx.add('ripple', a, 2.8, .65);
-                }
+                this.nextStir = t + this.rng.between(32, 64);
+                if (asleep.length && w.cfg.events > 0)
+                    this.stirOne(w, asleep);
             }
             else if (asleep.length && !this.stir && w.cfg.ambient > 0) {
                 this.dream = { actor: this.rng.pick(asleep), start: t };
@@ -10084,17 +10442,44 @@ class RestMode {
                     (0, behaviour_js_1.facing)(a, origin);
                 }
             }
-            if (a.state !== 'sleep' || this.hearth?.host === a)
+            if (a.state !== 'sleep' || this.hearth?.host === a) {
                 (0, behaviour_js_1.setState)(a, wet ? 'surface' : 'rest', 5);
+                if (!wet && quiet_poses_js_1.restPoses[a.species.id]) {
+                    const when = this.hearth?.host === a ? this.hearth.lit + .15 : start + this.rng.between(.2, 1);
+                    const span = this.rng.between(2.1, 2.7);
+                    (0, quiet_poses_js_1.startPose)(a, when, span);
+                    nap.asleep = when + span;
+                }
+            }
         }
-        if (a.state !== 'sleep' && this.stir?.actor !== a) {
+        if (this.stir?.actor === a && this.stir.target) {
+            // A short trip out and back with a pause to look around. The resident
+            // stays on the same terrain and never acquires an ordinary travel goal.
+            const { target, origin, start, end } = this.stir;
+            const u = (w.time - start) / (end - start);
+            const phase = (0, types_js_1.clamp)((Math.min(u, 1 - u) - .07) / .31, 0, 1);
+            const x = origin.x + (target.x - origin.x) * (.5 - .5 * Math.cos(Math.PI * phase));
+            if (u > .56)
+                (0, behaviour_js_1.facing)(a, origin);
+            a.gait += Math.abs(x - a.x);
+            a.x = x;
+        }
+        else if (this.stir?.actor === a && !wet && !a.quietPose) {
+            // A small glance toward the viewer when there is no room to walk.
+            const { start, end, heading } = this.stir;
+            const u = (w.time - start) / (end - start);
+            a.dir = u > .3 && u < .74 ? (heading + (heading > 0 && heading <= 4 ? 7 : 1)) % 8 : heading;
+        }
+        else if (a.state !== 'sleep' && this.stir?.actor !== a) {
             if (w.time >= nap.asleep)
                 (0, behaviour_js_1.setState)(a, 'sleep', 0);
             else if (!wet && this.hearth && (0, types_js_1.distance)(a, this.hearth.origin) < 56)
                 (0, behaviour_js_1.facing)(a, this.hearth.origin);
         }
         // A diving swimmer comes gently back to the surface and stays afloat.
-        a.depth += (0, types_js_1.clamp)((wet ? .21 : 0) - a.depth, -dt * .38, dt * .26);
+        const drift = wet && this.stir?.actor === a && !this.stir.target ?
+            Math.sin(Math.PI * (w.time - this.stir.start) / (this.stir.end - this.stir.start)) ** 2 : 0;
+        a.depth += (0, types_js_1.clamp)((wet ? .21 - .19 * drift : 0) - a.depth, -dt * .38, dt * .26);
         return true;
     }
     cue(a, t) {
@@ -10113,7 +10498,7 @@ class RestMode {
             a.socialLeft = Math.max(a.socialLeft, delay);
         }
         this.sleepers.clear();
-        this.stir = this.dream = this.hearth = undefined;
+        this.last = this.stir = this.dream = this.hearth = undefined;
         this.active = false;
     }
 }
@@ -10464,10 +10849,10 @@ const seasonal = {
         accent: [0x644356, 0x834f62, 0xb76e81, 0xe59a9d, 0xffc7bb, 0xffe6d3]
     },
     autumn: {
-        meadow: [0xbdaf72, 0xa18b60, 0xaa975d, 0xd7c783, 0x897247, 0xb6a668, 0x776747],
-        blades: [0x5b5e3c, 0x77743d, 0x9d8a46, 0xd4a557, 0xc8934f, 0xe9bd63],
-        crown: [0x513f48, 0x78483f, 0xa45a37, 0xd27d3d, 0xefa94d, 0xffd47c],
-        accent: [0x503847, 0x713d41, 0xa4473d, 0xcf6044, 0xee8752, 0xffb86f]
+        meadow: [0xa4b68a, 0x849b78, 0x90a17c, 0xc6cb96, 0x6a8566, 0xa4ad7e, 0x656e53],
+        blades: [0x415948, 0x596f50, 0x788856, 0xb1af6d, 0x9fa65e, 0xd2c687],
+        crown: [0x464c47, 0x636348, 0x90804f, 0xbda05b, 0xdfbb75, 0xebd499],
+        accent: [0x4b444a, 0x6e5150, 0x965e50, 0xbc7958, 0xde986a, 0xf1ba85]
     },
     winter: {
         meadow: [0xc1d6dc, 0x9bb7c8, 0xaec7d3, 0xe0eaec, 0x90adbb, 0xb3cad1, 0x829cab],
@@ -10527,9 +10912,9 @@ function seasonFloor(c, map, seed, season) {
             const x = tree.x + rng.int(47) - 23, y = tree.y + rng.int(20) - 6;
             if (map.grid[Math.floor(y / map.cell)]?.[Math.floor(x / map.cell)] !== 'g')
                 continue;
-            c.fillStyle = pink ? '#da9390' : '#9b6e45';
+            c.fillStyle = pink ? '#da9390' : '#897651';
             c.fillRect(x, y, 2, 1);
-            c.fillStyle = pink ? '#ffdbcc' : i % 2 ? '#eea34b' : '#ce6742';
+            c.fillStyle = pink ? '#ffdbcc' : i % 2 ? '#e5b967' : '#c17f55';
             c.fillRect(x + i % 2, y - 1, pink ? 1 : 2, 1);
         }
     }
@@ -10553,11 +10938,11 @@ function seasonalAir(c, w, t, reduced) {
             const x = Math.round(((i * 181 + 37 + wind * 1.8 + (snow ? 0 : u * 35) + wave * 6) % 534) - 11);
             const y = Math.round((snow ? -10 : (i * 107) % 255 - 6) + fall + (snow ? 0 : Math.cos(t * 2 + i)));
             c.globalAlpha = visibility * amount * Math.min(1, u * 6, (1 - u) * 5) * (w.cfg.rest ? .65 : 1);
-            c.fillStyle = snow ? '#f5fcff' : petals ? '#ffe4d5' : '#ec9c49';
+            c.fillStyle = snow ? '#f5fcff' : petals ? '#ffe4d5' : '#e5b267';
             c.fillRect(x, y, snow && i % 4 ? 1 : 2, 1);
             if (snow && i % 4)
                 continue;
-            c.fillStyle = snow ? '#cce4fa' : petals ? '#f69aa9' : i % 2 ? '#bf5f3d' : '#b47b3d';
+            c.fillStyle = snow ? '#cce4fa' : petals ? '#f69aa9' : i % 2 ? '#b67553' : '#ae8850';
             c.fillRect(x + (wave > 0 ? 1 : 0), y + 1, snow || petals ? 1 : 2, 1);
         }
     }
@@ -13121,6 +13506,7 @@ const behaviour_js_1 = require("./behaviour.js");
 const swimming_js_1 = require("./swimming.js");
 const resident_visits_js_1 = require("./resident-visits.js");
 const rest_js_1 = require("./rest.js");
+const quiet_poses_js_1 = require("./quiet-poses.js");
 exports.STEP = .125;
 class World {
     map;
@@ -13137,6 +13523,7 @@ class World {
     cozy;
     neighbors;
     rest = new rest_js_1.RestMode();
+    quietMoments;
     time = 0;
     nextUid = 1;
     spawnIn;
@@ -13161,6 +13548,7 @@ class World {
         this.species = species;
         this.cfg = cfg;
         this.rng = new random_js_1.Random(cfg.seed);
+        this.quietMoments = new quiet_poses_js_1.QuietMoments(cfg.seed);
         this.shinyRandom = new random_js_1.Random((cfg.seed ^ 0x37a4d912) >>> 0);
         if (saved?.habitat.shinyRandom !== undefined)
             this.shinyRandom.state = saved.habitat.shinyRandom;
@@ -13441,6 +13829,8 @@ class World {
             this.daytime(dt, oldWeather);
         }
         this.advanceResidents(dt);
+        if (!this.cfg.rest)
+            this.quietMoments.step(this);
     }
     daytime(dt, oldWeather) {
         const r = this.rng;

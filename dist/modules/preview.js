@@ -1,7 +1,8 @@
 import { setState, visitTree } from './behaviour.js';
+import { bites } from './feeding.js';
 // This is only called from the non-persistent viewer. Use the real feeding,
 // movement and growth controllers so the same events can occur in the background.
-export function orchardPreview(w) {
+export function orchardPreview(w, species = 25) {
     w.residents.length = 0;
     function place(id, x, y, wet = false) {
         const species = w.species.find(s => s.id === id);
@@ -27,9 +28,12 @@ export function orchardPreview(w) {
         fish.speedFactor = 1;
         fish.path = [{ x: 355, y: 148 }, { x: 404, y: 153 }, { x: 364, y: 146 }];
     }
-    const guest = place(25, 116, 204);
-    if (guest)
+    const visitor = bites[species] ? species : 25;
+    const guest = place(visitor, 116, 204);
+    if (guest) {
+        guest.shiny = w.cfg.shinyChance === 1;
         visitTree(guest, 1, w.nav);
-    place(255, 226, 142);
-    place(258, 278, 182);
+    }
+    place(visitor === 255 ? 25 : 255, 226, 142);
+    place(visitor === 258 ? 25 : 258, 278, 182);
 }

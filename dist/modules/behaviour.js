@@ -3,6 +3,7 @@ import { GRASS_FADE, LAKE_PASSAGE, lakeDeparture, landDeparture } from './reside
 import { distance } from './types.js';
 import { periodWeight } from './environment.js';
 export function setState(a, state, seconds) {
+    a.quietPose = undefined;
     a.state = state;
     a.timeLeft = seconds;
     a.total = seconds;

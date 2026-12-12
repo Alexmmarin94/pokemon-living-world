@@ -548,7 +548,9 @@ export class CozyScenes {
                 a.shelterAlpha = 1 - .92 * Math.min(1, (17 - job.left) * .65, job.left * .65);
         }
         job.left -= dt;
-        a.timeLeft = job.left;
+        // A bite has its own 2.4-second timeline, even in a longer foraging routine.
+        if (a.state !== 'eat')
+            a.timeLeft = job.left;
         if (job.left <= 0)
             this.endSolo(w, job, true);
     }
@@ -602,7 +604,7 @@ export class CozyScenes {
             this.signalBeat(w, a, solo.program, solo.signalLeg.beat, true);
             solo.signalLeg = undefined;
         }
-        if ((!solo || solo.program) && a.state === 'eat') {
+        if (a.state === 'eat') {
             a.timeLeft -= dt;
             if (a.timeLeft <= 0)
                 setState(a, 'look', 3);

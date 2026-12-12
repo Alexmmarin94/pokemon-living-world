@@ -105,6 +105,8 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | `src/main.ts` | Loading, controls, render loop, saving, and sleep recovery. |
 | `src/world.ts` | Simulation, population, invitations, and coordination. `STEP = .125` seconds; drawing FPS is independent. |
 | `src/rest.ts` | Bedtime cues, safe hearth placement, sleep, brief stirs, rare flights and waking. |
+| `src/quiet-poses.ts` | Species-specific stretches, yawns, facial details and the scheduler for ordinary pauses. |
+| `src/feeding.ts` | Per-species bite timing, beak or mouth position, fruit movement and crumbs. |
 | `src/types.ts`, `settings.ts`, `random.ts` | Shared types, profiles and bounds, URL options, and seeded randomness. |
 | `src/behaviour.ts`, `navigation.ts` | Resident states and obstacle-aware movement. |
 | `src/resident-visits.ts` | Trail entrances, covered grass positions, and return routes to the lake. |
@@ -302,6 +304,32 @@ Do not overwrite newer code with an old ZIP. Keep personal `custom/` sheets,
 moving customizations. Browser and Plash progress lives in their local storage,
 not in Git or a ZIP; a new computer starts a separate world.
 
+## Adding a berry animation
+
+Start with [the orchard close-ups](../README.md#at-the-berry-trees). Set
+`species` to a walking or amphibious visitor’s number. Compare both palettes
+by adding `shinyChance=1` to the isolated preview. The guest approaches the
+second tree using the normal pathfinder. A missing entry falls back to Pikachu.
+
+1. In [feeding.ts](../src/feeding.ts), add a `bites` entry for the species.
+   Choose a style and one to three bite times within the 2.4-second meal.
+   Allow the first 0.6 seconds for pickup and the last 0.6 for swallowing.
+2. Measure the mouth from the foot anchor at native resolution. Reach is
+   horizontal distance in pixels and height is measured up from the soles.
+   Zero reach uses the front view. Positive reach selects the profile facing
+   the fruit. Check both directions. Use the final optional fields to choose
+   a chewing frame and follow a change in mouth height or reach.
+3. Use a paired `Eat` clip where available. Otherwise, check the idle poses
+   for that species. A shiny walking sheet can stand in for a missing idle
+   pose, so keep its neutral frame. Draw the subject at its original scale.
+4. Preserve the `Snack` origin, cultivar and slot. The orchard or gift owner
+   transfers one whole berry once. The visible bites never spend another fruit.
+   Keep the eating clock separate from a longer solo action in `CozyScenes`.
+5. Rebuild and run [feeding tests](../tests/feeding.test.mjs). Both browser
+   suites [check contact](../tests/feeding-browser.mjs) between the actual
+   sprite and the remaining fruit before every bite. Inspect the result too.
+   A pixel touching an ear would pass the contact check.
+
 ## Changing seasons and bedtime
 
 The saved `Seasons.phase` advances on real timestamps. Read `season.blend`
@@ -318,6 +346,19 @@ walker clear the trail margin and an airborne leap finish before taking control.
 Release shared props and fruit through `CozyScenes`. Never force a new resident
 into an existing group to provide a fire. Keep the sleep schedule on its own
 random stream and clear transient cues on wake.
+
+Use [quiet-poses.ts](../src/quiet-poses.ts) for a yawn or stretch that fits
+an existing idle interval. Each entry lists the original frames in order.
+Repeat a frame to hold the full stretch or the top of a breath. Use world
+time because a resident’s visit clock pauses in Rest mode. Limit eyelid and
+mouth details to the exact drawings they fit. Moving or joining another
+scene clears the pose. The daytime scheduler has its own random stream.
+
+The first stir is due after 23–36 seconds. Later starts are 32–64 seconds
+apart when events are enabled. A single resident can stir at a time. A short
+walk or drift goes 4–7 scene pixels along a clear stretch of the same terrain,
+then returns. Check that regular visitors, the fire and trail margins stay
+clear, and that stopping Rest mode during a stir releases the resident.
 
 Review poses in the normal and shiny palettes. Use `floatAsleep` in
 `renderer.ts` for swimmers whose resting art lies flat on land. A resident

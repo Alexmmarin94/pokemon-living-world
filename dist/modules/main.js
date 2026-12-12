@@ -91,7 +91,7 @@ async function start() {
     if (preview === 'wetland')
         world.env.wetness = 1;
     if (preview === 'orchard')
-        orchardPreview(world);
+        orchardPreview(world, Number(query.get('species')));
     if (preview === 'gyarados' || preview === 'legendary-run') {
         const id = preview === 'gyarados' ? 130 : [243, 244, 245].includes(Number(query.get('species'))) ? Number(query.get('species')) : 243;
         // Clear only the isolated demonstration, never the saved world.

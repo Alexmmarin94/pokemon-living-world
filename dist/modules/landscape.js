@@ -156,9 +156,12 @@ export class Landscape {
         }
         c.drawImage(this.base, 0, 0);
     }
-    tile(c, rect, x, y, w, accent = false) {
+    tile(c, rect, x, y, w, accent = false, evergreen = false) {
         const { from, to, mix } = w.env.season.blend;
-        const draw = (s) => c.drawImage((accent ? this.accents : this.atlases)[s], ...rect, Math.round(x - rect[2] / 2), Math.round(y - rect[3] + 1), rect[2], rect[3]);
+        const draw = (s) => {
+            const sheet = evergreen && s === 'autumn' ? this.atlases.summer : (accent ? this.accents : this.atlases)[s];
+            c.drawImage(sheet, ...rect, Math.round(x - rect[2] / 2), Math.round(y - rect[3] + 1), rect[2], rect[3]);
+        };
         draw(from);
         if (mix > 0) {
             c.globalAlpha = mix;

@@ -34,6 +34,11 @@ test('All six actual trees pass their individual cultivar, occupied branch and f
         until(w,()=>a.state==='eat');
         assert.equal(w.env.orchard.bites,1);
         assert.deepEqual(a.snack,{tree,slot,kind,origin:{ x:x+branches[slot][0],y:y+branches[slot][1] }});
+        assert.equal(a.timeLeft, 2.4);
+        for (let i = 0; i < 8; i++) w.step(STEP, stamp+w.time*1000);
+        assert.equal(a.timeLeft, 1.4);
+        until(w, () => a.state !== 'eat', 2);
+        assert.equal(w.env.orchard.bites, 1);
     }
 });
 

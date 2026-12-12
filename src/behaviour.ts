@@ -53,8 +53,10 @@ export type Resident = Point & {
     returningToLake?: boolean;
     dance?: boolean;
     gesture?: { key: string; started: number; duration: number; hold?: number };
+    quietPose?: { start: number; duration: number };
 };
 export function setState(a: Resident, state: State, seconds: number) {
+    a.quietPose = undefined;
     a.state = state;
     a.timeLeft = seconds;
     a.total = seconds;

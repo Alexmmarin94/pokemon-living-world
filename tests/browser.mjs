@@ -5,6 +5,7 @@ import { fillPanBrowser } from './fill-pan-browser.mjs';
 import { residentCardBrowser } from './resident-card-browser.mjs';
 import { specialBrowser } from './special-browser.mjs';
 import { restBrowser } from './rest-browser.mjs';
+import { feedingBrowser } from './feeding-browser.mjs';
 // Optional real-browser check. The output path is printed when every assertion passes.
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -238,6 +239,7 @@ try {
     await grassPickingBrowser(browser, base);
     await specialBrowser(browser, base, output, errors);
     await restBrowser(browser, base, output, errors);
+    await feedingBrowser(browser, base);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     console.log('Browser checks passed. Captures: ' + output);

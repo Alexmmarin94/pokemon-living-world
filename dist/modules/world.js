@@ -17,6 +17,7 @@ import { beginFarewell, decide, depart, facing, makeResident, move, setState } f
 import { swimTurnSpeed } from './swimming.js';
 import { GRASS_FADE, LAKE_PASSAGE, landEntrance } from './resident-visits.js';
 import { RestMode } from './rest.js';
+import { QuietMoments } from './quiet-poses.js';
 export const STEP = .125;
 export class World {
     map;
@@ -33,6 +34,7 @@ export class World {
     cozy;
     neighbors;
     rest = new RestMode();
+    quietMoments;
     time = 0;
     nextUid = 1;
     spawnIn;
@@ -57,6 +59,7 @@ export class World {
         this.species = species;
         this.cfg = cfg;
         this.rng = new Random(cfg.seed);
+        this.quietMoments = new QuietMoments(cfg.seed);
         this.shinyRandom = new Random((cfg.seed ^ 0x37a4d912) >>> 0);
         if (saved?.habitat.shinyRandom !== undefined)
             this.shinyRandom.state = saved.habitat.shinyRandom;
@@ -337,6 +340,8 @@ export class World {
             this.daytime(dt, oldWeather);
         }
         this.advanceResidents(dt);
+        if (!this.cfg.rest)
+            this.quietMoments.step(this);
     }
     daytime(dt, oldWeather) {
         const r = this.rng;

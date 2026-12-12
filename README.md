@@ -16,6 +16,7 @@ people with ADHD can have very different sensory and attention needs.
 **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
 **[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit)** ·
 [Watch the clearing fall asleep](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
+[Watch Torchic eat a berry](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&season=autumn&time=13&weather=clear&seed=5201&view=zoom&zoom=4&pan=0.09,0.69&species=255) ·
 [Extension guide](docs/EXTENDING.md)
 
 Designed especially for small displays, such as a **7-inch screen at 1024 × 600**.
@@ -138,36 +139,59 @@ the background. You can still change the time and weather independently.
 | [![Pink blossoms around Pikachu and Wooloo](docs/captures/seasons/spring.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=spring&time=13&weather=clear&seed=43) | [![Water lilies around Oshawott in summer](docs/captures/seasons/summer.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=summer&time=13&weather=clear&seed=43) |
 | Petals drift from flowering trees and collect below the branches. | Water lilies open on the lake and more fireflies appear at dusk. |
 | **Autumn** | **Winter** |
-| [![A copper canopy over the meadow and pond](docs/captures/seasons/autumn.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=autumn&time=13&weather=clear&seed=43) | [![Pikachu in the snow beside an open lake](docs/captures/seasons/winter.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=winter&time=13&weather=clear&seed=43) |
-| Amber leaves turn in the breeze. Watch for one being passed between friends. | Snow settles on the trees. Rainy weather brings thicker flurries while swimmers keep the lake company. |
+| [![Wooloo and Pikachu among green, gold and apricot trees](docs/captures/seasons/autumn.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=autumn&time=13&weather=clear&seed=43) | [![Pikachu in the snow beside an open lake](docs/captures/seasons/winter.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=winter&time=13&weather=clear&seed=43) |
+| Evergreens frame a sage meadow. Look for a golden leaf passing between friends. | Snow settles on the trees. Rainy weather brings thicker flurries while swimmers keep the lake company. |
 
 Click any picture to open a separate preview. Your own clearing stays saved.
 
 ## Rest mode
 
 Choose **Rest mode** under **Activity**. Over four seconds the light settles
-into night. Little Zs appear as the group gets ready for bed. When a Fire-type
-has room on dry ground, it can light a small campfire. Neighbors turn toward
-the glow, which softens to embers as they sleep.
+into night. Little Zs appear as the group gets ready for bed. Eevee closes
+its eyes for a yawn. Shinx stretches its front paws. A Fire-type with enough
+dry ground can light a small campfire before settling down. The glow softens
+to embers as everyone sleeps.
 
 | Getting sleepy | By the fire |
 | --- | --- |
 | ![Sleepy bubbles over the meadow and the lake at dusk](docs/captures/seasons/goodnight.png) | ![Charmander and Eevee asleep by the campfire while Magikarp floats in the lake](docs/captures/seasons/rest.png) |
 
-On a typical night a single Pokémon stirs for a few seconds every two or
-three minutes. A flyer may cross without landing. Walkers and swimmers stay
-put, visit timers pause and invitations wait until morning. Tap a sleeper to
-read its field note quietly. Turn **Rest mode** off to resume the previous
+After the first half minute, one Pokémon stirs roughly every 32–64 seconds.
+It might yawn, take a couple of steps and return, or rise to the surface
+for a breath. Each stir lasts under six seconds. In an [eight-hour
+test](docs/VALIDATION.md), the whole group slept together about 89% of the time.
+
+A flyer may cross without landing. Visit timers pause and invitations wait
+until morning. Tap a sleeper to read its field note quietly.
+Turn **Rest mode** off to resume the previous
 activity and clock. Choosing **Night** under **Time** alone leaves visits active.
 
 [Watch the goodnight sequence](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
 [Open a snowy sleeping wallpaper](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&rest=1&season=winter)
+
+## At the berry trees
+
+Select a picture to watch the same Pecha Berry picked three different ways.
+Each close-up opens in a separate preview and leaves your saved clearing alone.
+
+| Torchic pecks at the fruit | Pachirisu takes little nibbles | Eevee lowers its muzzle |
+| --- | --- | --- |
+| [![Torchic with a berry at its beak](docs/captures/meals/torchic.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&season=autumn&time=13&weather=clear&seed=5201&view=zoom&zoom=4&pan=0.09,0.69&species=255) | [![Pachirisu holding a pink berry](docs/captures/meals/pachirisu.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&season=autumn&time=13&weather=clear&seed=5201&view=zoom&zoom=4&pan=0.09,0.69&species=417) | [![Eevee taking a bite beside the tree](docs/captures/meals/eevee.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&season=autumn&time=13&weather=clear&seed=5201&view=zoom&zoom=4&pan=0.09,0.69&species=133) |
+
+All 93 species that can feed on land have their own timing and fruit placement.
+Pikachu and Fennekin use their dedicated eating animations. The others use
+their existing poses, with the berry following the beak, muzzle, paws or claws.
+You can [watch shiny Pikachu](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&season=autumn&time=13&weather=clear&seed=5201&view=zoom&zoom=4&pan=0.09,0.69&species=25&shinyChance=1) or change
+`species` in the preview URL to another visitor’s Pokédex number.
 
 ## Things to watch for
 
 At the northwest corner of the pond, two berry trees grow between the bend in
 the path and the water. Each tree ripens on its own. Two visitors can pick a
 crop and leave a berry on the grass for the other to eat.
+
+During ordinary breaks, 38 species can also yawn or stretch. Watch Totodile
+open its jaws or Pichu reach up before moving on.
 
 Follow a pair on land for a few seconds. One can wait for a neighbor and lead
 it down the path. In a game of chase, the follower can take the lead on the
@@ -178,7 +202,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.13.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.13.0)
+[v1.14.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.14.0)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -338,7 +362,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.13.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.13.0.zip)
+Download the [complete v1.14.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.14.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -395,6 +419,7 @@ separate storage; moving between them does not transfer your saved world.
 | `shinyChance` | Exactly 1/2048 in normal use. Isolated demos accept 0–1 for inspection. |
 | `season` | `auto`, `spring`, `summer`, `autumn`, or `winter` in the viewer or wallpaper. In the viewer, a fixed season with an explicit seed opens an isolated gallery preview. |
 | `rest` | `1` starts Rest mode. `0` restores ordinary activity. Use `preview=rest` in the viewer to watch a campfire scene without changing your save. |
+| `preview=orchard` | Add `species=255` for Torchic or another walker’s number. Unsupported numbers default to Pikachu. Add `shinyChance=1` to see the visitor’s shiny colors. |
 | `debug` | `1`, in the viewer only. |
 
 Use a decimal point in URLs. **Reset world** restores the environment for the

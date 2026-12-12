@@ -1,0 +1,135 @@
+import type { Resident } from './behaviour.js';
+import { Random } from './random.js';
+import type { World } from './world.js';
+
+type Pose = { kind: 'yawn' | 'stretch'; frames: number[]; clip?: string; front?: boolean };
+const stretch = (frames: number[], clip?: string): Pose => ({ kind: 'stretch', frames, clip });
+const yawn = (frames: number[], clip?: string, front = true): Pose => ({ kind: 'yawn', frames, clip, front });
+const reach = stretch([0,1,2,3,4,4,3,1,0], 'Pose');
+const neck = stretch([0,1,0,7,8,8,9,0]);
+// Each beat selects a complete drawing. Repeat the open or extended pose
+// at the top of a breath, then let the feet settle on the original anchor.
+export const restPoses: Partial<Record<number, Pose>> = {
+    1: stretch([0,1,1,1,2,2,0]),
+    4: yawn([0]),
+    7: stretch([0,1,2,3,4,4,5,6,7,0]),
+    10: neck,
+    25: stretch([0,0,1,2,3,3,4,5,0]),
+    37: yawn([0,1,2,3,5,7,4,2,1,0], 'RearUp', false),
+    39: yawn([0,1,2,3,4,5,6,7,8], 'DeepBreath'),
+    54: yawn([0,1,2,2,2,1,0], 'Pose'),
+    79: stretch([0,1,1,1,0]),
+    133: yawn([0]),
+    152: yawn([0,1,2,2,2,3,0]),
+    155: yawn([0]),
+    158: yawn([0,1,2,3,3,4,4,5,6,0]),
+    161: stretch([0,1,2,3,4,5,6,7,8,9,10,11,12], 'RearUp'),
+    172: stretch([0,1,1,1,2,1,0], 'Appeal'),
+    179: stretch([0,1,2,3,3,4,5,0]),
+    194: stretch([0,1,1,0]),
+    255: stretch([0,1,2,3,4,5,0], 'Shake'),
+    258: stretch([0,1,1,1,0]),
+    261: yawn([0,1,2,2,4,4,3,0], undefined, false),
+    263: stretch([0,1,2,2,3,4,5,0]),
+    311: reach, 312: reach,
+    363: stretch([0,1,2,3,4,5,6,7,8,9], 'RearUp'),
+    390: stretch([0,1,1,2,3,4,0]),
+    393: reach,
+    403: stretch([0,1,2,3,3,4,5,6,0]),
+    406: reach,
+    417: stretch([0,2,3,4,5,6,7,0]),
+    427: stretch([0,1,2,3,3,4,5,0]),
+    501: reach, 540: neck,
+    580: yawn([0,1,2,2,3,4,0]),
+    585: stretch([0,1,2,3,4,5,6,0]),
+    672: stretch([0,1,2,3,4,5,6,0]),
+    744: stretch([0,1,2,2,3,4,5,6,0]),
+    831: stretch([0,1,1,2,3,4,5,0]),
+    840: stretch([0,1,2,3,4,5,6,7,8,9], 'RearUp')
+};
+
+// World time keeps running while the resident's visit and signature clocks pause.
+export function startPose(a: Resident, start: number, duration: number) {
+    if (!restPoses[a.species.id] || a.flight || a.path.length) return false;
+    a.quietPose = { start, duration };
+    return true;
+}
+
+export function quietFrame(a: Resident, t: number) {
+    if (!a.quietPose || a.gesture || a.dance || a.path.length ||
+        (a.state !== 'look' && a.state !== 'idle' && a.state !== 'rest')) return;
+    const u = (t - a.quietPose.start) / a.quietPose.duration;
+    const pose = restPoses[a.species.id];
+    if (!pose || u < 0 || u >= 1) return;
+    const dir = pose.front ? 0 : a.dir > 4 ? 7 : 1;
+    const frame = pose.frames[Math.floor(u * pose.frames.length)];
+    const lift = Math.sin(u * Math.PI) ** 2 * (pose.kind === 'yawn' ? 1 : .65);
+    return { kind: pose.kind, clip: pose.clip, dir, frame, lift, u };
+}
+
+// Eyelids and a tiny open mouth on the front neutral drawing only. Coordinates
+// are relative to the soles. An imported sheet can have entirely different eyes.
+export function yawnDetail(c: CanvasRenderingContext2D, a: Resident, file: string,
+        x: number, y: number, u: number) {
+    const id = a.species.id;
+    let height = Math.round(a.species.size * .42);
+    const silver = id === 133 && file === 'local-assets/residents/133-shiny-walk.png';
+    if ((silver || file === 'local-assets/residents/' + id + (a.shiny ? '-shinyIdle.png' : '-idle.png')) &&
+        (id === 133 || id === 4 || id === 155)) {
+        height = silver ? 7 : id === 133 ? 6 : id === 4 ? 9 : 8;
+        if (id !== 155 && u > .15 && u < .84) {
+            const span = id === 133 ? 3 : 4, top = y - (silver ? 11 : id === 133 ? 10 : 14);
+            for (const left of [x - span - (silver ? 1 : 0), x + span - 1]) {
+                c.fillStyle = silver ? '#dbd9c4' : id === 133 ? '#c89152' : a.shiny ? '#f5cf82' : '#ff875f';
+                c.fillRect(left, top, 2, 3);
+                c.fillStyle = '#482d32';
+                c.fillRect(left, top + 1, 2, 1);
+            }
+        }
+        if (u > .22 && u < .76) {
+            const open = u > .32 && u < .66;
+            c.fillStyle = '#542937';
+            c.fillRect(x - 1, y - height, 3, open ? 2 : 1);
+            if (open) {
+                c.fillRect(x, y - height - 1, 1, 1);
+                c.fillStyle = '#ec8c88';
+                c.fillRect(x, y - height + 1, 1, 1);
+            }
+        }
+    }
+    if (u < .52) return;
+    const p = (u - .52) / .48, sign = a.dir > 4 ? -1 : 1;
+    const px = x + sign * Math.round(3 + 9 * p), py = y - height - Math.round(7 * p * p);
+    const alpha = c.globalAlpha;
+    c.globalAlpha *= .75 * Math.sin(Math.PI * p);
+    c.fillStyle = '#fff6db';
+    c.fillRect(px - 1, py, 3, 1);
+    c.fillRect(px, py - 1, 1, 1);
+    c.fillRect(px - 3 * sign, py + 1, 1, 1);
+    c.globalAlpha = alpha;
+}
+
+// Fill an existing pause without delaying a visit, a partner or a departure.
+export class QuietMoments {
+    private rng: Random;
+    private next: number;
+    private last?: number;
+    constructor(seed: number) {
+        this.rng = new Random(seed ^ 0x1748e9);
+        this.next = this.rng.between(10, 25);
+    }
+    step(w: World) {
+        if (w.time < this.next || !w.cfg.events) return;
+        this.next = w.time + this.rng.between(3, 7);
+        if (w.specials.active || w.specials.arrival) return;
+        const free = w.residents.filter(a => restPoses[a.species.id] && !a.flight && !a.gesture && !a.dance &&
+            !a.partner && a.berry === undefined && !a.path.length && a.visitLeft > 4 && a.timeLeft >= 2.7 &&
+            (a.state === 'idle' || a.state === 'look' || a.state === 'rest') && !w.nav.isWater(a) && !w.cozy.owns(a));
+        if (!free.length) return;
+        const other = free.filter(a => a.uid !== this.last);
+        const a = this.rng.pick(other.length ? other : free);
+        startPose(a, w.time, this.rng.between(1.95, 2.55));
+        this.last = a.uid;
+        this.next = w.time + this.rng.between(35, 68) / Math.sqrt(w.cfg.events);
+    }
+}
