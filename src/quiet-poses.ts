@@ -14,7 +14,7 @@ export const restPoses: Partial<Record<number, Pose>> = {
     4: yawn([0]),
     7: stretch([0,1,2,3,4,4,5,6,7,0]),
     10: neck,
-    25: stretch([0,0,1,2,3,3,4,5,0]),
+    25: yawn([0]),
     37: yawn([0,1,2,3,5,7,4,2,1,0], 'RearUp', false),
     39: yawn([0,1,2,3,4,5,6,7,8], 'DeepBreath'),
     54: yawn([0,1,2,2,2,1,0], 'Pose'),
@@ -63,27 +63,39 @@ export function quietFrame(a: Resident, t: number) {
     if (!pose || u < 0 || u >= 1) return;
     const dir = pose.front ? 0 : a.dir > 4 ? 7 : 1;
     const frame = pose.frames[Math.floor(u * pose.frames.length)];
-    const lift = Math.sin(u * Math.PI) ** 2 * (pose.kind === 'yawn' ? 1 : .65);
+    const lift = a.species.id === 25 ? 0 : Math.sin(u * Math.PI) ** 2 * (pose.kind === 'yawn' ? 1 : .65);
     return { kind: pose.kind, clip: pose.clip, dir, frame, lift, u };
 }
 
 // Eyelids and a tiny open mouth on the front neutral drawing only. Coordinates
 // are relative to the soles. An imported sheet can have entirely different eyes.
+type Face = {
+    mouth: number;
+    center?: number;
+    eyes?: { left: number; right: number; top: number; height: number; color: string };
+};
+const faces: Record<string, Face> = {
+    'local-assets/residents/4-idle.png': { mouth: 9, eyes: { left: -4, right: 3, top: 14, height: 3, color: '#ff875f' } },
+    'local-assets/residents/4-shinyIdle.png': { mouth: 9, eyes: { left: -4, right: 3, top: 14, height: 3, color: '#f5cf82' } },
+    'local-assets/residents/25-idle.png': { center: -1, mouth: 9, eyes: { left: -4, right: 3, top: 13, height: 2, color: '#ffdf45' } },
+    'local-assets/residents/25-shiny-walk.png': { center: -1, mouth: 9, eyes: { left: -4, right: 3, top: 13, height: 2, color: '#efbf37' } },
+    'local-assets/residents/133-idle.png': { mouth: 6, eyes: { left: -3, right: 2, top: 10, height: 3, color: '#c89152' } },
+    'local-assets/residents/133-shiny-walk.png': { mouth: 7, eyes: { left: -4, right: 2, top: 11, height: 3, color: '#dbd9c4' } },
+    'local-assets/residents/155-idle.png': { mouth: 8 },
+    'local-assets/residents/155-shinyIdle.png': { mouth: 8 }
+};
 export function yawnDetail(c: CanvasRenderingContext2D, a: Resident, file: string,
         x: number, y: number, u: number) {
-    const id = a.species.id;
-    let height = Math.round(a.species.size * .42);
-    const silver = id === 133 && file === 'local-assets/residents/133-shiny-walk.png';
-    if ((silver || file === 'local-assets/residents/' + id + (a.shiny ? '-shinyIdle.png' : '-idle.png')) &&
-        (id === 133 || id === 4 || id === 155)) {
-        height = silver ? 7 : id === 133 ? 6 : id === 4 ? 9 : 8;
-        if (id !== 155 && u > .15 && u < .84) {
-            const span = id === 133 ? 3 : 4, top = y - (silver ? 11 : id === 133 ? 10 : 14);
-            for (const left of [x - span - (silver ? 1 : 0), x + span - 1]) {
-                c.fillStyle = silver ? '#dbd9c4' : id === 133 ? '#c89152' : a.shiny ? '#f5cf82' : '#ff875f';
-                c.fillRect(left, top, 2, 3);
+    const face = faces[file], height = face?.mouth ?? Math.round(a.species.size * .42);
+    if (face) {
+        x += face.center ?? 0;
+        const eyes = face.eyes;
+        if (eyes && u > .15 && u < .84) {
+            for (const offset of [eyes.left, eyes.right]) {
+                c.fillStyle = eyes.color;
+                c.fillRect(x + offset, y - eyes.top, 2, eyes.height);
                 c.fillStyle = '#482d32';
-                c.fillRect(left, top + 1, 2, 1);
+                c.fillRect(x + offset, y - eyes.top + 1, 2, 1);
             }
         }
         if (u > .22 && u < .76) {

@@ -1,4 +1,5 @@
-import { facing, move, setState } from './behaviour.js';
+import { facing, setState } from './behaviour.js';
+import { advanceRoute } from './passing.js';
 import { findSlot, routeTo } from './cozy-sites.js';
 import { identities } from './signatures.js';
 import { clamp, distance } from './types.js';
@@ -269,7 +270,7 @@ export class Witnesses {
             if (r.path.length) {
                 a.path = r.path;
                 setState(a, wet ? 'swim' : 'walk', 5);
-                move(a, dt, a.species.speed * w.cfg.speed * (r.kind === 'call' && r.source?.flight ? 1.13 : 1));
+                advanceRoute(w, a, dt, a.species.speed * w.cfg.speed * (r.kind === 'call' && r.source?.flight ? 1.13 : 1));
                 if (r.stepFrom && distance(a, r.stepFrom) >= 3) {
                     r.reacted = true;
                     r.stepFrom = undefined;

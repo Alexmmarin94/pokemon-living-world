@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.14.1 — December 12, 2026
+
+- Keep Pikachu on the ground during pauses. Both palettes use a small,
+  eyes-closed yawn before sleep and during quiet moments.
+- Give walkers and swimmers space to pass one another, with extra room
+  for sleepers. Reserve arrival spots and let followers match a slower
+  neighbor's pace through the last stretch of the trail.
+- Add a [crossing preview](README.md#things-to-watch-for), refresh the
+  bedtime picture and rebuild the offline viewer and Plash wallpaper.
+
 ## v1.14.0 — December 12, 2026
 
 - Give 93 land and amphibious visitors individual berry timing and placement.

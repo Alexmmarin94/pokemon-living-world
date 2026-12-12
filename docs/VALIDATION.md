@@ -1,5 +1,39 @@
 # Validation
 
+## Grounded poses and crossings in v1.14.1
+
+The [browser check](../tests/passing-browser.mjs) samples all 53 idle ticks
+in eight directions and a two-second yawn for both Pikachu palettes. It
+also compares the actual sprite masks at 16 samples per second as Pikachu
+walks past sleeping Eevee. The largest overlap in Chromium was one pixel.
+Eevee stayed asleep in the same spot and Pikachu reached the original goal.
+
+The [route tests](../tests/passing.test.mjs) cover head-on and perpendicular
+meetings, swimmers, a blocked goal, arrivals and a faster follower leaving
+through each trail opening. To repeat the longer check after a build, run
+`PASSING_SECONDS=28800 node --test tests/passing.test.mjs`.
+
+The table counts pairs whose ground positions were less than eight scene
+pixels apart, sampled every 125 ms over eight hours per profile. A pair
+that stays close for a second contributes eight samples. The check excludes
+flyers and swimmers with depth above 0.75. Ears and tails can still touch.
+
+| Profile | Seed | Close samples in v1.14.0 | Close samples in v1.14.1 |
+| --- | ---: | ---: | ---: |
+| Ultra Chill | 4100 | 3,668 | 0 |
+| Natural | 4101 | 14,748 | 0 |
+| Lively | 4102 | 38,927 | 0 |
+
+Across these runs, 10,736 of the earlier samples involved a sleeper. The
+new runs covered 2,902 visits and recorded no stalled trail crossings in
+the faded margins. Different routes can change subsequent visits. A
+separate test starts seven departures at two crowded openings and checks
+that everyone reaches an exit within one minute.
+
+The 72-hour Lively run with seed 4102 reached 13,823 visits and 2,453
+meetings. A separate position check over the same run found no pairs
+closer than eight pixels and no stops in the trail margins.
+
 ## Berry animations and quiet moments in v1.14.0
 
 [Orchard tests](../tests/feeding.test.mjs) sent all 93 eligible species to

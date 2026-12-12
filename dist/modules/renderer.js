@@ -215,7 +215,7 @@ export class Renderer {
             const sleeping = key === 'sleep' || key === 'shinySleep';
             if (shuffle || a.path.length || a.lane === 'air' && a.state !== 'perch') {
                 const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : gait * .38;
-                frame = Math.floor(v) % sheet.frames;
+                frame = !inFlight && a.gait === a.prevGait ? 0 : Math.floor(v) % sheet.frames;
                 if (inFlight && a.species.id === 334) {
                     const flap = (a.age + f * .125) % 4.5;
                     frame = flap < .82 ? Math.min(sheet.frames - 1, Math.floor(flap * 5)) : 0;
@@ -223,6 +223,11 @@ export class Renderer {
                 if (inFlight && !mythic && !a.species.primary && (t + a.phase) % 5.1 > 4.15)
                     frame = 0;
             }
+            // Pikachu's idle frames 1–5 depict a leap. Only frame zero has
+            // planted feet. Keep eating, sitting and sleeping on their own clips.
+            else if (a.species.id === 25 && !extra && !nativeNap &&
+                (sheet.file === 'local-assets/residents/25-idle.png' || sheet.file === 'local-assets/residents/25-shiny-walk.png'))
+                frame = 0;
             else if (hasIdle || (sleeping && sheet !== base)) {
                 const duration = sheet.durations.reduce((sum, z) => sum + z, 0);
                 let phase = (t * (sleeping ? 6 : 8) + a.phase) % duration;

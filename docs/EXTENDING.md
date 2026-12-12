@@ -109,6 +109,7 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | `src/feeding.ts` | Per-species bite timing, beak or mouth position, fruit movement and crumbs. |
 | `src/types.ts`, `settings.ts`, `random.ts` | Shared types, profiles and bounds, URL options, and seeded randomness. |
 | `src/behaviour.ts`, `navigation.ts` | Resident states and obstacle-aware movement. |
+| `src/passing.ts` | Personal space, continuous route checks, yielding, detours and trail pacing. |
 | `src/resident-visits.ts` | Trail entrances, covered grass positions, and return routes to the lake. |
 | `src/spawning.ts`, `swimming.ts`, `flight.ts` | Eligible arrivals, water poses, and airborne paths. |
 | `src/encounters.ts`, `dialogue.ts` | Pair selection, approach, conversational turns, and speech bubbles. |
@@ -138,6 +139,23 @@ poses against a foreground tuft at native scale and in the wind. The saved
 visit can carry a pending arrival so a reload resumes it at the same place.
 [Arrival and departure routes](../src/resident-visits.ts) ·
 [Route and reload tests](../tests/resident-visits.test.mjs)
+
+For a walking or swimming scene, give each resident a path and use
+`advanceRoute(world, resident, dt, speed)`. It checks every segment the
+resident could cover, including fast retreats. A detour replaces the start
+of the same path array, so a scene can keep its reference. If the destination
+is occupied, ordinary walkers and swimmers may stop a little short. Check
+the actual distance before triggering an action that requires contact.
+An exit can take another route. When a landing is crowded, the navigation
+search accepts a predicate to find the nearest free place to wait away
+from the opening. Flying visitors travel above this layer.
+
+The footprint follows the feet and stays stable through animation changes.
+Check both directions at normal speed and with the camera zoomed in.
+[`?preview=passing`](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=passing&time=13&weather=clear&seed=5256&view=zoom&zoom=3&pan=0.26,0.52)
+starts with a direct route through a sleeping neighbor. The simulation
+chooses the detour. See [crossing tests](../tests/passing.test.mjs) and
+[sprite checks](../tests/passing-browser.mjs).
 
 ## Recipe 1: add a Pokémon
 
@@ -353,6 +371,9 @@ Repeat a frame to hold the full stretch or the top of a breath. Use world
 time because a resident’s visit clock pauses in Rest mode. Limit eyelid and
 mouth details to the exact drawings they fit. Moving or joining another
 scene clears the pose. The daytime scheduler has its own random stream.
+Pikachu's bundled idle sheet includes a jump in frames 1–5. Keep its idle
+and yawn on the neutral first frame, with the eyes and mouth aligned to
+the feet. Check the shiny walking sheet too, as it supplies the shiny idle.
 
 The first stir is due after 23–36 seconds. Later starts are 32–64 seconds
 apart when events are enabled. A single resident can stir at a time. A short

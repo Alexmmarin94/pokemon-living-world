@@ -1,5 +1,19 @@
 import { setState, visitTree } from './behaviour.js';
 import { bites } from './feeding.js';
+import { previewResident } from './cozy-preview.js';
+// A straight route through a nap. Runtime navigation chooses how to pass.
+export function passingPreview(w) {
+    w.residents.length = 0;
+    const walker = previewResident(w, 25, 140, 164, 'land');
+    const sleeper = previewResident(w, 133, 172, 164, 'land');
+    if (!walker || !sleeper)
+        return;
+    setState(sleeper, 'sleep', 45);
+    setState(walker, 'walk', 45);
+    walker.speedFactor = 1;
+    sleeper.socialLeft = walker.socialLeft = 30;
+    walker.path = [{ x: 212, y: 164 }];
+}
 // This is only called from the non-persistent viewer. Use the real feeding,
 // movement and growth controllers so the same events can occur in the background.
 export function orchardPreview(w, species = 25) {

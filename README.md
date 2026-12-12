@@ -191,7 +191,12 @@ the path and the water. Each tree ripens on its own. Two visitors can pick a
 crop and leave a berry on the grass for the other to eat.
 
 During ordinary breaks, 38 species can also yawn or stretch. Watch Totodile
-open its jaws or Pichu reach up before moving on.
+open its jaws, Pichu reach up or Pikachu close its eyes for a little yawn.
+
+[Watch Pikachu walk around a sleeping Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=passing&time=13&weather=clear&seed=5256&view=zoom&zoom=3&pan=0.26,0.52).
+Walkers and swimmers give each other room. When two meet head-on, one can
+wait while the other goes around. They take a wider turn around a sleeper.
+The preview runs separately from your saved clearing.
 
 Follow a pair on land for a few seconds. One can wait for a neighbor and lead
 it down the path. In a game of chase, the follower can take the lead on the
@@ -202,7 +207,7 @@ moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.14.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.14.0)
+[v1.14.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.14.1)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -362,7 +367,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.14.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.14.0.zip)
+Download the [complete v1.14.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.14.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

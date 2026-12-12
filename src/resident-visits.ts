@@ -20,8 +20,12 @@ export function landEntrance(nav: Navigation, id: number, residents: readonly Re
         const cover = nav.grassCover.filter(p => residents.every(a => a.flight || distance(a, p) >= 24));
         if (cover.length) return { passage: 'grass' as const, point: r.pick(cover), path: [] };
     }
-    const clear = nav.trailEnds.filter(end => residents.every(a => a.flight || distance(a, end.edge) > 22));
-    const end = r.pick(clear.length ? clear : nav.trailEnds);
+    // Reserve the entire crossing, including the first fully visible position.
+    // An invite can wait offstage when both entrances are in use.
+    const clear = nav.trailEnds.filter(end => residents.every(a => a.flight ||
+        Math.abs(a.x - end.edge.x) > 22 ||
+        (end.edge.y === 0 ? a.y > end.landing.y + 20 : a.y < end.landing.y - 20)));
+    const end = clear.length ? r.pick(clear) : undefined;
     if (end) return { passage: 'trail' as const, point: end.edge, path: [end.landing] };
 }
 

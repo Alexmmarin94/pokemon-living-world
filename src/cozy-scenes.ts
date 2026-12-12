@@ -9,7 +9,8 @@ import { Witnesses, listenerPath, stimulus, type Observation, type Stimulus } fr
 import { branches, orchardTreeCount, type Snack } from './orchard.js';
 import { shared, groupAnchor, groupStep, lingering } from './shared-routines.js';
 import { weatherBeats, windfall, noticeWeather, type Petal } from './meadow-weather.js';
-import { depart, facing, move, setState, visitTree, type Resident } from './behaviour.js';
+import { depart, facing, setState, visitTree, type Resident } from './behaviour.js';
+import { advanceRoute } from './passing.js';
 import { habits, largeSwimmer, profiles, type Action, type Choreography } from './cozy-profiles.js';
 import { blossom, findSlot, fireSpot, hollows, lake, moonBank, routeTo, shore, siteFor, wideWater } from './cozy-sites.js';
 import type { EffectKind } from './events.js';
@@ -531,7 +532,7 @@ export class CozyScenes {
                 });
                 if (blocked) speed = 0;
             }
-            if (speed) move(a, dt, speed);
+            if (speed) advanceRoute(w, a, dt, speed);
             if (!path.length && !direction.submerged) setState(a, w.nav.isWater(a) ? 'surface' : 'look', 4);
             if (direction.holdHeading) { a.dir = direction.holdHeading; a.swimDir = direction.holdHeading; }
         }

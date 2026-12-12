@@ -2,6 +2,8 @@ import { asPoint, distance, type MapData, type Point, type Travel } from './type
 import { Random } from './random.js';
 import { EDGE_FADE_PIXELS } from './frame-edges.js';
 export type TrailEnd = { edge: Point; landing: Point; outside: Point };
+type Destination = Point | ((p: Point) => boolean);
+type ClearStep = (from: Point, to: Point) => boolean;
 
 // Clear the largest ground poses at native scale, including a small idle bob.
 const HEADROOM = 44, FOOTROOM = 20;
@@ -124,8 +126,8 @@ export class Navigation {
         }
         return this.nearest(p, mode);
     }
-    route(start: Point, end: Point, mode: Travel): Point[] {
-        return this.trace(start, end, mode, false);
+    route(start: Point, end: Destination, mode: Travel, clear?: ClearStep): Point[] {
+        return this.trace(start, end, mode, false, clear);
     }
     outsideLake(p: Point) {
         return p.y >= this.lakeSouthLimit && this.isWater(p);
@@ -135,19 +137,20 @@ export class Navigation {
         const shore = this.nearest({ x: p.x, y: this.lakeSouthLimit - this.map.cell / 2 }, 'water');
         return this.trace(p, shore, 'water', true);
     }
-    private trace(start: Point, end: Point, mode: Travel, returning: boolean): Point[] {
+    private trace(start: Point, end: Destination, mode: Travel, returning: boolean, clear?: ClearStep): Point[] {
         if (mode === 'air')
-            return [{ ...end }];
+            return typeof end === 'function' ? [] : [{ ...end }];
         const can = (i: number) => returning ? this.terrain(i, mode) : this.can(i, mode);
-        const a = this.index(start), b = this.index(end);
-        if (!can(a) || !this.can(b, mode) || a === b)
+        const a = this.index(start);
+        let b = typeof end === 'function' ? -1 : this.index(end);
+        if (!can(a) || a === b || typeof end !== 'function' && !this.can(b, mode))
             return [];
         const prev = new Int32Array(this.count).fill(-1), q = new Int32Array(this.count);
         q[0] = a;
         prev[a] = a;
         let read = 0, write = 1;
         const dirs = [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
-        while (read < write && prev[b] === -1) {
+        while (read < write && (b < 0 || prev[b] === -1)) {
             const idx = q[read++], x = idx % this.width, y = Math.floor(idx / this.width);
             for (const [dx, dy] of dirs) {
                 const xx = x + dx, yy = y + dy;
@@ -158,11 +161,16 @@ export class Navigation {
                     continue;
                 if (dx && dy && (!can(y * this.width + xx) || !can(yy * this.width + x)))
                     continue;
+                if (clear && !clear(idx === a ? start : this.point(idx), this.point(n))) continue;
                 prev[n] = idx;
                 q[write++] = n;
+                if (typeof end === 'function' && end(this.point(n))) {
+                    b = n;
+                    break;
+                }
             }
         }
-        if (prev[b] === -1)
+        if (b < 0 || prev[b] === -1)
             return [];
         const path: Point[] = [];
         for (let p = b; p !== a; p = prev[p])

@@ -8,7 +8,7 @@ import { signaturePreview } from './signature-preview.js';
 import { cozyPreview, previewResident } from './cozy-preview.js';
 import { SEASONS } from './seasons.js';
 import { solarPhase } from './environment.js';
-import { orchardPreview } from './preview.js';
+import { orchardPreview, passingPreview } from './preview.js';
 import { Assets } from './assets.js';
 import { fromURL, MIN_ZOOM, MAX_ZOOM } from './settings.js';
 import { readPrefs, readHabitat, savePrefs, saveHabitat } from './persistence.js';
@@ -90,6 +90,8 @@ async function start() {
     }
     if (preview === 'wetland')
         world.env.wetness = 1;
+    if (preview === 'passing')
+        passingPreview(world);
     if (preview === 'orchard')
         orchardPreview(world, Number(query.get('species')));
     if (preview === 'gyarados' || preview === 'legendary-run') {

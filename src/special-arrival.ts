@@ -1,6 +1,7 @@
 import { largeSwimmer } from './cozy-profiles.js';
 import { wideWater } from './cozy-sites.js';
-import { facing, move, setState, depart, travel, visitTree, type Resident } from './behaviour.js';
+import { facing, setState, depart, travel, visitTree, type Resident } from './behaviour.js';
+import { advanceRoute } from './passing.js';
 import { distance, type Point, type Travel } from './types.js';
 import type { World } from './world.js';
 export type VisitRequest = {
@@ -168,7 +169,7 @@ export class SpecialArrival {
             return true;
         if (a.path.length && this.phase === 'clearing') {
             setState(a, w.nav.isWater(a) ? 'swim' : 'walk', 2);
-            move(a, dt, 46);
+            advanceRoute(w, a, dt, 46);
         }
         else {
             setState(a, plan.dive ? 'submerge' : 'look', 2);

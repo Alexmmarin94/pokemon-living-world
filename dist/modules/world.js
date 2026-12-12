@@ -18,6 +18,7 @@ import { swimTurnSpeed } from './swimming.js';
 import { GRASS_FADE, LAKE_PASSAGE, landEntrance } from './resident-visits.js';
 import { RestMode } from './rest.js';
 import { QuietMoments } from './quiet-poses.js';
+import { advanceRoute, openSpawn, trailSpeed } from './passing.js';
 export const STEP = .125;
 export class World {
     map;
@@ -178,6 +179,12 @@ export class World {
         else if (lane === 'water' && s.abilities.includes('wade')) {
             p = this.nav.nearest({ x: p.x < 390 ? 348 : 446, y: p.y < 147 ? 125 : 173 }, 'water');
         }
+        if (lane !== 'air' && !entrance) {
+            const clear = openSpawn(this, s, p, lane);
+            if (!clear)
+                return;
+            p = clear;
+        }
         if (lane !== 'air' && this.specials.blocks(p, this))
             return;
         // Keep the old behavior RNG slot; color has its own independent sequence now.
@@ -237,7 +244,7 @@ export class World {
         this.queue.set(lane, s);
         // Keep two discretionary spaces. If both are used, wait for one exit.
         // Air routes always finish at the far edge, even when the profile changes.
-        if (lane !== 'air') {
+        if (lane !== 'air' && this.residents.filter(a => a.lane === lane).length >= caps(this.cfg)[lane] + 2) {
             const guest = this.residents.find(a => a.lane === lane && a.invited && !['depart', 'hide'].includes(a.state));
             if (guest)
                 depart(guest, this.nav, this.rng);
@@ -472,9 +479,9 @@ export class World {
             }
             if (a.path.length) {
                 const base = a.species.speed * a.speedFactor * this.cfg.speed;
-                const speed = a.passage === 'trail' ? Math.max(base * 1.25, 8 * Math.min(1, this.cfg.speed / .7)) :
+                const speed = a.passage === 'trail' ? trailSpeed(this, a) :
                     base * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
-                move(a, dt, swimTurnSpeed(a, this.nav, this.time, dt, speed));
+                advanceRoute(this, a, dt, swimTurnSpeed(a, this.nav, this.time, dt, speed));
                 if (!a.path.length) {
                     if (a.state === 'depart') {
                         if (a.passage === 'trail') {
