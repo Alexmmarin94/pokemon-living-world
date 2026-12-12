@@ -1,5 +1,5 @@
 import { Random } from './random.js';
-import { recolor } from './landscape.js';
+import { recolor } from './season-art.js';
 export class FrameArt {
     assets;
     seed;

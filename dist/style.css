@@ -101,9 +101,17 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 #q-preset{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.35rem),1fr))}
 #q-preset button{white-space:nowrap}
 #q-hour{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.25rem),1fr))}
+#q-season{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.375rem),1fr))}
 #q-weather,#q-filter{grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr))}
 .q-icon{display:block;flex:0 0 auto}
-#q-hour button,#q-weather button{display:grid;justify-items:center;align-content:center;row-gap:4px;min-height:49px;padding:5px 0;font-size:.8125rem}
+#q-hour button,#q-weather button,#q-season button{display:grid;justify-items:center;align-content:center;row-gap:4px;min-height:49px;padding:5px 0;font-size:.8125rem}
+#quick #q-rest{display:flex;align-items:center;gap:8px;width:100%;margin-top:9px;padding:7px 10px}
+#q-rest .q-switch{margin-left:auto;display:flex;flex:none;padding:3px;border-radius:20px;width:32px;background:#72847e}
+#q-rest .q-switch::after{content:"";width:12px;height:12px;border-radius:50%;background:#fffdf4}
+#q-rest[aria-pressed=true] .q-switch{background:#ffdf8d;justify-content:flex-end}
+#q-rest[aria-pressed=true] .q-switch::after{background:#25475a}
+#q-rest-description{margin:8px 0 0;font-size:.8125rem;line-height:1.35}
+#quick button:disabled{opacity:.59;cursor:default}
 #quick #q-pick{margin-top:17px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
  background:#ffdb81;color:#273c41;border:1px solid #a27935;box-shadow:0 2px #bf914d;font-weight:700;min-height:39px}
 #quick #q-pick:hover{background:#ffe49f}
@@ -167,6 +175,9 @@ dialog{overscroll-behavior:contain}
  #quick #q-presentation,#q-language-label{grid-template-columns:minmax(0,1fr)}
 }
 @container quick (max-width:11rem){
+ #quick #q-rest{flex-wrap:wrap;justify-content:center;gap:3px;padding-inline:0}
+ #q-rest .q-switch{margin-inline:0}
+ #q-rest .q-icon{display:none}
  #quick header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;padding:3px 6px}
  #quick header button{width:min(44px,40cqi)}
  #quick header h2,#quick header .q-back{grid-column:1;grid-row:1}

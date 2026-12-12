@@ -6,6 +6,7 @@ const hours = [['auto', 'Cycle', 'auto'], ['6.5', 'Dawn', 'dawn'], ['13', 'Day',
 const weather = [['auto', 'Auto'], ['clear', 'Sun'], ['partly-cloudy', 'Partly cloudy'], ['overcast', 'Cloudy'],
     ['breeze', 'Breeze'], ['drizzle', 'Drizzle'], ['rain', 'Rain'], ['mist', 'Mist']];
 const activity = [['ultra-chill', 'Calm'], ['natural', 'Natural'], ['lively', 'Lively']];
+const seasons = [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer', 'clear'], ['autumn', 'Autumn'], ['winter', 'Winter']];
 const habitats = [['all', 'All'], ['land', 'Meadow'], ['water', 'Lake'], ['air', 'Sky'], ['special', 'Special visits']];
 const likes = [25, 133, 255, 252, 258, 129];
 function rank(id) {
@@ -114,8 +115,14 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
     box.innerHTML = `
     <header><h2 id="quick-title"></h2><button type="button" id="q-close" aria-label="Close quick settings">×</button></header>
     <div id="q-page">
-      <section><h3>Activity</h3><div id="q-preset" role="group" aria-label="Activity"></div></section>
+      <section><h3>Activity</h3><div id="q-preset" role="group" aria-label="Activity"></div>
+        <button type="button" id="q-rest" aria-pressed="false" aria-describedby="q-rest-description">
+          ${icon('night')}<span>Rest mode</span><span class="q-switch" aria-hidden="true"></span>
+        </button>
+        <p id="q-rest-description" hidden>Night falls and visitors settle down. Turn off Rest mode to invite a Pokémon.</p>
+      </section>
       <section><h3>Time<span id="q-time"></span></h3><div id="q-hour" role="group" aria-label="Time of day"></div></section>
+      <section><h3>Season</h3><div id="q-season" role="group" aria-label="Season"></div></section>
       <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
       <button type="button" id="q-pick">Invite a Pokémon</button>
       <section id="q-presentation"><h3>View</h3>
@@ -147,6 +154,7 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
     </div>`;
     const el = (s) => box.querySelector('#' + s);
     const page = el('q-page'), picker = el('q-picker'), head = el('quick-title'), pick = el('q-pick');
+    const rest = el('q-rest');
     const search = el('q-search'), results = el('q-results');
     let previousFocus = null;
     const frame = el('q-view'), anchor = el('q-anchor');
@@ -197,7 +205,11 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
         change(settings({ shortcuts: keys.checked }, get()));
         shortcutHint(keys.checked);
     };
-    el('q-pause').onclick = () => { el('q-pause').textContent = togglePause?.() ? 'Resume' : 'Pause'; };
+    let paused = false;
+    el('q-pause').onclick = () => {
+        paused = togglePause?.() ?? false;
+        el('q-pause').textContent = paused ? 'Resume' : 'Pause';
+    };
     share.onclick = async () => {
         const url = plashURL(get());
         try {
@@ -230,14 +242,27 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
         copyField.hidden = true;
         el('q-share-status').textContent = '';
         const stock = PRESETS[cfg.preset];
+        rest.setAttribute('aria-pressed', String(cfg.rest));
+        el('q-rest-description').hidden = !cfg.rest;
+        pick.disabled = cfg.rest;
+        box.querySelectorAll('#q-preset button, #q-hour button').forEach(b => b.disabled = cfg.rest);
+        mark('q-season', cfg.season);
         mark('q-preset', stock.density === cfg.density && stock.spawns === cfg.spawns && stock.speed === cfg.speed ? cfg.preset : '');
         mark('q-weather', cfg.weather);
-        mark('q-hour', cfg.time === 'cycle' ? 'auto' : cfg.time === 'fixed' ? String(cfg.hour) : '');
+        mark('q-hour', cfg.rest ? '22.5' : cfg.time === 'cycle' ? 'auto' : cfg.time === 'fixed' ? String(cfg.hour) : '');
         const minutes = Math.round(cfg.hour * 60) % 1440;
-        el('q-time').textContent = cfg.time === 'local' ? 'Local time' : cfg.time === 'cycle' ? cfg.cycleMinutes + ' min' :
+        el('q-time').textContent = cfg.rest ? 'Rest mode' : cfg.time === 'local' ? 'Local time' : cfg.time === 'cycle' ? cfg.cycleMinutes + ' min' :
             String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
     }
-    for (const [group, choices] of [['preset', activity], ['hour', hours], ['weather', weather]]) {
+    rest.onclick = () => {
+        const cfg = get();
+        change(settings({ rest: !cfg.rest }, cfg));
+        paint();
+        // Reveal the whole clearing for the goodnight sequence.
+        if (!cfg.rest && !paused)
+            exit();
+    };
+    for (const [group, choices] of [['preset', activity], ['hour', hours], ['season', seasons], ['weather', weather]]) {
         choices.forEach(([value, label, symbol]) => {
             const b = button(label, () => {
                 change(option(get(), group, value));

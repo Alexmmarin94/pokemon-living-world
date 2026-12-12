@@ -68,25 +68,41 @@ export function drawTrail(c: Ctx, w: World, sky: boolean, f: number, night: numb
     }
     c.globalAlpha = 1;
 }
-export function drawCozyGround(c: Ctx, w: World, t: number, night: number) {
+export function drawCozyGround(c: Ctx, w: World, t: number, night: number, fraction = 0) {
     for (const p of [...w.cozy.traces, ...w.cozy.objects]) {
         c.globalAlpha = .92;
         if (p.kind === 'leaf') {
-            const y=p.y-(p.lift ?? 0);
-            if (p.lift) dot(c,p.x-2,p.y+1,'#697c57',5);
-            dot(c,p.x-3,y,'#778450',6,2);
-            dot(c,p.x-2,y-1,'#b3bb6e',5,2);
-            dot(c,p.x,y-2,'#d7c987',3);
-            dot(c,p.x+3,y-2,'#7c7954');
+            const prev = p.previous;
+            const x = prev ? prev.x + fraction * (p.x - prev.x) : p.x;
+            const foot = prev ? prev.y + fraction * (p.y - prev.y) : p.y;
+            const lift = prev ? prev.lift + fraction * ((p.lift ?? 0) - prev.lift) : p.lift ?? 0;
+            const y = foot - lift, tilt = lift > .3 ? Math.round(Math.sin(t * 7)) : 0;
+            const amber = w.env.season.blend.from === 'autumn';
+            if (lift) dot(c,x-2,foot+1,'#697c57',5);
+            dot(c,x-3,y,amber ? '#994d39' : '#778450',6,2);
+            dot(c,x-2,y-1,amber ? '#eb9042' : '#b3bb6e',5,2);
+            dot(c,x,y-2+tilt,amber ? '#ffd168' : '#d7c987',3);
+            dot(c,x+3,y-2+tilt,amber ? '#985737' : '#7c7954');
         } else {
             dot(c, p.x - 2, p.y, '#8e8170', p.kind === 'twig' ? 5 : 4);
             dot(c, p.x, p.y - 1, '#b7a982', 2);
         }
     }
-    const e = w.cozy.event;
-    if (e?.fire && e.fire.warmth > 0) {
-        const { x, y } = e.origin;
-        const fade = e.fire.warmth;
+    const e = w.cozy.event, hearth = w.rest.hearth;
+    if (hearth) {
+        const u = (w.time - hearth.lit + .72) / .72;
+        if (u > 0 && u < 1) {
+            const a = hearth.host, target = hearth.origin;
+            const x = a.x + (target.x - a.x) * (.35 + .65 * u);
+            const y = a.y + (target.y - a.y) * u - (1 - u) * a.species.size * .5 - Math.sin(Math.PI * u) * 4;
+            dot(c, x - 1, y - 1, '#eb8955', 3, 3);
+            dot(c, x, y - 1, '#fff0aa', 1, 2);
+        }
+    }
+    const fade = hearth?.warmth ?? e?.fire?.warmth ?? 0;
+    const site = hearth?.origin ?? e?.origin;
+    if (site && fade > 0) {
+        const { x, y } = site;
         for (let dy = -9; dy <= 9; dy += 2) {
             const half = Math.round(Math.sqrt(Math.max(0, 1 - (dy / 11) ** 2)) * 20);
             c.globalAlpha = fade * (.06 + night * .07);
@@ -101,7 +117,7 @@ export function drawCozyGround(c: Ctx, w: World, t: number, night: number) {
             dot(c, x, y - Math.ceil(fade * (7 + Math.sin(t * 9))), fire[2], 2, Math.ceil(fade * 6));
             dot(c, x + 1, y - Math.ceil(fade * 4), fire[3], 1, Math.ceil(fade * 3));
         }
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < (hearth ? 1 : 4); i++) {
             const p = (t * .86 + i / 4) % 1;
             c.globalAlpha = fade * (1 - p) * .55;
             dot(c, x + Math.sin(p * 4 + i) * (2 + p * 3), y - 6 - p * 10, fire[2]);
@@ -118,7 +134,6 @@ export function drawCozyGround(c: Ctx, w: World, t: number, night: number) {
 }
 export function drawCozyAir(c: Ctx, w: World, t: number) {
     const event = w.cozy.event;
-    const season = w.env.season.blend.from;
     if (event?.id === 'C-E05') {
         c.globalAlpha = Math.sin(Math.PI * event.age / event.duration) * .46;
         for (let i = 0; i <= 18; i++) {
@@ -131,11 +146,8 @@ export function drawCozyAir(c: Ctx, w: World, t: number) {
     }
     const petal = event?.id === 'C-E01';
     const swarm = event?.id === 'C-E02';
-    const leaves = season === 'autumn' && t % 75 < 18;
-    const flurries = season === 'winter' && t % 216 < 13 && w.env.current.cloud > .3;
-    if (petal || swarm || leaves || flurries) {
-        const n = petal || swarm ? 17 : 6;
-        for (let i = 0; i < n; i++) {
+    if (petal || swarm) {
+        for (let i = 0; i < 17; i++) {
             const phase = i * 2.4 + (event?.seed ?? 0);
             const age = (t * (swarm ? .16 : .085) + i * .381) % 1;
             const flowerIndex = (i * 13 + 5) % w.map.flowers.length;
@@ -148,8 +160,7 @@ export function drawCozyAir(c: Ctx, w: World, t: number) {
             if (!swarm && w.nav.isWater({ x, y })) y += Math.sin(t * 1.1 + i) * .7;
             c.globalAlpha = Math.sin(Math.PI * age) * (swarm ? .7 : .57) *
                 (event ? Math.min(1, event.age / 3, (event.duration - event.age) / 3) : 1);
-            dot(c, x, y, swarm ? '#f0d998' : leaves ? '#c09760' : flurries ? '#e6efeb' : '#ecc4b7',
-                swarm || flurries ? 1 : 2);
+            dot(c, x, y, swarm ? '#f0d998' : '#ecc4b7', swarm ? 1 : 2);
             if (swarm && i % 5 === 0) {
                 c.globalAlpha *= .36;
                 dot(c, x - 1, y, '#f3e3b8', 3);
@@ -172,9 +183,10 @@ export function drawCozyAir(c: Ctx, w: World, t: number) {
 // Add the hottest pixels after night grading. Reuse the depth order of the
 // ground pass: a trunk, berry crown or seated visitor in front still occludes the flame.
 export function firelight(c: Ctx, w: World, t: number, night: number) {
-    const e = w.cozy.event;
-    if (!e?.fire || e.fire.warmth <= 0) return;
-    const {x,y} = e.origin, flame = e.fire.warmth;
+    const e = w.cozy.event, hearth = w.rest.hearth;
+    const site = hearth?.origin ?? e?.origin, flame = hearth?.warmth ?? e?.fire?.warmth;
+    if (!site || !flame) return;
+    const {x,y} = site;
     const inFront = w.residents.filter(a => a.y >= y && a.altitude < 12 && a.depth < .5 &&
         Math.abs(a.x-x) < 52 && a.y-y < a.species.size + 10);
     const props = w.map.props.filter(p => p.y >= y && p.y-y < 40 && Math.abs(p.x-x)<39 &&
@@ -192,20 +204,35 @@ export function firelight(c: Ctx, w: World, t: number, night: number) {
             start=i+1;
         }
     };
-    for (let dy=-7; dy<=7; dy++) {
-        const half = Math.round(14 * Math.sqrt(1-(dy/8)**2));
-        glow(-half,dy,'#ecaa63',half*2,flame*(.04+night*.12));
+    const pulse = .96 + .04 * Math.sin(t * 3.2);
+    for (let dy=-11; dy<=11; dy++) {
+        const half = Math.round(20 * Math.sqrt(1-(dy/12)**2));
+        glow(-half,dy,'#ecaa63',half*2,pulse*flame*(.03+night*.13));
     }
-    const burning = w.cozy.scene?.id === 'C-E06';
+    const burning = !!hearth || w.cozy.scene?.id === 'C-E06';
+    // Two split logs at the base, with only the cut ends catching the light.
+    for (const sign of [-1, 1]) {
+        glow(sign*4-2,1,'#543d3a',5,flame);
+        glow(sign*4-1,2,'#aa6546',3,flame);
+        glow(sign*4,2,'#ffd386',1,flame);
+        glow(sign*5-1,-1,'#99523b',3,flame);
+    }
     glow(-4,0,'#e58b48',9,flame*.93);
     if (burning) {
         const high = Math.max(1,Math.round(flame*(8+Math.sin(t*7))));
+        for (const side of [-1, 1]) {
+            const tip = Math.round(high * (.52 + side * .17 * Math.sin(t * 5)));
+            for (let i=1;i<=tip;i++)
+                glow(side*(i < tip-1 ? 3 : 4),-i,'#ed7748',i < tip ? 2 : 1,flame);
+        }
         for (let i=1;i<=high;i++) {
             const half = Math.max(0,Math.round(4*(1-i/high)));
-            const lean = i>high*.65 ? Math.round(Math.sin(t*4.5)) : 0;
+            const lean = Math.round(Math.sin(t*4.5-i*.43)*i/high);
             glow(lean-half,-i,'#f9a34f',half*2+1,flame);
             if (i<high*.76) glow(-Math.min(half,1),-i,i<high*.45?'#fff1c1':'#ffce77',Math.min(half,1)*2+1,flame);
         }
+        const spark = (t / 2.8) % 1;
+        if (spark < .7) glow(Math.round(Math.sin(t*4)*2),-high-2-Math.floor(spark*11),'#ffe197',1,flame*(.7-spark));
     } else {
         glow(-3,-1,'#e69159',3,flame*.9);
         glow(2,0,'#ffd092',2,flame);

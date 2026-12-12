@@ -1,4 +1,5 @@
 import { clamp } from './types.js';
+import { SEASONS } from './seasons.js';
 export const WEATHERS = ['clear', 'partly-cloudy', 'overcast', 'breeze', 'drizzle', 'rain', 'mist'];
 export const PRESETS = {
     'ultra-chill': { density: 0.54, speed: 0.63, spawns: 0.63, events: 0.55, ambient: 0.80 },
@@ -10,6 +11,7 @@ export function clampZoom(value) {
     return Number.isFinite(value) ? clamp(value, MIN_ZOOM, MAX_ZOOM) : MIN_ZOOM;
 }
 export const DEFAULTS = {
+    rest: false, season: 'auto',
     view: 'fit', zoom: MIN_ZOOM, anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
@@ -53,13 +55,15 @@ export function settings(raw, base = DEFAULTS) {
         c.pan = null;
     else
         c.pan = readPan(r.pan) ?? c.pan;
-    for (const key of ['shortcuts', 'notes']) {
+    for (const key of ['shortcuts', 'notes', 'rest']) {
         const value = r[key];
         if (typeof value === 'boolean' || value === '1' || value === '0')
             c[key] = value === true || value === '1';
     }
     if (r.noteLanguage === 'en' || r.noteLanguage === 'es')
         c.noteLanguage = r.noteLanguage;
+    if (r.season === 'auto' || SEASONS.includes(r.season))
+        c.season = r.season;
     if (['local', 'fixed', 'cycle'].includes(String(r.time)))
         c.time = r.time;
     if (r.weather === 'auto' || WEATHERS.includes(r.weather))
@@ -105,7 +109,8 @@ export function wallpaperLink(c, base) {
         q.set('shortcuts', '0');
     q.set('notes', c.notes ? '1' : '0');
     q.set('noteLanguage', c.noteLanguage);
-    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'seasonDays', 'shinyChance'])
+    q.set('rest', c.rest ? '1' : '0');
+    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'season', 'seasonDays', 'shinyChance'])
         q.set(k, String(k === 'shinyChance' ? 1 / 2048 : c[k]));
     for (const k of ['density', 'speed', 'spawns', 'events', 'ambient'])
         if (c[k] !== PRESETS[c.preset][k])

@@ -30,7 +30,8 @@ async function start() {
     }
     catch { /* A private web view may disable persistence. */
     }
-    const seasonPreview = !wallpaper && SEASONS.includes(query.get('season')) ? query.get('season') : undefined;
+    // Keep the original seeded gallery links isolated. A plain season choice follows the current visit.
+    const seasonPreview = query.has('seed') && SEASONS.includes(query.get('season'));
     let preview = wallpaper ? null : query.get('preview') ?? (seasonPreview ? 'season' : null);
     if (preview === 'signature') {
         const id = Number(query.get('species'));
@@ -53,13 +54,15 @@ async function start() {
     const frameCanvas = document.querySelector('#forest-frame');
     if (document.documentElement) {
         document.documentElement.dataset.wallpaper = String(wallpaper);
-        const initialHour = cfg.time === 'local' ? new Date().getHours() : cfg.hour;
+        const initialHour = cfg.rest ? 22.5 : cfg.time === 'local' ? new Date().getHours() : cfg.hour;
         applyForestColor(forestColor(initialHour, cfg.weather === 'rain' ? 1 : 0));
     }
     const assets = await Assets.load();
     const shiny = new Set(assets.species.filter(s => assets.hasShiny(s)).map(s => s.id));
     if (preview === 'encounter')
         cfg.seed = 6954;
+    if (preview === 'rest')
+        cfg = { ...cfg, rest: false, time: 'fixed', hour: 16, weather: 'clear' };
     if (preview?.startsWith('cozy') && !query.has('time')) {
         const scene = query.get('scene')?.toUpperCase();
         const dark = !scene && preview === 'cozy' || ['C-P01', 'C-P06', 'C-E02', 'C-E04'].includes(scene ?? '');
@@ -77,8 +80,14 @@ async function start() {
     }
     const saved = preview ? undefined : readHabitat(storage, cfg.seed, Date.now());
     let world = new World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
-    if (seasonPreview)
-        world.env.season.preview = seasonPreview;
+    if (preview === 'rest') {
+        world.residents.length = 0;
+        for (const [id, x, y] of [[4, 213, 168], [133, 248, 177], [25, 173, 195], [1, 125, 109], [179, 300, 149]])
+            previewResident(world, id, x, y, 'land');
+        for (const [id, x, y] of [[270, 371, 130], [194, 410, 171], [129, 384, 185]])
+            previewResident(world, id, x, y, 'water');
+        world.cfg = cfg = { ...cfg, rest: true };
+    }
     if (preview === 'wetland')
         world.env.wetness = 1;
     if (preview === 'orchard')
@@ -135,6 +144,8 @@ async function start() {
     const card = residentCard(canvas);
     const warm = () => Promise.all([...world.residents, ...(world.specials.active ? [world.specials.active.actor] : [])].map(async (a) => {
         await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
+        if (cfg.rest && !a.flight)
+            await assets.ready(a.species, a.shiny ? 'shinySleep' : 'sleep');
         if (a.species.id === 130)
             await assets.ready(a.species, a.shiny ? 'shinyRearUp' : 'rearUp');
         if (a.shiny)
@@ -272,6 +283,8 @@ async function start() {
         controls?.sync(v);
         if (v.weather !== was.weather)
             world.env.quickWeather();
+        if (v.rest && !was.rest)
+            void warm();
         if (!preview)
             savePrefs(storage, v);
         else if (was.notes !== v.notes || was.noteLanguage !== v.noteLanguage) {

@@ -26,6 +26,7 @@
     <div class="top"><div><h1 id="heading">Clearing settings</h1></div><button id="close" type="button" aria-label="Close settings">Close</button></div>
     <form id="options" autocomplete="off">
       <fieldset><legend>Residents</legend>
+        <label>Rest mode <input type="checkbox" name="rest"></label>
         <label>Profile<select name="preset"><option value="ultra-chill">Calm</option><option value="natural">Natural</option><option value="lively">Lively</option></select></label>
         <label>Density <span><input type="range" name="density" min="0" max="1.8" step=".05"><output data-for="density"></output></span></label>
         <label>Speed <span><input type="range" name="speed" min=".3" max="1.8" step=".05"><output data-for="speed"></output></span></label>
@@ -37,6 +38,8 @@
         <label>Clock<select name="time"><option value="local">Local time</option><option value="cycle">Day–night cycle</option><option value="fixed">Fixed time</option></select></label>
         <label>Time <span><input type="range" name="hour" min="0" max="23.75" step=".25"><output data-for="hour"></output></span></label>
         <label>Day length (minutes)<input type="number" name="cycleMinutes" min="2" max="1440"></label>
+        <label>Season<select name="season"><option value="auto">Automatic</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+        <label>Days per season<input type="number" name="seasonDays" min="1" max="90" step="any"></label>
         <label>Weather<select name="weather"><option value="auto">Automatic</option></select></label>
       </fieldset>
       <fieldset><legend>Display and simulation</legend>

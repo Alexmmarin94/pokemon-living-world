@@ -31,6 +31,8 @@ export type Resident = Point & {
     age: number;
     phase: number;
     gait: number;
+    prevGait?: number;
+    prevDepth?: number;
     altitude: number;
     depth: number;
     shiny: boolean;

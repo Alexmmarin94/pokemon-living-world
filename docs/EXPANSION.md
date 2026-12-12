@@ -104,7 +104,8 @@ included with [per-sheet provenance](third-party/expansion-sprites.json) and
 
 Append these parameters to the [live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)
 or a local HTTP build. These viewer demos never write ordinary saved progress.
-`wallpaper=1` ignores preview and season-demo parameters.
+`wallpaper=1` ignores `preview` and honors `season` and `rest` as ordinary settings.
+A fixed season with a seed in the viewer still opens an isolated gallery scene.
 
 | Demo | Query |
 | --- | --- |
@@ -114,6 +115,7 @@ or a local HTTP build. These viewer demos never write ordinary saved progress.
 | Reverse the crossing | Add `&direction=north` to the legendary demo. |
 | Wet ground | `?preview=wetland&time=13&weather=clear&seed=5200` |
 | Autumn | `?season=autumn&time=13&weather=clear&seed=5200` (also spring, summer, winter) |
+| Bedtime by the fire | `?preview=rest&season=autumn&seed=5255` |
 
 Reload a special demo to replay it. Isolated demos replace their initial
 population with road blockers or lake residents so the warning and retreat can

@@ -157,7 +157,7 @@ export class Witnesses {
     step(w: World) {
         for (const r of this.active.values()) {
             const a = r.actor;
-            if (w.specials.busy || !w.cfg.events || !w.cfg.density || !w.residents.includes(a) ||
+            if (w.cfg.rest || w.specials.busy || !w.cfg.events || !w.cfg.density || !w.residents.includes(a) ||
                 ['depart','hide','social','approach'].includes(a.state) || a.visitLeft <= 1 ||
                 r.phase === 'notice' && r.source && !w.residents.includes(r.source)) this.release(w, r, 'interrupted');
             else if (w.time >= r.until) this.release(w, r);

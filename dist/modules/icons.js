@@ -16,6 +16,14 @@ const horizon = (dusk) => path('M11 1h2v3h-2zM4 5h2v2H4zM18 5h2v2h-2z', gold)
     + path('M2 12h20v2H2zM5 15h14v1H5zM9 17h6v1H9z', dusk ? '#a85773' : '#428693');
 const drops = path('M7 14h2v2H8v2H6v-2h1zM16 14h2v2h-1v2h-2v-2h1z', '#3b94bf');
 const shapes = {
+    spring: path('M11 11h2v8h-2zM6 13h3v1h2v3H8v-1H6zM15 13h3v2h-2v1h-3v-2h2z', '#49845c')
+        + path('M10 1h4v3h4v5h-3v3H9V9H6V4h4z', '#984864')
+        + path('M11 2h2v3h4v3h-3v3h-4V8H7V5h4z', '#ff99ad') + path('M10 5h4v3h-4z', lemon) + path('M8 5h2v1H8z', white),
+    autumn: path('M4 13h2V8h2V5h4V3h8v8h-2v3h-4v2H8v-1H6v3H4z', '#984935')
+        + path('M7 12V8h2V6h4V4h6v6h-2v3h-4v2H8v-3z', '#f18441')
+        + path('M6 14h2v-2h2v-2h2V8h2V6h2v2h-2v2h-2v2h-2v2H8v1H6z', lemon),
+    winter: path('M11 1h2v18h-2zM4 5h3v2H4zM7 7h3v2H7zM9 9h6v2H9zM14 7h3v2h-3zM17 5h3v2h-3zM4 13h3v2H4zM7 11h3v2H7zM14 11h3v2h-3zM17 13h3v2h-3zM9 3h6v2H9zM9 15h6v2H9z', '#449dc4')
+        + path('M11 9h2v2h-2zM4 7h2v2H4zM18 7h2v2h-2zM4 11h2v2H4zM18 11h2v2h-2z', '#abdfec'),
     gear: path('M9 0h6v3h2V2h2v1h1v1h1v2h-1v2h2v4h-2v2h1v2h-1v1h-1v1h-2v-1h-2v3H9v-3H7v1H5v-1H4v-1H3v-2h1v-2H2V8h2V6H3V4h1V3h1V2h2v1h2z')
         + path('M10 5h4v1h2v2h1v4h-1v2h-2v1h-4v-1H8v-2H7V8h1V6h2z', lemon) + path('M10 8h4v4h-4z'),
     auto: path('M17 2v3h-2V4H8v1H6v2H4v3h2V8h2V6h6v1h2v1h-2v2h6V3h-1V2zM7 18v-3h2v1h7v-1h2v-2h2v-3h-2v2h-2v2h-6v-1H8v-1h2v-2H4v7h1v1z', 'currentColor'),

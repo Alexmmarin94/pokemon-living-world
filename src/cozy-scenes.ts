@@ -40,7 +40,7 @@ const sharedHabits: readonly GroupId[] = ['G-01','G-03','G-04','G-05','G-06','G-
     'G-11','G-12','G-13','G-14','G-15','G-16','G-17','G-18','G-19','G-20','G-21','G-22'];
 const waterHabits = new Set<GroupId>(['G-14','G-15','G-16','G-17','G-18','G-19']);
 const eventIds: OccasionId[] = ['C-E01', 'C-E02', 'C-E03', 'C-E04', 'C-E05', 'C-E06'];
-const fires = [4, 37, 136, 155, 255, 390, 653];
+export const fires = [4, 37, 136, 155, 255, 390, 653];
 const collectors = [25, 263, 300, 417, 446, 650, 827];
 const incompatible = ['sleep', 'arrive', 'depart', 'hide', 'eat', 'approach', 'social', 'leap', 'submerge'];
 const timeByStyle: Partial<Record<Choreography, number>> = {
@@ -171,7 +171,7 @@ export class CozyScenes {
     private leaveTrace(w: World, object?: Keepsake) {
         if (!object || !w.nav.can(w.nav.index(object), 'land') || w.nav.isWater(object)) return;
         if (this.traces.length >= 2) this.traces.shift();
-        this.traces.push({ ...object, lift:0, left: this.rng.between(52, 94) });
+        this.traces.push({ ...object, previous:undefined, lift:0, left: this.rng.between(52, 94) });
     }
     private signalBeat(w: World, a: Resident, program: Program, beat: Program['beats'][number], performed = false) {
         const kind = stimulus(beat);
@@ -1376,7 +1376,7 @@ export class CozyScenes {
             t.left -= dt;
             if (t.left <= 0 || t.kind === 'leaf' && w.env.gustAt(t.x) > .60) this.traces.splice(i, 1);
         }
-        if (w.cfg.events <= 0 || w.cfg.density <= 0) {
+        if (w.cfg.rest || w.cfg.events <= 0 || w.cfg.density <= 0) {
             this.petal = undefined;
             this.interrupted = undefined;
             this.releaseSolos(w);

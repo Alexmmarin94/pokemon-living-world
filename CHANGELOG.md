@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.13.0 — December 12, 2026
+
+- Choose a season in Quick settings or Plash. Flowering trees, summer water
+  lilies, falling leaves and snowy branches follow the same five-day calendar
+  when **Auto** is selected.
+- Turn on **Rest mode** for a quiet night with sleepy bubbles, a small fire
+  when conditions allow, floating swimmers and occasional flights. Wake the
+  same residents and resume the previous activity and clock.
+- Give conversations a physical reply with paired nods, bows and hops. Smooth
+  steps, dives, berry lifts, leaf passes and rings on the water between frames.
+- Include both choices in saved settings, both offline builds and copied Plash
+  links. [View the seasonal and bedtime gallery](README.md#four-seasons-in-the-clearing).
+
 ## v1.12.2 — December 7, 2026
 
 - Place the legendary runner preview's witnesses on walkable ground so they

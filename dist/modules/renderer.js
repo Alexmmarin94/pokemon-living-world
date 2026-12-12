@@ -1,17 +1,22 @@
+import { accentTree, seasonalAir } from './season-art.js';
 import { edgeOpacity } from './frame-edges.js';
 import { ResidentPicking } from './resident-picking.js';
 import { groundPetal } from './meadow-weather.js';
 import { blossom, hollows } from './cozy-sites.js';
 import { firelight, drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js';
 import { Landscape } from './landscape.js';
-import { bubble } from './dialogue.js';
+import { bubble, exchange, sleepCue } from './dialogue.js';
 import { branches } from './orchard.js';
 import { waterPose } from './swimming.js';
 import { Atmosphere, light } from './atmosphere.js';
 import { clamp } from './types.js';
 import { viewport } from './display.js';
 export { viewport } from './display.js';
-const stateProgress = (a) => clamp(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
+const stateProgress = (a, f) => clamp(1 - (a.timeLeft - f * .125) / Math.max(.01, a.total), 0, 1);
+const between = (before, now, f) => before === undefined ? now : before + (now - before) * f;
+// These sleeping sheets lie flat or tip nose-first. Let their upright swim
+// artwork drift quietly at the surface instead, including the owner's Magikarp.
+const floatAsleep = new Set([129, 550, 767, 846, 370, 456, 171, 120, 226]);
 const lakePassage = (a) => a.passage === 'lake' && (a.state === 'arrive' || a.state === 'hide');
 function residentOpacity(a, progress) {
     let alpha = a.shelterAlpha ?? 1;
@@ -105,7 +110,7 @@ export class Renderer {
             c.fillRect(p.x, p.y - 5, 1, 1);
         }
         if (style.crown) {
-            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k !== 'cedar' && (p.x + p.y) % 5 < 3);
+            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k === 'tree' && accentTree(p.x, p.y));
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
             this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y, c.globalAlpha, p.k);
         }
@@ -155,65 +160,69 @@ export class Renderer {
         c.globalAlpha = 1;
     }
     resident(a, w, f, t) {
-        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f, entryY = a.prev.y + (a.y - a.prev.y) * f;
+        const biteAge = a.total - a.timeLeft + f * .125;
+        const beat = a.state === 'social' ? exchange(a, biteAge) : undefined;
+        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f + (beat?.x ?? 0), entryY = a.prev.y + (a.y - a.prev.y) * f;
         const wet = w.nav.isWater(a) && a.lane !== 'air';
         const inFlight = a.lane === 'air' && a.state !== 'perch';
         const mythic = a.species.special === 'mythic';
         const sleepingPose = a.state === 'sleep' && !w.specials.watching(a);
+        const sleepKey = a.shiny ? 'shinySleep' : 'sleep';
+        const nap = sleepingPose && (!wet || !floatAsleep.has(a.species.id)) ? this.assets.get(a.species, sleepKey) : undefined;
+        // A missing shiny sleep clip can resolve to the directional walking sheet.
+        // Keep the current idle/swim pose until the genuine resting sheet is ready.
+        const nativeNap = nap?.frame.dirs === 1 ? nap : undefined;
         const profile = a.species.special === 'leap' || a.mode === 'amphibious';
         let key;
         if (a.dance)
             key = a.shiny ? 'shinyDance' : 'dance';
         else if (inFlight)
             key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
+        else if (nativeNap)
+            key = sleepKey;
         else if (wet && (a.species.id === 129 || a.species.primary))
             key = a.shiny ? 'shinySwim' : 'swim';
         else if (a.shiny)
-            key = sleepingPose ? 'shinySleep' : wet && profile || !a.path.length ? 'shinyIdle' : 'shiny';
+            key = wet && profile || !a.path.length ? 'shinyIdle' : 'shiny';
         else if (mythic)
             key = 'idle';
         else if (wet)
             key = profile ? 'idle' : 'walk';
         else
-            key = sleepingPose ? 'sleep' : a.path.length ? 'walk' : 'idle';
+            key = a.path.length ? 'walk' : 'idle';
         if (inFlight && !mythic && a.flight?.stop && a.age < .5)
             this.assets.get(a.species, a.shiny ? 'shiny' : 'idle');
         const gesture = !wet && !inFlight && !a.path.length && !w.specials.watching(a) ? a.gesture : undefined;
-        const elapsed = gesture ? a.age - gesture.started : 0;
+        const elapsed = gesture ? a.age - gesture.started + f * .125 : 0;
         const extra = gesture && elapsed < gesture.duration ?
             this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
-        const art = extra ?? this.assets.get(a.species, key);
+        const art = extra ?? nativeNap ?? this.assets.get(a.species, key);
         if (!art)
             return;
         const sheet = art.frame, base = this.assets.reference(a.species) ?? sheet;
         // All sheets use the same pixel pitch. Transparent margins and raised wings
         // must never affect body size. Scale only the finished scene in viewport().
-        const prog = stateProgress(a);
+        const prog = stateProgress(a, f);
+        const gait = between(a.prevGait, a.gait, f);
         const jump = a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
         const hide = residentOpacity(a, prog);
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
-        const biteAge = a.total - a.timeLeft + f * .125;
+        if (sleepingPose)
+            bob = wet ? .56 * Math.sin(t * .81 + a.phase) : 0;
         if (a.state === 'eat' && a.snack)
             bob = biteAge < .78 ? 2.6 * Math.sin(Math.PI * biteAge / .78) : biteAge < 1.7 ? Math.sin((biteAge - .78) * Math.PI * 4) * 1.2 : 0;
-        if (a.state === 'social') {
-            const first = a.partner !== undefined && a.uid < a.partner;
-            const greet = biteAge - (first ? .045 : .31) * a.total;
-            const react = biteAge - (first ? .575 : .70) * a.total;
-            if (greet > 0 && greet < .65)
-                bob -= 1.9 * Math.sin(Math.PI * greet / .65);
-            if (react > 0 && react < .75)
-                bob += (a.interaction === 'play' ? 3 : 2) * Math.sin(Math.PI * react / .75);
-        }
+        if (beat)
+            bob += beat.lift * (wet ? .62 : 1);
         const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
         const x = Math.round(entryX - sheet.anchorX), footY = entryY - altitude - jump - bob;
-        const depth = wet ? a.depth : 0;
+        const depth = wet ? between(a.prevDepth, a.depth, f) : 0;
         const revealed = wet ? (1 - depth * .86) * hide : hide;
         if (revealed > .02 && depth < .88) {
             let frame = 0, turning = false;
             const hasIdle = (key === 'idle' || key === 'shinyIdle' || a.dance) && art.frame !== base;
             const sleeping = key === 'sleep' || key === 'shinySleep';
             if (a.path.length || a.lane === 'air' && a.state !== 'perch') {
-                const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : a.gait * .38;
+                const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : gait * .38;
                 frame = Math.floor(v) % sheet.frames;
                 if (inFlight && a.species.id === 334) {
                     const flap = (a.age + f * .125) % 4.5;
@@ -234,8 +243,8 @@ export class Renderer {
             const sky = w.specials.active?.actor;
             if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
                 dir = sky.x > a.x ? 3 : 5;
-            if (wet) {
-                ({ dir, frame, turning } = waterPose(a, sheet, t));
+            if (wet && !sleeping) {
+                ({ dir, frame, turning } = waterPose(a, sheet, sleepingPose ? t * .16 : t));
                 if (a.species.special === 'leap' && sheet === base)
                     frame = 0;
             }
@@ -254,7 +263,7 @@ export class Renderer {
             const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
             const anchor = inFlight ? sheet.anchorY : sole;
             // Clip at the waterline and keep a faint view of the fin below it.
-            const surfaceCut = sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
+            const surfaceCut = sleeping ? Math.min(3, sole * .18) : sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
@@ -263,7 +272,7 @@ export class Renderer {
             if (opacity <= 0)
                 return;
             if (wet && jump < 2 && depth < .58) {
-                const vertical = !turning && sheet.dirs === 8 && (dir === 0 || dir === 4);
+                const vertical = !sleepingPose && !turning && sheet.dirs === 8 && (dir === 0 || dir === 4);
                 const sign = vertical ? (dir === 0 ? 1 : -1) : (a.swimDir === 2 ? 1 : -1);
                 const half = Math.round(a.species.size * .42);
                 const edge = Math.round(entryX), line = Math.round(entryY);
@@ -276,7 +285,7 @@ export class Renderer {
                     const end = { x: x + width - 1, y: y + height - 1 };
                     if (end.y >= w.nav.lakeSouthLimit || !w.nav.isWater({ x, y }) || !w.nav.isWater(end))
                         return;
-                    c.globalAlpha = opacity * alpha * (turning ? .65 : 1);
+                    c.globalAlpha = opacity * alpha * (sleepingPose ? .42 : turning ? .65 : 1);
                     c.fillRect(x, y, width, height);
                 };
                 c.fillStyle = '#c4f1ff';
@@ -285,7 +294,7 @@ export class Renderer {
                 streak(half - 6, 2, half, .58);
                 if (a.path.length) {
                     // Broken parallel strokes travel back along both sides of the wake.
-                    const shift = Math.floor(a.gait * .50) % 7;
+                    const shift = Math.floor(gait * .50) % 7;
                     // Current can carry a resting fish tail-first. The wake follows actual travel.
                     const motion = vertical ? a.y - a.prev.y : a.x - a.prev.x;
                     const wake = Math.abs(motion) > .02 ? Math.sign(motion) * sign : 1;
@@ -327,7 +336,7 @@ export class Renderer {
                 c.globalAlpha = exposure;
                 const right = a.dir > 0 && a.dir < 4 || a.dir === 0;
                 const hand = { x: entryX + (right ? 1 : -1) * (a.species.size * .38 + 3), y: footY - a.species.size * .24 };
-                const branch = gift.origin ?? hand, lift = clamp((w.time - (gift.lifted ?? w.time - 2)) / .85, 0, 1);
+                const branch = gift.origin ?? hand, lift = clamp((t - (gift.lifted ?? w.time - 2)) / .85, 0, 1);
                 this.tile(w.map.atlas['ripe' + gift.kind].base, branch.x + (hand.x - branch.x) * lift, branch.y + (hand.y - branch.y) * lift - 3 * Math.sin(lift * Math.PI));
                 c.globalAlpha = 1;
             }
@@ -443,7 +452,7 @@ export class Renderer {
     }
     draw(w, f) {
         this.picking.clear();
-        const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient;
+        const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient * e.motionRate;
         const sun = light(e.hour), wind = (.36 + e.wind() * .72) * w.cfg.ambient;
         c.globalAlpha = 1;
         c.globalCompositeOperation = 'source-over';
@@ -454,8 +463,8 @@ export class Renderer {
         this.air.groundLight(c, w, at);
         this.air.surface(c, w, at, sun.night);
         this.prelude(w, f);
-        this.air.effects(c, w, false);
-        drawCozyGround(c, w, at, sun.night);
+        this.air.effects(c, w, false, f);
+        drawCozyGround(c, w, at, sun.night, f);
         for (const gift of w.cozy.gifts)
             if (!gift.carrying) {
                 c.globalAlpha = Math.min(1, gift.left / 5);
@@ -475,7 +484,7 @@ export class Renderer {
                 continue;
             const wet = w.nav.isWater(a);
             const passage = wet && lakePassage(a);
-            const m = residentOpacity(a, stateProgress(a));
+            const m = residentOpacity(a, stateProgress(a, f));
             const inclination = Math.sin((e.hour - 12) * Math.PI / 12);
             const extension = 1 + .24 * Math.abs(inclination) * (1 - sun.night);
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
@@ -483,10 +492,11 @@ export class Renderer {
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
             const edges = residentEdges(a, this.frameEdges, wet), outline = edges && this.assets.reference(a.species);
             const exposure = outline ? edgeOpacity(edges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
-            const surface = passage ? clamp((.70 - a.depth) / .49, 0, 1) : 1;
+            const depth = between(a.prevDepth, a.depth, f);
+            const surface = passage ? clamp((.70 - depth) / .49, 0, 1) : 1;
             this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * surface * (1 - .28 * e.current.cloud));
-            if (wet && a.depth > (passage ? .39 : .55)) {
-                const sink = passage ? clamp((a.depth - .39) / .61, 0, 1) : 0;
+            if (wet && depth > (passage ? .39 : .55)) {
+                const sink = passage ? clamp((depth - .39) / .61, 0, 1) : 0;
                 const x = Math.round(px), y = Math.round(py - 3 + sink * 7);
                 const body = Math.max(2, Math.round(a.species.size * (.25 - sink * .055)));
                 const tail = a.swimDir === 2 ? -1 : 1;
@@ -531,8 +541,14 @@ export class Renderer {
         drawCozyAir(c, w, at);
         this.landscape.mist(c, w, at, true);
         this.landscape.details(c, w, at);
-        this.air.effects(c, w, true);
+        seasonalAir(c, w, at, this.air.reducedMotion);
+        this.air.effects(c, w, true, f);
         for (const a of sort) {
+            const cue = w.rest.cue(a, t);
+            if (cue && a.depth < .56) {
+                const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 3);
+                sleepCue(c, a, height, cue.phase, cue.kind === 'dream');
+            }
             if (a.state !== 'social' || !sort.some(b => b.uid === a.partner && b.partner === a.uid && b.state === 'social'))
                 continue;
             const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 2);

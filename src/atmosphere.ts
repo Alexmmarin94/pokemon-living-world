@@ -118,6 +118,9 @@ export class Atmosphere {
     }
     finish(c: Ctx, w: World, t: number, l: ReturnType<typeof light>) {
         const e = w.env, ambient = w.cfg.ambient * (this.reducedMotion ? .24 : 1), rain = e.current.rain, wind = e.wind();
+        const { from, to, mix } = e.season.blend;
+        const summer = (from === 'summer' ? 1 - mix : 0) + (to === 'summer' ? mix : 0);
+        const winter = (from === 'winter' ? 1 - mix : 0) + (to === 'winter' ? mix : 0);
         const drift = this.reducedMotion ? 0 : e.windDistance + (t - e.animationTime) * wind;
         c.globalCompositeOperation = 'multiply';
         c.globalAlpha = l.amount;
@@ -154,7 +157,7 @@ export class Atmosphere {
             }
             c.restore();c.globalAlpha = 1;
         }
-        for (let i = 0; i < Math.floor(19 * ambient); i++) {
+        for (let i = 0; i < Math.floor((16 + summer * 13 - winter * 16) * ambient); i++) {
             const p = this.motes[i];
             const phase = t * (.15 + (i % 4) * .03) + p.k;
             const x = (p.x + Math.sin(phase * .42) * 6 + t * .23 + drift * .12) % 512, y = p.y + Math.sin(phase * .53) * 3;
@@ -171,7 +174,7 @@ export class Atmosphere {
             }
         }
         c.globalAlpha = 1;
-        if (ambient > 0 && rain < .6) {
+        if (summer && ambient > 0 && rain < .6) {
             const branches = [[37, 87], [118, 46], [99, 90], [245, 254], [461, 242], [272, 55]];
             for (let i = 0; i < branches.length; i++) {
                 const span = 38 + i * 3, age = (t + i * 17.3) % span;
@@ -179,7 +182,7 @@ export class Atmosphere {
                     continue;
                 const u = age / 6.5, [bx, by] = branches[i];
                 const xx = bx + u * (8 + 10 * wind) + Math.sin(age * 2 + i) * 3, yy = by + u * 18;
-                c.globalAlpha = Math.min(1, Math.min(u * 8, (1 - u) * 7)) * .84;
+                c.globalAlpha = Math.min(1, Math.min(u * 8, (1 - u) * 7)) * .84 * summer;
                 dots(c, '#849659', xx, yy, 2, 1);
                 dots(c, '#b3b76d', xx + (Math.sin(age * 3) > 0 ? 1 : 0), yy - 1, 2);
             }
@@ -188,16 +191,21 @@ export class Atmosphere {
         if (ambient > 0 && rain > .04) {
             for (let i = 0; i < Math.min(62, Math.round(rain * 46 * ambient)); i++) {
                 const p = this.motes[i], x = (p.x + t * 6 + drift * 3) % 514, y = (p.y + t * (29 + i % 7)) % 306 - 5;
-                c.globalAlpha = .30 + .19 * rain;
+                c.globalAlpha = (.30 + .19 * rain) * (1 - winter);
                 dots(c, '#d5e7ff', x, y, 1, 3);
                 dots(c, '#d5e7ff', x - 1, y - 3, 1, 3);
+                if (winter) {
+                    c.globalAlpha = winter * .75;
+                    dots(c, '#f2f7ff', (p.x + drift * 2 + Math.sin(t * .7 + i) * 5) % 512,
+                        (p.y + t * (10 + i % 4)) % 302, i % 3 ? 1 : 2, 1);
+                }
             }
             c.save();c.clip(this.landscape.clip);
             for (let i = 0; i < Math.ceil(rain * 11 * ambient); i++) {
                 const p = this.waves[i * 5], f = (t * .65 + p.k) % 1;
                 if (f > .65)
                     continue;
-                c.globalAlpha = (.65 - f) * .64;
+                c.globalAlpha = (.65 - f) * .64 * (1 - winter);
                 this.ring(c, p.x, p.y, 1 + f * 7, '#c9e5d7');
             }
             c.restore();
@@ -216,10 +224,10 @@ export class Atmosphere {
             dots(c, col, x + r - 3, y + hy - 1, 2);
         }
     }
-    effects(c: Ctx, w: World, front: boolean) {
+    effects(c: Ctx, w: World, front: boolean, fraction = 0) {
         c.save();if(!front)c.clip(this.landscape.clip);
         for (const v of w.fx.items) {
-            const f = v.age / v.life, x = v.x, y = v.y;
+            const f = Math.min(1, (v.age + fraction * .125) / v.life), x = v.x, y = v.y;
             if (this.reducedMotion && ['fireflies','meteor','petals'].includes(v.kind)) continue;
             const water = v.kind === 'ripple' || v.kind === 'splash';
             if (water === front)

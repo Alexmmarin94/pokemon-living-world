@@ -1,4 +1,5 @@
 import { clamp, type Point, type Weather } from './types.js';
+import { SEASONS, type Season } from './seasons.js';
 export const WEATHERS: Weather[] = ['clear', 'partly-cloudy', 'overcast', 'breeze', 'drizzle', 'rain', 'mist'];
 export const PRESETS = {
     'ultra-chill': { density: 0.54, speed: 0.63, spawns: 0.63, events: 0.55, ambient: 0.80 },
@@ -30,6 +31,8 @@ export type Settings = {
     time: 'local' | 'fixed' | 'cycle';
     hour: number;
     cycleMinutes: number;
+    rest: boolean;
+    season: Season | 'auto';
     seasonDays: number;
     weather: Weather | 'auto';
     fps: number;
@@ -38,6 +41,7 @@ export type Settings = {
     debug: boolean;
 };
 export const DEFAULTS: Settings = {
+    rest: false, season: 'auto',
     view: 'fit', zoom: MIN_ZOOM, anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
@@ -76,12 +80,13 @@ export function settings(raw: unknown, base: Settings = DEFAULTS): Settings {
     }
     if (r.pan === null) c.pan = null;
     else c.pan = readPan(r.pan) ?? c.pan;
-    for (const key of ['shortcuts', 'notes'] as const) {
+    for (const key of ['shortcuts', 'notes', 'rest'] as const) {
         const value = r[key];
         if (typeof value === 'boolean' || value === '1' || value === '0')
             c[key] = value === true || value === '1';
     }
     if (r.noteLanguage === 'en' || r.noteLanguage === 'es') c.noteLanguage = r.noteLanguage;
+    if (r.season === 'auto' || SEASONS.includes(r.season as Season)) c.season = r.season as Settings['season'];
     if (['local', 'fixed', 'cycle'].includes(String(r.time)))
         c.time = r.time as Settings['time'];
     if (r.weather === 'auto' || WEATHERS.includes(r.weather as Weather))
@@ -122,7 +127,8 @@ export function wallpaperLink(c: Settings, base: string): string {
     if (!c.shortcuts) q.set('shortcuts', '0');
     q.set('notes', c.notes ? '1' : '0');
     q.set('noteLanguage', c.noteLanguage);
-    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'seasonDays', 'shinyChance'] as const)
+    q.set('rest', c.rest ? '1' : '0');
+    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'season', 'seasonDays', 'shinyChance'] as const)
         q.set(k, String(k === 'shinyChance' ? 1 / 2048 : c[k]));
     for (const k of ['density', 'speed', 'spawns', 'events', 'ambient'] as const)
         if (c[k] !== PRESETS[c.preset][k])

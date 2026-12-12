@@ -23,6 +23,7 @@ export class Seasons {
     displayed = 1;
     stamp: number;
     preview?: Season;
+    selection: Season | 'auto' = 'auto';
     constructor(stamp: number, days: number, saved?: SeasonState) {
         this.stamp = stamp;
         if (saved) {
@@ -43,7 +44,10 @@ export class Seasons {
         const distance = ((this.phase - this.displayed + 6) % 4) - 2;
         this.displayed = (this.displayed + distance * Math.min(1, dt / 30) + 4) % 4;
     }
-    get blend() { return seasonBlend(this.preview ? SEASONS.indexOf(this.preview) : this.displayed); }
+    get blend() {
+        const fixed = this.preview ?? this.selection;
+        return seasonBlend(fixed === 'auto' ? this.displayed : SEASONS.indexOf(fixed));
+    }
     snapshot(): SeasonState { return { phase: this.phase, stamp: this.stamp }; }
 }
 export function surfaceWetness(value: number, seconds: number, rain: number, wind: number, sunshine: number) {

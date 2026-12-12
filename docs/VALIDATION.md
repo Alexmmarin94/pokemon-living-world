@@ -1,5 +1,35 @@
 # Validation
 
+## Seasons and Rest mode in v1.13.0
+
+The [bedtime tests](../tests/rest.test.mjs) follow four residents for eight
+simulated hours with the Natural profile, automatic weather and seed 5255.
+After the first eight seconds, the whole group slept together for 97.7% of
+the remaining time. One resident stirred at a time, for at most 4.5 seconds.
+The run recorded 180 stirs lasting 652.625 seconds in total and 70 passing
+flights. No flyer landed. All four original residents kept their identities,
+positions and remaining visit time through the run. Reloading the saved habitat
+restored the same group. Counts vary with the seed and settings.
+
+Other cases cover a reserved berry, an interrupted Gyarados request, a slow
+trail arrival, rain, a fire near the southern opening, the clock crossing the
+twelve-hour midpoint on wake, saved settings and a paired hop. The
+[browser checks](../tests/rest-browser.mjs) exercise both menus, Plash links,
+reloads, isolated previews and changes to the meadow palette. The
+[README gallery](../README.md#four-seasons-in-the-clearing) uses seed 43 at
+13:00 for the four landscapes and seed 5255 for the goodnight scene.
+
+The ordinary 72-hour runs completed for each profile. Each recorded 143
+species in the resident list, including Mew, and all seven weather states.
+The seven extraordinary species use separate counters. Population and
+effect limits held throughout.
+
+| Profile | Seed | Visits | Meetings | Distinct completed behavior IDs |
+| --- | --- | ---: | ---: | ---: |
+| Calm | 4100 | 3,735 | 545 | 351 |
+| Natural | 4101 | 8,506 | 1,824 | 361 |
+| Lively | 4102 | 14,286 | 2,619 | 371 |
+
 ## Continuous trail crossings in v1.12.2
 
 An invited Sentret could previously linger for 11 seconds in the north fade

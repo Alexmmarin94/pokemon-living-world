@@ -85,7 +85,7 @@ export class SpecialVisits {
             request: this.queued ?? (!this.active ? this.arrival?.request : undefined) };
     }
     start(w: World, id: number, natural = false, north = false, west?: boolean) {
-        if (!SPECIAL_IDS.includes(id) || w.cfg.density <= 0 || w.cfg.events <= 0 || !w.species.some(s => s.id === id && s.appearance === 'extraordinary'))
+        if (w.cfg.rest || !SPECIAL_IDS.includes(id) || w.cfg.density <= 0 || w.cfg.events <= 0 || !w.species.some(s => s.id === id && s.appearance === 'extraordinary'))
             return false;
         if (this.active?.actor.species.id === id || this.arrival?.request.id === id || this.queued?.id === id)
             return true;
@@ -174,6 +174,7 @@ export class SpecialVisits {
         this.watchers.clear();
     }
     private echo(w: World, v: SpecialVisit) {
+        if (w.cfg.rest) return;
         const ids = echoSpecies[v.actor.species.id] ?? [];
         const witness = w.residents.find(a => ids.includes(a.species.id) && !a.flight && !a.path.length &&
             ['idle', 'look', 'rest', 'surface'].includes(a.state) && !w.cozy.owns(a) &&
@@ -203,13 +204,25 @@ export class SpecialVisits {
             this.trail.length = 0;
             return;
         }
-        this.lakeLeft = Math.max(0, this.lakeLeft - dt);
-        this.runnerLeft = Math.max(0, this.runnerLeft - dt);
-        this.skyLeft = Math.max(0, this.skyLeft - dt);
         for (const p of this.trail) p.age += dt;
         while (this.trail.length && this.trail[0].age >= 1.3) this.trail.shift();
-        this.retry = Math.max(0, this.retry - dt);
-        if (!this.busy && this.retry <= 0) {
+        if (w.cfg.rest) {
+            // Finish a visible crossing. Keep an unstarted request for the morning.
+            this.watchers.clear();
+            if (!this.active) {
+                if (this.arrival) {
+                    this.queued ??= this.arrival.request;
+                    this.release(w);
+                }
+                return;
+            }
+        } else {
+            this.lakeLeft = Math.max(0, this.lakeLeft - dt);
+            this.runnerLeft = Math.max(0, this.runnerLeft - dt);
+            this.skyLeft = Math.max(0, this.skyLeft - dt);
+            this.retry = Math.max(0, this.retry - dt);
+        }
+        if (!w.cfg.rest && !this.busy && this.retry <= 0) {
             if (this.lakeLeft <= 0)
                 this.start(w, 130, true);
             else if (this.runnerLeft <= 0)
@@ -217,7 +230,7 @@ export class SpecialVisits {
             else if (this.skyLeft <= 0)
                 this.start(w, SKY_IDS[this.skyRandom.int(3)], true);
         }
-        this.prepare(w);
+        if (!w.cfg.rest) this.prepare(w);
         if (this.arrival && !this.active) {
             this.arrival.step(dt);
             if (this.arrival.kind === 'sky' || this.arrival.ready(w))
@@ -233,6 +246,7 @@ export class SpecialVisits {
         if (!v)
             return;
         const a = v.actor;
+        a.prevGait = a.gait;
         a.prev = { x: a.x, y: a.y };
         v.age += dt;
         a.age = v.age;
@@ -242,7 +256,7 @@ export class SpecialVisits {
                 this.release(w);
                 return;
             }
-            if (!v.roared && a.x >= 0 && a.x <= 512) {
+            if (!w.cfg.rest && !v.roared && a.x >= 0 && a.x <= 512) {
                 this.admire(w);
                 v.roared = true;
             }
@@ -258,7 +272,7 @@ export class SpecialVisits {
             if (v.kind === 'runner') this.echo(w, v);
             return;
         }
-        if (v.kind !== 'lake')
+        if (w.cfg.rest || v.kind !== 'lake')
             return;
         if (v.kind === 'lake' && v.age < 2)
             return;

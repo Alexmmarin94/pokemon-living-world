@@ -1,6 +1,6 @@
 import type { Assets } from './assets.js';
 import { Random } from './random.js';
-import { recolor } from './landscape.js';
+import { recolor } from './season-art.js';
 import type { Season } from './seasons.js';
 
 type Context = CanvasRenderingContext2D;

@@ -104,6 +104,7 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | --- | --- |
 | `src/main.ts` | Loading, controls, render loop, saving, and sleep recovery. |
 | `src/world.ts` | Simulation, population, invitations, and coordination. `STEP = .125` seconds; drawing FPS is independent. |
+| `src/rest.ts` | Bedtime cues, safe hearth placement, sleep, brief stirs, rare flights and waking. |
 | `src/types.ts`, `settings.ts`, `random.ts` | Shared types, profiles and bounds, URL options, and seeded randomness. |
 | `src/behaviour.ts`, `navigation.ts` | Resident states and obstacle-aware movement. |
 | `src/resident-visits.ts` | Trail entrances, covered grass positions, and return routes to the lake. |
@@ -111,7 +112,7 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | `src/encounters.ts`, `dialogue.ts` | Pair selection, approach, conversational turns, and speech bubbles. |
 | `src/special-visits.ts` | Independent active-time clocks, a bounded request queue, Gyarados and legendary routes. |
 | `src/special-arrival.ts` | Warning, reachable retreat slots, scene reservations and release of the original residents. |
-| `src/landscape.ts`, `water.ts`, `seasons.ts` | Cached visual masks and atlases, wetness, five-real-day seasons and isolated previews. |
+| `src/landscape.ts`, `water.ts`, `seasons.ts`, `season-art.ts` | Water masks, seasonal time and overrides, cached terrain palettes, fallen leaves and weather particles. |
 | `src/orchard.ts`, `environment.ts` | Crops, weather, clock, and persistent environment state. |
 | `src/renderer.ts`, `daylight.ts`, `atmosphere.ts`, `events.ts` | Depth order, pixels, lighting, water, and effects. |
 | `src/ui.ts`, `quick.ts`, `icons.ts` | Advanced settings, quick controls, and the visitor picker. |
@@ -300,6 +301,36 @@ Do not overwrite newer code with an old ZIP. Keep personal `custom/` sheets,
 `overrides.json`, credits, and added catalog/manifest records together when
 moving customizations. Browser and Plash progress lives in their local storage,
 not in Git or a ZIP; a new computer starts a separate world.
+
+## Changing seasons and bedtime
+
+The saved `Seasons.phase` advances on real timestamps. Read `season.blend`
+for the visible season, including a manual choice. Mix both contributions
+for effects that should appear gradually. Keep new inks in `season-art.ts`
+and restrict recoloring to the terrain and scenery atlases. Inspect the same
+seed at midday in all four seasons, including the outer frame. Check that
+the lake remains navigable and that the shoreline still covers each swimmer.
+
+`Settings.rest` temporarily overrides the displayed hour. The underlying
+activity profile and time settings stay intact. `World.step` runs the nighttime
+controller in place of the ordinary encounter and spawn timers. Let an incoming
+walker clear the trail margin and an airborne leap finish before taking control.
+Release shared props and fruit through `CozyScenes`. Never force a new resident
+into an existing group to provide a fire. Keep the sleep schedule on its own
+random stream and clear transient cues on wake.
+
+Review poses in the normal and shiny palettes. Use `floatAsleep` in
+`renderer.ts` for swimmers whose resting art lies flat on land. A resident
+without a matching sleep clip keeps its own colors. For social actions use
+`exchange()` in `dialogue.ts` to align the body and bubble with the reply.
+Interpolate between simulation steps and round once at the final drawing
+position so the original pixels stay sharp.
+
+Run `node --test tests/rest.test.mjs` after rebuilding. The browser suite
+also checks the settings round trip and captures the four seasons, goodnight
+bubbles and the settled fire. Use `?preview=rest&season=autumn&seed=5255`
+for the staged sequence and `?wallpaper=1&season=autumn&rest=1` for a normal
+sleeping habitat with its own residents.
 
 ## Landscape and extraordinary visits
 

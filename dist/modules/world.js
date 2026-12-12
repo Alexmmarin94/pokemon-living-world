@@ -16,6 +16,7 @@ import { Effects, occasion } from './events.js';
 import { beginFarewell, decide, depart, facing, makeResident, move, setState } from './behaviour.js';
 import { swimTurnSpeed } from './swimming.js';
 import { GRASS_FADE, LAKE_PASSAGE, landEntrance } from './resident-visits.js';
+import { RestMode } from './rest.js';
 export const STEP = .125;
 export class World {
     map;
@@ -31,6 +32,7 @@ export class World {
     specials;
     cozy;
     neighbors;
+    rest = new RestMode();
     time = 0;
     nextUid = 1;
     spawnIn;
@@ -107,6 +109,8 @@ export class World {
         return true;
     }
     spawn(lane, initial = false, chosen, flock, land, guest = false) {
+        if (this.cfg.rest && !initial && !(lane === 'air' && land === false && !chosen && !guest && !flock))
+            return;
         if (this.specials.blocksArrival(lane))
             return;
         if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && (this.specials.busy || this.cozy.busy))
@@ -211,6 +215,8 @@ export class World {
         return a;
     }
     invite(id, lane) {
+        if (this.cfg.rest)
+            return 'occupied';
         const s = this.species.find(s => s.id === id);
         if (!s || !fits(s, lane) || !['land', 'air', 'water'].includes(lane))
             return 'invalid';
@@ -251,6 +257,8 @@ export class World {
         }
     }
     react(p, selected) {
+        if (this.cfg.rest)
+            return;
         const hit = selected === undefined ? this.residents.slice().reverse().find(a => !['hide', 'depart', 'arrive'].includes(a.state) &&
             distance({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65)) : selected;
         if (hit && hit !== this.specials.active?.actor && !['hide', 'depart', 'arrive'].includes(hit.state)) {
@@ -313,13 +321,25 @@ export class World {
     }
     step(dt, stamp) {
         this.time += dt;
-        const r = this.rng;
         const oldWeather = this.env.weather;
         this.env.step(dt, this.cfg, stamp);
         this.neighbors.tick(this.time);
         if (this.env.weather !== oldWeather)
             this.weatherChanges++;
         this.fx.step(dt);
+        if (this.cfg.rest) {
+            this.specials.step(this, dt);
+            this.rest.step(this, dt);
+        }
+        else {
+            if (this.rest.active)
+                this.rest.wake(this);
+            this.daytime(dt, oldWeather);
+        }
+        this.advanceResidents(dt);
+    }
+    daytime(dt, oldWeather) {
+        const r = this.rng;
         this.quiet = Math.max(0, this.quiet - dt);
         this.calmIn -= dt;
         if (this.calmIn <= 0) {
@@ -372,16 +392,22 @@ export class World {
                 this.encounters.update(this);
             this.socialIn = .5;
         }
+    }
+    advanceResidents(dt) {
+        const r = this.rng;
         for (let i = this.residents.length - 1; i >= 0; i--) {
             const a = this.residents[i];
             a.prev.x = a.x;
             a.prev.y = a.y;
+            a.prevGait = a.gait;
+            a.prevDepth = a.depth;
             if (this.specials.watching(a)) {
                 a.prevHeight = a.altitude;
                 a.swimStroke = undefined;
                 continue;
             }
-            a.age += dt;
+            if (!this.cfg.rest || a.flight)
+                a.age += dt;
             if (!a.flight && this.nav.outsideLake(a)) {
                 if (!a.returningToLake) {
                     a.path = this.nav.returnToLake(a);
@@ -395,7 +421,8 @@ export class World {
                 continue;
             }
             a.returningToLake = false;
-            if (this.specials.control(a, this, dt) || this.cozy.control(this, a, dt)) {
+            if (this.specials.control(a, this, dt) ||
+                (this.cfg.rest ? this.rest.control(this, a, dt) : this.cozy.control(this, a, dt))) {
                 a.swimStroke = undefined;
                 continue;
             }
@@ -406,6 +433,8 @@ export class World {
             if (a.flight) {
                 if (advanceFlight(a))
                     this.residents.splice(i, 1);
+                else if (this.cfg.rest)
+                    continue;
                 else if (a.species.special === 'mythic' && a.flight.stop &&
                     a.age >= a.flight.first && a.age < a.flight.first + a.flight.pause) {
                     const witness = this.residents.find(b => b !== a && !b.flight && !b.path.length &&
@@ -457,7 +486,7 @@ export class World {
                         a.timeLeft = 25;
                     else if (a.berry !== undefined)
                         this.decide(a);
-                    else if (!this.neighbors.reached(this, a))
+                    else if (this.cfg.rest || !this.neighbors.reached(this, a))
                         setState(a, 'idle', this.nav.isWater(a) ? r.between(.45, 1.6) : r.between(3, 11));
                 }
             }

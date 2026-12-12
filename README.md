@@ -15,6 +15,7 @@ people with ADHD can have very different sensory and attention needs.
 
 **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
 **[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit)** ·
+[Watch the clearing fall asleep](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
 [Extension guide](docs/EXTENDING.md)
 
 Designed especially for small displays, such as a **7-inch screen at 1024 × 600**.
@@ -62,6 +63,11 @@ https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=ultra-
 The website and its wallpaper mode are tested in browsers; the native Plash
 application and a physical 7-inch display still need an on-device check.
 
+For a sleeping wallpaper, paste [this Rest mode link](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&rest=1&season=auto)
+into Plash. To keep a particular season, open the live world, press **A**, choose
+**Season** and **Rest mode**, then reopen the menu and choose **Copy Plash URL**.
+The link remembers those choices each time Plash reloads.
+
 ## Use it in a browser
 
 Click **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)**.
@@ -83,7 +89,9 @@ on that same computer.** It is not a public address and needs no translation.
 | Zoom and pan | Choose **View → Framing → Custom zoom**. Adjust the percentage, scroll over the map or pinch with two fingers. Drag to move around the enlarged map. |
 | Close a menu | **Esc**, or click outside it. |
 | Activity | Choose **Calm**, **Natural**, or **Lively**. |
+| Rest mode | Toggle the moon switch under **Activity** to put the clearing to sleep or wake it up. |
 | Time | Choose Dawn, Day, Dusk, or Night; **Cycle** restores the moving clock. |
+| Season | Pin **Spring**, **Summer**, **Autumn**, or **Winter**. **Auto** returns to the ongoing seasonal cycle. |
 | Weather | Choose a weather type; **Auto** restores changing weather. |
 | Invite a Pokémon | Select **Invite a Pokémon** just below **Weather**. Search by name or Pokédex number, or filter by Meadow, Lake, Sky, or **Special visits**. |
 | Advanced settings | **S**, comma, a long press on the scenery, or **More settings** in the browser viewer. |
@@ -118,6 +126,43 @@ and choose **Español**. The choice is saved on this device and included in
 
 [Try it with Torchic, Eevee and Wooper](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&view=fit&notes=1) · [Open the same encounter with Spanish notes](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&view=fit&notes=1&noteLanguage=es) · [About the field notes](docs/FIELD_NOTES.md)
 
+## Four seasons in the clearing
+
+Press **A** or tap the gear, then choose **Season**. In **Auto**, a new world
+starts in summer. Each season lasts five real days by default and blends into
+the next during its final day. Pinning a season keeps the calendar running in
+the background. You can still change the time and weather independently.
+
+| Spring | Summer |
+| --- | --- |
+| [![Pink blossoms around Pikachu and Wooloo](docs/captures/seasons/spring.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=spring&time=13&weather=clear&seed=43) | [![Water lilies around Oshawott in summer](docs/captures/seasons/summer.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=summer&time=13&weather=clear&seed=43) |
+| Petals drift from flowering trees and collect below the branches. | Water lilies open on the lake and more fireflies appear at dusk. |
+| **Autumn** | **Winter** |
+| [![A copper canopy over the meadow and pond](docs/captures/seasons/autumn.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=autumn&time=13&weather=clear&seed=43) | [![Pikachu in the snow beside an open lake](docs/captures/seasons/winter.png)](https://pokemon-living-world.smokypanel7.chatgpt.site/?season=winter&time=13&weather=clear&seed=43) |
+| Amber leaves turn in the breeze. Watch for one being passed between friends. | Snow settles on the trees. Rainy weather brings thicker flurries while swimmers keep the lake company. |
+
+Click any picture to open a separate preview. Your own clearing stays saved.
+
+## Rest mode
+
+Choose **Rest mode** under **Activity**. Over four seconds the light settles
+into night. Little Zs appear as the group gets ready for bed. When a Fire-type
+has room on dry ground, it can light a small campfire. Neighbors turn toward
+the glow, which softens to embers as they sleep.
+
+| Getting sleepy | By the fire |
+| --- | --- |
+| ![Sleepy bubbles over the meadow and the lake at dusk](docs/captures/seasons/goodnight.png) | ![Charmander and Eevee asleep by the campfire while Magikarp floats in the lake](docs/captures/seasons/rest.png) |
+
+On a typical night a single Pokémon stirs for a few seconds every two or
+three minutes. A flyer may cross without landing. Walkers and swimmers stay
+put, visit timers pause and invitations wait until morning. Tap a sleeper to
+read its field note quietly. Turn **Rest mode** off to resume the previous
+activity and clock. Choosing **Night** under **Time** alone leaves visits active.
+
+[Watch the goodnight sequence](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
+[Open a snowy sleeping wallpaper](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&rest=1&season=winter)
+
 ## Things to watch for
 
 At the northwest corner of the pond, two berry trees grow between the bend in
@@ -127,12 +172,13 @@ crop and leave a berry on the grass for the other to eat.
 Follow a pair on land for a few seconds. One can wait for a neighbor and lead
 it down the path. In a game of chase, the follower can take the lead on the
 return leg. Two visitors can also push a fallen leaf back and forth across
-the grass. In open water, look for two swimmers taking the same bend a
+the grass. During a conversation, watch one Pokémon lean in, then answer a
+bow or copy a small hop. In open water, look for two swimmers taking the same bend a
 moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.12.2 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.12.2)
+[v1.13.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.13.0)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -292,7 +338,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.12.2 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.12.2.zip)
+Download the [complete v1.13.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.13.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -347,7 +393,8 @@ separate storage; moving between them does not transfer your saved world.
 | `events` / `ambient` | Event frequency 0–3; ambient motion 0–1.6. |
 | `seasonDays` | Real days per season, 1–90; default 5. |
 | `shinyChance` | Exactly 1/2048 in normal use. Isolated demos accept 0–1 for inspection. |
-| `season` | Isolated viewer preview: `spring`, `summer`, `autumn`, or `winter`; ignored in wallpaper mode. |
+| `season` | `auto`, `spring`, `summer`, `autumn`, or `winter` in the viewer or wallpaper. In the viewer, a fixed season with an explicit seed opens an isolated gallery preview. |
+| `rest` | `1` starts Rest mode. `0` restores ordinary activity. Use `preview=rest` in the viewer to watch a campfire scene without changing your save. |
 | `debug` | `1`, in the viewer only. |
 
 Use a decimal point in URLs. **Reset world** restores the environment for the

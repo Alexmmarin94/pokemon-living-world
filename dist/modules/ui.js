@@ -45,8 +45,11 @@ export function panel(initial, onChange, onReset, onBreeze) {
             if (output)
                 output.value = key === 'hour' ? String(Math.floor(cfg.hour)).padStart(2, '0') + ':' + String(Math.round((cfg.hour % 1) * 60)).padStart(2, '0') : Number(val).toFixed(2) + '×';
         }
-        get('hour').disabled = cfg.time === 'local';
-        get('cycleMinutes').disabled = cfg.time !== 'cycle';
+        for (const name of ['preset', 'density', 'speed', 'spawns', 'events', 'time'])
+            get(name).disabled = cfg.rest;
+        get('hour').disabled = cfg.rest || cfg.time === 'local';
+        get('cycleMinutes').disabled = cfg.rest || cfg.time !== 'cycle';
+        get('seasonDays').disabled = cfg.season !== 'auto';
     }
     let onReturn;
     function show(returnFocus) {

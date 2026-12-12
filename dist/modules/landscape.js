@@ -1,3 +1,4 @@
+import { recolor, seasonFloor } from './season-art.js';
 import { WaterMask } from './water.js';
 import { Random } from './random.js';
 import { clamp } from './types.js';
@@ -16,31 +17,6 @@ export function solar(hour, cloud, rain) {
     const length = (4 + 14 * (1 - elevation)) * clarity;
     return { x: Math.sin((hour - 12) * Math.PI / 12) * length, y: 3 + length * .30, strength: elevation > 0 ? Math.min(1, elevation * 4) * clarity : 0 };
 }
-export function recolor(image, width, height, season) {
-    const result = canvas(width, height), c = result.getContext('2d');
-    c.drawImage(image, 0, 0);
-    if (season === 'summer')
-        return result;
-    const data = c.getImageData(0, 0, width, height);
-    for (let i = 0; i < data.data.length; i += 4) {
-        const r = data.data[i], g = data.data[i + 1], b = data.data[i + 2];
-        if (!data.data[i + 3])
-            continue;
-        const leaf = g > r * 1.08 && g > b * .98;
-        const sand = r > g && g > b * 1.15;
-        if (leaf) {
-            const change = season === 'spring' ? [1.06, 1.04, .94] : season === 'autumn' ? [1.35, .90, .80] : [.86, .91, 1.10];
-            for (let k = 0; k < 3; k++)
-                data.data[i + k] = Math.min(255, Math.round(data.data[i + k] * change[k]));
-        }
-        else if (sand && season === 'winter') {
-            data.data[i] = Math.round(r * .94);
-            data.data[i + 2] = Math.min(255, b + 12);
-        }
-    }
-    c.putImageData(data, 0, 0);
-    return result;
-}
 export class Landscape {
     assets;
     water;
@@ -53,6 +29,7 @@ export class Landscape {
     shadowAtlas;
     grounds;
     atlases;
+    accents;
     fog = [];
     shallows = [];
     drippingTrees;
@@ -111,6 +88,12 @@ export class Landscape {
         }
         this.grounds = Object.fromEntries(SEASONS.map(s => [s, recolor(assets.ground, 512, 300, s)]));
         this.atlases = Object.fromEntries(SEASONS.map(s => [s, recolor(assets.scenery, assets.scenery.width, assets.scenery.height, s)]));
+        this.accents = { ...this.atlases };
+        for (const season of SEASONS) {
+            seasonFloor(this.grounds[season].getContext('2d'), map, seed, season);
+            if (season !== 'summer')
+                this.accents[season] = recolor(assets.scenery, assets.scenery.width, assets.scenery.height, season, true);
+        }
         this.shadowAtlas = canvas(assets.scenery.width, assets.scenery.height);
         const shadow = this.shadowAtlas.getContext('2d');
         shadow.drawImage(assets.scenery, 0, 0);
@@ -173,9 +156,9 @@ export class Landscape {
         }
         c.drawImage(this.base, 0, 0);
     }
-    tile(c, rect, x, y, w, seasonal = true) {
-        const { from, to, mix } = seasonal ? w.env.season.blend : { from: 'summer', to: 'summer', mix: 0 };
-        const draw = (s) => c.drawImage(this.atlases[s], ...rect, Math.round(x - rect[2] / 2), Math.round(y - rect[3] + 1), rect[2], rect[3]);
+    tile(c, rect, x, y, w, accent = false) {
+        const { from, to, mix } = w.env.season.blend;
+        const draw = (s) => c.drawImage((accent ? this.accents : this.atlases)[s], ...rect, Math.round(x - rect[2] / 2), Math.round(y - rect[3] + 1), rect[2], rect[3]);
         draw(from);
         if (mix > 0) {
             c.globalAlpha = mix;
@@ -225,13 +208,35 @@ export class Landscape {
                 c.fillRect(p.x + 2, p.y - 1, 2, 1);
             }
         }
+        const { from, to, mix } = w.env.season.blend;
+        const summer = (from === 'summer' ? 1 - mix : 0) + (to === 'summer' ? mix : 0);
+        const winter = (from === 'winter' ? 1 - mix : 0) + (to === 'winter' ? mix : 0);
+        if (winter) {
+            c.globalAlpha = winter * .17;
+            c.fillStyle = '#9ac2e2';
+            c.fillRect(0, 0, 512, 300);
+        }
         // A handful of small lily pads, with shoreline reeds left in the authored atlas.
         for (const [x, y] of [[435, 92], [448, 168], [339, 194]]) {
             const sway = Math.round(Math.sin(t * .4 + x) * Math.min(1, wind));
-            c.globalAlpha = .86;
+            c.globalAlpha = .86 * (1 - winter);
             patch(c, x + sway, y, 3, 1, '#6fa68b');
             c.fillStyle = '#a1c79b';
             c.fillRect(x + sway - 1, y - 1, 2, 1);
+            if (summer > 0) {
+                const u = x + sway;
+                c.globalAlpha = summer * .95;
+                patch(c, u - 5, y + 3, 3, 1, '#65917c');
+                patch(c, u + 4, y + 2, 2, 1, '#91bd8e');
+                c.fillStyle = '#cd7e88';
+                c.fillRect(u - 2, y - 2, 5, 2);
+                c.fillStyle = '#ffe0c9';
+                c.fillRect(u - 1, y - 3, 3, 2);
+                c.fillRect(u - 2, y - 3, 1, 1);
+                c.fillRect(u + 2, y - 3, 1, 1);
+                c.fillStyle = '#ffcb68';
+                c.fillRect(u, y - 2, 1, 1);
+            }
         }
         c.restore();
         c.drawImage(this.stoneShadows, 0, 0);
@@ -319,17 +324,6 @@ export class Landscape {
                 c.globalAlpha = dawn * e.wetness * .5;
                 c.fillStyle = '#e7e6bd';
                 c.fillRect(p.x - 6, p.y - 5, 1, 1);
-            }
-        }
-        const { from, to, mix } = e.season.blend;
-        for (const [season, weight] of [[from, 1 - mix], [to, mix]]) {
-            if (weight <= 0 || (season !== 'autumn' && season !== 'spring'))
-                continue;
-            for (let i = 0; i < 14; i++) {
-                const x = 37 + i * 31 % 460, y = 36 + i * 47 % 250;
-                c.globalAlpha = .65 * weight;
-                c.fillStyle = season === 'autumn' ? '#bc9d57' : '#efc4c0';
-                c.fillRect(x, y, 2, 1);
             }
         }
         c.globalAlpha = 1;

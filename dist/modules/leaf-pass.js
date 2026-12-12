@@ -80,6 +80,7 @@ function tap(pass, w, actor, stage) {
 }
 export function stepLeafPass(w, pass, players, elapsed, dt) {
     const [a, b] = players;
+    pass.object.previous = undefined;
     if (elapsed > 31 || players.some(p => p.a.visitLeft < 1))
         return 'abort';
     if (pass.stage === 'approach') {
@@ -114,6 +115,7 @@ export function stepLeafPass(w, pass, players, elapsed, dt) {
     const to = outward ? pass.second.leaf : pass.last.leaf;
     pass.rolling += dt;
     const u = clamp(pass.rolling / pass.duration, 0, 1), glide = 1 - (1 - u) ** 1.4;
+    pass.object.previous = { x: pass.object.x, y: pass.object.y, lift: pass.object.lift ?? 0 };
     pass.object.x = from.x + (to.x - from.x) * glide;
     pass.object.y = from.y + (to.y - from.y) * glide;
     pass.object.lift = Math.sin(Math.PI * u) * (3 + w.env.gustAt(pass.object.x) * 2.5);

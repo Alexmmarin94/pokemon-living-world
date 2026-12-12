@@ -130,6 +130,9 @@ export class Environment {
         this.manual = true;
     }
     hour: number;
+    private resting: boolean;
+    private twilight?: { from: number; elapsed: number; delta: number };
+    get motionRate() { return this.resting ? .54 : 1; }
     lastHourChange = -Infinity;
     rainDue(cfg: Settings, within = 30) {
         if (cfg.weather !== 'auto' || this.current.rain > .03 || this.weatherLeft > within) return false;
@@ -157,6 +160,8 @@ export class Environment {
     constructor(readonly rng: Random, cfg: Settings, stamp: number, state?: HabitatState, offlineSeconds = 0, trees?: readonly [number, number][]) {
         this.wetness = state?.wetness ?? 0;
         this.season = new Seasons(stamp, cfg.seasonDays, state?.season);
+        this.season.selection = cfg.season;
+        this.resting = cfg.rest;
         this.autoWeather = state?.weather ?? rng.pick(['clear', 'clear', 'partly-cloudy', 'breeze', 'mist'] as const);
         this.weather = cfg.weather === 'auto' ? this.autoWeather : cfg.weather;
         this.previousTarget = this.weather;
@@ -178,12 +183,16 @@ export class Environment {
         this.blooms = state?.blooms ?? .60;
         this.mushrooms = state?.mushrooms ?? .15;
         this.settle(offlineSeconds, cfg);
-        this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
+        this.hour = this.targetHour(cfg, stamp);
+    }
+    private targetHour(cfg: Settings, stamp: number) {
+        if (cfg.rest) return 22.5;
+        return cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
     }
     settle(seconds: number, cfg: Settings) {
         seconds = clamp(seconds, 0, 4 * 3600);
         this.orchard.grow(seconds);
-        if (cfg.time === 'cycle')
+        if (cfg.time === 'cycle' && !cfg.rest)
             this.advanceSolar(seconds, cfg);
     }
     private advanceSolar(seconds: number, cfg: Settings) {
@@ -198,12 +207,27 @@ export class Environment {
     }
     step(dt: number, cfg: Settings, stamp: number) {
         this.elapsed += dt;
+        this.season.selection = cfg.season;
         this.season.step(dt, stamp, cfg.seasonDays);
         const before = this.hour;
-        if (cfg.time === 'cycle')
+        if (cfg.rest !== this.resting) {
+            const delta = (this.targetHour(cfg, stamp) - before + 36) % 24 - 12;
+            this.twilight = { from: before, elapsed: 0, delta };
+            this.resting = cfg.rest;
+        }
+        if (cfg.time === 'cycle' && !cfg.rest)
             this.advanceSolar(dt, cfg);
-        this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
-        if (cfg.time !== 'fixed' && (Math.floor(before) + 1) % 24 === Math.floor(this.hour) &&
+        this.hour = this.targetHour(cfg, stamp);
+        if (this.twilight) {
+            const from = this.twilight.from;
+            const u = Math.min(1, (this.twilight.elapsed += dt) / 4);
+            // Keep the chosen direction even if the running clock passes the 12-hour midpoint.
+            const turn = this.twilight.delta;
+            const delta = turn + (this.hour - from - turn + 36) % 24 - 12;
+            if (u < 1) this.hour = (24 + from + delta * u * u * (3 - 2 * u)) % 24;
+            else this.twilight = undefined;
+        }
+        else if (!cfg.rest && cfg.time !== 'fixed' && (Math.floor(before) + 1) % 24 === Math.floor(this.hour) &&
             (24 + this.hour - before) % 24 < .1) this.lastHourChange = this.elapsed;
         if (cfg.weather === 'auto') {
             this.weatherLeft -= dt;
@@ -234,8 +258,8 @@ export class Environment {
             this.gustIn = this.airRng.between(42, 119);
         }
         // Integrating velocity prevents a change of wind from moving a whole day's distance at once.
-        this.animationTime += cfg.ambient * dt;
-        this.windDistance += this.wind() * cfg.ambient * dt;
+        this.animationTime += cfg.ambient * this.motionRate * dt;
+        this.windDistance += this.wind() * cfg.ambient * this.motionRate * dt;
         this.orchard.grow(dt, this.current.rain);
         const flowerTarget = .54 + .32 * Math.sin((this.elapsed + 380) / 1900);
         this.blooms += (flowerTarget - this.blooms) * Math.min(1, dt / 1800);

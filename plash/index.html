@@ -109,9 +109,17 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 #q-preset{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.35rem),1fr))}
 #q-preset button{white-space:nowrap}
 #q-hour{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.25rem),1fr))}
+#q-season{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.375rem),1fr))}
 #q-weather,#q-filter{grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr))}
 .q-icon{display:block;flex:0 0 auto}
-#q-hour button,#q-weather button{display:grid;justify-items:center;align-content:center;row-gap:4px;min-height:49px;padding:5px 0;font-size:.8125rem}
+#q-hour button,#q-weather button,#q-season button{display:grid;justify-items:center;align-content:center;row-gap:4px;min-height:49px;padding:5px 0;font-size:.8125rem}
+#quick #q-rest{display:flex;align-items:center;gap:8px;width:100%;margin-top:9px;padding:7px 10px}
+#q-rest .q-switch{margin-left:auto;display:flex;flex:none;padding:3px;border-radius:20px;width:32px;background:#72847e}
+#q-rest .q-switch::after{content:"";width:12px;height:12px;border-radius:50%;background:#fffdf4}
+#q-rest[aria-pressed=true] .q-switch{background:#ffdf8d;justify-content:flex-end}
+#q-rest[aria-pressed=true] .q-switch::after{background:#25475a}
+#q-rest-description{margin:8px 0 0;font-size:.8125rem;line-height:1.35}
+#quick button:disabled{opacity:.59;cursor:default}
 #quick #q-pick{margin-top:17px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
  background:#ffdb81;color:#273c41;border:1px solid #a27935;box-shadow:0 2px #bf914d;font-weight:700;min-height:39px}
 #quick #q-pick:hover{background:#ffe49f}
@@ -175,6 +183,9 @@ dialog{overscroll-behavior:contain}
  #quick #q-presentation,#q-language-label{grid-template-columns:minmax(0,1fr)}
 }
 @container quick (max-width:11rem){
+ #quick #q-rest{flex-wrap:wrap;justify-content:center;gap:3px;padding-inline:0}
+ #q-rest .q-switch{margin-inline:0}
+ #q-rest .q-icon{display:none}
  #quick header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;padding:3px 6px}
  #quick header button{width:min(44px,40cqi)}
  #quick header h2,#quick header .q-back{grid-column:1;grid-row:1}
@@ -267,6 +278,7 @@ dialog{overscroll-behavior:contain}
     <div class="top"><div><h1 id="heading">Clearing settings</h1></div><button id="close" type="button" aria-label="Close settings">Close</button></div>
     <form id="options" autocomplete="off">
       <fieldset><legend>Residents</legend>
+        <label>Rest mode <input type="checkbox" name="rest"></label>
         <label>Profile<select name="preset"><option value="ultra-chill">Calm</option><option value="natural">Natural</option><option value="lively">Lively</option></select></label>
         <label>Density <span><input type="range" name="density" min="0" max="1.8" step=".05"><output data-for="density"></output></span></label>
         <label>Speed <span><input type="range" name="speed" min=".3" max="1.8" step=".05"><output data-for="speed"></output></span></label>
@@ -278,6 +290,8 @@ dialog{overscroll-behavior:contain}
         <label>Clock<select name="time"><option value="local">Local time</option><option value="cycle">Day–night cycle</option><option value="fixed">Fixed time</option></select></label>
         <label>Time <span><input type="range" name="hour" min="0" max="23.75" step=".25"><output data-for="hour"></output></span></label>
         <label>Day length (minutes)<input type="number" name="cycleMinutes" min="2" max="1440"></label>
+        <label>Season<select name="season"><option value="auto">Automatic</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+        <label>Days per season<input type="number" name="seasonDays" min="1" max="90" step="any"></label>
         <label>Weather<select name="weather"><option value="auto">Automatic</option></select></label>
       </fieldset>
       <fieldset><legend>Display and simulation</legend>
@@ -1524,6 +1538,9 @@ class Atmosphere {
     }
     finish(c, w, t, l) {
         const e = w.env, ambient = w.cfg.ambient * (this.reducedMotion ? .24 : 1), rain = e.current.rain, wind = e.wind();
+        const { from, to, mix } = e.season.blend;
+        const summer = (from === 'summer' ? 1 - mix : 0) + (to === 'summer' ? mix : 0);
+        const winter = (from === 'winter' ? 1 - mix : 0) + (to === 'winter' ? mix : 0);
         const drift = this.reducedMotion ? 0 : e.windDistance + (t - e.animationTime) * wind;
         c.globalCompositeOperation = 'multiply';
         c.globalAlpha = l.amount;
@@ -1562,7 +1579,7 @@ class Atmosphere {
             c.restore();
             c.globalAlpha = 1;
         }
-        for (let i = 0; i < Math.floor(19 * ambient); i++) {
+        for (let i = 0; i < Math.floor((16 + summer * 13 - winter * 16) * ambient); i++) {
             const p = this.motes[i];
             const phase = t * (.15 + (i % 4) * .03) + p.k;
             const x = (p.x + Math.sin(phase * .42) * 6 + t * .23 + drift * .12) % 512, y = p.y + Math.sin(phase * .53) * 3;
@@ -1579,7 +1596,7 @@ class Atmosphere {
             }
         }
         c.globalAlpha = 1;
-        if (ambient > 0 && rain < .6) {
+        if (summer && ambient > 0 && rain < .6) {
             const branches = [[37, 87], [118, 46], [99, 90], [245, 254], [461, 242], [272, 55]];
             for (let i = 0; i < branches.length; i++) {
                 const span = 38 + i * 3, age = (t + i * 17.3) % span;
@@ -1587,7 +1604,7 @@ class Atmosphere {
                     continue;
                 const u = age / 6.5, [bx, by] = branches[i];
                 const xx = bx + u * (8 + 10 * wind) + Math.sin(age * 2 + i) * 3, yy = by + u * 18;
-                c.globalAlpha = Math.min(1, Math.min(u * 8, (1 - u) * 7)) * .84;
+                c.globalAlpha = Math.min(1, Math.min(u * 8, (1 - u) * 7)) * .84 * summer;
                 dots(c, '#849659', xx, yy, 2, 1);
                 dots(c, '#b3b76d', xx + (Math.sin(age * 3) > 0 ? 1 : 0), yy - 1, 2);
             }
@@ -1596,9 +1613,13 @@ class Atmosphere {
         if (ambient > 0 && rain > .04) {
             for (let i = 0; i < Math.min(62, Math.round(rain * 46 * ambient)); i++) {
                 const p = this.motes[i], x = (p.x + t * 6 + drift * 3) % 514, y = (p.y + t * (29 + i % 7)) % 306 - 5;
-                c.globalAlpha = .30 + .19 * rain;
+                c.globalAlpha = (.30 + .19 * rain) * (1 - winter);
                 dots(c, '#d5e7ff', x, y, 1, 3);
                 dots(c, '#d5e7ff', x - 1, y - 3, 1, 3);
+                if (winter) {
+                    c.globalAlpha = winter * .75;
+                    dots(c, '#f2f7ff', (p.x + drift * 2 + Math.sin(t * .7 + i) * 5) % 512, (p.y + t * (10 + i % 4)) % 302, i % 3 ? 1 : 2, 1);
+                }
             }
             c.save();
             c.clip(this.landscape.clip);
@@ -1606,7 +1627,7 @@ class Atmosphere {
                 const p = this.waves[i * 5], f = (t * .65 + p.k) % 1;
                 if (f > .65)
                     continue;
-                c.globalAlpha = (.65 - f) * .64;
+                c.globalAlpha = (.65 - f) * .64 * (1 - winter);
                 this.ring(c, p.x, p.y, 1 + f * 7, '#c9e5d7');
             }
             c.restore();
@@ -1625,12 +1646,12 @@ class Atmosphere {
             dots(c, col, x + r - 3, y + hy - 1, 2);
         }
     }
-    effects(c, w, front) {
+    effects(c, w, front, fraction = 0) {
         c.save();
         if (!front)
             c.clip(this.landscape.clip);
         for (const v of w.fx.items) {
-            const f = v.age / v.life, x = v.x, y = v.y;
+            const f = Math.min(1, (v.age + fraction * .125) / v.life), x = v.x, y = v.y;
             if (this.reducedMotion && ['fireflies', 'meteor', 'petals'].includes(v.kind))
                 continue;
             const water = v.kind === 'ripple' || v.kind === 'splash';
@@ -2111,27 +2132,43 @@ function drawTrail(c, w, sky, f, night, exposure) {
     }
     c.globalAlpha = 1;
 }
-function drawCozyGround(c, w, t, night) {
+function drawCozyGround(c, w, t, night, fraction = 0) {
     for (const p of [...w.cozy.traces, ...w.cozy.objects]) {
         c.globalAlpha = .92;
         if (p.kind === 'leaf') {
-            const y = p.y - (p.lift ?? 0);
-            if (p.lift)
-                dot(c, p.x - 2, p.y + 1, '#697c57', 5);
-            dot(c, p.x - 3, y, '#778450', 6, 2);
-            dot(c, p.x - 2, y - 1, '#b3bb6e', 5, 2);
-            dot(c, p.x, y - 2, '#d7c987', 3);
-            dot(c, p.x + 3, y - 2, '#7c7954');
+            const prev = p.previous;
+            const x = prev ? prev.x + fraction * (p.x - prev.x) : p.x;
+            const foot = prev ? prev.y + fraction * (p.y - prev.y) : p.y;
+            const lift = prev ? prev.lift + fraction * ((p.lift ?? 0) - prev.lift) : p.lift ?? 0;
+            const y = foot - lift, tilt = lift > .3 ? Math.round(Math.sin(t * 7)) : 0;
+            const amber = w.env.season.blend.from === 'autumn';
+            if (lift)
+                dot(c, x - 2, foot + 1, '#697c57', 5);
+            dot(c, x - 3, y, amber ? '#994d39' : '#778450', 6, 2);
+            dot(c, x - 2, y - 1, amber ? '#eb9042' : '#b3bb6e', 5, 2);
+            dot(c, x, y - 2 + tilt, amber ? '#ffd168' : '#d7c987', 3);
+            dot(c, x + 3, y - 2 + tilt, amber ? '#985737' : '#7c7954');
         }
         else {
             dot(c, p.x - 2, p.y, '#8e8170', p.kind === 'twig' ? 5 : 4);
             dot(c, p.x, p.y - 1, '#b7a982', 2);
         }
     }
-    const e = w.cozy.event;
-    if (e?.fire && e.fire.warmth > 0) {
-        const { x, y } = e.origin;
-        const fade = e.fire.warmth;
+    const e = w.cozy.event, hearth = w.rest.hearth;
+    if (hearth) {
+        const u = (w.time - hearth.lit + .72) / .72;
+        if (u > 0 && u < 1) {
+            const a = hearth.host, target = hearth.origin;
+            const x = a.x + (target.x - a.x) * (.35 + .65 * u);
+            const y = a.y + (target.y - a.y) * u - (1 - u) * a.species.size * .5 - Math.sin(Math.PI * u) * 4;
+            dot(c, x - 1, y - 1, '#eb8955', 3, 3);
+            dot(c, x, y - 1, '#fff0aa', 1, 2);
+        }
+    }
+    const fade = hearth?.warmth ?? e?.fire?.warmth ?? 0;
+    const site = hearth?.origin ?? e?.origin;
+    if (site && fade > 0) {
+        const { x, y } = site;
         for (let dy = -9; dy <= 9; dy += 2) {
             const half = Math.round(Math.sqrt(Math.max(0, 1 - (dy / 11) ** 2)) * 20);
             c.globalAlpha = fade * (.06 + night * .07);
@@ -2146,7 +2183,7 @@ function drawCozyGround(c, w, t, night) {
             dot(c, x, y - Math.ceil(fade * (7 + Math.sin(t * 9))), fire[2], 2, Math.ceil(fade * 6));
             dot(c, x + 1, y - Math.ceil(fade * 4), fire[3], 1, Math.ceil(fade * 3));
         }
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < (hearth ? 1 : 4); i++) {
             const p = (t * .86 + i / 4) % 1;
             c.globalAlpha = fade * (1 - p) * .55;
             dot(c, x + Math.sin(p * 4 + i) * (2 + p * 3), y - 6 - p * 10, fire[2]);
@@ -2164,7 +2201,6 @@ function drawCozyGround(c, w, t, night) {
 }
 function drawCozyAir(c, w, t) {
     const event = w.cozy.event;
-    const season = w.env.season.blend.from;
     if (event?.id === 'C-E05') {
         c.globalAlpha = Math.sin(Math.PI * event.age / event.duration) * .46;
         for (let i = 0; i <= 18; i++) {
@@ -2177,11 +2213,8 @@ function drawCozyAir(c, w, t) {
     }
     const petal = event?.id === 'C-E01';
     const swarm = event?.id === 'C-E02';
-    const leaves = season === 'autumn' && t % 75 < 18;
-    const flurries = season === 'winter' && t % 216 < 13 && w.env.current.cloud > .3;
-    if (petal || swarm || leaves || flurries) {
-        const n = petal || swarm ? 17 : 6;
-        for (let i = 0; i < n; i++) {
+    if (petal || swarm) {
+        for (let i = 0; i < 17; i++) {
             const phase = i * 2.4 + (event?.seed ?? 0);
             const age = (t * (swarm ? .16 : .085) + i * .381) % 1;
             const flowerIndex = (i * 13 + 5) % w.map.flowers.length;
@@ -2196,7 +2229,7 @@ function drawCozyAir(c, w, t) {
                 y += Math.sin(t * 1.1 + i) * .7;
             c.globalAlpha = Math.sin(Math.PI * age) * (swarm ? .7 : .57) *
                 (event ? Math.min(1, event.age / 3, (event.duration - event.age) / 3) : 1);
-            dot(c, x, y, swarm ? '#f0d998' : leaves ? '#c09760' : flurries ? '#e6efeb' : '#ecc4b7', swarm || flurries ? 1 : 2);
+            dot(c, x, y, swarm ? '#f0d998' : '#ecc4b7', swarm ? 1 : 2);
             if (swarm && i % 5 === 0) {
                 c.globalAlpha *= .36;
                 dot(c, x - 1, y, '#f3e3b8', 3);
@@ -2219,10 +2252,11 @@ function drawCozyAir(c, w, t) {
 // Add the hottest pixels after night grading. Reuse the depth order of the
 // ground pass: a trunk, berry crown or seated visitor in front still occludes the flame.
 function firelight(c, w, t, night) {
-    const e = w.cozy.event;
-    if (!e?.fire || e.fire.warmth <= 0)
+    const e = w.cozy.event, hearth = w.rest.hearth;
+    const site = hearth?.origin ?? e?.origin, flame = hearth?.warmth ?? e?.fire?.warmth;
+    if (!site || !flame)
         return;
-    const { x, y } = e.origin, flame = e.fire.warmth;
+    const { x, y } = site;
     const inFront = w.residents.filter(a => a.y >= y && a.altitude < 12 && a.depth < .5 &&
         Math.abs(a.x - x) < 52 && a.y - y < a.species.size + 10);
     const props = w.map.props.filter(p => p.y >= y && p.y - y < 40 && Math.abs(p.x - x) < 39 &&
@@ -2241,21 +2275,37 @@ function firelight(c, w, t, night) {
             start = i + 1;
         }
     };
-    for (let dy = -7; dy <= 7; dy++) {
-        const half = Math.round(14 * Math.sqrt(1 - (dy / 8) ** 2));
-        glow(-half, dy, '#ecaa63', half * 2, flame * (.04 + night * .12));
+    const pulse = .96 + .04 * Math.sin(t * 3.2);
+    for (let dy = -11; dy <= 11; dy++) {
+        const half = Math.round(20 * Math.sqrt(1 - (dy / 12) ** 2));
+        glow(-half, dy, '#ecaa63', half * 2, pulse * flame * (.03 + night * .13));
     }
-    const burning = w.cozy.scene?.id === 'C-E06';
+    const burning = !!hearth || w.cozy.scene?.id === 'C-E06';
+    // Two split logs at the base, with only the cut ends catching the light.
+    for (const sign of [-1, 1]) {
+        glow(sign * 4 - 2, 1, '#543d3a', 5, flame);
+        glow(sign * 4 - 1, 2, '#aa6546', 3, flame);
+        glow(sign * 4, 2, '#ffd386', 1, flame);
+        glow(sign * 5 - 1, -1, '#99523b', 3, flame);
+    }
     glow(-4, 0, '#e58b48', 9, flame * .93);
     if (burning) {
         const high = Math.max(1, Math.round(flame * (8 + Math.sin(t * 7))));
+        for (const side of [-1, 1]) {
+            const tip = Math.round(high * (.52 + side * .17 * Math.sin(t * 5)));
+            for (let i = 1; i <= tip; i++)
+                glow(side * (i < tip - 1 ? 3 : 4), -i, '#ed7748', i < tip ? 2 : 1, flame);
+        }
         for (let i = 1; i <= high; i++) {
             const half = Math.max(0, Math.round(4 * (1 - i / high)));
-            const lean = i > high * .65 ? Math.round(Math.sin(t * 4.5)) : 0;
+            const lean = Math.round(Math.sin(t * 4.5 - i * .43) * i / high);
             glow(lean - half, -i, '#f9a34f', half * 2 + 1, flame);
             if (i < high * .76)
                 glow(-Math.min(half, 1), -i, i < high * .45 ? '#fff1c1' : '#ffce77', Math.min(half, 1) * 2 + 1, flame);
         }
+        const spark = (t / 2.8) % 1;
+        if (spark < .7)
+            glow(Math.round(Math.sin(t * 4) * 2), -high - 2 - Math.floor(spark * 11), '#ffe197', 1, flame * (.7 - spark));
     }
     else {
         glow(-3, -1, '#e69159', 3, flame * .9);
@@ -2540,7 +2590,7 @@ function residenceBonus(id) {
 "./cozy-scenes.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CozyScenes = void 0;
+exports.CozyScenes = exports.fires = void 0;
 exports.cleanCozy = cleanCozy;
 const schooling_js_1 = require("./schooling.js");
 const orchard_offer_js_1 = require("./orchard-offer.js");
@@ -2570,7 +2620,7 @@ const sharedHabits = ['G-01', 'G-03', 'G-04', 'G-05', 'G-06', 'G-08', 'G-09', 'G
     'G-11', 'G-12', 'G-13', 'G-14', 'G-15', 'G-16', 'G-17', 'G-18', 'G-19', 'G-20', 'G-21', 'G-22'];
 const waterHabits = new Set(['G-14', 'G-15', 'G-16', 'G-17', 'G-18', 'G-19']);
 const eventIds = ['C-E01', 'C-E02', 'C-E03', 'C-E04', 'C-E05', 'C-E06'];
-const fires = [4, 37, 136, 155, 255, 390, 653];
+exports.fires = [4, 37, 136, 155, 255, 390, 653];
 const collectors = [25, 263, 300, 417, 446, 650, 827];
 const incompatible = ['sleep', 'arrive', 'depart', 'hide', 'eat', 'approach', 'social', 'leap', 'submerge'];
 const timeByStyle = {
@@ -2707,7 +2757,7 @@ class CozyScenes {
             return;
         if (this.traces.length >= 2)
             this.traces.shift();
-        this.traces.push({ ...object, lift: 0, left: this.rng.between(52, 94) });
+        this.traces.push({ ...object, previous: undefined, lift: 0, left: this.rng.between(52, 94) });
     }
     signalBeat(w, a, program, beat, performed = false) {
         const kind = (0, cozy_witnesses_js_1.stimulus)(beat);
@@ -3922,7 +3972,7 @@ class CozyScenes {
                     if (fruit && (0, types_js_1.distance)(a, { x: fruit[0], y: fruit[1] }) < 56 && this.gifts.length < 2)
                         add('G-02', 1.03, () => this.startPair(w, [a, b], 'gift', 'G-02', { x: fruit[0] + 5, y: fruit[1] + 11 }), a, b);
                 }
-                if (fires.includes(a.species.id) && !a.flight && !b.flight && !w.nav.isWater(a) && !w.nav.isWater(b) &&
+                if (exports.fires.includes(a.species.id) && !a.flight && !b.flight && !w.nav.isWater(a) && !w.nav.isWater(b) &&
                     (w.env.hour >= 17 || w.env.hour < 7 || w.env.season.blend.from === 'winter') && (0, types_js_1.distance)(a, b) < 61)
                     add('G-07', 1.04, () => this.startPair(w, [a, b], 'fire', 'G-07'), a, b);
                 if (b.uid > a.uid && gap <= 68) {
@@ -4094,7 +4144,7 @@ class CozyScenes {
             const land = candidates.filter(a => !w.nav.isWater(a) && (0, types_js_1.distance)(a, cozy_sites_js_1.fireSpot) < 105);
             if (!dry)
                 return false;
-            const hosts = land.filter(a => fires.includes(a.species.id) && a.visitLeft > 35);
+            const hosts = land.filter(a => exports.fires.includes(a.species.id) && a.visitLeft > 35);
             const joined = hosts.some(host => {
                 const guests = land.filter(a => a !== host && (0, types_js_1.distance)(a, cozy_sites_js_1.fireSpot) < 84)
                     .sort((a, b) => (0, types_js_1.distance)(a, cozy_sites_js_1.fireSpot) - (0, types_js_1.distance)(b, cozy_sites_js_1.fireSpot));
@@ -4132,7 +4182,7 @@ class CozyScenes {
             if (t.left <= 0 || t.kind === 'leaf' && w.env.gustAt(t.x) > .60)
                 this.traces.splice(i, 1);
         }
-        if (w.cfg.events <= 0 || w.cfg.density <= 0) {
+        if (w.cfg.rest || w.cfg.events <= 0 || w.cfg.density <= 0) {
             this.petal = undefined;
             this.interrupted = undefined;
             this.releaseSolos(w);
@@ -4541,7 +4591,7 @@ class Witnesses {
     step(w) {
         for (const r of this.active.values()) {
             const a = r.actor;
-            if (w.specials.busy || !w.cfg.events || !w.cfg.density || !w.residents.includes(a) ||
+            if (w.cfg.rest || w.specials.busy || !w.cfg.events || !w.cfg.density || !w.residents.includes(a) ||
                 ['depart', 'hide', 'social', 'approach'].includes(a.state) || a.visitLeft <= 1 ||
                 r.phase === 'notice' && r.source && !w.residents.includes(r.source))
                 this.release(w, r, 'interrupted');
@@ -5019,8 +5069,11 @@ exports.Daylight = Daylight;
 "./dialogue.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.exchange = exchange;
+exports.sleepCue = sleepCue;
 exports.bubble = bubble;
 const encounters_js_1 = require("./encounters.js");
+const types_js_1 = require("./types.js");
 const symbols = {
     heart: ['.rr.rr.', 'rWprppr', 'rpppppr', 'rpbbpbr', '.rbbbr.', '..rbr..', '...r...'],
     happy: ['.E...E.', 'E.E.E.E', '.......', 'B.....B', '.E...E.', '..EEE..'],
@@ -5029,12 +5082,61 @@ const symbols = {
     spark: ['...g...', '..gyg..', '.gyyyg.', 'gyyWyyg', '.gyyyg.', '..gyg..', '...g...']
 };
 const palette = { E: '#36475a', W: '#fff9dc', r: '#a54156', p: '#ff8393', b: '#f35a6f', B: '#ef9794', u: '#5aabbf', g: '#ab7038', y: '#ffca48' };
+// Give the reply a physical beat. A listener leans in, then copies the
+// speaker's hop, dips in a bow, or rocks to the answering note.
+function exchange(a, elapsed) {
+    const first = a.uid < a.partner;
+    const pulse = (at, duration) => Math.sin(Math.PI * (0, types_js_1.clamp)((elapsed - at * a.total) / duration, 0, 1)) ** 2;
+    const nod = pulse(first ? .045 : .31, .75);
+    const listen = pulse(first ? .32 : .055, 1.4);
+    const when = first ? .565 : .69;
+    const turn = pulse(when, .92);
+    const play = a.interaction === 'play', bow = a.interaction === 'bow';
+    const u = (0, types_js_1.clamp)((elapsed - when * a.total - .14) / .56, 0, 1);
+    const hop = play ? 4 * u * (1 - u) : 0;
+    const echo = pulse(first ? .79 : .83, .62);
+    const sign = a.dir > 0 && a.dir < 4 ? 1 : a.dir > 4 ? -1 : 0;
+    return {
+        x: sign * (listen + (play ? 2 * hop : turn)),
+        lift: -1.6 * nod + (play ? 4 * hop - pulse(when, .24) : bow ? -2 * turn : 2 * turn) + echo * 1.4
+    };
+}
+function sleepCue(c, a, head, phase, dream) {
+    const x = Math.round(a.x + (dream ? 6 + Math.sin(phase * 3) * 2 : 0));
+    const y = Math.max(8, Math.round(a.y - head - (dream ? 3 + phase * 9 : 9 + phase * 2)));
+    c.save();
+    c.globalAlpha = Math.min(1, phase * 7, (1 - phase) * 4) * (dream ? .7 : .94);
+    if (!dream) {
+        c.fillStyle = '#384457';
+        c.fillRect(x - 9, y - 4, 19, 9);
+        c.fillRect(x - 7, y - 6, 15, 13);
+        c.fillRect(x - 2, y + 6, 4, 2);
+        c.fillRect(x - 1, y + 8, 2, 1);
+        c.fillStyle = '#fff6db';
+        c.fillRect(x - 8, y - 3, 17, 7);
+        c.fillRect(x - 6, y - 5, 13, 11);
+        c.fillRect(x - 1, y + 5, 2, 2);
+    }
+    for (let i = 0; i < (dream ? 2 : 3); i++) {
+        if (phase < i * .12)
+            continue;
+        const left = x + (dream ? 0 : -6) + i * 4, top = y + 1 - i * 2;
+        const size = i === 2 ? 5 : 3;
+        c.fillStyle = dream ? '#f2e7cb' : '#455476';
+        c.fillRect(left, top, size, 1);
+        c.fillRect(left, top + size - 1, size, 1);
+        for (let j = 1; j < size - 1; j++)
+            c.fillRect(left + size - 1 - j, top + j, 1, 1);
+    }
+    c.restore();
+}
 function bubble(c, a, elapsed, head) {
     const reply = (0, encounters_js_1.lineFor)(a, elapsed);
     if (!reply)
         return;
     const phase = reply.phase;
-    const x = Math.round(a.x), y = Math.max(9, Math.round(a.y - head - 11) + (phase < .05 ? 1 : 0));
+    const beat = exchange(a, elapsed);
+    const x = Math.round(a.x + beat.x), y = Math.max(9, Math.round(a.y - head - 11 - Math.max(0, beat.lift)) + (phase < .05 ? 1 : 0));
     const fill = (col, dx, dy, w, h) => {
         c.fillStyle = col;
         c.fillRect(x + dx, y + dy, w, h);
@@ -5498,6 +5600,9 @@ class Environment {
         this.manual = true;
     }
     hour;
+    resting;
+    twilight;
+    get motionRate() { return this.resting ? .54 : 1; }
     lastHourChange = -Infinity;
     rainDue(cfg, within = 30) {
         if (cfg.weather !== 'auto' || this.current.rain > .03 || this.weatherLeft > within)
@@ -5527,6 +5632,8 @@ class Environment {
         this.rng = rng;
         this.wetness = state?.wetness ?? 0;
         this.season = new seasons_js_1.Seasons(stamp, cfg.seasonDays, state?.season);
+        this.season.selection = cfg.season;
+        this.resting = cfg.rest;
         this.autoWeather = state?.weather ?? rng.pick(['clear', 'clear', 'partly-cloudy', 'breeze', 'mist']);
         this.weather = cfg.weather === 'auto' ? this.autoWeather : cfg.weather;
         this.previousTarget = this.weather;
@@ -5551,12 +5658,17 @@ class Environment {
         this.blooms = state?.blooms ?? .60;
         this.mushrooms = state?.mushrooms ?? .15;
         this.settle(offlineSeconds, cfg);
-        this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
+        this.hour = this.targetHour(cfg, stamp);
+    }
+    targetHour(cfg, stamp) {
+        if (cfg.rest)
+            return 22.5;
+        return cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
     }
     settle(seconds, cfg) {
         seconds = (0, types_js_1.clamp)(seconds, 0, 4 * 3600);
         this.orchard.grow(seconds);
-        if (cfg.time === 'cycle')
+        if (cfg.time === 'cycle' && !cfg.rest)
             this.advanceSolar(seconds, cfg);
     }
     advanceSolar(seconds, cfg) {
@@ -5571,12 +5683,29 @@ class Environment {
     }
     step(dt, cfg, stamp) {
         this.elapsed += dt;
+        this.season.selection = cfg.season;
         this.season.step(dt, stamp, cfg.seasonDays);
         const before = this.hour;
-        if (cfg.time === 'cycle')
+        if (cfg.rest !== this.resting) {
+            const delta = (this.targetHour(cfg, stamp) - before + 36) % 24 - 12;
+            this.twilight = { from: before, elapsed: 0, delta };
+            this.resting = cfg.rest;
+        }
+        if (cfg.time === 'cycle' && !cfg.rest)
             this.advanceSolar(dt, cfg);
-        this.hour = cfg.time === 'local' ? localHour(stamp) : cfg.time === 'fixed' ? cfg.hour : solarHour(this.cycleHour);
-        if (cfg.time !== 'fixed' && (Math.floor(before) + 1) % 24 === Math.floor(this.hour) &&
+        this.hour = this.targetHour(cfg, stamp);
+        if (this.twilight) {
+            const from = this.twilight.from;
+            const u = Math.min(1, (this.twilight.elapsed += dt) / 4);
+            // Keep the chosen direction even if the running clock passes the 12-hour midpoint.
+            const turn = this.twilight.delta;
+            const delta = turn + (this.hour - from - turn + 36) % 24 - 12;
+            if (u < 1)
+                this.hour = (24 + from + delta * u * u * (3 - 2 * u)) % 24;
+            else
+                this.twilight = undefined;
+        }
+        else if (!cfg.rest && cfg.time !== 'fixed' && (Math.floor(before) + 1) % 24 === Math.floor(this.hour) &&
             (24 + this.hour - before) % 24 < .1)
             this.lastHourChange = this.elapsed;
         if (cfg.weather === 'auto') {
@@ -5608,8 +5737,8 @@ class Environment {
             this.gustIn = this.airRng.between(42, 119);
         }
         // Integrating velocity prevents a change of wind from moving a whole day's distance at once.
-        this.animationTime += cfg.ambient * dt;
-        this.windDistance += this.wind() * cfg.ambient * dt;
+        this.animationTime += cfg.ambient * this.motionRate * dt;
+        this.windDistance += this.wind() * cfg.ambient * this.motionRate * dt;
         this.orchard.grow(dt, this.current.rain);
         const flowerTarget = .54 + .32 * Math.sin((this.elapsed + 380) / 1900);
         this.blooms += (flowerTarget - this.blooms) * Math.min(1, dt / 1800);
@@ -6218,7 +6347,7 @@ exports.FrameArt = void 0;
 exports.openings = openings;
 exports.feather = feather;
 const random_js_1 = require("./random.js");
-const landscape_js_1 = require("./landscape.js");
+const season_art_js_1 = require("./season-art.js");
 class FrameArt {
     assets;
     seed;
@@ -6233,7 +6362,7 @@ class FrameArt {
             return original;
         let sheet = this.foliage.get(season);
         if (!sheet) {
-            sheet = (0, landscape_js_1.recolor)(original, original.width, original.height, season);
+            sheet = (0, season_art_js_1.recolor)(original, original.width, original.height, season);
             this.foliage.set(season, sheet);
         }
         return sheet;
@@ -6420,6 +6549,14 @@ const horizon = (dusk) => path('M11 1h2v3h-2zM4 5h2v2H4zM18 5h2v2h-2z', gold)
     + path('M2 12h20v2H2zM5 15h14v1H5zM9 17h6v1H9z', dusk ? '#a85773' : '#428693');
 const drops = path('M7 14h2v2H8v2H6v-2h1zM16 14h2v2h-1v2h-2v-2h1z', '#3b94bf');
 const shapes = {
+    spring: path('M11 11h2v8h-2zM6 13h3v1h2v3H8v-1H6zM15 13h3v2h-2v1h-3v-2h2z', '#49845c')
+        + path('M10 1h4v3h4v5h-3v3H9V9H6V4h4z', '#984864')
+        + path('M11 2h2v3h4v3h-3v3h-4V8H7V5h4z', '#ff99ad') + path('M10 5h4v3h-4z', lemon) + path('M8 5h2v1H8z', white),
+    autumn: path('M4 13h2V8h2V5h4V3h8v8h-2v3h-4v2H8v-1H6v3H4z', '#984935')
+        + path('M7 12V8h2V6h4V4h6v6h-2v3h-4v2H8v-3z', '#f18441')
+        + path('M6 14h2v-2h2v-2h2V8h2V6h2v2h-2v2h-2v2h-2v2H8v1H6z', lemon),
+    winter: path('M11 1h2v18h-2zM4 5h3v2H4zM7 7h3v2H7zM9 9h6v2H9zM14 7h3v2h-3zM17 5h3v2h-3zM4 13h3v2H4zM7 11h3v2H7zM14 11h3v2h-3zM17 13h3v2h-3zM9 3h6v2H9zM9 15h6v2H9z', '#449dc4')
+        + path('M11 9h2v2h-2zM4 7h2v2H4zM18 7h2v2h-2zM4 11h2v2H4zM18 11h2v2h-2z', '#abdfec'),
     gear: path('M9 0h6v3h2V2h2v1h1v1h1v2h-1v2h2v4h-2v2h1v2h-1v1h-1v1h-2v-1h-2v3H9v-3H7v1H5v-1H4v-1H3v-2h1v-2H2V8h2V6H3V4h1V3h1V2h2v1h2z')
         + path('M10 5h4v1h2v2h1v4h-1v2h-2v1h-4v-1H8v-2H7V8h1V6h2z', lemon) + path('M10 8h4v4h-4z'),
     auto: path('M17 2v3h-2V4H8v1H6v2H4v3h2V8h2V6h6v1h2v1h-2v2h6V3h-1V2zM7 18v-3h2v1h7v-1h2v-2h2v-3h-2v2h-2v2h-6v-1H8v-1h2v-2H4v7h1v1z', 'currentColor'),
@@ -6445,7 +6582,7 @@ function icon(name) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Landscape = void 0;
 exports.solar = solar;
-exports.recolor = recolor;
+const season_art_js_1 = require("./season-art.js");
 const water_js_1 = require("./water.js");
 const random_js_1 = require("./random.js");
 const types_js_1 = require("./types.js");
@@ -6464,31 +6601,6 @@ function solar(hour, cloud, rain) {
     const length = (4 + 14 * (1 - elevation)) * clarity;
     return { x: Math.sin((hour - 12) * Math.PI / 12) * length, y: 3 + length * .30, strength: elevation > 0 ? Math.min(1, elevation * 4) * clarity : 0 };
 }
-function recolor(image, width, height, season) {
-    const result = canvas(width, height), c = result.getContext('2d');
-    c.drawImage(image, 0, 0);
-    if (season === 'summer')
-        return result;
-    const data = c.getImageData(0, 0, width, height);
-    for (let i = 0; i < data.data.length; i += 4) {
-        const r = data.data[i], g = data.data[i + 1], b = data.data[i + 2];
-        if (!data.data[i + 3])
-            continue;
-        const leaf = g > r * 1.08 && g > b * .98;
-        const sand = r > g && g > b * 1.15;
-        if (leaf) {
-            const change = season === 'spring' ? [1.06, 1.04, .94] : season === 'autumn' ? [1.35, .90, .80] : [.86, .91, 1.10];
-            for (let k = 0; k < 3; k++)
-                data.data[i + k] = Math.min(255, Math.round(data.data[i + k] * change[k]));
-        }
-        else if (sand && season === 'winter') {
-            data.data[i] = Math.round(r * .94);
-            data.data[i + 2] = Math.min(255, b + 12);
-        }
-    }
-    c.putImageData(data, 0, 0);
-    return result;
-}
 class Landscape {
     assets;
     water;
@@ -6501,6 +6613,7 @@ class Landscape {
     shadowAtlas;
     grounds;
     atlases;
+    accents;
     fog = [];
     shallows = [];
     drippingTrees;
@@ -6557,8 +6670,14 @@ class Landscape {
                 floor.fillRect(x, y, 1, 1);
             }
         }
-        this.grounds = Object.fromEntries(seasons_js_1.SEASONS.map(s => [s, recolor(assets.ground, 512, 300, s)]));
-        this.atlases = Object.fromEntries(seasons_js_1.SEASONS.map(s => [s, recolor(assets.scenery, assets.scenery.width, assets.scenery.height, s)]));
+        this.grounds = Object.fromEntries(seasons_js_1.SEASONS.map(s => [s, (0, season_art_js_1.recolor)(assets.ground, 512, 300, s)]));
+        this.atlases = Object.fromEntries(seasons_js_1.SEASONS.map(s => [s, (0, season_art_js_1.recolor)(assets.scenery, assets.scenery.width, assets.scenery.height, s)]));
+        this.accents = { ...this.atlases };
+        for (const season of seasons_js_1.SEASONS) {
+            (0, season_art_js_1.seasonFloor)(this.grounds[season].getContext('2d'), map, seed, season);
+            if (season !== 'summer')
+                this.accents[season] = (0, season_art_js_1.recolor)(assets.scenery, assets.scenery.width, assets.scenery.height, season, true);
+        }
         this.shadowAtlas = canvas(assets.scenery.width, assets.scenery.height);
         const shadow = this.shadowAtlas.getContext('2d');
         shadow.drawImage(assets.scenery, 0, 0);
@@ -6621,9 +6740,9 @@ class Landscape {
         }
         c.drawImage(this.base, 0, 0);
     }
-    tile(c, rect, x, y, w, seasonal = true) {
-        const { from, to, mix } = seasonal ? w.env.season.blend : { from: 'summer', to: 'summer', mix: 0 };
-        const draw = (s) => c.drawImage(this.atlases[s], ...rect, Math.round(x - rect[2] / 2), Math.round(y - rect[3] + 1), rect[2], rect[3]);
+    tile(c, rect, x, y, w, accent = false) {
+        const { from, to, mix } = w.env.season.blend;
+        const draw = (s) => c.drawImage((accent ? this.accents : this.atlases)[s], ...rect, Math.round(x - rect[2] / 2), Math.round(y - rect[3] + 1), rect[2], rect[3]);
         draw(from);
         if (mix > 0) {
             c.globalAlpha = mix;
@@ -6673,13 +6792,35 @@ class Landscape {
                 c.fillRect(p.x + 2, p.y - 1, 2, 1);
             }
         }
+        const { from, to, mix } = w.env.season.blend;
+        const summer = (from === 'summer' ? 1 - mix : 0) + (to === 'summer' ? mix : 0);
+        const winter = (from === 'winter' ? 1 - mix : 0) + (to === 'winter' ? mix : 0);
+        if (winter) {
+            c.globalAlpha = winter * .17;
+            c.fillStyle = '#9ac2e2';
+            c.fillRect(0, 0, 512, 300);
+        }
         // A handful of small lily pads, with shoreline reeds left in the authored atlas.
         for (const [x, y] of [[435, 92], [448, 168], [339, 194]]) {
             const sway = Math.round(Math.sin(t * .4 + x) * Math.min(1, wind));
-            c.globalAlpha = .86;
+            c.globalAlpha = .86 * (1 - winter);
             patch(c, x + sway, y, 3, 1, '#6fa68b');
             c.fillStyle = '#a1c79b';
             c.fillRect(x + sway - 1, y - 1, 2, 1);
+            if (summer > 0) {
+                const u = x + sway;
+                c.globalAlpha = summer * .95;
+                patch(c, u - 5, y + 3, 3, 1, '#65917c');
+                patch(c, u + 4, y + 2, 2, 1, '#91bd8e');
+                c.fillStyle = '#cd7e88';
+                c.fillRect(u - 2, y - 2, 5, 2);
+                c.fillStyle = '#ffe0c9';
+                c.fillRect(u - 1, y - 3, 3, 2);
+                c.fillRect(u - 2, y - 3, 1, 1);
+                c.fillRect(u + 2, y - 3, 1, 1);
+                c.fillStyle = '#ffcb68';
+                c.fillRect(u, y - 2, 1, 1);
+            }
         }
         c.restore();
         c.drawImage(this.stoneShadows, 0, 0);
@@ -6767,17 +6908,6 @@ class Landscape {
                 c.globalAlpha = dawn * e.wetness * .5;
                 c.fillStyle = '#e7e6bd';
                 c.fillRect(p.x - 6, p.y - 5, 1, 1);
-            }
-        }
-        const { from, to, mix } = e.season.blend;
-        for (const [season, weight] of [[from, 1 - mix], [to, mix]]) {
-            if (weight <= 0 || (season !== 'autumn' && season !== 'spring'))
-                continue;
-            for (let i = 0; i < 14; i++) {
-                const x = 37 + i * 31 % 460, y = 36 + i * 47 % 250;
-                c.globalAlpha = .65 * weight;
-                c.fillStyle = season === 'autumn' ? '#bc9d57' : '#efc4c0';
-                c.fillRect(x, y, 2, 1);
             }
         }
         c.globalAlpha = 1;
@@ -6873,6 +7003,7 @@ function tap(pass, w, actor, stage) {
 }
 function stepLeafPass(w, pass, players, elapsed, dt) {
     const [a, b] = players;
+    pass.object.previous = undefined;
     if (elapsed > 31 || players.some(p => p.a.visitLeft < 1))
         return 'abort';
     if (pass.stage === 'approach') {
@@ -6907,6 +7038,7 @@ function stepLeafPass(w, pass, players, elapsed, dt) {
     const to = outward ? pass.second.leaf : pass.last.leaf;
     pass.rolling += dt;
     const u = (0, types_js_1.clamp)(pass.rolling / pass.duration, 0, 1), glide = 1 - (1 - u) ** 1.4;
+    pass.object.previous = { x: pass.object.x, y: pass.object.y, lift: pass.object.lift ?? 0 };
     pass.object.x = from.x + (to.x - from.x) * glide;
     pass.object.y = from.y + (to.y - from.y) * glide;
     pass.object.lift = Math.sin(Math.PI * u) * (3 + w.env.gustAt(pass.object.x) * 2.5);
@@ -6961,7 +7093,8 @@ async function start() {
     }
     catch { /* A private web view may disable persistence. */
     }
-    const seasonPreview = !wallpaper && seasons_js_1.SEASONS.includes(query.get('season')) ? query.get('season') : undefined;
+    // Keep the original seeded gallery links isolated. A plain season choice follows the current visit.
+    const seasonPreview = query.has('seed') && seasons_js_1.SEASONS.includes(query.get('season'));
     let preview = wallpaper ? null : query.get('preview') ?? (seasonPreview ? 'season' : null);
     if (preview === 'signature') {
         const id = Number(query.get('species'));
@@ -6984,13 +7117,15 @@ async function start() {
     const frameCanvas = document.querySelector('#forest-frame');
     if (document.documentElement) {
         document.documentElement.dataset.wallpaper = String(wallpaper);
-        const initialHour = cfg.time === 'local' ? new Date().getHours() : cfg.hour;
+        const initialHour = cfg.rest ? 22.5 : cfg.time === 'local' ? new Date().getHours() : cfg.hour;
         (0, forest_frame_js_1.applyForestColor)((0, forest_frame_js_1.forestColor)(initialHour, cfg.weather === 'rain' ? 1 : 0));
     }
     const assets = await assets_js_1.Assets.load();
     const shiny = new Set(assets.species.filter(s => assets.hasShiny(s)).map(s => s.id));
     if (preview === 'encounter')
         cfg.seed = 6954;
+    if (preview === 'rest')
+        cfg = { ...cfg, rest: false, time: 'fixed', hour: 16, weather: 'clear' };
     if (preview?.startsWith('cozy') && !query.has('time')) {
         const scene = query.get('scene')?.toUpperCase();
         const dark = !scene && preview === 'cozy' || ['C-P01', 'C-P06', 'C-E02', 'C-E04'].includes(scene ?? '');
@@ -7008,8 +7143,14 @@ async function start() {
     }
     const saved = preview ? undefined : (0, persistence_js_1.readHabitat)(storage, cfg.seed, Date.now());
     let world = new world_js_1.World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
-    if (seasonPreview)
-        world.env.season.preview = seasonPreview;
+    if (preview === 'rest') {
+        world.residents.length = 0;
+        for (const [id, x, y] of [[4, 213, 168], [133, 248, 177], [25, 173, 195], [1, 125, 109], [179, 300, 149]])
+            (0, cozy_preview_js_1.previewResident)(world, id, x, y, 'land');
+        for (const [id, x, y] of [[270, 371, 130], [194, 410, 171], [129, 384, 185]])
+            (0, cozy_preview_js_1.previewResident)(world, id, x, y, 'water');
+        world.cfg = cfg = { ...cfg, rest: true };
+    }
     if (preview === 'wetland')
         world.env.wetness = 1;
     if (preview === 'orchard')
@@ -7066,6 +7207,8 @@ async function start() {
     const card = (0, resident_card_js_1.residentCard)(canvas);
     const warm = () => Promise.all([...world.residents, ...(world.specials.active ? [world.specials.active.actor] : [])].map(async (a) => {
         await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
+        if (cfg.rest && !a.flight)
+            await assets.ready(a.species, a.shiny ? 'shinySleep' : 'sleep');
         if (a.species.id === 130)
             await assets.ready(a.species, a.shiny ? 'shinyRearUp' : 'rearUp');
         if (a.shiny)
@@ -7203,6 +7346,8 @@ async function start() {
         controls?.sync(v);
         if (v.weather !== was.weather)
             world.env.quickWeather();
+        if (v.rest && !was.rest)
+            void warm();
         if (!preview)
             (0, persistence_js_1.savePrefs)(storage, v);
         else if (was.notes !== v.notes || was.noteLanguage !== v.noteLanguage) {
@@ -8526,6 +8671,7 @@ const hours = [['auto', 'Cycle', 'auto'], ['6.5', 'Dawn', 'dawn'], ['13', 'Day',
 const weather = [['auto', 'Auto'], ['clear', 'Sun'], ['partly-cloudy', 'Partly cloudy'], ['overcast', 'Cloudy'],
     ['breeze', 'Breeze'], ['drizzle', 'Drizzle'], ['rain', 'Rain'], ['mist', 'Mist']];
 const activity = [['ultra-chill', 'Calm'], ['natural', 'Natural'], ['lively', 'Lively']];
+const seasons = [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer', 'clear'], ['autumn', 'Autumn'], ['winter', 'Winter']];
 const habitats = [['all', 'All'], ['land', 'Meadow'], ['water', 'Lake'], ['air', 'Sky'], ['special', 'Special visits']];
 const likes = [25, 133, 255, 252, 258, 129];
 function rank(id) {
@@ -8634,8 +8780,14 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
     box.innerHTML = `
     <header><h2 id="quick-title"></h2><button type="button" id="q-close" aria-label="Close quick settings">×</button></header>
     <div id="q-page">
-      <section><h3>Activity</h3><div id="q-preset" role="group" aria-label="Activity"></div></section>
+      <section><h3>Activity</h3><div id="q-preset" role="group" aria-label="Activity"></div>
+        <button type="button" id="q-rest" aria-pressed="false" aria-describedby="q-rest-description">
+          ${(0, icons_js_1.icon)('night')}<span>Rest mode</span><span class="q-switch" aria-hidden="true"></span>
+        </button>
+        <p id="q-rest-description" hidden>Night falls and visitors settle down. Turn off Rest mode to invite a Pokémon.</p>
+      </section>
       <section><h3>Time<span id="q-time"></span></h3><div id="q-hour" role="group" aria-label="Time of day"></div></section>
+      <section><h3>Season</h3><div id="q-season" role="group" aria-label="Season"></div></section>
       <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
       <button type="button" id="q-pick">Invite a Pokémon</button>
       <section id="q-presentation"><h3>View</h3>
@@ -8667,6 +8819,7 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
     </div>`;
     const el = (s) => box.querySelector('#' + s);
     const page = el('q-page'), picker = el('q-picker'), head = el('quick-title'), pick = el('q-pick');
+    const rest = el('q-rest');
     const search = el('q-search'), results = el('q-results');
     let previousFocus = null;
     const frame = el('q-view'), anchor = el('q-anchor');
@@ -8717,7 +8870,11 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
         change((0, settings_js_1.settings)({ shortcuts: keys.checked }, get()));
         shortcutHint(keys.checked);
     };
-    el('q-pause').onclick = () => { el('q-pause').textContent = togglePause?.() ? 'Resume' : 'Pause'; };
+    let paused = false;
+    el('q-pause').onclick = () => {
+        paused = togglePause?.() ?? false;
+        el('q-pause').textContent = paused ? 'Resume' : 'Pause';
+    };
     share.onclick = async () => {
         const url = (0, settings_js_1.plashURL)(get());
         try {
@@ -8750,14 +8907,27 @@ function quickPanel(assets, get, change, invite, advanced, togglePause, visibleF
         copyField.hidden = true;
         el('q-share-status').textContent = '';
         const stock = settings_js_1.PRESETS[cfg.preset];
+        rest.setAttribute('aria-pressed', String(cfg.rest));
+        el('q-rest-description').hidden = !cfg.rest;
+        pick.disabled = cfg.rest;
+        box.querySelectorAll('#q-preset button, #q-hour button').forEach(b => b.disabled = cfg.rest);
+        mark('q-season', cfg.season);
         mark('q-preset', stock.density === cfg.density && stock.spawns === cfg.spawns && stock.speed === cfg.speed ? cfg.preset : '');
         mark('q-weather', cfg.weather);
-        mark('q-hour', cfg.time === 'cycle' ? 'auto' : cfg.time === 'fixed' ? String(cfg.hour) : '');
+        mark('q-hour', cfg.rest ? '22.5' : cfg.time === 'cycle' ? 'auto' : cfg.time === 'fixed' ? String(cfg.hour) : '');
         const minutes = Math.round(cfg.hour * 60) % 1440;
-        el('q-time').textContent = cfg.time === 'local' ? 'Local time' : cfg.time === 'cycle' ? cfg.cycleMinutes + ' min' :
+        el('q-time').textContent = cfg.rest ? 'Rest mode' : cfg.time === 'local' ? 'Local time' : cfg.time === 'cycle' ? cfg.cycleMinutes + ' min' :
             String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
     }
-    for (const [group, choices] of [['preset', activity], ['hour', hours], ['weather', weather]]) {
+    rest.onclick = () => {
+        const cfg = get();
+        change((0, settings_js_1.settings)({ rest: !cfg.rest }, cfg));
+        paint();
+        // Reveal the whole clearing for the goodnight sequence.
+        if (!cfg.rest && !paused)
+            exit();
+    };
+    for (const [group, choices] of [['preset', activity], ['hour', hours], ['season', seasons], ['weather', weather]]) {
         choices.forEach(([value, label, symbol]) => {
             const b = button(label, () => {
                 change(option(get(), group, value));
@@ -8941,6 +9111,7 @@ exports.Random = Random;
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Renderer = exports.viewport = void 0;
+const season_art_js_1 = require("./season-art.js");
 const frame_edges_js_1 = require("./frame-edges.js");
 const resident_picking_js_1 = require("./resident-picking.js");
 const meadow_weather_js_1 = require("./meadow-weather.js");
@@ -8955,7 +9126,11 @@ const types_js_1 = require("./types.js");
 const display_js_1 = require("./display.js");
 var display_js_2 = require("./display.js");
 Object.defineProperty(exports, "viewport", { enumerable: true, get: function () { return display_js_2.viewport; } });
-const stateProgress = (a) => (0, types_js_1.clamp)(1 - a.timeLeft / Math.max(.01, a.total), 0, 1);
+const stateProgress = (a, f) => (0, types_js_1.clamp)(1 - (a.timeLeft - f * .125) / Math.max(.01, a.total), 0, 1);
+const between = (before, now, f) => before === undefined ? now : before + (now - before) * f;
+// These sleeping sheets lie flat or tip nose-first. Let their upright swim
+// artwork drift quietly at the surface instead, including the owner's Magikarp.
+const floatAsleep = new Set([129, 550, 767, 846, 370, 456, 171, 120, 226]);
 const lakePassage = (a) => a.passage === 'lake' && (a.state === 'arrive' || a.state === 'hide');
 function residentOpacity(a, progress) {
     let alpha = a.shelterAlpha ?? 1;
@@ -9049,7 +9224,7 @@ class Renderer {
             c.fillRect(p.x, p.y - 5, 1, 1);
         }
         if (style.crown) {
-            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k !== 'cedar' && (p.x + p.y) % 5 < 3);
+            this.landscape.tile(c, style.crown, p.x + dx, p.y, w, p.k === 'tree' && (0, season_art_js_1.accentTree)(p.x, p.y));
             this.landscape.rim(c, style.crown, p.x + dx, p.y, w);
             this.picking.scenery(this.assets.scenery, style.crown, p.x + dx, p.y, c.globalAlpha, p.k);
         }
@@ -9099,65 +9274,69 @@ class Renderer {
         c.globalAlpha = 1;
     }
     resident(a, w, f, t) {
-        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f, entryY = a.prev.y + (a.y - a.prev.y) * f;
+        const biteAge = a.total - a.timeLeft + f * .125;
+        const beat = a.state === 'social' ? (0, dialogue_js_1.exchange)(a, biteAge) : undefined;
+        const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f + (beat?.x ?? 0), entryY = a.prev.y + (a.y - a.prev.y) * f;
         const wet = w.nav.isWater(a) && a.lane !== 'air';
         const inFlight = a.lane === 'air' && a.state !== 'perch';
         const mythic = a.species.special === 'mythic';
         const sleepingPose = a.state === 'sleep' && !w.specials.watching(a);
+        const sleepKey = a.shiny ? 'shinySleep' : 'sleep';
+        const nap = sleepingPose && (!wet || !floatAsleep.has(a.species.id)) ? this.assets.get(a.species, sleepKey) : undefined;
+        // A missing shiny sleep clip can resolve to the directional walking sheet.
+        // Keep the current idle/swim pose until the genuine resting sheet is ready.
+        const nativeNap = nap?.frame.dirs === 1 ? nap : undefined;
         const profile = a.species.special === 'leap' || a.mode === 'amphibious';
         let key;
         if (a.dance)
             key = a.shiny ? 'shinyDance' : 'dance';
         else if (inFlight)
             key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
+        else if (nativeNap)
+            key = sleepKey;
         else if (wet && (a.species.id === 129 || a.species.primary))
             key = a.shiny ? 'shinySwim' : 'swim';
         else if (a.shiny)
-            key = sleepingPose ? 'shinySleep' : wet && profile || !a.path.length ? 'shinyIdle' : 'shiny';
+            key = wet && profile || !a.path.length ? 'shinyIdle' : 'shiny';
         else if (mythic)
             key = 'idle';
         else if (wet)
             key = profile ? 'idle' : 'walk';
         else
-            key = sleepingPose ? 'sleep' : a.path.length ? 'walk' : 'idle';
+            key = a.path.length ? 'walk' : 'idle';
         if (inFlight && !mythic && a.flight?.stop && a.age < .5)
             this.assets.get(a.species, a.shiny ? 'shiny' : 'idle');
         const gesture = !wet && !inFlight && !a.path.length && !w.specials.watching(a) ? a.gesture : undefined;
-        const elapsed = gesture ? a.age - gesture.started : 0;
+        const elapsed = gesture ? a.age - gesture.started + f * .125 : 0;
         const extra = gesture && elapsed < gesture.duration ?
             this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
-        const art = extra ?? this.assets.get(a.species, key);
+        const art = extra ?? nativeNap ?? this.assets.get(a.species, key);
         if (!art)
             return;
         const sheet = art.frame, base = this.assets.reference(a.species) ?? sheet;
         // All sheets use the same pixel pitch. Transparent margins and raised wings
         // must never affect body size. Scale only the finished scene in viewport().
-        const prog = stateProgress(a);
+        const prog = stateProgress(a, f);
+        const gait = between(a.prevGait, a.gait, f);
         const jump = a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
         const hide = residentOpacity(a, prog);
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
-        const biteAge = a.total - a.timeLeft + f * .125;
+        if (sleepingPose)
+            bob = wet ? .56 * Math.sin(t * .81 + a.phase) : 0;
         if (a.state === 'eat' && a.snack)
             bob = biteAge < .78 ? 2.6 * Math.sin(Math.PI * biteAge / .78) : biteAge < 1.7 ? Math.sin((biteAge - .78) * Math.PI * 4) * 1.2 : 0;
-        if (a.state === 'social') {
-            const first = a.partner !== undefined && a.uid < a.partner;
-            const greet = biteAge - (first ? .045 : .31) * a.total;
-            const react = biteAge - (first ? .575 : .70) * a.total;
-            if (greet > 0 && greet < .65)
-                bob -= 1.9 * Math.sin(Math.PI * greet / .65);
-            if (react > 0 && react < .75)
-                bob += (a.interaction === 'play' ? 3 : 2) * Math.sin(Math.PI * react / .75);
-        }
+        if (beat)
+            bob += beat.lift * (wet ? .62 : 1);
         const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
         const x = Math.round(entryX - sheet.anchorX), footY = entryY - altitude - jump - bob;
-        const depth = wet ? a.depth : 0;
+        const depth = wet ? between(a.prevDepth, a.depth, f) : 0;
         const revealed = wet ? (1 - depth * .86) * hide : hide;
         if (revealed > .02 && depth < .88) {
             let frame = 0, turning = false;
             const hasIdle = (key === 'idle' || key === 'shinyIdle' || a.dance) && art.frame !== base;
             const sleeping = key === 'sleep' || key === 'shinySleep';
             if (a.path.length || a.lane === 'air' && a.state !== 'perch') {
-                const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : a.gait * .38;
+                const v = inFlight ? t * (mythic ? 1.9 : 6) + a.phase : gait * .38;
                 frame = Math.floor(v) % sheet.frames;
                 if (inFlight && a.species.id === 334) {
                     const flap = (a.age + f * .125) % 4.5;
@@ -9178,8 +9357,8 @@ class Renderer {
             const sky = w.specials.active?.actor;
             if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
                 dir = sky.x > a.x ? 3 : 5;
-            if (wet) {
-                ({ dir, frame, turning } = (0, swimming_js_1.waterPose)(a, sheet, t));
+            if (wet && !sleeping) {
+                ({ dir, frame, turning } = (0, swimming_js_1.waterPose)(a, sheet, sleepingPose ? t * .16 : t));
                 if (a.species.special === 'leap' && sheet === base)
                     frame = 0;
             }
@@ -9198,7 +9377,7 @@ class Renderer {
             const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
             const anchor = inFlight ? sheet.anchorY : sole;
             // Clip at the waterline and keep a faint view of the fin below it.
-            const surfaceCut = sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
+            const surfaceCut = sleeping ? Math.min(3, sole * .18) : sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             const cut = Math.round(dip), h = wet ? (0, types_js_1.clamp)(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
@@ -9207,7 +9386,7 @@ class Renderer {
             if (opacity <= 0)
                 return;
             if (wet && jump < 2 && depth < .58) {
-                const vertical = !turning && sheet.dirs === 8 && (dir === 0 || dir === 4);
+                const vertical = !sleepingPose && !turning && sheet.dirs === 8 && (dir === 0 || dir === 4);
                 const sign = vertical ? (dir === 0 ? 1 : -1) : (a.swimDir === 2 ? 1 : -1);
                 const half = Math.round(a.species.size * .42);
                 const edge = Math.round(entryX), line = Math.round(entryY);
@@ -9220,7 +9399,7 @@ class Renderer {
                     const end = { x: x + width - 1, y: y + height - 1 };
                     if (end.y >= w.nav.lakeSouthLimit || !w.nav.isWater({ x, y }) || !w.nav.isWater(end))
                         return;
-                    c.globalAlpha = opacity * alpha * (turning ? .65 : 1);
+                    c.globalAlpha = opacity * alpha * (sleepingPose ? .42 : turning ? .65 : 1);
                     c.fillRect(x, y, width, height);
                 };
                 c.fillStyle = '#c4f1ff';
@@ -9229,7 +9408,7 @@ class Renderer {
                 streak(half - 6, 2, half, .58);
                 if (a.path.length) {
                     // Broken parallel strokes travel back along both sides of the wake.
-                    const shift = Math.floor(a.gait * .50) % 7;
+                    const shift = Math.floor(gait * .50) % 7;
                     // Current can carry a resting fish tail-first. The wake follows actual travel.
                     const motion = vertical ? a.y - a.prev.y : a.x - a.prev.x;
                     const wake = Math.abs(motion) > .02 ? Math.sign(motion) * sign : 1;
@@ -9271,7 +9450,7 @@ class Renderer {
                 c.globalAlpha = exposure;
                 const right = a.dir > 0 && a.dir < 4 || a.dir === 0;
                 const hand = { x: entryX + (right ? 1 : -1) * (a.species.size * .38 + 3), y: footY - a.species.size * .24 };
-                const branch = gift.origin ?? hand, lift = (0, types_js_1.clamp)((w.time - (gift.lifted ?? w.time - 2)) / .85, 0, 1);
+                const branch = gift.origin ?? hand, lift = (0, types_js_1.clamp)((t - (gift.lifted ?? w.time - 2)) / .85, 0, 1);
                 this.tile(w.map.atlas['ripe' + gift.kind].base, branch.x + (hand.x - branch.x) * lift, branch.y + (hand.y - branch.y) * lift - 3 * Math.sin(lift * Math.PI));
                 c.globalAlpha = 1;
             }
@@ -9387,7 +9566,7 @@ class Renderer {
     }
     draw(w, f) {
         this.picking.clear();
-        const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient;
+        const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient * e.motionRate;
         const sun = (0, atmosphere_js_1.light)(e.hour), wind = (.36 + e.wind() * .72) * w.cfg.ambient;
         c.globalAlpha = 1;
         c.globalCompositeOperation = 'source-over';
@@ -9398,8 +9577,8 @@ class Renderer {
         this.air.groundLight(c, w, at);
         this.air.surface(c, w, at, sun.night);
         this.prelude(w, f);
-        this.air.effects(c, w, false);
-        (0, cozy_art_js_1.drawCozyGround)(c, w, at, sun.night);
+        this.air.effects(c, w, false, f);
+        (0, cozy_art_js_1.drawCozyGround)(c, w, at, sun.night, f);
         for (const gift of w.cozy.gifts)
             if (!gift.carrying) {
                 c.globalAlpha = Math.min(1, gift.left / 5);
@@ -9419,7 +9598,7 @@ class Renderer {
                 continue;
             const wet = w.nav.isWater(a);
             const passage = wet && lakePassage(a);
-            const m = residentOpacity(a, stateProgress(a));
+            const m = residentOpacity(a, stateProgress(a, f));
             const inclination = Math.sin((e.hour - 12) * Math.PI / 12);
             const extension = 1 + .24 * Math.abs(inclination) * (1 - sun.night);
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
@@ -9427,10 +9606,11 @@ class Renderer {
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
             const edges = residentEdges(a, this.frameEdges, wet), outline = edges && this.assets.reference(a.species);
             const exposure = outline ? (0, frame_edges_js_1.edgeOpacity)(edges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
-            const surface = passage ? (0, types_js_1.clamp)((.70 - a.depth) / .49, 0, 1) : 1;
+            const depth = between(a.prevDepth, a.depth, f);
+            const surface = passage ? (0, types_js_1.clamp)((.70 - depth) / .49, 0, 1) : 1;
             this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * surface * (1 - .28 * e.current.cloud));
-            if (wet && a.depth > (passage ? .39 : .55)) {
-                const sink = passage ? (0, types_js_1.clamp)((a.depth - .39) / .61, 0, 1) : 0;
+            if (wet && depth > (passage ? .39 : .55)) {
+                const sink = passage ? (0, types_js_1.clamp)((depth - .39) / .61, 0, 1) : 0;
                 const x = Math.round(px), y = Math.round(py - 3 + sink * 7);
                 const body = Math.max(2, Math.round(a.species.size * (.25 - sink * .055)));
                 const tail = a.swimDir === 2 ? -1 : 1;
@@ -9475,8 +9655,14 @@ class Renderer {
         (0, cozy_art_js_1.drawCozyAir)(c, w, at);
         this.landscape.mist(c, w, at, true);
         this.landscape.details(c, w, at);
-        this.air.effects(c, w, true);
+        (0, season_art_js_1.seasonalAir)(c, w, at, this.air.reducedMotion);
+        this.air.effects(c, w, true, f);
         for (const a of sort) {
+            const cue = w.rest.cue(a, t);
+            if (cue && a.depth < .56) {
+                const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 3);
+                (0, dialogue_js_1.sleepCue)(c, a, height, cue.phase, cue.kind === 'dream');
+            }
             if (a.state !== 'social' || !sort.some(b => b.uid === a.partner && b.partner === a.uid && b.state === 'social'))
                 continue;
             const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 2);
@@ -9774,6 +9960,164 @@ function lakeDeparture(a, nav) {
 function grassArrivalAt(nav, id, point) {
     return grassVisitors.has(id) && nav.grassCover.some(p => (0, types_js_1.distance)(p, point) < .01);
 }
+
+},
+"./rest.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.RestMode = void 0;
+const behaviour_js_1 = require("./behaviour.js");
+const cozy_scenes_js_1 = require("./cozy-scenes.js");
+const encounters_js_1 = require("./encounters.js");
+const random_js_1 = require("./random.js");
+const types_js_1 = require("./types.js");
+// A hearth needs bare, reachable ground within a short breath of the host.
+// Keep a clear sightline to the logs, including from behind a sleeping neighbor.
+function fireSite(w, host) {
+    const side = Math.ceil(host.species.size / 2) + 7;
+    for (const [dx, dy] of [[side, 4], [-side, 4], [0, 15], [side, -8], [-side, -8], [14, 14], [-14, 14],
+        [0, 21], [24, 0], [-24, 0], [20, 15], [-20, 15], [side, -16], [-side, -16]]) {
+        const p = { x: Math.round(host.x + dx), y: Math.round(host.y + dy) };
+        if (!(0, encounters_js_1.openLine)(w.nav, host, p, false) || w.map.deck[0] <= p.x + 6 && p.x < w.map.deck[0] + w.map.deck[2] + 6 &&
+            p.y >= w.map.deck[1] - 3 && p.y <= w.map.deck[1] + w.map.deck[3] + 3)
+            continue;
+        if ([-6, 6].some(x => [-3, 3].some(y => {
+            const q = { x: p.x + x, y: p.y + y };
+            return w.nav.isWater(q) || !w.nav.can(w.nav.index(q), 'land');
+        })))
+            continue;
+        if (w.residents.some(a => !a.flight && Math.abs(a.x - p.x) < a.species.size / 2 + 6 &&
+            a.y > p.y - 10 && a.y < p.y + a.species.size + 2))
+            continue;
+        if (w.map.props.some(q => q.y >= p.y - 6 && q.y < p.y + w.map.atlas[q.k].base[3] &&
+            Math.abs(q.x - p.x) < w.map.atlas[q.k].base[2] / 2 + 4))
+            continue;
+        if (w.map.flowers.some(([x, y]) => Math.abs(x - p.x) < 10 && Math.abs(y - p.y) < 11))
+            continue;
+        return p;
+    }
+}
+class RestMode {
+    active = false;
+    hearth;
+    sleepers = new Map();
+    stir;
+    dream;
+    rng = new random_js_1.Random(0);
+    nextStir = 0;
+    nextDream = 0;
+    nextFlight = 0;
+    enter(w) {
+        this.active = true;
+        this.rng = new random_js_1.Random(w.cfg.seed ^ Math.floor(w.time * 8) ^ 0x5d1ef4);
+        this.nextStir = w.time + this.rng.between(105, 210);
+        this.nextDream = w.time + this.rng.between(9, 15);
+        this.nextFlight = w.time + this.rng.between(300, 540);
+        w.pendingFlock = undefined;
+        // Reuse the regular release paths for props, reserved fruit and witnesses.
+        w.cozy.step(w, 0, w.env.weather);
+    }
+    step(w, dt) {
+        if (!this.active)
+            this.enter(w);
+        const t = w.time;
+        if (this.hearth) {
+            const target = t < this.hearth.lit || w.env.current.rain > .30 ? 0 : t - this.hearth.lit > 42 ? .56 : 1;
+            this.hearth.warmth += (0, types_js_1.clamp)(target - this.hearth.warmth, -dt * .22, dt * .55);
+        }
+        if (this.stir && t >= this.stir.end) {
+            const a = this.stir.actor;
+            (0, behaviour_js_1.setState)(a, 'sleep', 0);
+            this.dream = { actor: a, start: t };
+            this.stir = undefined;
+        }
+        if (t >= this.nextDream || t >= this.nextStir) {
+            const asleep = [...this.sleepers.keys()].filter(a => a.state === 'sleep');
+            if (t >= this.nextStir) {
+                this.nextStir = t + this.rng.between(105, 210);
+                if (asleep.length && w.cfg.events > 0) {
+                    const a = this.rng.pick(asleep);
+                    this.stir = { actor: a, end: t + this.rng.between(2.5, 4.5) };
+                    this.dream = undefined;
+                    const wet = w.nav.isWater(a);
+                    (0, behaviour_js_1.setState)(a, wet ? 'surface' : 'look', 4.5);
+                    (0, behaviour_js_1.facing)(a, this.hearth && !wet ? this.hearth.origin : { x: 325, y: 145 });
+                    if (wet)
+                        w.fx.add('ripple', a, 2.8, .65);
+                }
+            }
+            else if (asleep.length && !this.stir && w.cfg.ambient > 0) {
+                this.dream = { actor: this.rng.pick(asleep), start: t };
+            }
+            this.nextDream = t + this.rng.between(12, 25);
+        }
+        if (t >= this.nextFlight) {
+            this.nextFlight = t + this.rng.between(300, 540);
+            if (w.cfg.events > 0 && !w.residents.some(a => a.flight))
+                w.spawn('air', false, undefined, undefined, false);
+        }
+    }
+    control(w, a, dt) {
+        // Never stop in a fade, above the water mid-leap, or in the air mid-flight.
+        if (a.flight || a.state === 'arrive' || a.state === 'hide' ||
+            a.state === 'depart' && w.nav.inTrailMargin(a))
+            return false;
+        const wet = w.nav.isWater(a);
+        if (a.state === 'leap' && a.timeLeft > dt) {
+            a.timeLeft -= dt;
+            return true;
+        }
+        let nap = this.sleepers.get(a);
+        if (!nap) {
+            a.path = [];
+            a.partner = a.berry = a.snack = a.homeGoal = a.gesture = a.shelterAlpha = undefined;
+            a.dance = false;
+            a.visitLeft = Math.max(a.visitLeft, 1);
+            const start = w.time + this.rng.between(0, .95);
+            nap = { start, asleep: start + this.rng.between(2.25, 4.2) };
+            this.sleepers.set(a, nap);
+            if (!wet && !this.hearth && w.env.current.rain <= .3 && (cozy_scenes_js_1.fires.includes(a.species.id) || a.species.id === 58)) {
+                const origin = fireSite(w, a);
+                if (origin) {
+                    this.hearth = { origin, host: a, lit: start + 1.5, warmth: 0 };
+                    nap.asleep = start + 4.6;
+                    (0, behaviour_js_1.facing)(a, origin);
+                }
+            }
+            if (a.state !== 'sleep' || this.hearth?.host === a)
+                (0, behaviour_js_1.setState)(a, wet ? 'surface' : 'rest', 5);
+        }
+        if (a.state !== 'sleep' && this.stir?.actor !== a) {
+            if (w.time >= nap.asleep)
+                (0, behaviour_js_1.setState)(a, 'sleep', 0);
+            else if (!wet && this.hearth && (0, types_js_1.distance)(a, this.hearth.origin) < 56)
+                (0, behaviour_js_1.facing)(a, this.hearth.origin);
+        }
+        // A diving swimmer comes gently back to the surface and stays afloat.
+        a.depth += (0, types_js_1.clamp)((wet ? .21 : 0) - a.depth, -dt * .38, dt * .26);
+        return true;
+    }
+    cue(a, t) {
+        const nap = this.sleepers.get(a);
+        if (nap && t >= nap.start && t < nap.start + 2.2)
+            return { kind: 'goodnight', phase: (t - nap.start) / 2.2 };
+        if (this.dream?.actor === a && t - this.dream.start < 3.8)
+            return { kind: 'dream', phase: (t - this.dream.start) / 3.8 };
+    }
+    wake(w) {
+        for (const a of this.sleepers.keys()) {
+            if (!w.residents.includes(a) || a.state === 'depart' || a.state === 'hide')
+                continue;
+            const delay = this.rng.between(1, 4.5);
+            (0, behaviour_js_1.setState)(a, w.nav.isWater(a) ? 'surface' : 'idle', delay);
+            a.socialLeft = Math.max(a.socialLeft, delay);
+        }
+        this.sleepers.clear();
+        this.stir = this.dream = this.hearth = undefined;
+        this.active = false;
+    }
+}
+exports.RestMode = RestMode;
 
 },
 "./scene-input.js":function(require,exports){
@@ -10099,6 +10443,128 @@ function schoolPass(w, cast) {
 }
 
 },
+"./season-art.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.recolor = recolor;
+exports.accentTree = accentTree;
+exports.seasonFloor = seasonFloor;
+exports.seasonalAir = seasonalAir;
+const random_js_1 = require("./random.js");
+// Remap only the authored landscape inks. Preserve the walking surfaces,
+// transparent leaf contours, wood, outlines, water, fruit and resident palettes.
+const meadow = [0x8bb997, 0x739e85, 0x74a785, 0xaec6a2, 0x58906e, 0x91b38c, 0x59734f];
+const blades = [0x315e4b, 0x3c7353, 0x508a5f, 0x89ab72, 0x6fa27c, 0xa5bb81];
+const crown = [0x304c43, 0x405d4b, 0x557c57, 0x78985d, 0xa2b579, 0xbdc390];
+const seasonal = {
+    spring: {
+        meadow: [0x9aca8a, 0x79ab7e, 0x83b67e, 0xc3d993, 0x649966, 0x96be7d, 0x54835e],
+        blades: [0x37634a, 0x458151, 0x6ca550, 0xaccc72, 0x99c57a, 0xc4d982],
+        crown: [0x32564a, 0x446950, 0x5d915a, 0x8bb65e, 0xb9d582, 0xd5e49b],
+        accent: [0x644356, 0x834f62, 0xb76e81, 0xe59a9d, 0xffc7bb, 0xffe6d3]
+    },
+    autumn: {
+        meadow: [0xbdaf72, 0xa18b60, 0xaa975d, 0xd7c783, 0x897247, 0xb6a668, 0x776747],
+        blades: [0x5b5e3c, 0x77743d, 0x9d8a46, 0xd4a557, 0xc8934f, 0xe9bd63],
+        crown: [0x513f48, 0x78483f, 0xa45a37, 0xd27d3d, 0xefa94d, 0xffd47c],
+        accent: [0x503847, 0x713d41, 0xa4473d, 0xcf6044, 0xee8752, 0xffb86f]
+    },
+    winter: {
+        meadow: [0xc1d6dc, 0x9bb7c8, 0xaec7d3, 0xe0eaec, 0x90adbb, 0xb3cad1, 0x829cab],
+        blades: [0x445f6c, 0x527783, 0x68939b, 0xd4e5e6, 0xb0cad4, 0xf3f4ea],
+        crown: [0x33485b, 0x415c6b, 0x5f8388, 0x93b0ba, 0xd3e3ed, 0xf8f8ef],
+        accent: [0x35485a, 0x405e67, 0x577d80, 0x709a9e, 0xc3dce6, 0xf2f5ef]
+    }
+};
+function recolor(image, width, height, season, accent = false) {
+    const result = document.createElement('canvas');
+    result.width = width;
+    result.height = height;
+    const c = result.getContext('2d');
+    c.drawImage(image, 0, 0);
+    if (season === 'summer')
+        return result;
+    const palette = seasonal[season], inks = new Map();
+    const replace = (keys, colors) => keys.forEach((key, i) => inks.set(key, colors[i]));
+    replace(meadow, palette.meadow);
+    replace(blades, palette.blades);
+    replace(crown, accent ? palette.accent : palette.crown);
+    if (season === 'winter') {
+        replace([0xd9c99a, 0xc5b581, 0xe9dcb6, 0xdeb4a4, 0xc29281], [0xccbdac, 0xb2a193, 0xeee1cb, 0xe4e8e4, 0xaa9291]);
+        replace([0x37602a, 0x318b43, 0x76bc52, 0x377635], [0x426674, 0x6499a0, 0xbcdcd7, 0x5c8793]);
+        replace([0x9cb4de, 0xbdcde6], [0xbbd8e6, 0xf0f6f7]);
+    }
+    const pixels = c.getImageData(0, 0, width, height), d = pixels.data;
+    for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3])
+            continue;
+        const key = d[i] << 16 | d[i + 1] << 8 | d[i + 2];
+        let value = inks.get(key);
+        if (value === undefined)
+            continue;
+        // Snow catches first along the upper silhouette of each tuft of foliage.
+        if (season === 'winter' && crown.includes(key) && (!d[i - width * 8 + 3] || !d[i - width * 4 + 3]))
+            value = key === 0x405d4b ? 0x92adbd : 0xe3eff0;
+        d[i] = value >> 16;
+        d[i + 1] = (value >> 8) & 255;
+        d[i + 2] = value & 255;
+    }
+    c.putImageData(pixels, 0, 0);
+    return result;
+}
+function accentTree(x, y) {
+    return (x * 17 + y * 31 + Math.floor(x / 8)) % 11 < 4;
+}
+// Bake the litter below the feet and the trunks, never on a resident.
+function seasonFloor(c, map, seed, season) {
+    if (season === 'summer' || season === 'winter')
+        return;
+    const rng = new random_js_1.Random(seed ^ 0x12d09), pink = season === 'spring';
+    for (const tree of map.props) {
+        if (tree.k !== 'tree' || (pink && !accentTree(tree.x, tree.y)))
+            continue;
+        for (let i = 0; i < (pink ? 14 : 9); i++) {
+            const x = tree.x + rng.int(47) - 23, y = tree.y + rng.int(20) - 6;
+            if (map.grid[Math.floor(y / map.cell)]?.[Math.floor(x / map.cell)] !== 'g')
+                continue;
+            c.fillStyle = pink ? '#da9390' : '#9b6e45';
+            c.fillRect(x, y, 2, 1);
+            c.fillStyle = pink ? '#ffdbcc' : i % 2 ? '#eea34b' : '#ce6742';
+            c.fillRect(x + i % 2, y - 1, pink ? 1 : 2, 1);
+        }
+    }
+}
+function seasonalAir(c, w, t, reduced) {
+    if (w.cfg.ambient <= 0 || reduced)
+        return;
+    const { from, to, mix } = w.env.season.blend;
+    const { cloud, rain } = w.env.current;
+    for (const [season, amount] of [[from, 1 - mix], [to, mix]]) {
+        if (!amount || season === 'summer')
+            continue;
+        const snow = season === 'winter', petals = season === 'spring';
+        const n = snow ? 34 : petals ? 13 : 10;
+        const wind = w.env.windDistance;
+        const visibility = snow ? .45 + cloud * .4 : .82 - rain * .54;
+        for (let i = 0; i < n; i++) {
+            const u = (t / (snow ? 22 + i % 10 : 10 + i % 7) + i * .618) % 1;
+            const fall = u * (snow ? 320 : 67);
+            const wave = Math.sin(i * 3.7 + t * (snow ? .62 : 1.15));
+            const x = Math.round(((i * 181 + 37 + wind * 1.8 + (snow ? 0 : u * 35) + wave * 6) % 534) - 11);
+            const y = Math.round((snow ? -10 : (i * 107) % 255 - 6) + fall + (snow ? 0 : Math.cos(t * 2 + i)));
+            c.globalAlpha = visibility * amount * Math.min(1, u * 6, (1 - u) * 5) * (w.cfg.rest ? .65 : 1);
+            c.fillStyle = snow ? '#f5fcff' : petals ? '#ffe4d5' : '#ec9c49';
+            c.fillRect(x, y, snow && i % 4 ? 1 : 2, 1);
+            if (snow && i % 4)
+                continue;
+            c.fillStyle = snow ? '#cce4fa' : petals ? '#f69aa9' : i % 2 ? '#bf5f3d' : '#b47b3d';
+            c.fillRect(x + (wave > 0 ? 1 : 0), y + 1, snow || petals ? 1 : 2, 1);
+        }
+    }
+    c.globalAlpha = 1;
+}
+
+},
 "./seasons.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -10126,6 +10592,7 @@ class Seasons {
     displayed = 1;
     stamp;
     preview;
+    selection = 'auto';
     constructor(stamp, days, saved) {
         this.stamp = stamp;
         if (saved) {
@@ -10146,7 +10613,10 @@ class Seasons {
         const distance = ((this.phase - this.displayed + 6) % 4) - 2;
         this.displayed = (this.displayed + distance * Math.min(1, dt / 30) + 4) % 4;
     }
-    get blend() { return seasonBlend(this.preview ? exports.SEASONS.indexOf(this.preview) : this.displayed); }
+    get blend() {
+        const fixed = this.preview ?? this.selection;
+        return seasonBlend(fixed === 'auto' ? this.displayed : exports.SEASONS.indexOf(fixed));
+    }
     snapshot() { return { phase: this.phase, stamp: this.stamp }; }
 }
 exports.Seasons = Seasons;
@@ -10168,6 +10638,7 @@ exports.wallpaperLink = wallpaperLink;
 exports.plashURL = plashURL;
 exports.caps = caps;
 const types_js_1 = require("./types.js");
+const seasons_js_1 = require("./seasons.js");
 exports.WEATHERS = ['clear', 'partly-cloudy', 'overcast', 'breeze', 'drizzle', 'rain', 'mist'];
 exports.PRESETS = {
     'ultra-chill': { density: 0.54, speed: 0.63, spawns: 0.63, events: 0.55, ambient: 0.80 },
@@ -10179,6 +10650,7 @@ function clampZoom(value) {
     return Number.isFinite(value) ? (0, types_js_1.clamp)(value, exports.MIN_ZOOM, exports.MAX_ZOOM) : exports.MIN_ZOOM;
 }
 exports.DEFAULTS = {
+    rest: false, season: 'auto',
     view: 'fit', zoom: exports.MIN_ZOOM, anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...exports.PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
@@ -10222,13 +10694,15 @@ function settings(raw, base = exports.DEFAULTS) {
         c.pan = null;
     else
         c.pan = readPan(r.pan) ?? c.pan;
-    for (const key of ['shortcuts', 'notes']) {
+    for (const key of ['shortcuts', 'notes', 'rest']) {
         const value = r[key];
         if (typeof value === 'boolean' || value === '1' || value === '0')
             c[key] = value === true || value === '1';
     }
     if (r.noteLanguage === 'en' || r.noteLanguage === 'es')
         c.noteLanguage = r.noteLanguage;
+    if (r.season === 'auto' || seasons_js_1.SEASONS.includes(r.season))
+        c.season = r.season;
     if (['local', 'fixed', 'cycle'].includes(String(r.time)))
         c.time = r.time;
     if (r.weather === 'auto' || exports.WEATHERS.includes(r.weather))
@@ -10274,7 +10748,8 @@ function wallpaperLink(c, base) {
         q.set('shortcuts', '0');
     q.set('notes', c.notes ? '1' : '0');
     q.set('noteLanguage', c.noteLanguage);
-    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'seasonDays', 'shinyChance'])
+    q.set('rest', c.rest ? '1' : '0');
+    for (const k of ['preset', 'time', 'weather', 'fps', 'seed', 'hour', 'cycleMinutes', 'season', 'seasonDays', 'shinyChance'])
         q.set(k, String(k === 'shinyChance' ? 1 / 2048 : c[k]));
     for (const k of ['density', 'speed', 'spawns', 'events', 'ambient'])
         if (c[k] !== exports.PRESETS[c.preset][k])
@@ -11880,7 +12355,7 @@ class SpecialVisits {
             request: this.queued ?? (!this.active ? this.arrival?.request : undefined) };
     }
     start(w, id, natural = false, north = false, west) {
-        if (!SPECIAL_IDS.includes(id) || w.cfg.density <= 0 || w.cfg.events <= 0 || !w.species.some(s => s.id === id && s.appearance === 'extraordinary'))
+        if (w.cfg.rest || !SPECIAL_IDS.includes(id) || w.cfg.density <= 0 || w.cfg.events <= 0 || !w.species.some(s => s.id === id && s.appearance === 'extraordinary'))
             return false;
         if (this.active?.actor.species.id === id || this.arrival?.request.id === id || this.queued?.id === id)
             return true;
@@ -11969,6 +12444,8 @@ class SpecialVisits {
         this.watchers.clear();
     }
     echo(w, v) {
+        if (w.cfg.rest)
+            return;
         const ids = echoSpecies[v.actor.species.id] ?? [];
         const witness = w.residents.find(a => ids.includes(a.species.id) && !a.flight && !a.path.length &&
             ['idle', 'look', 'rest', 'surface'].includes(a.state) && !w.cozy.owns(a) &&
@@ -12001,15 +12478,28 @@ class SpecialVisits {
             this.trail.length = 0;
             return;
         }
-        this.lakeLeft = Math.max(0, this.lakeLeft - dt);
-        this.runnerLeft = Math.max(0, this.runnerLeft - dt);
-        this.skyLeft = Math.max(0, this.skyLeft - dt);
         for (const p of this.trail)
             p.age += dt;
         while (this.trail.length && this.trail[0].age >= 1.3)
             this.trail.shift();
-        this.retry = Math.max(0, this.retry - dt);
-        if (!this.busy && this.retry <= 0) {
+        if (w.cfg.rest) {
+            // Finish a visible crossing. Keep an unstarted request for the morning.
+            this.watchers.clear();
+            if (!this.active) {
+                if (this.arrival) {
+                    this.queued ??= this.arrival.request;
+                    this.release(w);
+                }
+                return;
+            }
+        }
+        else {
+            this.lakeLeft = Math.max(0, this.lakeLeft - dt);
+            this.runnerLeft = Math.max(0, this.runnerLeft - dt);
+            this.skyLeft = Math.max(0, this.skyLeft - dt);
+            this.retry = Math.max(0, this.retry - dt);
+        }
+        if (!w.cfg.rest && !this.busy && this.retry <= 0) {
             if (this.lakeLeft <= 0)
                 this.start(w, 130, true);
             else if (this.runnerLeft <= 0)
@@ -12017,7 +12507,8 @@ class SpecialVisits {
             else if (this.skyLeft <= 0)
                 this.start(w, exports.SKY_IDS[this.skyRandom.int(3)], true);
         }
-        this.prepare(w);
+        if (!w.cfg.rest)
+            this.prepare(w);
         if (this.arrival && !this.active) {
             this.arrival.step(dt);
             if (this.arrival.kind === 'sky' || this.arrival.ready(w))
@@ -12033,6 +12524,7 @@ class SpecialVisits {
         if (!v)
             return;
         const a = v.actor;
+        a.prevGait = a.gait;
         a.prev = { x: a.x, y: a.y };
         v.age += dt;
         a.age = v.age;
@@ -12042,7 +12534,7 @@ class SpecialVisits {
                 this.release(w);
                 return;
             }
-            if (!v.roared && a.x >= 0 && a.x <= 512) {
+            if (!w.cfg.rest && !v.roared && a.x >= 0 && a.x <= 512) {
                 this.admire(w);
                 v.roared = true;
             }
@@ -12060,7 +12552,7 @@ class SpecialVisits {
                 this.echo(w, v);
             return;
         }
-        if (v.kind !== 'lake')
+        if (w.cfg.rest || v.kind !== 'lake')
             return;
         if (v.kind === 'lake' && v.age < 2)
             return;
@@ -12341,8 +12833,11 @@ function panel(initial, onChange, onReset, onBreeze) {
             if (output)
                 output.value = key === 'hour' ? String(Math.floor(cfg.hour)).padStart(2, '0') + ':' + String(Math.round((cfg.hour % 1) * 60)).padStart(2, '0') : Number(val).toFixed(2) + '×';
         }
-        get('hour').disabled = cfg.time === 'local';
-        get('cycleMinutes').disabled = cfg.time !== 'cycle';
+        for (const name of ['preset', 'density', 'speed', 'spawns', 'events', 'time'])
+            get(name).disabled = cfg.rest;
+        get('hour').disabled = cfg.rest || cfg.time === 'local';
+        get('cycleMinutes').disabled = cfg.rest || cfg.time !== 'cycle';
+        get('seasonDays').disabled = cfg.season !== 'auto';
     }
     let onReturn;
     function show(returnFocus) {
@@ -12625,6 +13120,7 @@ const events_js_1 = require("./events.js");
 const behaviour_js_1 = require("./behaviour.js");
 const swimming_js_1 = require("./swimming.js");
 const resident_visits_js_1 = require("./resident-visits.js");
+const rest_js_1 = require("./rest.js");
 exports.STEP = .125;
 class World {
     map;
@@ -12640,6 +13136,7 @@ class World {
     specials;
     cozy;
     neighbors;
+    rest = new rest_js_1.RestMode();
     time = 0;
     nextUid = 1;
     spawnIn;
@@ -12716,6 +13213,8 @@ class World {
         return true;
     }
     spawn(lane, initial = false, chosen, flock, land, guest = false) {
+        if (this.cfg.rest && !initial && !(lane === 'air' && land === false && !chosen && !guest && !flock))
+            return;
         if (this.specials.blocksArrival(lane))
             return;
         if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && (this.specials.busy || this.cozy.busy))
@@ -12820,6 +13319,8 @@ class World {
         return a;
     }
     invite(id, lane) {
+        if (this.cfg.rest)
+            return 'occupied';
         const s = this.species.find(s => s.id === id);
         if (!s || !(0, spawning_js_1.fits)(s, lane) || !['land', 'air', 'water'].includes(lane))
             return 'invalid';
@@ -12860,6 +13361,8 @@ class World {
         }
     }
     react(p, selected) {
+        if (this.cfg.rest)
+            return;
         const hit = selected === undefined ? this.residents.slice().reverse().find(a => !['hide', 'depart', 'arrive'].includes(a.state) &&
             (0, types_js_1.distance)({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65)) : selected;
         if (hit && hit !== this.specials.active?.actor && !['hide', 'depart', 'arrive'].includes(hit.state)) {
@@ -12922,13 +13425,25 @@ class World {
     }
     step(dt, stamp) {
         this.time += dt;
-        const r = this.rng;
         const oldWeather = this.env.weather;
         this.env.step(dt, this.cfg, stamp);
         this.neighbors.tick(this.time);
         if (this.env.weather !== oldWeather)
             this.weatherChanges++;
         this.fx.step(dt);
+        if (this.cfg.rest) {
+            this.specials.step(this, dt);
+            this.rest.step(this, dt);
+        }
+        else {
+            if (this.rest.active)
+                this.rest.wake(this);
+            this.daytime(dt, oldWeather);
+        }
+        this.advanceResidents(dt);
+    }
+    daytime(dt, oldWeather) {
+        const r = this.rng;
         this.quiet = Math.max(0, this.quiet - dt);
         this.calmIn -= dt;
         if (this.calmIn <= 0) {
@@ -12981,16 +13496,22 @@ class World {
                 this.encounters.update(this);
             this.socialIn = .5;
         }
+    }
+    advanceResidents(dt) {
+        const r = this.rng;
         for (let i = this.residents.length - 1; i >= 0; i--) {
             const a = this.residents[i];
             a.prev.x = a.x;
             a.prev.y = a.y;
+            a.prevGait = a.gait;
+            a.prevDepth = a.depth;
             if (this.specials.watching(a)) {
                 a.prevHeight = a.altitude;
                 a.swimStroke = undefined;
                 continue;
             }
-            a.age += dt;
+            if (!this.cfg.rest || a.flight)
+                a.age += dt;
             if (!a.flight && this.nav.outsideLake(a)) {
                 if (!a.returningToLake) {
                     a.path = this.nav.returnToLake(a);
@@ -13004,7 +13525,8 @@ class World {
                 continue;
             }
             a.returningToLake = false;
-            if (this.specials.control(a, this, dt) || this.cozy.control(this, a, dt)) {
+            if (this.specials.control(a, this, dt) ||
+                (this.cfg.rest ? this.rest.control(this, a, dt) : this.cozy.control(this, a, dt))) {
                 a.swimStroke = undefined;
                 continue;
             }
@@ -13015,6 +13537,8 @@ class World {
             if (a.flight) {
                 if ((0, flight_js_1.advanceFlight)(a))
                     this.residents.splice(i, 1);
+                else if (this.cfg.rest)
+                    continue;
                 else if (a.species.special === 'mythic' && a.flight.stop &&
                     a.age >= a.flight.first && a.age < a.flight.first + a.flight.pause) {
                     const witness = this.residents.find(b => b !== a && !b.flight && !b.path.length &&
@@ -13066,7 +13590,7 @@ class World {
                         a.timeLeft = 25;
                     else if (a.berry !== undefined)
                         this.decide(a);
-                    else if (!this.neighbors.reached(this, a))
+                    else if (this.cfg.rest || !this.neighbors.reached(this, a))
                         (0, behaviour_js_1.setState)(a, 'idle', this.nav.isWater(a) ? r.between(.45, 1.6) : r.between(3, 11));
                 }
             }

@@ -1,4 +1,5 @@
 import { lineFor } from './encounters.js';
+import { clamp } from './types.js';
 const symbols = {
     heart: ['.rr.rr.', 'rWprppr', 'rpppppr', 'rpbbpbr', '.rbbbr.', '..rbr..', '...r...'],
     happy: ['.E...E.', 'E.E.E.E', '.......', 'B.....B', '.E...E.', '..EEE..'],
@@ -7,12 +8,61 @@ const symbols = {
     spark: ['...g...', '..gyg..', '.gyyyg.', 'gyyWyyg', '.gyyyg.', '..gyg..', '...g...']
 };
 const palette = { E: '#36475a', W: '#fff9dc', r: '#a54156', p: '#ff8393', b: '#f35a6f', B: '#ef9794', u: '#5aabbf', g: '#ab7038', y: '#ffca48' };
+// Give the reply a physical beat. A listener leans in, then copies the
+// speaker's hop, dips in a bow, or rocks to the answering note.
+export function exchange(a, elapsed) {
+    const first = a.uid < a.partner;
+    const pulse = (at, duration) => Math.sin(Math.PI * clamp((elapsed - at * a.total) / duration, 0, 1)) ** 2;
+    const nod = pulse(first ? .045 : .31, .75);
+    const listen = pulse(first ? .32 : .055, 1.4);
+    const when = first ? .565 : .69;
+    const turn = pulse(when, .92);
+    const play = a.interaction === 'play', bow = a.interaction === 'bow';
+    const u = clamp((elapsed - when * a.total - .14) / .56, 0, 1);
+    const hop = play ? 4 * u * (1 - u) : 0;
+    const echo = pulse(first ? .79 : .83, .62);
+    const sign = a.dir > 0 && a.dir < 4 ? 1 : a.dir > 4 ? -1 : 0;
+    return {
+        x: sign * (listen + (play ? 2 * hop : turn)),
+        lift: -1.6 * nod + (play ? 4 * hop - pulse(when, .24) : bow ? -2 * turn : 2 * turn) + echo * 1.4
+    };
+}
+export function sleepCue(c, a, head, phase, dream) {
+    const x = Math.round(a.x + (dream ? 6 + Math.sin(phase * 3) * 2 : 0));
+    const y = Math.max(8, Math.round(a.y - head - (dream ? 3 + phase * 9 : 9 + phase * 2)));
+    c.save();
+    c.globalAlpha = Math.min(1, phase * 7, (1 - phase) * 4) * (dream ? .7 : .94);
+    if (!dream) {
+        c.fillStyle = '#384457';
+        c.fillRect(x - 9, y - 4, 19, 9);
+        c.fillRect(x - 7, y - 6, 15, 13);
+        c.fillRect(x - 2, y + 6, 4, 2);
+        c.fillRect(x - 1, y + 8, 2, 1);
+        c.fillStyle = '#fff6db';
+        c.fillRect(x - 8, y - 3, 17, 7);
+        c.fillRect(x - 6, y - 5, 13, 11);
+        c.fillRect(x - 1, y + 5, 2, 2);
+    }
+    for (let i = 0; i < (dream ? 2 : 3); i++) {
+        if (phase < i * .12)
+            continue;
+        const left = x + (dream ? 0 : -6) + i * 4, top = y + 1 - i * 2;
+        const size = i === 2 ? 5 : 3;
+        c.fillStyle = dream ? '#f2e7cb' : '#455476';
+        c.fillRect(left, top, size, 1);
+        c.fillRect(left, top + size - 1, size, 1);
+        for (let j = 1; j < size - 1; j++)
+            c.fillRect(left + size - 1 - j, top + j, 1, 1);
+    }
+    c.restore();
+}
 export function bubble(c, a, elapsed, head) {
     const reply = lineFor(a, elapsed);
     if (!reply)
         return;
     const phase = reply.phase;
-    const x = Math.round(a.x), y = Math.max(9, Math.round(a.y - head - 11) + (phase < .05 ? 1 : 0));
+    const beat = exchange(a, elapsed);
+    const x = Math.round(a.x + beat.x), y = Math.max(9, Math.round(a.y - head - 11 - Math.max(0, beat.lift)) + (phase < .05 ? 1 : 0));
     const fill = (col, dx, dy, w, h) => {
         c.fillStyle = col;
         c.fillRect(x + dx, y + dy, w, h);
