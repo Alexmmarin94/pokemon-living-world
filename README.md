@@ -112,10 +112,15 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
 
 ## Meet a Pokémon
 
-Click or tap a Pokémon and a **?** pops up, even if it is swimming, flying
-or half hidden by tall grass. During a chat, its companion answers with **!**
-and the conversation continues. Wait for walkers to clear the faded strip at
-either end of the trail before greeting them.
+Click or tap a Pokémon to see a small **?** just above its head. It pauses
+for a moment, looks up in surprise and carries on. A swimmer peeks out of
+the water. A flying visitor hovers briefly. If you catch someone eating a
+berry, only a little **!** appears and the next bite comes right on time.
+
+During a chat, the other Pokémon turns toward its friend with a **!**.
+Their speech bubbles return as they pick up the conversation. You can also
+tap through tall grass. At either end of the trail, wait for the walker to
+clear the faded strip first.
 
 The field note shows a little meadow, lake or sky above a short observation.
 Look for a favorite food, a habit or a companion to watch for. The card stays
@@ -208,7 +213,8 @@ crop and leave a berry on the grass for the other to eat.
 During ordinary breaks, 38 species can also yawn or stretch. Watch Totodile
 open its jaws, Pichu reach up or Pikachu close its eyes for a little yawn.
 On longer breaks, Pikachu turns and sits down. Wurmple relaxes into a low
-pose between steps.
+pose between steps. [Watch Slakoth round the bend](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=slakoth&time=13&weather=clear&seed=287&view=zoom&zoom=3&pan=0.22,0.54&notes=1).
+It takes low diagonal steps, heads up the path and tucks its paws in for a rest.
 
 [Watch Pikachu walk around a sleeping Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=passing&time=13&weather=clear&seed=5256&view=zoom&zoom=3&pan=0.26,0.52).
 Walkers and swimmers give each other room. When walkers meet head-on, one
@@ -226,7 +232,7 @@ swimmers taking the same bend a moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.15.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.15.0)
+[v1.15.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.15.1)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -386,7 +392,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.15.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.15.0.zip)
+Download the [complete v1.15.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.15.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

@@ -4,11 +4,15 @@ The resident card pairs a short observation with the Pokémon you selected. Engl
 
 ## Greetings and shiny visitors
 
-The visitor you tap gets a question mark above its head. A chat partner
-answers with an exclamation mark and the two can finish their conversation.
-Turning off **Show Pokémon notes** keeps the greeting. A sleeping Pokémon
-can answer without waking up. Walkers in the trail fade keep moving without
-opening a note.
+Tap a visitor for a quick look of surprise and a small **?** above its head.
+After a little over half a second it carries on. If it was chatting, its
+partner looks over with a **!** before the pair resume their conversation.
+The marks appear on their own. Speech bubbles are for chatting.
+
+A Pokémon eating a berry shows only a **!** and keeps eating. A sleeper
+can stir without waking up. While paused, the mark appears without moving
+the visitor. Turning off **Show Pokémon notes** keeps these greetings.
+Walkers in the trail fade keep moving without opening a note.
 
 The header shows the meadow, the lake or the sky. A shiny visitor has a
 cluster of gold stars beside its name. Tap the magnifier to switch between

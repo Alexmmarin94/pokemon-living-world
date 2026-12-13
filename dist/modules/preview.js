@@ -1,6 +1,17 @@
 import { setState, visitTree } from './behaviour.js';
 import { bites } from './feeding.js';
 import { previewResident } from './cozy-preview.js';
+// Show a diagonal pull, a northbound walk and a pause at the bend.
+export function slakothPreview(w) {
+    w.residents.length = 0;
+    const walker = previewResident(w, 287, 148, 188, 'land');
+    if (!walker)
+        return;
+    setState(walker, 'walk', 45);
+    walker.speedFactor = 1;
+    walker.socialLeft = 24;
+    walker.path = [{ x: 164, y: 172 }, { x: 164, y: 148 }];
+}
 // A straight route through a nap. Runtime navigation chooses how to pass.
 export function passingPreview(w) {
     w.residents.length = 0;

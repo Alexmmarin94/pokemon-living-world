@@ -29,6 +29,7 @@ export class World {
     env;
     spawner;
     fx = new Effects();
+    greeting;
     residents = [];
     shinyIds;
     specials;
@@ -267,28 +268,32 @@ export class World {
                 depart(a, this.nav, this.rng);
         }
     }
+    // Keep the actual route, social state and gesture in place during the double take.
+    // A synchronized scene waits on its own clock. Unrelated visitors carry on.
+    holding(a) {
+        const g = this.greeting;
+        return !!g && g.hold > 0 && this.time <= g.started + g.hold && g.participants.includes(a);
+    }
     react(p, selected, paused = false) {
+        this.greeting = undefined;
         const hit = selected === undefined ? this.residents.slice().reverse().find(a => distance({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65)) : selected;
         if (hit) {
             if (crossingTrail(hit))
                 return;
             const partner = hit.state === 'social' ? this.residents.find(b => b.uid === hit.partner && b.partner === hit.uid && b.state === 'social') : undefined;
-            // Acknowledging a tap and interrupting an activity are separate decisions.
-            const greeting = { subject: hit, partner, started: this.time };
-            if (paused || this.cfg.rest || hit.flight || hit === this.specials.active?.actor)
-                return greeting;
-            if (partner)
-                facing(partner, hit);
-            if (this.nav.isWater(hit)) {
-                this.fx.add('ripple', hit, 2.4, 1.3);
+            const eating = hit.state === 'eat';
+            const group = this.cozy.scene?.players;
+            const participants = group?.some(p => p.a === hit) ?
+                group.map(p => p.a).filter(a => a.state !== 'eat') : partner ? [hit, partner] : [hit];
+            this.greeting = { subject: hit, partner, started: this.time, participants,
+                symbol: eating ? 'surprise' : 'question', hold: eating || paused ? 0 : STEP * 5 };
+            if (!paused && !eating) {
+                if (partner)
+                    facing(partner, hit);
+                if (this.nav.isWater(hit) && !hit.flight && !this.cfg.rest)
+                    this.fx.add('ripple', hit, 2.4, 1.3);
             }
-            else if (!hit.path.length && !hit.gesture && !hit.quietPose && hit.berry === undefined &&
-                ['idle', 'look', 'rest'].includes(hit.state) && !this.cozy.owns(hit) &&
-                !this.specials.watching(hit) && !this.specials.arrival?.retreats.has(hit.uid)) {
-                hit.dir = 0;
-                setState(hit, 'look', 2);
-            }
-            return greeting;
+            return this.greeting;
         }
         if (paused || this.cfg.rest)
             return;
@@ -335,6 +340,8 @@ export class World {
     }
     step(dt, stamp) {
         this.time += dt;
+        if (this.greeting && this.time - this.greeting.started > 1.7)
+            this.greeting = undefined;
         const oldWeather = this.env.weather;
         this.env.step(dt, this.cfg, stamp);
         this.neighbors.tick(this.time);
@@ -417,6 +424,15 @@ export class World {
             a.prev.y = a.y;
             a.prevGait = a.gait;
             a.prevDepth = a.depth;
+            if (this.holding(a)) {
+                a.prevHeight = a.altitude;
+                // These two animations use absolute world time instead of resident age.
+                if (a.quietPose)
+                    a.quietPose.start += dt;
+                if (a.swimStroke?.turn)
+                    a.swimStroke.turn.endsAt += dt;
+                continue;
+            }
             if (this.specials.watching(a)) {
                 a.prevHeight = a.altitude;
                 a.swimStroke = undefined;

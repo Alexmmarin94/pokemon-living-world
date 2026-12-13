@@ -236,6 +236,10 @@ export class SpecialVisits {
         const a = v.actor;
         a.prevGait = a.gait;
         a.prev = { x: a.x, y: a.y };
+        if (w.holding(a)) {
+            a.prevHeight = a.altitude;
+            return;
+        }
         v.age += dt;
         a.age = v.age;
         if (v.kind === 'sky') {

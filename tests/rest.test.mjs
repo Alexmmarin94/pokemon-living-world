@@ -133,7 +133,7 @@ test('A single overnight Charmander comes down the trail, lights the fire and st
         }
         const [host] = find(w);
         assert.equal(host.passage, 'trail');
-        assert.equal(w.react(host, host), undefined, 'No card or balloon inside the fade');
+        assert.equal(w.react(host, host), undefined, 'No card or greeting inside the fade');
         assert.equal(w.rest.hearth, undefined);
         while (host.state === 'arrive' && w.time < 20) advance(w);
         assert.equal(w.react(host, host)?.subject, host);

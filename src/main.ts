@@ -8,7 +8,7 @@ import { signaturePreview } from './signature-preview.js';
 import { cozyPreview, previewResident } from './cozy-preview.js';
 import { SEASONS, type Season } from './seasons.js';
 import { solarPhase } from './environment.js';
-import { orchardPreview, passingPreview } from './preview.js';
+import { orchardPreview, passingPreview, slakothPreview } from './preview.js';
 import { Assets } from './assets.js';
 import { fromURL, MIN_ZOOM, MAX_ZOOM, type Settings } from './settings.js';
 import { readPrefs, readHabitat, savePrefs, saveHabitat } from './persistence.js';
@@ -83,6 +83,7 @@ async function start() {
     }
     if (preview === 'wetland') world.env.wetness = 1;
     if (preview === 'passing') passingPreview(world);
+    if (preview === 'slakoth') slakothPreview(world);
     if (preview === 'orchard')
         orchardPreview(world, Number(query.get('species')));
     if (preview === 'gyarados' || preview === 'legendary-run') {
@@ -320,15 +321,16 @@ async function start() {
     }, (x, y) => {
         const hit = scenePoint(x, y, canvas.getBoundingClientRect(), scene?.getBoundingClientRect());
         const resident = hit && renderer.residentAt(hit);
+        const previous = world.greeting;
+        if (!hit) world.greeting = undefined;
         const reply = hit ? world.react(hit, resident ?? null, paused) : undefined;
         if (greetingTimer) window.clearTimeout(greetingTimer);
-        const previous = renderer.greeting;
-        renderer.greeting = reply;
         if (previous || reply) renderer.draw(world, currentFraction);
         if (reply) {
             // The feedback can end while the simulation is paused.
             greetingTimer = window.setTimeout(() => {
-                renderer.greeting = undefined;
+                if (world.greeting !== reply) return;
+                world.greeting = undefined;
                 if (paused) renderer.draw(world, currentFraction);
             }, 1700);
         }

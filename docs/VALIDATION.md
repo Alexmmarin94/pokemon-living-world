@@ -1,5 +1,24 @@
 # Validation
 
+## Tap reactions and Slakoth in v1.15.1
+
+The [reaction tests](../tests/tap-reactions.test.mjs) track a walk, a swim,
+a flight, a shared route and a legendary visit across a five-tick pause.
+They compare two identical orchard visits tick by tick, tapping Torchic in
+one of them. The berry, bite timing and next action match. The [conversation
+test](../tests/world.test.mjs) checks both participants' clocks.
+
+The [sprite test](../tests/passing-browser.mjs) samples 28 points in each
+Slakoth stride plus a wait and a stop, in eight directions and two palettes.
+All 480 drawings reach the ground at the expected pixel. The [field note
+checks](../tests/resident-card-browser.mjs) verify that each small mark
+belongs to the visitor in the card and that both marks fit beside a
+conversation at 3× zoom.
+
+The three 72-hour runs without taps reproduced the visit and conversation
+counts in the v1.15.0 table below. The standalone viewer and Plash HTML
+also loaded in Chromium and WebKit with HTTP and HTTPS blocked.
+
 ## Greetings, shinies and campfires in v1.15.0
 
 The [field note checks](../tests/resident-card-browser.mjs) exercise real

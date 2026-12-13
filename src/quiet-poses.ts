@@ -1,4 +1,5 @@
 import type { Resident } from './behaviour.js';
+import type { Frame } from './types.js';
 import { Random } from './random.js';
 import type { World } from './world.js';
 
@@ -65,6 +66,25 @@ export function quietFrame(a: Resident, t: number) {
     const frame = pose.frames[Math.floor(u * pose.frames.length)];
     const lift = a.species.id === 25 ? 0 : Math.sin(u * Math.PI) ** 2 * (pose.kind === 'yawn' ? 1 : .65);
     return { kind: pose.kind, clip: pose.clip, dir, frame, lift, u };
+}
+
+// The long first idle drawing stretches all four limbs out at once.
+// The second drawing has the paws tucked under the body. In the native
+// walk, 0 and 2 have weight on the ground, 3 is the low diagonal pull.
+export function slakothFrame(sheet: Frame, dir: number, gait: number, moving: boolean) {
+    if (sheet.file === 'local-assets/residents/287-idle.png' ||
+        sheet.file === 'local-assets/residents/287-shinyIdle.png') return 1;
+    if (sheet.file !== 'local-assets/residents/287-walk.png' &&
+        sheet.file !== 'local-assets/residents/287-shiny.png') return;
+    if (!moving) return dir % 2 ? 3 : 0;
+    // Let each paw bear weight longer than it reaches. Tie the stride to
+    // ground distance so a slow walk or a pause cannot leave a paw swinging.
+    const phase = gait % 7;
+    if (dir % 2) return phase < 2.25 || phase >= 4.75 ? 3 : 0;
+    const reach = dir === 4 ? .95 : 1.25;
+    if (phase < 3.5 - reach) return 0;
+    if (phase < 3.5) return 1;
+    return phase < 7 - reach ? 2 : 3;
 }
 
 // Keep consecutive pauses on the same clock. A glance changes the drawing,
@@ -158,7 +178,7 @@ export class QuietMoments {
         if (w.time < this.next || !w.cfg.events) return;
         this.next = w.time + this.rng.between(3, 7);
         if (w.specials.active || w.specials.arrival) return;
-        const free = w.residents.filter(a => restPoses[a.species.id] && !a.flight && !a.gesture && !a.dance &&
+        const free = w.residents.filter(a => restPoses[a.species.id] && !w.holding(a) && !a.flight && !a.gesture && !a.dance &&
             !a.partner && a.berry === undefined && !a.path.length && a.visitLeft > 4 && a.timeLeft >= 2.7 &&
             (a.state === 'idle' || a.state === 'look' || a.state === 'rest') && !w.nav.isWater(a) && !w.cozy.owns(a));
         if (!free.length) return;

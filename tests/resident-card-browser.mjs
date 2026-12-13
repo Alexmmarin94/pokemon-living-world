@@ -89,11 +89,14 @@ async function select(page,id,name,touch=false){
     assert.equal(await field(page).getAttribute('data-species'),String(id));
     const feedback=await page.evaluate(()=>{
         const { renderer }=window.noteFrame;
-        const {subject,partner}=renderer.greeting??{};
-        return {id:subject?.species.id,marks:renderer.marks.length,pair:!!partner};
+        const {subject,partner,symbol}=renderer.greeting??{};
+        return {id:subject?.species.id,marks:renderer.marks.length,pair:!!partner,symbol,
+            eating:subject?.state==='eat',compact:renderer.marks.every(b=>b.width<=11&&b.height<=13)};
     });
-    assert.equal(feedback.id,id,'Every note and its question mark refer to the same visitor');
-    assert.equal(feedback.marks,feedback.pair?2:1,'One question mark and, during a chat, one surprised reply');
+    assert.equal(feedback.id,id,'Every note and its mark refer to the same visitor');
+    assert.equal(feedback.symbol,feedback.eating?'surprise':'question');
+    assert.ok(feedback.compact,'Tap reactions reserve space for only the unboxed glyph');
+    assert.equal(feedback.marks,feedback.pair?2:1,'One mark and, during a chat, one surprised reply');
     return p;
 }
 async function checkLoupe(page) {

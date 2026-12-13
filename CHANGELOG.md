@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.15.1 — December 13, 2026
+
+- Bring back the small question mark above a visitor's head. A tap prompts
+  a brief double take before the visitor resumes its activity. Chat partners
+  look over in surprise. A Pokémon with a berry keeps eating and shows only
+  an exclamation mark.
+- Give Slakoth a low diagonal stride, shorter reaches uphill and a relaxed
+  stance over a wider shadow. Both palettes use the original drawings.
+- Update the [field note screenshots](docs/FIELD_NOTES.md), add a
+  [Slakoth preview](README.md#things-to-watch-for) and rebuild the offline
+  viewer and Plash wallpaper.
+
 ## v1.15.0 — December 13, 2026
 
 - Give every greeting a question mark in the meadow, lake and sky. A chat

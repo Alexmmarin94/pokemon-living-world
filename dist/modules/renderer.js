@@ -6,11 +6,11 @@ import { groundPetal } from './meadow-weather.js';
 import { blossom, hollows } from './cozy-sites.js';
 import { firelight, drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js';
 import { Landscape } from './landscape.js';
-import { balloon, bubble, exchange, sleepCue } from './dialogue.js';
+import { bubble, exchange, sleepCue, tapMark, tapPose } from './dialogue.js';
 import { glint } from './note-art.js';
 import { branches } from './orchard.js';
 import { drawBites, feedingPose } from './feeding.js';
-import { idleDrawing, quietFrame, yawnDetail } from './quiet-poses.js';
+import { idleDrawing, quietFrame, slakothFrame, yawnDetail } from './quiet-poses.js';
 import { waterPose } from './swimming.js';
 import { Atmosphere, light } from './atmosphere.js';
 import { clamp } from './types.js';
@@ -148,11 +148,13 @@ export class Renderer {
         c.globalAlpha = 1;
     }
     resident(a, w, f, t) {
+        // Finish the in-flight interpolation on the tap frame, then keep the
+        // underlying gesture on one frame until its own clock runs again.
+        if (this.greeting && w.time > this.greeting.started && w.holding(a))
+            f = 0;
         const stateAge = a.total - a.timeLeft + f * .125;
-        const listening = this.greeting?.partner === a;
-        const beat = a.state !== 'social' ? undefined : listening ?
-            { x: 0, lift: 2 * Math.sin(Math.PI * clamp((t - this.greeting.started) / .52, 0, 1)) ** 2 } :
-            this.greeting?.subject === a ? undefined : exchange(a, stateAge);
+        const reaction = this.greeting && tapPose(this.greeting, a, t, this.air.reducedMotion);
+        const beat = reaction ?? (a.state === 'social' ? exchange(a, stateAge) : undefined);
         const wet = w.nav.isWater(a) && a.lane !== 'air';
         const meal = a.state === 'eat' && a.snack && !wet && !a.flight && !a.path.length ?
             feedingPose(a, w.map, stateAge) : undefined;
@@ -170,7 +172,7 @@ export class Renderer {
         const shuffle = w.cfg.rest && a.state === 'look' && a.gait !== a.prevGait && !wet;
         const quiet = !wet && !shuffle && !w.specials.watching(a) ? quietFrame(a, t) : undefined;
         const idle = (a.species.id === 25 || a.species.id === 265) && !wet && !quiet && !w.cfg.rest &&
-            !w.cozy.owns(a) && !w.specials.sceneLocked && this.greeting?.subject !== a ?
+            !w.cozy.owns(a) && !w.specials.sceneLocked ?
             idleDrawing(a, a.age + f * .125) : undefined;
         const waiting = !wet && !a.flight && a.path.length > 0 && a.gait === a.prevGait;
         let key;
@@ -180,6 +182,8 @@ export class Renderer {
             key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
         else if (nativeNap)
             key = sleepKey;
+        else if (a.species.id === 287 && !meal && a.dir % 2 && !this.assets.custom?.[a.species.art])
+            key = a.shiny ? 'shiny' : 'walk';
         else if (waiting)
             key = a.shiny ? 'shinyIdle' : 'idle';
         else if (shuffle)
@@ -220,7 +224,7 @@ export class Renderer {
             bob = meal.lift;
         if (quiet)
             bob = quiet.lift;
-        if (beat)
+        if (beat && !(wet && reaction))
             bob += beat.lift * (wet ? .62 : 1);
         const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
         const x = Math.round(entryX - sheet.anchorX), footY = entryY - altitude - jump - bob;
@@ -255,7 +259,8 @@ export class Renderer {
             }
             else if (a.state === 'social' || a.state === 'look')
                 frame = Math.floor((t + a.phase) * .8) % sheet.frames;
-            let dir = sheet.dirs === 1 ? 0 : (idle?.dir ?? a.dir) % sheet.dirs;
+            const glance = !extra && !quiet && !wet && !sleepingPose ? reaction?.dir : undefined;
+            let dir = sheet.dirs === 1 ? 0 : (glance ?? idle?.dir ?? a.dir) % sheet.dirs;
             const sky = w.specials.active?.actor;
             if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
                 dir = sky.x > a.x ? 3 : 5;
@@ -290,6 +295,8 @@ export class Renderer {
             }
             else if (a.state === 'perch')
                 frame = 0;
+            if (a.species.id === 287 && !meal && !extra && !nativeNap)
+                frame = slakothFrame(sheet, dir, gait, a.gait !== a.prevGait && (a.path.length > 0 || shuffle)) ?? frame;
             // The first two native sitting drawings have 5 and 3 empty rows
             // beneath the feet. Ground them before easing down to the last pose.
             const sole = a.species.id === 25 && sheet.file.startsWith('local-assets/residents/25-signature-sit-') ?
@@ -298,7 +305,9 @@ export class Renderer {
             // Clip at the waterline and keep a faint view of the fin below it.
             const surfaceCut = sleeping ? Math.min(3, sole * .18) : sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
-            const cut = Math.round(dip), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
+            // A startled swimmer peeks out a little further at the same waterline.
+            const peek = wet && reaction ? reaction.lift * .62 : 0;
+            const cut = Math.max(0, Math.round(dip - peek)), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY - anchor + cut);
             const exposure = edgeOpacity(residentEdges(a, this.frameEdges, wet), x, dy, sheet.w, h);
             const opacity = exposure * hide * clamp(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
@@ -325,7 +334,7 @@ export class Renderer {
                 streak(half, 0, 2, .75);
                 streak(half - 2, 1, 4, .70);
                 streak(half - 6, 2, half, .58);
-                if (a.path.length) {
+                if (a.path.length && !reaction) {
                     // Broken parallel strokes travel back along both sides of the wake.
                     const shift = Math.floor(gait * .50) % 7;
                     // Current can carry a resting fish tail-first. The wake follows actual travel.
@@ -415,7 +424,7 @@ export class Renderer {
         const v = w.specials.active;
         if (!v)
             return;
-        const a = v.actor, c = this.ctx, age = v.age + f * .125;
+        const a = v.actor, c = this.ctx, age = v.age + (w.holding(a) ? 0 : f * .125);
         if (v.kind !== 'lake') {
             this.resident(a, w, f, t);
             return;
@@ -464,7 +473,8 @@ export class Renderer {
         while (frame < sheet.frames - 1 && phase >= sheet.durations[frame])
             phase -= sheet.durations[frame++];
         const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
-        const x = Math.round(a.x - sheet.anchorX), y = Math.round(a.y - sole + (1 - rise) * (sole + 1));
+        const reaction = tapPose(this.greeting, a, t, this.air.reducedMotion);
+        const x = Math.round(a.x - sheet.anchorX), y = Math.round(a.y - sole + (1 - rise) * (sole + 1) - (reaction?.lift ?? 0));
         c.save();
         c.beginPath();
         c.rect(0, 0, 512, Math.round(a.y + 2));
@@ -507,8 +517,8 @@ export class Renderer {
         c.restore();
     }
     // Use this frame's painted body, including altitude, pose and waterline.
-    // A balloon stays within the visible crop even for a passing flyer.
-    acknowledge(a, subject, age) {
+    // Keep the small, unboxed mark in view even for a passing flyer.
+    acknowledge(a, symbol, age) {
         const body = this.picking.bodyFor(a);
         if (!body || crossingTrail(a))
             return;
@@ -519,20 +529,22 @@ export class Renderer {
         const bottom = view ? Math.min(300, ((page?.offsetTop ?? 0) + (page?.height ?? view.hostHeight) - view.y) / view.cssScaleY) : 300;
         if (body.x + body.width <= left || body.x >= right || body.y + body.height <= top || body.y >= bottom)
             return;
-        let x = Math.round(clamp(body.x + body.width / 2, left + 10, right - 11));
-        let y = Math.round(clamp(body.y - 10 + (age < .08 ? 1 : 0), top + 7, bottom - 11));
+        let x = Math.round(clamp(body.x + body.width / 2 + 2, left + 5, right - 6));
+        const rise = this.air.reducedMotion ? 0 : 2 * clamp(age / .35, 0, 1);
+        let y = Math.round(clamp(body.y - 5 - rise, top + 6, bottom - 6));
         const first = this.marks[0];
-        if (first && Math.abs(first.x + 9 - x) < 21 && Math.abs(first.y + 6 - y) < 17) {
-            const side = first.x + 9 + (x < first.x + 9 ? -21 : 21);
-            if (side >= left + 10 && side <= right - 11)
+        if (first && Math.abs(first.x + 5 - x) < 11 && Math.abs(first.y + 7 - y) < 13) {
+            const side = first.x + 5 + (x < first.x + 5 ? -11 : 11);
+            if (side >= left + 5 && side <= right - 6)
                 x = side;
             else
-                y = first.y + 6 + (first.y - 18 > top ? -18 : 18);
+                y = first.y + 7 + (first.y - 13 > top ? -13 : 13);
         }
-        this.marks.push({ x: x - 9, y: y - 6, width: 19, height: 16, subject: true });
-        balloon(this.ctx, x, y, subject ? 'question' : 'surprise', .5);
+        this.marks.push({ x: x - 5, y: y - 7, width: 11, height: 13, subject: true });
+        tapMark(this.ctx, x, y, symbol);
     }
     draw(w, f) {
+        this.greeting = w.greeting;
         this.picking.clear();
         this.marks.length = 0;
         const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient * e.motionRate;
@@ -577,7 +589,22 @@ export class Renderer {
             const exposure = outline ? edgeOpacity(edges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
             const depth = between(a.prevDepth, a.depth, f);
             const surface = passage ? clamp((.70 - depth) / .49, 0, 1) : 1;
-            this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * exposure * m * surface * (1 - .28 * e.current.cloud));
+            const alpha = exposure * m * surface * (1 - .28 * e.current.cloud);
+            if (a.species.id === 287 && !wet && !this.assets.custom[a.species.art]) {
+                // Slakoth's low belly and forepaws straddle the usual narrow shadow.
+                const foot = Math.round(px + offset * .25), baseline = Math.round(py);
+                c.fillStyle = '#384d39';
+                c.globalAlpha = .31 * alpha;
+                c.fillRect(foot - 7, baseline - 5, 14, 1);
+                c.fillRect(foot - 10, baseline - 4, 20, 1);
+                c.fillRect(foot - 11, baseline - 3, 22, 3);
+                c.fillRect(foot - 9, baseline, 18, 1);
+                c.fillRect(foot - 6, baseline + 1, 12, 1);
+                c.globalAlpha = 1;
+            }
+            else {
+                this.drawShadow(px + offset, py + (a.lane === 'air' ? 2 : 0), a.species.size * (a.lane === 'air' ? .24 : .28) * extension, wet, (a.lane === 'air' ? .26 : wet ? .28 : .25) * alpha);
+            }
             if (wet && depth > (passage ? .39 : .55)) {
                 const sink = passage ? clamp((depth - .39) / .61, 0, 1) : 0;
                 const x = Math.round(px), y = Math.round(py - 3 + sink * 7);
@@ -643,10 +670,10 @@ export class Renderer {
             bubble(c, a, a.total - a.timeLeft + f * .125, wet ? height - 2 : height + 2);
         }
         if (this.greeting) {
-            const { subject, partner, started } = this.greeting;
-            this.acknowledge(subject, true, t - started);
+            const { subject, partner, started, symbol } = this.greeting;
+            this.acknowledge(subject, symbol, t - started);
             if (partner)
-                this.acknowledge(partner, false, t - started);
+                this.acknowledge(partner, 'surprise', t - started);
         }
     }
 }

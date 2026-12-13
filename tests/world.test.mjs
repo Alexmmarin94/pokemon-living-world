@@ -453,6 +453,14 @@ test('Reciprocal play uses the ordinary conversation and both participants leave
     const reply = w.react(a, a);
     assert.equal(reply.subject, a);
     assert.equal(reply.partner, b);
+    assert.equal(reply.symbol, 'question');
+    const remaining = a.timeLeft;
+    for (let i = 0; i < 5; i++) w.step(STEP, stamp + i * 125);
+    assert.equal(a.timeLeft, remaining);
+    assert.equal(b.timeLeft, remaining);
+    w.step(STEP, stamp + 625);
+    assert.equal(a.timeLeft, remaining - STEP);
+    assert.equal(b.timeLeft, a.timeLeft);
     assert.equal(b.dir, 6);
     assert.equal(a.state, 'social');
     assert.equal(b.state, 'social');
@@ -472,7 +480,7 @@ test('Reciprocal play uses the ordinary conversation and both participants leave
     assert.equal(lineFor(b, .90 * b.total)?.symbol, 'heart');
     assert.equal(lineFor(b, b.total), undefined);
     assert.equal((a.dir + 4) % 8, b.dir);
-    for (let i = 0; i < 13 / STEP; i++)
+    for (let i = 6; i < 13 / STEP; i++)
         w.step(STEP, stamp + i * 125);
     assert.notEqual(a.state, 'social');
     assert.notEqual(b.state, 'social');

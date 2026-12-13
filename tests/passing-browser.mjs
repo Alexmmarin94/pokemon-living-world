@@ -94,6 +94,34 @@ export async function passingBrowser(browser, base) {
                     if (!file.startsWith('265-') || frameX !== 0) throw Error('Wurmple held an arched frame');
                 }
             }
+            const sloth = { ...walker, species: assets.species.find(s => s.id === 287) };
+            const pack = assets.pack[sloth.species.art];
+            for (const shiny of [false, true]) {
+                sloth.shiny = shiny;
+                const walk = shiny ? 'shiny' : 'walk', idle = shiny ? 'shinyIdle' : 'idle';
+                await Promise.all([walk, idle].map(key => assets.ready(sloth.species, key)));
+                for (let dir = 0; dir < 8; dir++) {
+                    sloth.dir = dir;
+                    const steps = new Set();
+                    for (let i = 0; i < 30; i++) {
+                        const walking = i < 28, moving = walking || i === 28;
+                        setState(sloth, moving ? 'walk' : 'idle', 50);
+                        sloth.path = moving ? [{ x: 210, y: 170 }] : [];
+                        sloth.prevGait = i / 4;
+                        sloth.gait = sloth.prevGait + (walking ? .25 : 0);
+                        const px = pixels(sloth, 1, i / 8);
+                        const bottom = Math.floor(px.findLastIndex((v, j) => j % 4 === 3 && v) / (96 * 4));
+                        if (bottom !== 48) throw Error('Slakoth lost contact with the ground in direction ' + dir);
+                        const sheet = pack[walking || dir % 2 ? walk : idle];
+                        if (!sheet.file.endsWith('/' + file)) throw Error('Unexpected Slakoth sheet ' + file);
+                        const frame = frameX / sheet.w;
+                        if (walking) steps.add(frame);
+                        else if (frame !== (dir % 2 ? 3 : 1)) throw Error('Slakoth stopped mid-reach');
+                    }
+                    if (dir % 2 ? steps.size !== 2 || !steps.has(0) || !steps.has(3) : steps.size !== 4)
+                        throw Error('Unexpected Slakoth stride in direction ' + dir);
+                }
+            }
             return { peak };
         });
         assert.ok(result.peak <= 2, 'Only the outermost tail pixels may brush past sleeping Eevee');

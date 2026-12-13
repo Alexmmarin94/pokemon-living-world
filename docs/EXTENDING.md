@@ -166,12 +166,19 @@ chooses the detour. See [crossing tests](../tests/passing.test.mjs) and
 
 ### Greetings and field notes
 
-`World.react()` returns the selected resident and any chat partner.
-The renderer attaches balloons to the actual drawn bodies, including the
-waterline and flight height. Keep this feedback separate from the simulation
-so a tap can acknowledge a sleeper or a paused visitor. The card reserves
-space for the bodies and balloons, then fits inside the visual viewport.
-Keep its close button and magnifier at 44 CSS pixels on the visible screen.
+`World.react()` records a temporary greeting for the selected visitor.
+`World.holding()` pauses its activity for five 125 ms ticks. Keep its path,
+heading, animation and remaining visit time intact. A chat partner or shared
+scene waits on the same clock. A berry meal and a paused viewer get the
+mark alone. Check [the tap tests](../tests/tap-reactions.test.mjs) when
+adding another activity with a separate timer.
+
+In [dialogue.ts](../src/dialogue.ts), `tapPose()` supplies a short glance
+and lift. `tapMark()` draws an outlined glyph above the actual painted body,
+including the waterline and flight height. Use `balloon()` for conversation.
+The card reserves space for the bodies and marks, then fits inside the
+visual viewport. Keep its close button and magnifier at 44 CSS pixels on
+the visible screen.
 
 [`note-art.ts`](../src/note-art.ts) paints the three headers and shares the
 gold star drawing with the map. A shiny's glint clock starts on its first
@@ -411,6 +418,13 @@ the feet. Check the shiny walking sheet too, as it supplies the shiny idle.
 For long pauses `idleDrawing()` uses the three north-facing Sit frames.
 Their soles are at rows 23, 25 and 28. Wurmple uses its flat first drawing
 between steps. Check both palettes in `tests/passing-browser.mjs`.
+
+[Slakoth's walk](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=slakoth&time=13&weather=clear&seed=287&view=zoom&zoom=3&pan=0.22,0.54&notes=1)
+uses the original sheets in both palettes. `slakothFrame()` selects frames
+3 and 0 for diagonal pulls. It holds frame 3 for diagonal stops and uses
+idle frame 1 for straight stops. The seven-pixel stride follows distance
+traveled, so a stopped walker keeps its paws planted. Keep these indices
+specific to the bundled artwork.
 
 The first stir is due after 23–36 seconds. Later starts are 32–64 seconds
 apart when events are enabled. A single resident can stir at a time. A short

@@ -222,7 +222,7 @@ export class CozyScenes {
         }
     }
     private eligible(a: Resident, w: World, pair = false) {
-        return visible(a) && !incompatible.includes(a.state) && a.berry === undefined && !this.owns(a) &&
+        return visible(a) && !w.holding(a) && !incompatible.includes(a.state) && a.berry === undefined && !this.owns(a) &&
             (a.flight ? flightRemaining(a) > 3 : a.visitLeft > (pair ? 21 : 18)) &&
             (!pair || (this.nextPair.get(a.uid) ?? 0) <= w.time);
     }
@@ -1402,7 +1402,7 @@ export class CozyScenes {
                 this.endSolo(w, job);
         }
         this.recover(w);
-        this.stepPair(w, dt);
+        if (!this.scene?.players.some(p => w.holding(p.a))) this.stepPair(w, dt);
         windfall(w, dt);
         if (this.petal && w.time - this.petal.landed >= 46) this.petal = undefined;
         if (this.event && !w.specials.busy) noticeWeather(w, this.event, dt);

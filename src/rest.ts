@@ -64,6 +64,10 @@ export class RestMode {
     step(w: World, dt: number) {
         if (!this.active) this.enter(w);
         const t = w.time;
+        if (this.stir && w.holding(this.stir.actor)) {
+            this.stir.start += dt;
+            this.stir.end += dt;
+        }
         if (!this.hearth) this.camp.prepare(w);
         if (this.hearth) {
             const target = t < this.hearth.lit ? 0 : w.env.current.rain > .30 ? .48 : t - this.hearth.lit > 42 ? .56 : 1;
@@ -78,7 +82,7 @@ export class RestMode {
             this.stir = undefined;
         }
         if (this.hearth && (t >= this.nextDream || t >= this.nextStir)) {
-            const asleep = [...this.sleepers.keys()].filter(a => a.state === 'sleep');
+            const asleep = [...this.sleepers.keys()].filter(a => a.state === 'sleep' && !w.holding(a));
             if (t >= this.nextStir) {
                 this.nextStir = t + this.rng.between(32, 64);
                 if (asleep.length && w.cfg.events > 0) this.stirOne(w, asleep);

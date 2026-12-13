@@ -1,5 +1,6 @@
 import { lineFor, type SymbolKind } from './encounters.js';
 import type { Resident } from './behaviour.js';
+import type { Greeting } from './world.js';
 import { clamp } from './types.js';
 const symbols: Record<Exclude<SymbolKind, 'dots'>, string[]> = {
     heart: ['.rr.rr.', 'rWprppr', 'rpppppr', 'rpbbpbr', '.rbbbr.', '..rbr..', '...r...'],
@@ -47,6 +48,45 @@ export function exchange(a: Resident, elapsed: number) {
         lift: -1.6 * nod + (play ? 4 * hop - pulse(when, .24) : bow ? -2 * turn : 2 * turn) + echo * 1.4
     };
 }
+// A tap is a glance at the viewer, separate from the conversation artwork.
+// Only change the drawing. The resident still knows its original heading.
+export function tapPose(g: Greeting | undefined, a: Resident, t: number, reduced: boolean) {
+    if (!g?.hold || g.subject !== a && g.partner !== a) return;
+    const listening = g.partner === a;
+    const u = (t - g.started) / g.hold;
+    if (u < 0 || u >= 1) return;
+    const pulse = (start: number, end: number) =>
+        Math.sin(Math.PI * clamp((u - start) / (end - start), 0, 1)) ** 2;
+    const rise = listening ? pulse(.25, .97) : pulse(.13, .78);
+    if (a.state === 'sleep') return { lift: 0, x: reduced ? 0 : rise };
+    const lift = reduced ? 0 : (listening ? 2 : 3) * rise - pulse(0, .23);
+    const turn = Math.min(u, 1 - u);
+    let dir = a.dir;
+    if (!listening && !a.flight && turn > .13) {
+        const side = a.dir > 4 ? -1 : 1;
+        const steps = turn > .28 && a.dir !== 4 ? 2 : 1;
+        dir = (8 + side * Math.max(0, Math.min(a.dir, 8 - a.dir) - steps)) % 8;
+    }
+    return { lift, dir, x: 0 };
+}
+
+// Trace the glyph itself with one pixel of shade. Leave the meadow visible
+// between the strokes and through the open counter of the question mark.
+export function tapMark(c: CanvasRenderingContext2D, x: number, y: number, kind: Greeting['symbol']) {
+    const icon = symbols[kind];
+    const left = x - Math.floor(icon[0].length / 2), top = y - Math.floor(icon.length / 2);
+    for (const outline of [true, false]) {
+        c.fillStyle = outline ? '#443d46' : kind === 'question' ? '#fff4bd' : '#ffb65c';
+        for (let j = 0; j < icon.length; j++) for (let i = 0; i < icon[j].length; i++) {
+            if (icon[j][i] === '.') continue;
+            if (outline) {
+                c.fillRect(left + i - 1, top + j, 3, 1);
+                c.fillRect(left + i, top + j - 1, 1, 3);
+            } else c.fillRect(left + i, top + j, 1, 1);
+        }
+    }
+}
+
 export function sleepCue(c: CanvasRenderingContext2D, a: Resident, head: number, phase: number, dream: boolean) {
     const x = Math.round(a.x + (dream ? 6 + Math.sin(phase * 3) * 2 : 0));
     const y = Math.max(8, Math.round(a.y - head - (dream ? 3 + phase * 9 : 9 + phase * 2)));
