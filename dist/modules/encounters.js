@@ -72,7 +72,7 @@ export class Encounters {
             if (a.path.length || b.path.length)
                 return false;
             this.plan = undefined;
-            if (meet(a, b, w.fx, r)) {
+            if (startConversation(w, a, b)) {
                 w.meetings++;
                 this.lastEnd = t + a.total;
                 return true;
@@ -125,16 +125,52 @@ export class Encounters {
         return false;
     }
 }
-export function lineFor(a, elapsed) {
+// Three related pictures form an exchange. Both speakers derive the same
+// subject without consuming the random numbers used for visits or movement.
+const stories = {
+    orchard: ['leaf', 'berry', 'heart'],
+    picnic: ['berry', 'bite', 'happy'],
+    garden: ['sprout', 'flower', 'butterfly'],
+    sunshine: ['sun', 'flower', 'happy'],
+    forest: ['leaf', 'mushroom', 'spark'],
+    shower: ['cloud', 'drop', 'sprout'],
+    pond: ['drop', 'wave', 'fish'],
+    shore: ['fish', 'wave', 'shell'],
+    night: ['moon', 'spark', 'note'],
+    lullaby: ['note', 'moon', 'heart']
+};
+const meadow = ['orchard', 'picnic', 'garden', 'sunshine', 'forest'];
+const lake = ['pond', 'shore', 'garden', 'pond', 'shore', 'shower'];
+function topicFor(a, wet = false, night = false, rain = false) {
+    const key = Math.min(a.uid, a.partner) * 13 + Math.max(a.uid, a.partner) * 23 + Math.round(a.total * 100);
+    if (rain && key % 3 !== 0)
+        return 'shower';
+    if (night && key % 4 !== 0)
+        return key % 2 ? 'night' : 'lullaby';
+    const choices = wet ? lake : meadow;
+    return choices[key % choices.length];
+}
+// Finish the same story even if it starts to rain halfway through.
+export function startConversation(w, a, b) {
+    if (!meet(a, b, w.fx, w.rng))
+        return false;
+    const { hour, current } = w.env;
+    a.topic = b.topic = topicFor(a, w.nav.isWater(a), hour >= 20 || hour < 5, current.rain > .35);
+    return true;
+}
+export function lineFor(a, elapsed, topic) {
     if (a.state !== 'social' || a.partner === undefined)
         return;
     const first = a.uid < a.partner;
     const u = elapsed / a.total;
+    const story = stories[topic ?? a.topic ?? topicFor(a, a.depth > 0)];
     if (first && u > .035 && u < .285)
-        return { symbol: 'dots', phase: (u - .035) / .25 };
-    if (!first && u > .295 && u < .54)
-        return { symbol: a.interaction === 'bow' ? 'question' : 'dots', phase: (u - .295) / .245 };
-    const start = first ? .565 : .69;
+        return { symbol: u < .11 ? 'dots' : story[0], phase: (u - .035) / .25 };
+    if (!first && u > .295 && u < .57)
+        return { symbol: u >= .41 ? story[1] : a.interaction === 'bow' ? 'question' : 'dots', phase: (u - .295) / .275 };
+    if (first && u > .58 && u < .75)
+        return { symbol: story[2], phase: (u - .58) / .17 };
+    const start = first ? .765 : .79;
     if (u <= start || u >= .98)
         return;
     const symbol = a.interaction === 'play' ? 'heart' :

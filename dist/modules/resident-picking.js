@@ -29,8 +29,14 @@ export class ResidentPicking {
             }
         }
     }
-    footprints(subject) {
-        return this.bodies.map(({ x, y, width, height, resident }) => ({ x, y, width, height, subject: resident === subject }));
+    footprints(subject, partner) {
+        return this.bodies.map(({ x, y, width, height, resident }) => ({
+            x, y, width, height, subject: resident === subject || resident === partner
+        }));
+    }
+    // The upper draw follows the real pose, including flight and the waterline.
+    bodyFor(subject) {
+        return this.bodies.find(layer => layer.resident === subject);
     }
     at(point) {
         const x = Math.floor(point.x), y = Math.floor(point.y);

@@ -63,6 +63,35 @@ export function quietFrame(a, t) {
     const lift = a.species.id === 25 ? 0 : Math.sin(u * Math.PI) ** 2 * (pose.kind === 'yawn' ? 1 : .65);
     return { kind: pose.kind, clip: pose.clip, dir, frame, lift, u };
 }
+// Keep consecutive pauses on the same clock. A glance changes the drawing,
+// never the heading used by navigation or the duration of a visit.
+export function idleDrawing(a, age) {
+    if (a.path.length || a.gesture || a.dance || a.berry !== undefined || a.partner !== undefined ||
+        !['idle', 'rest', 'look'].includes(a.state))
+        return;
+    const elapsed = age - (a.idleSince ?? 0);
+    const turn = 2.35 + a.phase % 1.15;
+    const u = elapsed % (9 + a.phase % 2);
+    if (u < turn)
+        return;
+    if (a.species.id === 265 || a.total < 7 && elapsed < 6) {
+        if (u - turn > 1.65)
+            return;
+        const toFront = a.dir > 0 && a.dir <= 4 ? -1 : 1;
+        return { dir: (a.dir + toFront + 8) % 8 };
+    }
+    if (a.species.id !== 25)
+        return;
+    const remaining = Math.min(a.timeLeft, a.visitLeft, turn + 4.7 - u);
+    const step = Math.min(u - turn, remaining);
+    if (step <= 0)
+        return;
+    const delta = 4 - a.dir;
+    const dir = a.dir + Math.sign(delta) * Math.min(Math.abs(delta), Math.floor(step / .13));
+    if (step < .56)
+        return { dir };
+    return { dir: 4, sit: step < .78 ? 0 : step < 1.05 ? 1 : 2 };
+}
 const faces = {
     'local-assets/residents/4-idle.png': { mouth: 9, eyes: { left: -4, right: 3, top: 14, height: 3, color: '#ff875f' } },
     'local-assets/residents/4-shinyIdle.png': { mouth: 9, eyes: { left: -4, right: 3, top: 14, height: 3, color: '#f5cf82' } },

@@ -25,9 +25,10 @@ export async function passingBrowser(browser, base) {
             canvas.width = canvas.height = 96;
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             ctx.translate(48 - sleeper.x, 48 - sleeper.y);
-            let frameX;
+            let frameX, file;
             renderer.ctx.drawImage = (image, sx, ...args) => {
                 frameX = sx;
+                file = image.src.split('/').pop();
                 ctx.drawImage(image, sx, ...args);
             };
             function pixels(a, f, t) {
@@ -67,6 +68,30 @@ export async function passingBrowser(browser, base) {
                     const px = pixels(walker, 0, 10 + i / 8);
                     const bottom = Math.floor(px.findLastIndex((v, j) => j % 4 === 3 && v) / (96 * 4));
                     if (bottom !== 48 || frameX !== 0) throw Error('Ungrounded yawn at ' + i);
+                }
+                walker.quietPose = undefined;
+                walker.idleSince = walker.age;
+                const sit = assets.gestures[25].Sit[shiny ? 'shiny' : 'normal'];
+                await assets.prepare(sit);
+                const poses = new Set();
+                for (let i = 0; i < 64; i++) {
+                    walker.age = walker.idleSince + i / 8;
+                    const px = pixels(walker, 0, walker.age);
+                    if (!file.includes('signature-sit')) continue;
+                    poses.add(frameX);
+                    const bottom = Math.floor(px.findLastIndex((v, j) => j % 4 === 3 && v) / (96 * 4));
+                    if (bottom !== 48) throw Error('Pikachu floated during a sitting transition');
+                }
+                if (poses.size !== 3) throw Error('Pikachu never settled into a full sitting pose');
+            }
+            const worm = { ...walker, species: assets.species.find(s => s.id === 265) };
+            for (const shiny of [false, true]) {
+                worm.shiny = shiny;
+                await assets.ready(worm.species, shiny ? 'shinyIdle' : 'idle');
+                for (let i = 0; i < 90; i++) {
+                    worm.age = worm.idleSince + i / 8;
+                    pixels(worm, 0, worm.age);
+                    if (!file.startsWith('265-') || frameX !== 0) throw Error('Wurmple held an arched frame');
                 }
             }
             return { peak };

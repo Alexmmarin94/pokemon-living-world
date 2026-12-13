@@ -15,11 +15,12 @@ import { fits, Spawner, type RATES } from './spawning.js';
 import { Effects, occasion } from './events.js';
 import { beginFarewell, decide, depart, facing, makeResident, move, setState, type Resident } from './behaviour.js';
 import { swimTurnSpeed } from './swimming.js';
-import { GRASS_FADE, LAKE_PASSAGE, landEntrance } from './resident-visits.js';
+import { crossingTrail, GRASS_FADE, LAKE_PASSAGE, landEntrance } from './resident-visits.js';
 import { RestMode } from './rest.js';
 import { QuietMoments } from './quiet-poses.js';
 import { advanceRoute, openSpawn, trailSpeed } from './passing.js';
 export const STEP = .125;
+export type Greeting = { subject: Resident; partner?: Resident; started: number };
 export type InviteResult = 'arriving' | 'waiting' | 'occupied' | 'here' | 'invalid' | 'preparing';
 export class World {
     readonly rng: Random;
@@ -114,10 +115,11 @@ export class World {
         return true;
     }
     spawn(lane: Lane, initial = false, chosen?: Species, flock?: Flight, land?: boolean, guest = false): Resident | undefined {
-        if (this.cfg.rest && !initial && !(lane === 'air' && land === false && !chosen && !guest && !flock)) return;
+        const nightHost = this.cfg.rest && !initial && guest && lane === 'land' && chosen?.id === 4;
+        if (this.cfg.rest && !initial && !nightHost && !(lane === 'air' && land === false && !chosen && !guest && !flock)) return;
         if (this.specials.blocksArrival(lane)) return;
         if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && (this.specials.busy || this.cozy.busy)) return;
-        if (this.residents.filter(a => a.lane === lane).length >= caps(this.cfg)[lane] + (guest ? 2 : 0))
+        if (!nightHost && this.residents.filter(a => a.lane === lane).length >= caps(this.cfg)[lane] + (guest ? 2 : 0))
             return;
         const r = this.rng;
         const site = lane === 'land' ? r.pick(['grove', 'grove', 'grove', 'meadow', 'meadow', 'shore'] as const) : undefined;
@@ -255,29 +257,30 @@ export class World {
                 depart(a, this.nav, this.rng);
         }
     }
-    react(p: Point, selected?: Resident | null) {
-        if (this.cfg.rest) return;
+    react(p: Point, selected?: Resident | null, paused = false): Greeting | undefined {
         const hit = selected === undefined ? this.residents.slice().reverse().find(a =>
-            !['hide', 'depart', 'arrive'].includes(a.state) &&
             distance({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65)
         ) : selected;
-        if (hit && hit !== this.specials.active?.actor && !['hide', 'depart', 'arrive'].includes(hit.state)) {
-            if (this.specials.watching(hit) || this.cozy.owns(hit) || this.specials.arrival?.retreats.has(hit.uid)) return;
-            if (hit.flight) {
-                this.fx.add('note', { x: hit.x + 4, y: hit.y - hit.altitude - hit.species.size }, 1.2);
-                return;
-            }
-            hit.path = [];
-            hit.partner = undefined;
-            hit.berry = undefined;
-            setState(hit, hit.state === 'perch' ? 'perch' : 'look', this.rng.between(2, 5));
-            hit.dir = this.rng.pick([0, 1, 7]);
-            if (this.nav.isWater(hit))
+        if (hit) {
+            if (crossingTrail(hit)) return;
+            const partner = hit.state === 'social' ? this.residents.find(b =>
+                b.uid === hit.partner && b.partner === hit.uid && b.state === 'social') : undefined;
+            // Acknowledging a tap and interrupting an activity are separate decisions.
+            const greeting = { subject: hit, partner, started: this.time };
+            if (paused || this.cfg.rest || hit.flight || hit === this.specials.active?.actor) return greeting;
+            if (partner) facing(partner, hit);
+            if (this.nav.isWater(hit)) {
                 this.fx.add('ripple', hit, 2.4, 1.3);
-            else
-                this.fx.add('question', { x: hit.x + 4, y: hit.y - hit.altitude - hit.species.size }, 1.6);
+            } else if (!hit.path.length && !hit.gesture && !hit.quietPose && hit.berry === undefined &&
+                ['idle', 'look', 'rest'].includes(hit.state) && !this.cozy.owns(hit) &&
+                !this.specials.watching(hit) && !this.specials.arrival?.retreats.has(hit.uid)) {
+                hit.dir = 0;
+                setState(hit, 'look', 2);
+            }
+            return greeting;
         }
-        else if (this.nav.isWater(p))
+        if (paused || this.cfg.rest) return;
+        if (this.nav.isWater(p))
             this.fx.add('ripple', p, 2.6, 1.6);
         else {
             this.env.gust = Math.max(this.env.gust, .45);
@@ -456,7 +459,7 @@ export class World {
             }
             if (a.path.length) {
                 const base = a.species.speed * a.speedFactor * this.cfg.speed;
-                const speed = a.passage === 'trail' ? trailSpeed(this, a) :
+                const speed = a.passage === 'trail' ? (this.cfg.rest && a.state === 'arrive' ? 17 : trailSpeed(this, a)) :
                     base * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
                 advanceRoute(this, a, dt, swimTurnSpeed(a, this.nav, this.time, dt, speed));
                 if (!a.path.length) {

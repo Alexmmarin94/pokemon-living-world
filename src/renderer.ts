@@ -1,18 +1,20 @@
 import { accentTree, seasonalAir } from './season-art.js';
 import { edgeOpacity, type FramedEdges } from './frame-edges.js';
-import { ResidentPicking } from './resident-picking.js';
+import { ResidentPicking, type Footprint } from './resident-picking.js';
+import { crossingTrail } from './resident-visits.js';
 import { groundPetal } from './meadow-weather.js';
 import { blossom, hollows } from './cozy-sites.js';
 import { firelight, drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js';
 import { Landscape } from './landscape.js';
-import { bubble, exchange, sleepCue } from './dialogue.js';
+import { balloon, bubble, exchange, sleepCue } from './dialogue.js';
+import { glint } from './note-art.js';
 import { branches } from './orchard.js';
 import { drawBites, feedingPose } from './feeding.js';
-import { quietFrame, yawnDetail } from './quiet-poses.js';
+import { idleDrawing, quietFrame, yawnDetail } from './quiet-poses.js';
 import { waterPose } from './swimming.js';
 import { Assets } from './assets.js';
 import { Atmosphere, light } from './atmosphere.js';
-import type { World } from './world.js';
+import type { Greeting, World } from './world.js';
 import type { Resident } from './behaviour.js';
 import { clamp, type Point, type Prop, type Rect, type SheetSet } from './types.js';
 type SceneryProp = Prop & {
@@ -20,7 +22,7 @@ type SceneryProp = Prop & {
     berry: number;
     flower?: number;
 };
-import { viewport } from './display.js';
+import { viewport, type Presentation } from './display.js';
 export { viewport } from './display.js';
 
 const stateProgress = (a: Resident, f: number) => clamp(1 - (a.timeLeft - f * .125) / Math.max(.01, a.total), 0, 1);
@@ -46,13 +48,20 @@ function residentEdges(a: Resident, framed: FramedEdges, wet: boolean): FramedEd
 
 export class Renderer {
     frameEdges?: FramedEdges;
+    camera?: Presentation;
+    greeting?: Greeting;
+    private marks: Footprint[] = [];
+    private firstSeen = new WeakMap<Resident, number>();
     readonly ctx: CanvasRenderingContext2D;
     readonly air: Atmosphere;
     readonly landscape: Landscape;
     private props: SceneryProp[];
     private picking = new ResidentPicking();
+    portrait(subject: Resident) {
+        return this.picking.bodyFor(subject);
+    }
     residentFootprints(subject: Resident) {
-        return this.picking.footprints(subject);
+        return [...this.picking.footprints(subject, this.greeting?.partner), ...this.marks];
     }
     residentAt(point: Point) {
         return this.picking.at(point);
@@ -142,7 +151,10 @@ export class Renderer {
     }
     private resident(a: Resident, w: World, f: number, t: number) {
         const stateAge = a.total - a.timeLeft + f * .125;
-        const beat = a.state === 'social' ? exchange(a, stateAge) : undefined;
+        const listening = this.greeting?.partner === a;
+        const beat = a.state !== 'social' ? undefined : listening ?
+            { x: 0, lift: 2 * Math.sin(Math.PI * clamp((t - this.greeting!.started) / .52, 0, 1)) ** 2 } :
+            this.greeting?.subject === a ? undefined : exchange(a, stateAge);
         const wet = w.nav.isWater(a) && a.lane !== 'air';
         const meal = a.state === 'eat' && a.snack && !wet && !a.flight && !a.path.length ?
             feedingPose(a, w.map, stateAge) : undefined;
@@ -159,6 +171,10 @@ export class Renderer {
         const profile = a.species.special === 'leap' || a.mode === 'amphibious';
         const shuffle = w.cfg.rest && a.state === 'look' && a.gait !== a.prevGait && !wet;
         const quiet = !wet && !shuffle && !w.specials.watching(a) ? quietFrame(a, t) : undefined;
+        const idle = (a.species.id === 25 || a.species.id === 265) && !wet && !quiet && !w.cfg.rest &&
+            !w.cozy.owns(a) && !w.specials.sceneLocked && this.greeting?.subject !== a ?
+            idleDrawing(a, a.age + f * .125) : undefined;
+        const waiting = !wet && !a.flight && a.path.length > 0 && a.gait === a.prevGait;
         let key: keyof SheetSet;
         if (a.dance)
             key = a.shiny ? 'shinyDance' : 'dance';
@@ -166,6 +182,8 @@ export class Renderer {
             key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
         else if (nativeNap)
             key = sleepKey;
+        else if (waiting)
+            key = a.shiny ? 'shinyIdle' : 'idle';
         else if (shuffle)
             key = a.shiny ? 'shiny' : 'walk';
         else if (wet && (a.species.id === 129 || a.species.primary))
@@ -184,6 +202,7 @@ export class Renderer {
         const elapsed = gesture ? a.age - gesture.started + f * .125 : 0;
         const extra = meal ? (meal.native ? this.assets.gesture(a.species, 'Eat', a.shiny, 0) : undefined) :
             quiet?.clip ? this.assets.gesture(a.species, quiet.clip, a.shiny, quiet.dir) :
+            idle?.sit !== undefined ? this.assets.gesture(a.species, 'Sit', a.shiny, 4) :
             gesture && elapsed < gesture.duration ?
             this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
         const art = extra ?? nativeNap ?? this.assets.get(a.species, key);
@@ -221,10 +240,11 @@ export class Renderer {
                 if (inFlight && !mythic && !a.species.primary && (t + a.phase) % 5.1 > 4.15)
                     frame = 0;
             }
-            // Pikachu's idle frames 1–5 depict a leap. Only frame zero has
-            // planted feet. Keep eating, sitting and sleeping on their own clips.
-            else if (a.species.id === 25 && !extra && !nativeNap &&
-                (sheet.file === 'local-assets/residents/25-idle.png' || sheet.file === 'local-assets/residents/25-shiny-walk.png'))
+            // These idle sheets include a leap or a long arched pose.
+            // Keep the neutral drawing between steps and intentional gestures.
+            else if (!extra && !nativeNap && (
+                sheet.file === 'local-assets/residents/25-idle.png' || sheet.file === 'local-assets/residents/25-shiny-walk.png' ||
+                sheet.file === 'local-assets/residents/265-idle.png' || sheet.file === 'local-assets/residents/265-shinyIdle.png'))
                 frame = 0;
             else if (hasIdle || (sleeping && sheet !== base)) {
                 const duration = sheet.durations.reduce((sum, z) => sum + z, 0);
@@ -234,7 +254,7 @@ export class Renderer {
             }
             else if (a.state === 'social' || a.state === 'look')
                 frame = Math.floor((t + a.phase) * .8) % sheet.frames;
-            let dir = sheet.dirs === 1 ? 0 : a.dir % sheet.dirs;
+            let dir = sheet.dirs === 1 ? 0 : (idle?.dir ?? a.dir) % sheet.dirs;
             const sky = w.specials.active?.actor;
             if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
                 dir = sky.x > a.x ? 3 : 5;
@@ -249,6 +269,8 @@ export class Renderer {
             } else if (quiet) {
                 dir = sheet.dirs === 1 ? 0 : quiet.dir;
                 frame = (quiet.clip ? extra : hasIdle) && quiet.frame < sheet.frames ? quiet.frame : 0;
+            } else if (idle?.sit !== undefined && extra) {
+                frame = idle.sit;
             } else if (w.cfg.rest && !wet && !nativeNap && !shuffle && !a.flight && !a.path.length) {
                 frame = 0;
             } else if (extra && gesture) {
@@ -260,7 +282,10 @@ export class Renderer {
                 if (gesture.hold !== undefined && elapsed >= 1.15 && length > 20) frame = end;
             } else if (a.state === 'perch')
                 frame = 0;
-            const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
+            // The first two native sitting drawings have 5 and 3 empty rows
+            // beneath the feet. Ground them before easing down to the last pose.
+            const sole = a.species.id === 25 && sheet.file.startsWith('local-assets/residents/25-signature-sit-') ?
+                [23, 25, 28][frame] : sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
             const anchor = inFlight ? sheet.anchorY : sole;
             // Clip at the waterline and keep a faint view of the fin below it.
             const surfaceCut = sleeping ? Math.min(3, sole * .18) : sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
@@ -444,8 +469,49 @@ export class Renderer {
             }
         c.restore();
     }
+    private shine(a: Resident, t: number, resting: boolean) {
+        const body = this.picking.bodyFor(a);
+        if (!body || body.opacity < .55 || a.depth > .5 || crossingTrail(a)) return;
+        const start = this.firstSeen.get(a) ?? t;
+        this.firstSeen.set(a, start);
+        const period = (resting ? 36 : 14) + a.phase % 8;
+        const age = (t - start) % period - .75 - a.phase % .65;
+        if (age < 0 || age > 1.65) return;
+        const c = this.ctx;
+        c.save();
+        for (const [dx, dy, delay, radius] of [[.06, .48, 0, 3], [.85, .21, .29, 4], [.96, .72, .6, 2]]) {
+            const u = Math.sin(Math.PI * clamp((age - delay) / 1.04, 0, 1));
+            if (u < .1) continue;
+            c.globalAlpha = body.opacity * u * (resting || this.air.reducedMotion ? .55 : 1);
+            glint(c, Math.round(body.x + body.width * dx), Math.round(body.y + body.height * dy), Math.ceil(radius * u));
+        }
+        c.restore();
+    }
+    // Use this frame's painted body, including altitude, pose and waterline.
+    // A balloon stays within the visible crop even for a passing flyer.
+    private acknowledge(a: Resident, subject: boolean, age: number) {
+        const body = this.picking.bodyFor(a);
+        if (!body || crossingTrail(a)) return;
+        const view = this.camera, page = window.visualViewport;
+        const left = view ? Math.max(0, ((page?.offsetLeft ?? 0) - view.x) / view.cssScaleX) : 0;
+        const top = view ? Math.max(0, ((page?.offsetTop ?? 0) - view.y) / view.cssScaleY) : 0;
+        const right = view ? Math.min(512, ((page?.offsetLeft ?? 0) + (page?.width ?? view.hostWidth) - view.x) / view.cssScaleX) : 512;
+        const bottom = view ? Math.min(300, ((page?.offsetTop ?? 0) + (page?.height ?? view.hostHeight) - view.y) / view.cssScaleY) : 300;
+        if (body.x + body.width <= left || body.x >= right || body.y + body.height <= top || body.y >= bottom) return;
+        let x = Math.round(clamp(body.x + body.width / 2, left + 10, right - 11));
+        let y = Math.round(clamp(body.y - 10 + (age < .08 ? 1 : 0), top + 7, bottom - 11));
+        const first = this.marks[0];
+        if (first && Math.abs(first.x + 9 - x) < 21 && Math.abs(first.y + 6 - y) < 17) {
+            const side = first.x + 9 + (x < first.x + 9 ? -21 : 21);
+            if (side >= left + 10 && side <= right - 11) x = side;
+            else y = first.y + 6 + (first.y - 18 > top ? -18 : 18);
+        }
+        this.marks.push({ x: x - 9, y: y - 6, width: 19, height: 16, subject: true });
+        balloon(this.ctx, x, y, subject ? 'question' : 'surprise', .5);
+    }
     draw(w: World, f: number) {
         this.picking.clear();
+        this.marks.length = 0;
         const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient * e.motionRate;
         const sun = light(e.hour), wind = (.36 + e.wind() * .72) * w.cfg.ambient;
         c.globalAlpha = 1;
@@ -537,6 +603,8 @@ export class Renderer {
         seasonalAir(c, w, at, this.air.reducedMotion);
         this.air.effects(c, w, true, f);
         for (const a of sort) {
+            if (a.shiny) this.shine(a, t, w.cfg.rest);
+            if (a === this.greeting?.subject || a === this.greeting?.partner) continue;
             const cue = w.rest.cue(a, t);
             if (cue && a.depth < .56) {
                 const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 3);
@@ -545,7 +613,13 @@ export class Renderer {
             if (a.state !== 'social' || !sort.some(b => b.uid === a.partner && b.partner === a.uid && b.state === 'social'))
                 continue;
             const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 2);
-            bubble(c, a, a.total - a.timeLeft + f * .125, w.nav.isWater(a) ? height - 2 : height + 2);
+            const wet = w.nav.isWater(a);
+            bubble(c, a, a.total - a.timeLeft + f * .125, wet ? height - 2 : height + 2);
+        }
+        if (this.greeting) {
+            const { subject, partner, started } = this.greeting;
+            this.acknowledge(subject, true, t - started);
+            if (partner) this.acknowledge(partner, false, t - started);
         }
     }
 }

@@ -113,6 +113,12 @@ clearing. If the screen is short, scroll the description below the name.
 Tap another Pokémon to switch, or dismiss the note with **×**, **Esc** or
 a tap outside the card, including the frame.
 
+The illustrated header follows the selected Pokémon's habitat. The stars and
+magnifying glass on a shiny visitor's note open a close-up inside the card.
+Tap again to return to the text. The map keeps its current zoom and focus.
+On small screens the note can shorten to leave both partners in a chat visible.
+Walkers become selectable once they clear the faded trail entrance.
+
 Use **Field note language → Español** in Quick settings for Spanish
 descriptions. Choose **English** to switch back. Switch off
 **Show Pokémon notes** in Quick settings if you prefer the ordinary tap

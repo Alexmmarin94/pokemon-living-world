@@ -1,4 +1,5 @@
 import { fieldNote } from './field-notes.js';
+import { noteLandscape, shinyBadge } from './note-art.js';
 import { clamp } from './types.js';
 function overlap(a, b) {
     return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
@@ -6,6 +7,7 @@ function overlap(a, b) {
 }
 export function residentCard(canvas) {
     let section, title, note, shiny;
+    let sceneArt, portrait;
     let selection;
     function close() {
         selection = undefined;
@@ -20,19 +22,23 @@ export function residentCard(canvas) {
         const left = (view?.offsetLeft ?? 0) + gap, top = (view?.offsetTop ?? 0) + gap;
         const width = Math.max(1, (view?.width ?? window.innerWidth) - 2 * gap);
         const height = Math.max(1, (view?.height ?? window.innerHeight) - 2 * gap);
-        // Let text grow a little when the browser pinches in, while keeping room for the scene.
-        const cardScale = Math.min(1, 1.15 / pageScale);
+        // The card lives in screen coordinates, even under a native browser pinch.
+        const cardScale = Math.min(1, 1 / pageScale);
         const scene = canvas.parentElement?.getBoundingClientRect() ?? map;
         const visible = Math.min(1, scene.width / Math.max(1, map.width), scene.height / Math.max(1, map.height));
         const preferredWidth = Math.min(222, width * .62 / cardScale);
-        section.style.width = preferredWidth * (.85 + .15 * visible) + 'px';
-        section.style.maxHeight = Math.min(height / cardScale, Math.max(108, height * .48 / cardScale)) + 'px';
+        const compact = preferredWidth * (.85 + .15 * visible);
+        section.style.width = compact + 'px';
         section.style.transform = cardScale === 1 ? '' : 'scale(' + cardScale + ')';
-        const card = section.getBoundingClientRect(), xScale = map.width / canvas.width, yScale = map.height / canvas.height;
-        if (note.scrollHeight > note.clientHeight)
-            note.tabIndex = 0;
-        else
-            note.removeAttribute('tabindex');
+        // Give a long name room next to the magnifier without shrinking either hit target.
+        title.style.fontSize = '';
+        if (title.scrollWidth > title.clientWidth) {
+            section.style.width = Math.min(preferredWidth, compact + title.scrollWidth - title.clientWidth + 1) + 'px';
+            if (title.scrollWidth > title.clientWidth)
+                title.style.fontSize = 1.1 * (title.clientWidth - 1) / title.scrollWidth + 'rem';
+        }
+        noteLandscape(sceneArt, selection.habitat);
+        const xScale = map.width / canvas.width, yScale = map.height / canvas.height;
         const x = map.left + selection.at.x * xScale, y = map.top + selection.at.y * yScale;
         const bodies = selection.bodies.map(b => ({
             left: map.left + b.x * xScale, right: map.left + (b.x + b.width) * xScale,
@@ -42,11 +48,25 @@ export function residentCard(canvas) {
         const gear = document.querySelector('#quick-trigger');
         const control = gear && !gear.hidden ? gear.getBoundingClientRect() : undefined;
         const own = bodies.filter(b => b.subject);
+        const west = Math.min(x, ...own.map(b => b.left)) - gap;
+        const east = Math.max(x, ...own.map(b => b.right)) + gap;
+        const north = Math.min(y, ...own.map(b => b.top)) - gap;
+        const south = Math.max(y, ...own.map(b => b.bottom)) + gap;
+        const across = Math.max(west - left, left + width - east);
+        const vertical = Math.max(north - top, top + height - south);
+        // On narrow phones a shorter, scrollable note can leave both replies visible.
+        let limit = Math.max(108 * cardScale, height * .48);
+        if (across < section.getBoundingClientRect().width && vertical >= 128 * cardScale)
+            limit = Math.min(limit, vertical);
+        section.style.maxHeight = Math.min(height, limit) / cardScale + 'px';
+        const card = section.getBoundingClientRect();
+        if (note.scrollHeight > note.clientHeight)
+            note.tabIndex = 0;
+        else
+            note.removeAttribute('tabindex');
         const beside = [
-            [Math.max(x, ...own.map(b => b.right)) + gap, y - card.height / 2],
-            [Math.min(x, ...own.map(b => b.left)) - gap - card.width, y - card.height / 2],
-            [x - card.width / 2, Math.min(y, ...own.map(b => b.top)) - gap - card.height],
-            [x - card.width / 2, Math.max(y, ...own.map(b => b.bottom)) + gap]
+            [east, y - card.height / 2], [west - card.width, y - card.height / 2],
+            [x - card.width / 2, north - card.height], [x - card.width / 2, south]
         ];
         let chosen, best = Infinity;
         for (const [cx, cy] of beside) {
@@ -77,7 +97,12 @@ export function residentCard(canvas) {
         note.scrollTop = 0;
         position();
     }
-    function open(resident, at, bodies, lang) {
+    function magnify(on) {
+        shiny.setAttribute('aria-pressed', String(on));
+        portrait.hidden = !on;
+        note.style.visibility = on ? 'hidden' : '';
+    }
+    function open(resident, at, bodies, lang, habitat, drawing) {
         if (!section) {
             section = document.createElement('section');
             section.id = 'resident-card';
@@ -87,29 +112,54 @@ export function residentCard(canvas) {
             section.setAttribute('aria-atomic', 'true');
             title = document.createElement('h2');
             title.id = 'resident-name';
-            shiny = document.createElement('span');
+            sceneArt = document.createElement('canvas');
+            sceneArt.className = 'note-landscape';
+            sceneArt.setAttribute('aria-hidden', 'true');
+            shiny = document.createElement('button');
+            shiny.type = 'button';
             shiny.className = 'resident-shiny';
-            shiny.textContent = 'Shiny';
+            shiny.setAttribute('aria-label', 'Shiny · Magnify Pokémon');
+            shiny.title = 'Shiny · Magnify Pokémon';
+            const badge = document.createElement('canvas');
+            shinyBadge(badge);
+            shiny.append('Shiny', badge);
+            shiny.addEventListener('click', () => magnify(!!portrait.hidden));
             const dismiss = document.createElement('button');
             dismiss.type = 'button';
+            dismiss.className = 'note-close';
             dismiss.setAttribute('aria-label', 'Close field note');
             dismiss.textContent = '×';
             dismiss.addEventListener('click', close);
             const heading = document.createElement('header');
             const identity = document.createElement('div');
             identity.append(title, shiny);
-            heading.append(identity, dismiss);
+            heading.append(sceneArt, identity, dismiss);
             note = document.createElement('p');
             note.className = 'resident-note';
-            section.append(heading, note);
+            const body = document.createElement('div');
+            body.className = 'note-body';
+            portrait = document.createElement('canvas');
+            portrait.className = 'note-portrait';
+            portrait.setAttribute('role', 'img');
+            body.append(note, portrait);
+            section.append(heading, body);
             document.body.append(section);
         }
         title.textContent = resident.species.name;
         shiny.hidden = !resident.shiny;
+        magnify(false);
+        if (resident.shiny && drawing) {
+            const { image, sx, sy, width, height } = drawing;
+            portrait.width = width;
+            portrait.height = height;
+            portrait.getContext('2d').drawImage(image, sx, sy, width, height, 0, 0, width, height);
+            portrait.setAttribute('aria-label', 'Shiny ' + resident.species.name);
+        }
+        section.dataset.habitat = habitat;
         section.dataset.species = String(resident.species.id);
         section.dataset.shiny = String(!!resident.shiny);
         section.hidden = false;
-        selection = { at, bodies, species: resident.species.id };
+        selection = { at, bodies, species: resident.species.id, habitat };
         language(lang);
     }
     const dismissOutside = (event) => {

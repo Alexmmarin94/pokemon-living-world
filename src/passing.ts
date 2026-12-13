@@ -16,18 +16,27 @@ function occupied(p: Point, space: Space) {
     return dx * dx + dy * dy < space.gap * space.gap;
 }
 
-function spaces(w: World, s: Species, self?: Resident) {
+function spaces(w: World, s: Species, self?: Resident, bedtime = false) {
     const result: Space[] = [];
     for (const b of w.residents) {
         if (b === self || b.flight) continue;
         // A sleeping pose spreads out sideways. Leave enough ground visible
         // between a passing pair of feet and the sleeper's head.
-        const gap = radius(s) + radius(b.species) + (b.state === 'sleep' ? 7 : 0);
+        const resting = bedtime || b.state === 'sleep';
+        const compact = !resting && b.lane === 'land' && b.passage !== 'trail' &&
+            !largeSwimmer(s.id) && !w.nav.isWater(b);
+        const gap = Math.max(13, radius(s) + radius(b.species) + (resting ? 7 : compact ? -1 : 0));
         result.push({ x: b.x, y: b.y, gap, actor: b });
         if (b.passage === 'trail' && b.state === 'arrive' && b.path.length)
             result.push({ ...b.path[0], gap });
     }
     return result;
+}
+
+// Plan bedtime walks before the neighbors finish lying down.
+export function bedtimeStep(w: World, actor: Resident) {
+    const nearby = spaces(w, actor.species, actor, true);
+    return (p: Point, q: Point) => !w.nav.isWater(q) && nearby.every(b => contact(p, q, b) >= 1);
 }
 
 function habitat(w: World, s: Species, p: Point, mode: Travel) {
@@ -133,7 +142,15 @@ function bypass(w: World, a: Resident, nearby: Space[], index: number) {
     // Keep scene-owned arrays and the rest of the original itinerary intact.
     while (index <= last && nearby.some(b => occupied(a.path[index], b))) index++;
     if (index > last) return false;
-    const goal = a.path[index], wet = nav.isWater(a);
+    // Rejoin a couple of tiles beyond a tight corner. Rejoining at the
+    // first clear pixel can send the next step straight back into the crowd.
+    const wet = nav.isWater(a);
+    if (!wet && !w.specials.sceneLocked) {
+        const first = a.path[index];
+        while (index < last && distance(first, a.path[index + 1]) <= 16 &&
+            !nav.isWater(a.path[index + 1]) && !nearby.some(b => occupied(a.path[index + 1], b))) index++;
+    }
+    const goal = a.path[index];
     const mode = a.mode === 'amphibious' && nav.isWater(goal) === wet ?
         (wet ? 'water' : 'land') : a.mode;
     const limit = distance(a, goal) + 35;
@@ -176,7 +193,8 @@ function yielding(w: World, a: Resident, b: Resident, speed: number) {
     if (a.uid < b.uid || !b.path.length || w.specials.arrival?.retreats.has(a.uid)) return false;
     const wait = waits.get(a);
     if (wait?.path === a.path && wait.peer === b.uid) return w.time < wait.until;
-    waits.set(a, { path: a.path, peer: b.uid, until: w.time + clamp(24 / speed, 1.5, 6) });
+    const pause = w.nav.isWater(a) ? clamp(24 / speed, 1.5, 6) : clamp(4 / speed, .4, .9);
+    waits.set(a, { path: a.path, peer: b.uid, until: w.time + pause });
     return true;
 }
 
@@ -208,7 +226,17 @@ export function advanceRoute(w: World, a: Resident, dt: number, speed: number) {
     const nearby = spaces(w, a.species, a);
     let hit = obstruction(a, nearby, budget + 13);
     if (hit?.peer && yielding(w, a, hit.peer, speed)) return;
-    if (hit && bypass(w, a, nearby, hit.index)) hit = obstruction(a, nearby, budget);
+    if (hit) {
+        const peer = hit.peer;
+        // The second walker sees the first walker's next few steps as well
+        // as its feet. That keeps both detours from curving to the same side.
+        if (peer?.path.length && a.uid > peer.uid && !w.nav.isWater(a) && !w.specials.sceneLocked) {
+            const aim = peer.path[0], k = Math.min(1, 12 / Math.max(1, distance(peer, aim)));
+            nearby.push({ x: peer.x + k * (aim.x - peer.x), y: peer.y + k * (aim.y - peer.y),
+                gap: radius(a.species) + radius(peer.species) - 1 });
+        }
+        if (bypass(w, a, nearby, hit.index)) hit = obstruction(a, nearby, budget);
+    }
     if (!hit || hit.room > budget) {
         move(a, dt, speed);
         return;

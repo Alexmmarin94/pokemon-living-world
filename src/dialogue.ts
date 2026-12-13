@@ -6,9 +6,27 @@ const symbols: Record<Exclude<SymbolKind, 'dots'>, string[]> = {
     happy: ['.E...E.', 'E.E.E.E', '.......', 'B.....B', '.E...E.', '..EEE..'],
     note: ['..EEEEE', '..EuuEE', '..E...E', '..E...E', '.EE..EE', 'EuE.EuE', 'EE..EE.'],
     question: ['.EEE.', 'EE.EE', '...EE', '..EE.', '..E..', '.....', '..E..'],
+    surprise: ['.rrr.', '.rpr.', '.rpr.', '.rrr.', '..r..', '.....', '..r..', '..r..'],
+    berry: ['...gg.LL.', '....gLL..', '..rrgrr..', '.rWppppr.', '.rppppbr.', '.rpppbbr.', '..rbbbr..', '...rrr...'],
+    bite: ['...gg.LL.', '....gLL..', '..rrgrr..', '.rWppy...', '.rpppyg..', '.rppbgy..', '..rbbbr..', '...rrr...'],
+    leaf: ['.....DD', '...DLLD', '..DmlLD', '.DmlmD.', '.DlmD..', '.DD....', 'D......'],
+    sprout: ['DD....DD.', 'DlD..DlLD', 'DmlDDmDD.', '.DDLD....', '...D.....', '...D.....', '..ggg....'],
+    flower: ['...rrr...', '.rrppprr.', '.rpyWypr.', '..rpypr..', '..rrDrr..', '....D.LD.', '..DlDLD..', '...DDD...'],
+    butterfly: ['CC.....CC', 'CuC.E.CuC', 'CuWE.EWuC', '.CCCECCC.', '..CuEuC..', '.CuCECuC.', '..C...C..'],
+    mushroom: ['...rrr...', '..rppWr..', '.rWppppr.', 'rpppWWppr', 'rrrrrrrrr', '...gWg...', '...gWg...', '..ggggg..'],
+    sun: ['...g...', '.g...g.', '..ggg..', 'g.gyg.g', '..ggg..', '.g...g.', '...g...'],
+    cloud: ['...CCC...', '..CWWWC..', '.CCWWWCC.', 'CWWWWWWWC', 'CuuuuuuuC', '.CCCCCCC.'],
+    drop: ['...C...', '..CuC..', '..CuC..', '.CWuuC.', 'CWuuuuC', 'CuuuuCC', '.CCCCC.'],
+    wave: ['...CCCC..', '..CWWuC..', '.CWuCC...', '.CuC..CC.', 'CuuWCWuuC', '.CCCCCCC.'],
+    fish: ['...CC....', '..CuuCC.C', '.CWEuuuCu', 'CuuuuuuCu', '.CCCCCC.C', '....C....'],
+    shell: ['..ggggg..', '.gWyyWWg.', 'gWygygyWg', 'gyygygyyg', '.gyygyyg.', '..ggggg..', '..gyyyg..'],
+    moon: ['..ggg..', '.gyg...', 'gWg....', 'gyg....', 'gyyg..g', '.gyyyg.', '..ggg..'],
     spark: ['...g...', '..gyg..', '.gyyyg.', 'gyyWyyg', '.gyyyg.', '..gyg..', '...g...']
 };
-const palette: Record<string, string> = { E: '#36475a', W: '#fff9dc', r: '#a54156', p: '#ff8393', b: '#f35a6f', B: '#ef9794', u: '#5aabbf', g: '#ab7038', y: '#ffca48' };
+const palette: Record<string, string> = {
+    E: '#36475a', W: '#fff9dc', r: '#a54156', p: '#ff8393', b: '#f35a6f', B: '#ef9794',
+    C: '#36567b', u: '#63bbd4', g: '#ab7038', y: '#ffca48', D: '#315b48', L: '#69a64e', l: '#b5db65', m: '#85ba53'
+};
 // Give the reply a physical beat. A listener leans in, then copies the
 // speaker's hop, dips in a bow, or rocks to the answering note.
 export function exchange(a: Resident, elapsed: number) {
@@ -63,6 +81,9 @@ export function bubble(c: CanvasRenderingContext2D, a: Resident, elapsed: number
     const phase = reply.phase;
     const beat = exchange(a, elapsed);
     const x = Math.round(a.x + beat.x), y = Math.max(9, Math.round(a.y - head - 11 - Math.max(0, beat.lift)) + (phase < .05 ? 1 : 0));
+    balloon(c, x, y, reply.symbol, phase);
+}
+export function balloon(c: CanvasRenderingContext2D, x: number, y: number, symbol: SymbolKind, phase: number) {
     const fill = (col: string, dx: number, dy: number, w: number, h: number) => {
         c.fillStyle = col;
         c.fillRect(x + dx, y + dy, w, h);
@@ -83,13 +104,13 @@ export function bubble(c: CanvasRenderingContext2D, a: Resident, elapsed: number
     fill(paper, -2, 5, 5, 2);
     fill(paper, -1, 7, 3, 1);
     fill('#c3d7cf', 0, 8, 1, 1);
-    if (reply.symbol === 'dots') {
-        const n = Math.min(3, 1 + Math.floor(phase * 5));
+    if (symbol === 'dots') {
+        const n = Math.min(3, 1 + Math.floor(phase * 12));
         for (let i = 0; i < n; i++)
-            fill(edge, -5 + 4 * i, phase * 5 - i < .52 ? -1 : 0, 2, 2);
+            fill(edge, -5 + 4 * i, phase * 12 - i < .52 ? -1 : 0, 2, 2);
     }
     else {
-        const icon = symbols[reply.symbol];
+        const icon = symbols[symbol];
         const left = Math.floor(icon[0].length / 2), top = Math.floor(icon.length / 2);
         for (let yy = 0; yy < icon.length; yy++)
             for (let xx = 0; xx < icon[yy].length; xx++) {

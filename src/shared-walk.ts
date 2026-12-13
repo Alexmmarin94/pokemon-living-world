@@ -143,6 +143,7 @@ export function stepSharedWalk(walk: SharedWalk, players: Walker[], age: number)
     if (!walk.joined && distance(leader.a,leg.starts[leg.lead]) >= Math.min(7,leg.lengths[leg.lead]*.13)) {
         follower.path=leg.paths[other].slice(); follower.goal=leg.ends[other]; walk.joined=true;
     }
+    if (!walk.joined && !leader.path.length) return 'abort';
     if (walk.joined && !walk.replied && distance(follower.a,leg.starts[other])>=4) {
         walk.replied=true;
         return 'response';
@@ -154,22 +155,15 @@ export function stepSharedWalk(walk: SharedWalk, players: Walker[], age: number)
     }
 }
 
-export function walkSpeed(w: World, walk: SharedWalk, players: Walker[], a: Resident, dt: number) {
-    const leg=walk.legs[walk.leg], role=a===players[0].a?0:1, b=players[1-role].a, p=players[role];
-    const next=p.path[0];
-    if (!next) return 0;
-    const length=distance(a,next);
+// Match the partner's pace here. Only advanceRoute decides who yields or
+// detours, so two approaching players cannot freeze each other mid-chase.
+export function walkSpeed(walk: SharedWalk, players: Walker[], a: Resident) {
+    const leg=walk.legs[walk.leg], role=a===players[0].a?0:1;
     const lead=players[leg.lead], follow=players[1-leg.lead];
     const fraction=(walker: Walker, index: number) => 1-lengthOf(walker.a,walker.path)/leg.lengths[index];
     const leadProgress=fraction(lead,leg.lead);
     const followerProgress=walk.joined?fraction(follow,1-leg.lead):0;
     const lag=leadProgress-followerProgress;
-    const pace=walk.pace*(role===leg.lead?clamp(1.05-.8*lag,.67,1.06):
+    return walk.pace*(role===leg.lead?clamp(1.05-.8*lag,.67,1.06):
         leg.lengths[role]/leg.lengths[leg.lead]*clamp(.97+lag,.91,1.38));
-    const t=Math.min(1,dt*pace/Math.max(.001,length));
-    const step={x:a.x+(next.x-a.x)*t,y:a.y+(next.y-a.y)*t};
-    const crowded=w.residents.some(peer=>peer!==a && !peer.flight && distance(step,peer) <
-        (peer===b?clamp((a.species.size+b.species.size)*.35,13,23):11) &&
-        distance(step,peer)<distance(a,peer)-.002);
-    return crowded?0:pace;
 }

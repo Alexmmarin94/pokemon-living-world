@@ -1,4 +1,5 @@
 import { schoolPass } from './schooling.js';
+import { clearWater } from './swimming.js';
 import { harvestPairs, offerPlaces } from './orchard-offer.js';
 import { clearOpening, lakeReply, lakeReplyLeg } from './water-replies.js';
 import { isExactCast } from './original-casts.js';
@@ -561,7 +562,7 @@ export class CozyScenes {
             setState(a, w.nav.isWater(a) ? direction.submerged ? 'submerge' : 'swim' : 'walk', 10);
             let speed = pace * (direction.pace ?? 1);
             if (this.scene?.walk && this.scene.players.some(p => p.a === a))
-                speed = walkSpeed(w, this.scene.walk, this.scene.players, a, dt);
+                speed = walkSpeed(this.scene.walk, this.scene.players, a);
             const swimmers = this.scene?.players;
             if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
                 const end = path[0], segment = distance(a, end);
@@ -1040,8 +1041,10 @@ export class CozyScenes {
                     }
                 }
                 if (beat.destination && s.id === 'G-15') {
+                    // A passing detour can leave a swimmer behind the planned bend.
+                    // Check the next leg from its actual position before cutting across.
                     p.goal = beat.destination;
-                    p.path = [p.goal];
+                    p.path = clearWater(w.nav, p.a, p.goal) ? [p.goal] : routeTo(w, p.a, p.goal, 'water', 12) ?? [];
                     p.pace = beat.pace;
                 }
                 else if (beat.cue === 'step') {

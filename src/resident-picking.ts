@@ -3,15 +3,15 @@ import type { Point, Rect } from './types.js';
 
 export type Footprint = { x: number; y: number; width: number; height: number; subject: boolean };
 
-type Layer = {
-    resident?: Resident;
+export type BodyDrawing = {
     image: HTMLImageElement;
     sx: number;
     sy: number;
-    x: number;
-    y: number;
     width: number;
     height: number;
+};
+type Layer = BodyDrawing & Point & {
+    resident?: Resident;
     opacity: number;
 };
 
@@ -48,8 +48,15 @@ export class ResidentPicking {
         }
     }
 
-    footprints(subject: Resident): Footprint[] {
-        return this.bodies.map(({ x, y, width, height, resident }) => ({ x, y, width, height, subject: resident === subject }));
+    footprints(subject: Resident, partner?: Resident): Footprint[] {
+        return this.bodies.map(({ x, y, width, height, resident }) => ({
+            x, y, width, height, subject: resident === subject || resident === partner
+        }));
+    }
+
+    // The upper draw follows the real pose, including flight and the waterline.
+    bodyFor(subject: Resident) {
+        return this.bodies.find(layer => layer.resident === subject);
     }
 
     at(point: Point): Resident | undefined {

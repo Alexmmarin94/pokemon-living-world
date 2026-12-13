@@ -1,4 +1,5 @@
 import type { Snack } from './orchard.js';
+import type { Topic } from './encounters.js';
 import type { Flight } from './flight.js';
 import { swimPath, type SwimStroke } from './swimming.js';
 import { GRASS_FADE, LAKE_PASSAGE, lakeDeparture, landDeparture, type Passage } from './resident-visits.js';
@@ -48,15 +49,22 @@ export type Resident = Point & {
     swimStroke?: SwimStroke;
     passage?: Passage;
     interaction?: 'bow' | 'play' | 'follow';
+    topic?: Topic;
     speedFactor: number;
     shelterAlpha?: number;
     returningToLake?: boolean;
     dance?: boolean;
     gesture?: { key: string; started: number; duration: number; hold?: number };
     quietPose?: { start: number; duration: number };
+    idleSince?: number;
 };
 export function setState(a: Resident, state: State, seconds: number) {
     a.quietPose = undefined;
+    if (a.state === 'social') a.topic = undefined;
+    if (a.species.id === 25 || a.species.id === 265) {
+        if (state === 'idle' || state === 'rest' || state === 'look') a.idleSince ??= a.age;
+        else a.idleSince = undefined;
+    }
     a.state = state;
     a.timeLeft = seconds;
     a.total = seconds;

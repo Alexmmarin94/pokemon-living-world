@@ -4,6 +4,14 @@ import { distance } from './types.js';
 import { periodWeight } from './environment.js';
 export function setState(a, state, seconds) {
     a.quietPose = undefined;
+    if (a.state === 'social')
+        a.topic = undefined;
+    if (a.species.id === 25 || a.species.id === 265) {
+        if (state === 'idle' || state === 'rest' || state === 'look')
+            a.idleSince ??= a.age;
+        else
+            a.idleSince = undefined;
+    }
     a.state = state;
     a.timeLeft = seconds;
     a.total = seconds;

@@ -104,7 +104,8 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | --- | --- |
 | `src/main.ts` | Loading, controls, render loop, saving, and sleep recovery. |
 | `src/world.ts` | Simulation, population, invitations, and coordination. `STEP = .125` seconds; drawing FPS is independent. |
-| `src/rest.ts` | Bedtime cues, safe hearth placement, sleep, brief stirs, rare flights and waking. |
+| `src/rest.ts`, `rest-fire.ts` | Bedtime cues, choosing a host, walking to the fire, sleep, brief stirs, rare flights and waking. |
+| `src/resident-picking.ts`, `resident-card.ts`, `note-art.ts` | Body pixels, bilingual cards, habitat headers, shiny stars and the close-up. |
 | `src/quiet-poses.ts` | Species-specific stretches, yawns, facial details and the scheduler for ordinary pauses. |
 | `src/feeding.ts` | Per-species bite timing, beak or mouth position, fruit movement and crumbs. |
 | `src/types.ts`, `settings.ts`, `random.ts` | Shared types, profiles and bounds, URL options, and seeded randomness. |
@@ -133,7 +134,8 @@ The trail entrances start at paved cells along the top and bottom of the map.
 Keep the first walking row at each opening clear of the fade for the largest
 ground poses in both palettes. The trail and its shoulders inside the margin
 are reserved for crossings. The vertical fade for dry ground poses follows
-the crossing itself.
+the crossing itself. Use `crossingTrail()` for both greetings and field notes.
+An ordinary approach to the exit is still interactive until the final leg.
 For a new grass visitor, check the normal and shiny resting
 poses against a foreground tuft at native scale and in the wind. The saved
 visit can carry a pending arrival so a reload resumes it at the same place.
@@ -151,11 +153,33 @@ search accepts a predicate to find the nearest free place to wait away
 from the opening. Flying visitors travel above this layer.
 
 The footprint follows the feet and stays stable through animation changes.
+Keep the extra clearance around sleepers. On land, one walker can yield for
+0.4–0.9 seconds while the other turns. Use `walkSpeed()` for pacing a shared
+route and let `advanceRoute()` handle every obstruction. A second stop
+condition can leave both partners waiting for each other. Use the actual
+gait change to decide whether to draw a step or a quiet stance.
 Check both directions at normal speed and with the camera zoomed in.
 [`?preview=passing`](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=passing&time=13&weather=clear&seed=5256&view=zoom&zoom=3&pan=0.26,0.52)
 starts with a direct route through a sleeping neighbor. The simulation
 chooses the detour. See [crossing tests](../tests/passing.test.mjs) and
 [sprite checks](../tests/passing-browser.mjs).
+
+### Greetings and field notes
+
+`World.react()` returns the selected resident and any chat partner.
+The renderer attaches balloons to the actual drawn bodies, including the
+waterline and flight height. Keep this feedback separate from the simulation
+so a tap can acknowledge a sleeper or a paused visitor. The card reserves
+space for the bodies and balloons, then fits inside the visual viewport.
+Keep its close button and magnifier at 44 CSS pixels on the visible screen.
+
+[`note-art.ts`](../src/note-art.ts) paints the three headers and shares the
+gold star drawing with the map. A shiny's glint clock starts on its first
+visible frame and uses its existing phase. Keep the shiny roll and movement
+random stream independent of the drawing rate. The magnifier copies the
+selected frame directly into a canvas inside the note. Test a visitor with
+an unusually long name, a swimmer, a flying visitor, a paused encounter
+and a touchscreen at 3× zoom. [Browser test](../tests/resident-card-browser.mjs)
 
 ## Recipe 1: add a Pokémon
 
@@ -238,8 +262,8 @@ Follow an existing greeting through the complete path:
    `meetingSpots()` checks a clear path, shared medium, visibility, and spacing.
    Both residents enter `approach` toward facing positions. Plans expire, and
    quiet intervals keep encounters occasional.
-2. `meet()` in `src/behaviour.ts` checks distance and availability, clears paths,
-   turns the residents toward each other, and sets `partner`, `interaction`, and
+2. `startConversation()` calls `meet()` in `src/behaviour.ts` to check distance and availability, clear paths,
+   turn the residents toward each other, and set `partner`, `interaction`, and
    `social`. Current interactions are `bow`, `play`, and `follow`, selected with
    the seeded generator. Duration is 9–11.5 seconds.
 3. `World.step()` in `src/world.ts` advances simulation and waits, and invokes
@@ -247,14 +271,16 @@ Follow an existing greeting through the complete path:
    return residents to ordinary activity. New interactions must handle a
    departing partner, cancellation, sleep, and population limits without
    teleporting residents or leaving them stuck.
-4. `lineFor()` in `encounters.ts` uses a shared timeline and partner IDs to
-   alternate replies. Add a new symbol to `SymbolKind` and draw it in
-   `src/dialogue.ts` if needed. The existing `happy` symbol is a useful example.
+4. `topicFor()` selects a shared story when the pair meets. The story stays
+   the same through a weather change. To add one, put three related symbols
+   in `stories`, include the topic in a habitat or weather choice, and draw
+   any new icons in `src/dialogue.ts`. Follow `garden` for the sequence from
+   sprout to flower to butterfly. `lineFor()` alternates the replies.
 5. `src/renderer.ts` draws the bubbles after the lighting pass, above the
    resident's head, while the pair remains valid. Keep integer coordinates,
    readable contrast, and crisp pixels.
 
-For a new greeting, extend `Resident.interaction`, selection in `meet()`, and
+For a new social action, extend `Resident.interaction`, selection in `meet()`, and
 responses in `lineFor()`. Use a seeded demo to inspect it rather than changing
 the global encounter frequency just to make a screenshot easier.
 
@@ -361,9 +387,17 @@ the lake remains navigable and that the shoreline still covers each swimmer.
 activity profile and time settings stay intact. `World.step` runs the nighttime
 controller in place of the ordinary encounter and spawn timers. Let an incoming
 walker clear the trail margin and an airborne leap finish before taking control.
-Release shared props and fruit through `CozyScenes`. Never force a new resident
-into an existing group to provide a fire. Keep the sleep schedule on its own
-random stream and clear transient cues on wake.
+Release shared props and fruit through `CozyScenes`. Keep the sleep schedule
+on its own random stream and clear transient cues on wake.
+
+[`NightCamp`](../src/rest-fire.ts) chooses the nearest eligible resident,
+including an arriving Fire-type. If none is available, one overnight
+Charmander can enter even at capacity. Reuse the normal trail reservation
+and save its identity. If both entrances are full, let a neighbor step
+aside. Reserve the host's walk, keep the logs clear of props and water,
+and try the grass beside the central path first. A crowded site can shift
+to the next reachable spot. The host lights the fire after arriving.
+Rain reduces the glow. Waking clears the camp and resumes visit timers.
 
 Use [quiet-poses.ts](../src/quiet-poses.ts) for a yawn or stretch that fits
 an existing idle interval. Each entry lists the original frames in order.
@@ -374,6 +408,9 @@ scene clears the pose. The daytime scheduler has its own random stream.
 Pikachu's bundled idle sheet includes a jump in frames 1–5. Keep its idle
 and yawn on the neutral first frame, with the eyes and mouth aligned to
 the feet. Check the shiny walking sheet too, as it supplies the shiny idle.
+For long pauses `idleDrawing()` uses the three north-facing Sit frames.
+Their soles are at rows 23, 25 and 28. Wurmple uses its flat first drawing
+between steps. Check both palettes in `tests/passing-browser.mjs`.
 
 The first stir is due after 23–36 seconds. Later starts are 32–64 seconds
 apart when events are enabled. A single resident can stir at a time. A short
@@ -391,7 +428,8 @@ position so the original pixels stay sharp.
 Run `node --test tests/rest.test.mjs` after rebuilding. The browser suite
 also checks the settings round trip and captures the four seasons, goodnight
 bubbles and the settled fire. Use `?preview=rest&season=autumn&seed=5255`
-for the staged sequence and `?wallpaper=1&season=autumn&rest=1` for a normal
+for a resident host, `?preview=campfire&weather=rain&seed=5255` for an
+arriving Charmander, and `?wallpaper=1&season=autumn&rest=1` for a normal
 sleeping habitat with its own residents.
 
 ## Landscape and extraordinary visits

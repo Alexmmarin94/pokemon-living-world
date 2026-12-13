@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.15.0 — December 13, 2026
+
+- Give every greeting a question mark in the meadow, lake and sky. A chat
+  partner looks up in surprise and the pair can finish their illustrated story.
+  The faded ends of the trail stay clear of greetings and field notes.
+- Add illustrated field notes, occasional gold glints on shiny Pokémon and
+  a magnifier beside their names. The close-up keeps the same card size.
+- Light a fire each time Rest mode begins. A resident Fire-type takes the
+  lead, or Charmander comes in along the trail. Rain lowers the flame.
+- Let Pikachu sit, keep Wurmple relaxed between steps and let walkers
+  pass closer together. Shared walks and chases now use the same detours.
+  Swimmers check the shore again when rejoining a partner.
+- Refresh the [demos and screenshots](README.md#meet-a-pokémon), standalone
+  viewer and offline Plash wallpaper.
+
 ## v1.14.1 — December 12, 2026
 
 - Keep Pikachu on the ground during pauses. Both palettes use a small,

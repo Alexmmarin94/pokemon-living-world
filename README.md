@@ -112,20 +112,30 @@ synchronize live with Plash. Explicit URL parameters are applied again on reload
 
 ## Meet a Pokémon
 
-Click or tap a visitor to read a small field note about the species. When tall
-grass crosses a Pokémon, you can still tap within its silhouette. Some
-notes point out a habit to watch for or a companion to look for nearby. The
-clearing keeps moving while you read. The card stays compact when you zoom in.
-Tap another Pokémon to switch notes, or close the card with **×**, **Esc**,
-or a tap anywhere outside it.
+Click or tap a Pokémon and a **?** pops up, even if it is swimming, flying
+or half hidden by tall grass. During a chat, its companion answers with **!**
+and the conversation continues. Wait for walkers to clear the faded strip at
+either end of the trail before greeting them.
+
+The field note shows a little meadow, lake or sky above a short observation.
+Look for a favorite food, a habit or a companion to watch for. The card stays
+compact as you zoom. Tap another visitor to switch, or close the card with
+**×**, **Esc** or a tap outside it.
+
+**Shiny visitors** give off a few golden sparks every so often. Look for the
+same stars beside the name. Tap the **magnifying glass** to see the visitor's
+colors up close, then tap it again to return to the note. Your camera stays put.
 
 Notes start in English. For Spanish, open the gear, find **Field note language**
 and choose **Español**. The choice is saved on this device and included in
 **Copy Plash URL**.
 
-![Charmander's field note beside Pikachu and Eevee at the dock campfire](docs/captures/framing/resident-note.png)
+![Shiny Torchic's field note with gold stars and a magnifier. Eevee reacts with a surprised exclamation mark and Wooper glints in the lake.](docs/captures/framing/resident-note.png)
 
-[Try it with Torchic, Eevee and Wooper](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&view=fit&notes=1) · [Open the same encounter with Spanish notes](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&view=fit&notes=1&noteLanguage=es) · [About the field notes](docs/FIELD_NOTES.md)
+[Try the shiny trio](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&time=13&weather=clear&view=fit&notes=1&shinyChance=1) · [Try Spanish notes](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&view=fit&notes=1&noteLanguage=es&shinyChance=1) · [About the field notes](docs/FIELD_NOTES.md)
+
+The picture and demo show three guaranteed shinies. In the regular world
+each new visitor still has an independent **1 in 2,048** chance.
 
 ## Four seasons in the clearing
 
@@ -148,9 +158,13 @@ Click any picture to open a separate preview. Your own clearing stays saved.
 
 Choose **Rest mode** under **Activity**. Over four seconds the light settles
 into night. Little Zs appear as the group gets ready for bed. Eevee closes
-its eyes for a yawn. Shinx stretches its front paws. A Fire-type with enough
-dry ground can light a small campfire before settling down. The glow softens
-to embers as everyone sleeps.
+its eyes for a yawn. Shinx stretches its front paws.
+
+Every group gets a campfire. A Fire-type already in the clearing lights it.
+If the group needs a host, Charmander comes down the trail as the others
+get sleepy. It looks for a clear patch beside the path near the lake. A
+neighbor or two can settle nearby. Rain keeps the flame low, and the glow
+softens to embers as the night goes on.
 
 | Getting sleepy | By the fire |
 | --- | --- |
@@ -166,7 +180,8 @@ until morning. Tap a sleeper to read its field note quietly.
 Turn **Rest mode** off to resume the previous
 activity and clock. Choosing **Night** under **Time** alone leaves visits active.
 
-[Watch the goodnight sequence](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
+[Watch Charmander arrive](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=campfire&season=autumn&seed=5255) ·
+[Watch a resident light the fire](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
 [Open a snowy sleeping wallpaper](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&rest=1&season=winter)
 
 ## At the berry trees
@@ -192,22 +207,26 @@ crop and leave a berry on the grass for the other to eat.
 
 During ordinary breaks, 38 species can also yawn or stretch. Watch Totodile
 open its jaws, Pichu reach up or Pikachu close its eyes for a little yawn.
+On longer breaks, Pikachu turns and sits down. Wurmple relaxes into a low
+pose between steps.
 
 [Watch Pikachu walk around a sleeping Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=passing&time=13&weather=clear&seed=5256&view=zoom&zoom=3&pan=0.26,0.52).
-Walkers and swimmers give each other room. When two meet head-on, one can
-wait while the other goes around. They take a wider turn around a sleeper.
+Walkers and swimmers give each other room. When walkers meet head-on, one
+plants its feet briefly while the other turns to pass. They can come closer
+when both are awake and take a wider turn around a sleeper.
 The preview runs separately from your saved clearing.
 
 Follow a pair on land for a few seconds. One can wait for a neighbor and lead
 it down the path. In a game of chase, the follower can take the lead on the
 return leg. Two visitors can also push a fallen leaf back and forth across
 the grass. During a conversation, watch one Pokémon lean in, then answer a
-bow or copy a small hop. In open water, look for two swimmers taking the same bend a
-moment apart.
+bow or copy a small hop. Follow the little pictures in their bubbles. A sprout
+can become a flower and attract a butterfly. In open water, look for two
+swimmers taking the same bend a moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.14.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.14.1)
+[v1.15.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.15.0)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -367,7 +386,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.14.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.14.1.zip)
+Download the [complete v1.15.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.15.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -423,7 +442,7 @@ separate storage; moving between them does not transfer your saved world.
 | `seasonDays` | Real days per season, 1–90; default 5. |
 | `shinyChance` | Exactly 1/2048 in normal use. Isolated demos accept 0–1 for inspection. |
 | `season` | `auto`, `spring`, `summer`, `autumn`, or `winter` in the viewer or wallpaper. In the viewer, a fixed season with an explicit seed opens an isolated gallery preview. |
-| `rest` | `1` starts Rest mode. `0` restores ordinary activity. Use `preview=rest` in the viewer to watch a campfire scene without changing your save. |
+| `rest` | `1` starts Rest mode. `0` restores ordinary activity. Try `preview=rest` with a resident host or `preview=campfire` with an arriving Charmander. Both previews leave your save alone. |
 | `preview=orchard` | Add `species=255` for Torchic or another walker’s number. Unsupported numbers default to Pikachu. Add `shinyChance=1` to see the visitor’s shiny colors. |
 | `debug` | `1`, in the viewer only. |
 

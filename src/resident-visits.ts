@@ -7,6 +7,12 @@ export type Passage = 'trail' | 'grass' | 'lake';
 export const GRASS_FADE = 2.4;
 export const LAKE_PASSAGE = 3.25;
 
+// Approaching the exit inside the clearing is still an ordinary visit.
+// The uninterrupted strip between the landing and the edge is transit only.
+export function crossingTrail(a: Resident) {
+    return a.passage === 'trail' && (a.state === 'arrive' || a.state === 'depart' && a.path.length === 1);
+}
+
 // Resting front poses with good cover from a native tuft in both palettes.
 const grassVisitors = new Set([10, 155, 258, 285, 363, 406, 517, 546, 590, 595, 704, 840]);
 
@@ -22,11 +28,14 @@ export function landEntrance(nav: Navigation, id: number, residents: readonly Re
     }
     // Reserve the entire crossing, including the first fully visible position.
     // An invite can wait offstage when both entrances are in use.
-    const clear = nav.trailEnds.filter(end => residents.every(a => a.flight ||
-        Math.abs(a.x - end.edge.x) > 22 ||
-        (end.edge.y === 0 ? a.y > end.landing.y + 20 : a.y < end.landing.y - 20)));
+    const clear = nav.trailEnds.filter(end => !residents.some(a => atEntrance(a, end)));
     const end = clear.length ? r.pick(clear) : undefined;
     if (end) return { passage: 'trail' as const, point: end.edge, path: [end.landing] };
+}
+
+export function atEntrance(a: Resident, end: Navigation['trailEnds'][number]) {
+    return !a.flight && Math.abs(a.x - end.edge.x) <= 22 &&
+        (end.edge.y === 0 ? a.y <= end.landing.y + 20 : a.y >= end.landing.y - 20);
 }
 
 function exactRoute(nav: Navigation, from: Point, goal: Point, mode: Travel): Point[] | undefined {

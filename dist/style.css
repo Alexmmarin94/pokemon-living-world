@@ -230,23 +230,49 @@ dialog{overscroll-behavior:contain}
 }
 
 #resident-card{
+ --note-edge:#344f46;--note-ink:#263f39;
  position:fixed;z-index:4;display:flex;flex-direction:column;overflow:hidden;transform-origin:top left;
- color-scheme:light;color:#293d39;background:#faf5e4;border:2px solid #47584c;
- border-radius:8px;box-shadow:0 3px 0 #29423475,0 5px 16px #243c3329;
- font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;
+ color-scheme:light;color:#293d39;background:#fff9e9;border:2px solid var(--note-edge);
+ border-radius:5px;box-shadow:inset 0 0 0 2px #ece0bf,0 0 0 1px #fff3cc,0 4px 0 #243c39ab,0 7px 12px #243c332a;
+ font-size:.875rem;line-height:1.42;overflow-wrap:anywhere;
 }
+#resident-card[data-habitat="lake"]{--note-edge:#32555d;--note-ink:#1d4650}
+#resident-card[data-habitat="sky"]{--note-edge:#485977;--note-ink:#243e58}
 #resident-card[hidden],#resident-card [hidden]{display:none}
-#resident-card header{display:flex;align-items:center;justify-content:space-between;flex:none;padding-left:10px}
-#resident-card header>div{min-width:0}
+#resident-card header{
+ position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;
+ min-height:51px;padding:0 0 6px 11px;border-bottom:2px solid var(--note-edge)
+}
+#resident-card .note-landscape{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#resident-card header>div{position:relative;min-width:0;display:flex;align-items:center;gap:5px}
 #resident-card h2{
- margin:0;color:#304d3e;font-family:Georgia,serif;
- font-size:1.0625rem;font-weight:600;line-height:1.25;
+ min-width:0;white-space:nowrap;margin:0 0 3px;color:var(--note-ink);font-family:Georgia,serif;
+ font-size:1.1rem;font-weight:700;line-height:1.08;text-shadow:0 1px #fff9e9;
 }
-#resident-card .resident-shiny{font-size:.6875rem;font-weight:650;color:#775b18}
-#resident-card .resident-note{min-height:0;margin:0;padding:0 10px 9px;overflow:auto;overscroll-behavior:contain}
+#resident-card .note-body{position:relative;display:flex;flex-direction:column;min-height:0}
+#resident-card .resident-note{
+ min-height:0;margin:2px;padding:7px 10px 9px;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#9caf96 transparent
+}
+#resident-card .note-portrait{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:7px;
+ background:radial-gradient(ellipse,#ffeeb7 0%,transparent 72%);
+}
 #resident-card button{
- display:grid;place-items:center;flex:none;width:44px;height:44px;
- margin:0;padding:0;appearance:none;color:#40584b;background:transparent;
- border:0;border-radius:6px;line-height:1;font-size:22px;touch-action:manipulation;
+ position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;
+ margin:0;padding:0;appearance:none;color:var(--note-edge);background:transparent;
+ border:0;border-radius:4px;line-height:1;font-size:0;touch-action:manipulation;
 }
+#resident-card .note-close:before{
+ content:"";position:absolute;width:20px;height:20px;background:#fff8df;border:2px solid var(--note-edge);
+ box-shadow:0 2px 0 #2a473560,inset 0 -2px #ead5a9;border-radius:4px;
+}
+#resident-card .note-close:after{
+ content:"";position:absolute;width:3px;height:3px;background:currentColor;
+ box-shadow:2px 2px,-2px -2px,2px -2px,-2px 2px,4px 4px,-4px -4px,4px -4px,-4px 4px;
+}
+#resident-card .note-close:hover:before{background:#ffebbe}
+#resident-card .resident-shiny{display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+#resident-card .resident-shiny canvas{width:44px;height:24px;margin-bottom:3px}
+#resident-card .resident-shiny[aria-pressed=true]{cursor:zoom-out;background:#ffdd7d55}
 #resident-card :focus-visible{outline:2px solid #356f63;outline-offset:-4px}

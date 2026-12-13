@@ -3,7 +3,7 @@ import { residentCard } from './resident-card.js';
 import { sceneInput } from './scene-input.js';
 import { framedEdges } from './frame-edges.js';
 import { ForestFrame, applyForestColor, forestColor } from './forest-frame.js';
-import { meet } from './behaviour.js';
+import { startConversation } from './encounters.js';
 import { signaturePreview } from './signature-preview.js';
 import { cozyPreview, previewResident } from './cozy-preview.js';
 import { SEASONS } from './seasons.js';
@@ -61,8 +61,8 @@ async function start() {
     const shiny = new Set(assets.species.filter(s => assets.hasShiny(s)).map(s => s.id));
     if (preview === 'encounter')
         cfg.seed = 6954;
-    if (preview === 'rest')
-        cfg = { ...cfg, rest: false, time: 'fixed', hour: 16, weather: 'clear' };
+    if (preview === 'rest' || preview === 'campfire')
+        cfg = { ...cfg, rest: false, time: 'fixed', hour: 16, weather: query.has('weather') ? cfg.weather : 'clear' };
     if (preview?.startsWith('cozy') && !query.has('time')) {
         const scene = query.get('scene')?.toUpperCase();
         const dark = !scene && preview === 'cozy' || ['C-P01', 'C-P06', 'C-E02', 'C-E04'].includes(scene ?? '');
@@ -80,9 +80,11 @@ async function start() {
     }
     const saved = preview ? undefined : readHabitat(storage, cfg.seed, Date.now());
     let world = new World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
-    if (preview === 'rest') {
+    if (preview === 'rest' || preview === 'campfire') {
         world.residents.length = 0;
-        for (const [id, x, y] of [[4, 213, 168], [133, 248, 177], [25, 173, 195], [1, 125, 109], [179, 300, 149]])
+        if (preview === 'rest')
+            previewResident(world, 4, 213, 168, 'land');
+        for (const [id, x, y] of [[133, 248, 177], [25, 173, 195], [1, 125, 109], [179, 300, 149]])
             previewResident(world, id, x, y, 'land');
         for (const [id, x, y] of [[270, 371, 130], [194, 410, 171], [129, 384, 185]])
             previewResident(world, id, x, y, 'water');
@@ -138,7 +140,7 @@ async function start() {
         previewResident(world, 194, 354, 160, 'water');
         if (torchic && eevee) {
             torchic.socialLeft = eevee.socialLeft = 0;
-            if (meet(torchic, eevee, world.fx, world.rng))
+            if (startConversation(world, torchic, eevee))
                 torchic.interaction = eevee.interaction = 'play';
         }
     }
@@ -173,6 +175,7 @@ async function start() {
         if (!scene)
             return;
         layout = presentation(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan, cfg.zoom);
+        renderer.camera = layout;
         const previousEdges = renderer.frameEdges;
         const edges = renderer.frameEdges = framedEdges(layout);
         if (paused && (previousEdges?.left !== edges?.left || previousEdges?.right !== edges?.right ||
@@ -344,6 +347,7 @@ async function start() {
     if (!wallpaper && query.get('quick') === '1')
         quick?.show();
     debug.hidden = wallpaper || !cfg.debug;
+    let greetingTimer = 0;
     sceneInput(canvas, panCamera, pan => moveCamera(cfg.zoom, pan), () => {
         controls?.sync(cfg);
         if (!preview)
@@ -351,12 +355,28 @@ async function start() {
     }, (x, y) => {
         const hit = scenePoint(x, y, canvas.getBoundingClientRect(), scene?.getBoundingClientRect());
         const resident = hit && renderer.residentAt(hit);
-        if (cfg.notes && hit && resident)
-            card.open(resident, hit, renderer.residentFootprints(resident), cfg.noteLanguage);
+        const reply = hit ? world.react(hit, resident ?? null, paused) : undefined;
+        if (greetingTimer)
+            window.clearTimeout(greetingTimer);
+        const previous = renderer.greeting;
+        renderer.greeting = reply;
+        if (previous || reply)
+            renderer.draw(world, currentFraction);
+        if (reply) {
+            // The feedback can end while the simulation is paused.
+            greetingTimer = window.setTimeout(() => {
+                renderer.greeting = undefined;
+                if (paused)
+                    renderer.draw(world, currentFraction);
+            }, 1700);
+        }
+        if (cfg.notes && hit && reply) {
+            const a = reply.subject;
+            const habitat = a.flight ? 'sky' : world.nav.isWater(a) ? 'lake' : 'meadow';
+            card.open(a, hit, renderer.residentFootprints(a), cfg.noteLanguage, habitat, renderer.portrait(a));
+        }
         else
             card.close();
-        if (hit && !paused)
-            world.react(hit, resident ?? null);
     }, controls?.show, { enabled: () => cfg.view === 'zoom', magnify });
     let disconnect = host ? observeDisplay(host, resize) : undefined;
     window.addEventListener('pagehide', () => {

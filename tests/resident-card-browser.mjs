@@ -87,7 +87,54 @@ async function select(page,id,name,touch=false){
     else await page.mouse.click(p.x,p.y);
     await waitForCard(page,name);
     assert.equal(await field(page).getAttribute('data-species'),String(id));
+    const feedback=await page.evaluate(()=>{
+        const { renderer }=window.noteFrame;
+        const {subject,partner}=renderer.greeting??{};
+        return {id:subject?.species.id,marks:renderer.marks.length,pair:!!partner};
+    });
+    assert.equal(feedback.id,id,'Every note and its question mark refer to the same visitor');
+    assert.equal(feedback.marks,feedback.pair?2:1,'One question mark and, during a chat, one surprised reply');
     return p;
+}
+async function checkLoupe(page) {
+    const badge=field(page).getByRole('button',{name:/Shiny/});
+    const original=await field(page).boundingBox();
+    await badge.click();
+    assert.equal(await badge.getAttribute('aria-pressed'),'true');
+    const picture=field(page).getByRole('img',{name:/Shiny/});
+    assert.ok(await picture.isVisible());
+    assert.ok(await picture.evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v)));
+    assert.deepEqual(await field(page).boundingBox(),original,'A close-up leaves the card and camera in place');
+    await badge.click();
+    assert.equal(await badge.getAttribute('aria-pressed'),'false');
+    assert.ok(await field(page).locator('.resident-note').isVisible());
+}
+async function checkSparkles(page) {
+    const bursts=await page.evaluate(()=>{
+        const {renderer:r}=window.noteFrame;
+        const a=r.greeting.subject, first=r.firstSeen.get(a);
+        const context=r.ctx, fill=context.fillRect;
+        let visible=false;
+        context.fillRect=()=>{visible=true;};
+        const sample=rest=>{
+            const starts=[];
+            let last=false;
+            for(let i=0;i<90*8;i++){
+                visible=false;
+                r.shine(a,first+i/8,rest);
+                if(visible&&!last)starts.push(i/8);
+                last=visible;
+            }
+            return starts;
+        };
+        try { return [sample(false),sample(true)]; }
+        finally { context.fillRect=fill; }
+    });
+    for (const [i,starts] of bursts.entries()) {
+        assert.ok(starts.length>=2&&starts[0]<2,'A shiny glints on arrival and again later');
+        const period=i?36:14;
+        for(let j=1;j<starts.length;j++)assert.ok(starts[j]-starts[j-1]>=period&&starts[j]-starts[j-1]<=period+8);
+    }
 }
 async function fits(page) {
     const r=await field(page).boundingBox(),v=page.viewportSize();
@@ -101,7 +148,7 @@ async function compactCard(page) {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const { width, height, offsetLeft, offsetTop, scale } = visualViewport;
         const rect = card.getBoundingClientRect();
-        const close = card.querySelector('button').getBoundingClientRect();
+        const close = card.querySelector('.note-close').getBoundingClientRect();
         const font = parseFloat(getComputedStyle(card.querySelector('.resident-note')).fontSize);
         return {
             width: rect.width,
@@ -242,6 +289,7 @@ export async function residentCardBrowser(browser,base){
         await field(page).locator('.resident-note').click();
         await waitForCard(page,'Torchic');
         await select(page,129,'Magikarp');
+        assert.equal(await field(page).getAttribute('data-habitat'),'lake');
         assert.equal(await field(page).count(),1,'Switching replaces the open note');
         await field(page).getByRole('button',{name:'Close field note'}).click();
         await hidden(page);
@@ -271,6 +319,10 @@ export async function residentCardBrowser(browser,base){
         await pause(page);
         const stoppedAt=await page.evaluate(()=>window.noteFrame.world.time);
         await select(page,133,'Eevee');
+        assert.deepEqual(await page.evaluate(()=>{
+            const {subject,partner}=window.noteFrame.renderer.greeting;
+            return [partner.species.name,subject.partner===partner.uid&&partner.partner===subject.uid];
+        }),['Torchic',true]);
         await fits(page);
         const frame=await page.locator('#clearing').boundingBox();
         assert.ok(frame.y>30);
@@ -278,12 +330,15 @@ export async function residentCardBrowser(browser,base){
         await hidden(page);
         assert.equal(await page.evaluate(()=>window.noteFrame.world.time),stoppedAt,'Inspecting a paused frame leaves world time unchanged');
 
+        await select(page,194,'Wooper');
+        assert.equal(await field(page).getAttribute('data-habitat'),'lake','An amphibian in the pond gets a lake header');
         await page.setViewportSize({width:1024,height:600});
         for(const [preview,id,name,age] of [['gyarados',130,'Gyarados',6],['legendary-run',243,'Raikou',2.4],['legendary-flight',144,'Articuno',5.2]]){
             await open(page,base,'preview='+preview+'&species='+id+'&notes=1');
             await pause(page);
             await seekVisit(page,id,age);
             await select(page,id,name);
+            assert.equal(await field(page).getAttribute('data-habitat'),id===144?'sky':id===130?'lake':'meadow');
         }
         await open(page,base,'preview=mew&notes=1');
         await pause(page);
@@ -302,6 +357,8 @@ export async function residentCardBrowser(browser,base){
         await select(page,831,'Wooloo');
         assert.equal(await field(page).getAttribute('data-shiny'),'true');
         assert.equal(await field(page).locator('.resident-shiny').innerText(),'Shiny');
+        await checkSparkles(page);
+        await checkLoupe(page);
         await open(page,base,'preview=encounter&notes=0&controls=0');
         const eevee=await spritePoint(page,133);
         await page.mouse.click(eevee.x,eevee.y);
@@ -348,10 +405,18 @@ export async function residentCardBrowser(browser,base){
             } finally { await cdp.detach(); }
         }
 
-        await open(touch,base,'preview=encounter&view=zoom&zoom=3&anchor=center&notes=1&noteLanguage=es');
+        await open(touch,base,'preview=encounter&view=zoom&zoom=3&anchor=center&notes=1&noteLanguage=es&shinyChance=1');
         await pause(touch);
         await select(touch,255,'Torchic',true);
         const zoomed = await compactCard(touch);
+        assert.ok(await touch.evaluate(()=>{
+            const card=document.querySelector('#resident-card').getBoundingClientRect();
+            const {renderer}=window.noteFrame, map=renderer.canvas.getBoundingClientRect();
+            return renderer.marks.length===2 && renderer.marks.every(b=>
+                card.bottom<=map.top+b.y*map.height/300 || card.top>=map.top+(b.y+b.height)*map.height/300 ||
+                card.right<=map.left+b.x*map.width/512 || card.left>=map.left+(b.x+b.width)*map.width/512);
+        }),'The compact card leaves both reactions visible at 3× zoom');
+        await checkLoupe(touch);
         assert.ok(zoomed.width < whole.width * .94, 'Close crops get a narrower card');
         await select(touch,133,'Eevee',true);
         assert.equal(await field(touch).count(),1,'Tapping another Pokémon directly replaces the compact card');

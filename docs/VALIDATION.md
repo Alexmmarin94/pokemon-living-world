@@ -1,5 +1,57 @@
 # Validation
 
+## Greetings, shinies and campfires in v1.15.0
+
+The [field note checks](../tests/resident-card-browser.mjs) exercise real
+clicks and touches in Chromium and WebKit. They check a chat and its reply,
+Magikarp, Wooper in the lake, Mew and three extraordinary visitors. A
+paused frame stays paused. The shiny check samples 90 seconds of drawing
+time. Glints repeat every 14–22 seconds in ordinary activity and every
+36–44 seconds during Rest. The magnifier displays a nonempty frame without
+changing the size or position of the card. At 3× viewer zoom on a 320 × 480
+screen both partners' balloons stay visible. Chromium also checks native
+page zoom at 2× and 3×. The [pose checks](../tests/passing-browser.mjs)
+sample Pikachu's three sitting frames and Wurmple's resting frame in both
+palettes.
+
+The [bedtime tests](../tests/rest.test.mjs) cover an existing host, a new
+Charmander, two occupied entrances, rain, waking mid-arrival and reloading.
+A separate check ran seeds 1–1,400 with alternating clear and rainy weather.
+Every fourth world used Natural and the others used Lively. Every third
+world ran for 125 seconds before bedtime. In all 1,400 runs the fire lit
+within 22 seconds. In 1,380 runs it was within 32 scene pixels of the
+central site. The remaining 20 used a different reachable patch.
+
+In the eight-hour Rest test with seed 5255, five sleepers took 590 turns
+stirring. After 22 seconds to settle, the whole group slept together for
+89.5% of the remaining time. The longest stir lasted 5.875 seconds. The
+test recorded 156 yawns or stretches and 67 passing flights.
+
+The [crossing checks](../tests/passing.test.mjs) use 125 ms steps. A wait
+means a walker has a route but its gait has stopped. Intentional stops
+to watch a legendary flyover are counted separately from route delays.
+The [chase regression](../tests/shared-walk.test.mjs) puts Poochyena and
+Spheal at the bend where both used to wait for the other to go first.
+
+| Profile | Seed | Visits in 8 hours | Longest route wait | Visits in 72 hours | Conversations in 72 hours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ultra Chill | 4100 | 414 | 1.125 s | 3,618 | 568 |
+| Natural | 4101 | 950 | 1.125 s | 8,325 | 1,714 |
+| Lively | 4102 | 1,569 | 1.75 s | 13,838 | 2,418 |
+
+Across the three eight-hour runs there were no stops inside a faded trail
+margin and no sampled pairs of visible ground or lake visitors closer than
+eight pixels at their feet. Tails and ears can still brush. These are seeded
+observations. To repeat the runs after building, use the commands below.
+
+```sh
+PASSING_SECONDS=28800 node --test tests/passing.test.mjs
+node --expose-gc tests/soak.mjs 72
+```
+
+The browser suite opens both standalone HTML files with HTTP requests
+blocked. A native macOS Plash session remains a separate manual check.
+
 ## Grounded poses and crossings in v1.14.1
 
 The [browser check](../tests/passing-browser.mjs) samples all 53 idle ticks

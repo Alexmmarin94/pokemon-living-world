@@ -76,7 +76,7 @@ test('A group says goodnight, one host kindles a dry hearth, and the same reside
     }
     assert.ok(w.env.hour > 13 && w.env.hour < 22.5);
     const hearth = w.rest.hearth;
-    assert.equal(hearth.host.species.id, 155);
+    assert.equal(hearth.host.species.id, 4);
     assert.ok(hearth.host.quietPose.start > hearth.lit);
     assert.ok(!w.nav.isWater(hearth.origin) && !w.nav.inTrailMargin(hearth.origin));
     assert.equal(hearth.warmth, 0);
@@ -90,7 +90,7 @@ test('A group says goodnight, one host kindles a dry hearth, and the same reside
     assert.equal(hearth.warmth, .56);
     change(w, { weather: 'rain' });
     advance(w, 90);
-    assert.equal(hearth.warmth, 0);
+    assert.equal(hearth.warmth, .48);
     change(w, { rest: false });
     advance(w, 4);
     assert.equal(w.env.hour, 13);
@@ -99,20 +99,65 @@ test('A group says goodnight, one host kindles a dry hearth, and the same reside
     assert.equal(w.invite(25, 'land'), 'arriving');
 });
 
-test('A downpour prevents ignition. A held visit waits through a full sleep cycle', () => {
+test('A downpour leaves a low flame. A held visit waits through a full sleep cycle', () => {
     const w = create({ weather: 'rain' });
     w.residents.length = 0;
     previewResident(w, 4, 213, 168, 'land');
     assert.equal(w.invite(130, 'water'), 'preparing');
     change(w, { rest: true });
     advance(w, 45);
-    assert.equal(w.rest.hearth, undefined);
+    assert.equal(w.rest.hearth.host.species.id, 4);
+    assert.equal(w.rest.hearth.warmth, .48);
     assert.equal(w.specials.active, undefined);
     assert.equal(w.specials.snapshot().request.id, 130);
     assert.equal(w.invite(243, 'land'), 'occupied');
     change(w, { rest: false });
     for (let i = 0; i < 160 && !w.specials.active; i++) advance(w);
     assert.equal(w.specials.active?.actor.species.id, 130);
+});
+
+test('A single overnight Charmander comes down the trail, lights the fire and stays on reload', () => {
+    for (const blocked of [false, true]) {
+        const w = create({ weather: 'rain' });
+        w.residents.length = 0;
+        const neighbor = previewResident(w, 133, 248, 177, 'land');
+        if (blocked) for (const { landing } of w.nav.trailEnds)
+            previewResident(w, 25, landing.x, landing.y, 'land');
+        const initial = w.residents.slice();
+        change(w, { rest: true });
+        advance(w);
+        const find = w => w.residents.filter(a => a.species.id === 4);
+        if (blocked) {
+            assert.equal(find(w).length, 0, 'Wait for space at the entrance');
+            for (let i = 0; i < 10 / STEP && !find(w).length; i++) advance(w);
+        }
+        const [host] = find(w);
+        assert.equal(host.passage, 'trail');
+        assert.equal(w.react(host, host), undefined, 'No card or balloon inside the fade');
+        assert.equal(w.rest.hearth, undefined);
+        while (host.state === 'arrive' && w.time < 20) advance(w);
+        assert.equal(w.react(host, host)?.subject, host);
+        assert.ok(!w.nav.inTrailMargin(host));
+        if (!blocked) {
+            change(w, { rest: false });
+            advance(w);
+            change(w, { rest: true });
+        }
+        advance(w, 26);
+        assert.deepEqual(find(w), [host]);
+        assert.ok(initial.every(a => w.residents.includes(a)));
+        const { origin, warmth } = w.rest.hearth;
+        assert.equal(w.rest.hearth.host, host);
+        assert.equal(warmth, .48);
+        assert.ok(Math.hypot(origin.x - 229, origin.y - 163) < 32);
+        assert.ok(Math.hypot(host.x - origin.x, host.y - origin.y) < 30);
+        assert.ok(Math.hypot(neighbor.x - origin.x, neighbor.y - origin.y) < 42);
+        const copy = create(w.cfg, { habitat: cleanHabitat(w.snapshot()), offline: 120 });
+        advance(copy, 22);
+        assert.deepEqual(find(copy).map(a => a.uid), [host.uid]);
+        assert.equal(copy.rest.hearth.host.uid, host.uid);
+        assert.ok(copy.rest.hearth.warmth);
+    }
 });
 
 test('A trail arrival crosses the whole margin before stopping for the night', () => {
@@ -146,17 +191,22 @@ test('Bedtime releases an interrupted shared berry and leaves no reservation or 
 
 test('Eight hours of rest keep residents and the solar clock, with only brief solo stirs and passing flights', t => {
     const w = create({ time: 'cycle', hour: 10.49, rest: true, weather: 'auto' });
-    const start = w.residents.slice(), guests = new Set();
+    const original = w.residents.filter(a => !a.flight).map(a => [a, a.age, a.visitLeft]);
+    const guests = new Set();
     const cycle = w.env.cycleHour, schedule = w.specials.snapshot(), mew = w.mewIn;
-    const residentTime = () => start.map(a => [a.uid, a.x, a.y, a.visitLeft, a.age]);
-    const before = residentTime();
     assert.equal(w.invite(25, 'land'), 'occupied');
     assert.equal(w.spawn('water'), undefined);
     assert.equal(w.spawn('air'), undefined);
-    advance(w, 8);
+    advance(w, 22);
+    const start = w.residents.filter(a => !a.flight);
+    for (const [a, age, left] of original)
+        assert.ok(start.includes(a) && a.age === age && a.visitLeft === left);
+    assert.ok(w.rest.hearth?.warmth && start.every(a => a.state === 'sleep'));
+    const residentTime = () => start.map(a => [a.uid, a.x, a.y, a.visitLeft, a.age]);
+    const before = residentTime();
     let active = 0, longest = 0, waking = 0, stirs = 0, lastActor, lastTime, moved = 0;
     const poses = new Set();
-    for (let i = 0; i < (8 * 3600 - 8) / STEP; i++) {
+    for (let i = 0; i < (8 * 3600 - 22) / STEP; i++) {
         advance(w);
         let awake = 0;
         for (const a of w.residents) {
@@ -204,7 +254,8 @@ test('Eight hours of rest keep residents and the solar clock, with only brief so
     const reloaded = create(w.cfg, { habitat, offline: 600 });
     assert.equal(reloaded.env.hour, 22.5);
     assert.deepEqual(reloaded.residents.filter(a => !a.flight).map(a => a.uid), start.map(a => a.uid));
-    advance(reloaded, 8);
+    advance(reloaded, 22);
+    assert.ok(reloaded.rest.hearth?.warmth);
     assert.ok(reloaded.residents.every(a => a.flight || a.state === 'sleep'));
     change(w, { rest: false });
     for (let i = 0; i < 4 / STEP; i++) {

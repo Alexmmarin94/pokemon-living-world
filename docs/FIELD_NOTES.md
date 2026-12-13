@@ -2,6 +2,26 @@
 
 The resident card pairs a short observation with the Pokémon you selected. English is the default, with a Spanish note available for every species. The 150 entries include Mew, Gyarados and all six legendary travelers. A note can point out something easy to miss, such as Magikarp facing upstream as it slips backward or Bibarel approaching the twig Bidoof just nudged. Each note describes something you might see over several visits. [English notes](../src/field-notes.ts) · [Spanish notes](../src/field-notes-es.ts) · [Playable species and scenes](SPECIES_ROUTINES.md)
 
+## Greetings and shiny visitors
+
+The visitor you tap gets a question mark above its head. A chat partner
+answers with an exclamation mark and the two can finish their conversation.
+Turning off **Show Pokémon notes** keeps the greeting. A sleeping Pokémon
+can answer without waking up. Walkers in the trail fade keep moving without
+opening a note.
+
+The header shows the meadow, the lake or the sky. A shiny visitor has a
+cluster of gold stars beside its name. Tap the magnifier to switch between
+the note and a close-up of the actual drawing you selected. This also works
+with the Spanish description and while paused.
+
+| Wooper in the lake | Torchic under the magnifier |
+| --- | --- |
+| ![A lake illustration over shiny Wooper's field note](captures/framing/lake-note.png) | ![Shiny Torchic in the same card with the close-up active](captures/framing/shiny-closeup.png) |
+
+[Try the three shiny visitors](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&time=13&weather=clear&notes=1&shinyChance=1).
+This isolated preview leaves your saved visitors and normal shiny odds alone.
+
 ## Sources
 
 The notes are original writing for this meadow. Species traits were checked against English Pokédex entries from the games, as transcribed in PokéAPI’s species flavor-text data. The actions, companions and timing come from the simulation. Pokémon and the original Pokédex material belong to their respective owners. [Pokédex on Pokémon.com](https://www.pokemon.com/us/pokedex) · [PokéAPI game-text source](https://github.com/PokeAPI/pokeapi/blob/564c498e77c5127dba2524e2fbca896de2843b40/data/v2/csv/pokemon_species_flavor_text.csv) · [Credits](ASSETS.md)

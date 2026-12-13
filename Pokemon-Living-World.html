@@ -238,25 +238,51 @@ dialog{overscroll-behavior:contain}
 }
 
 #resident-card{
+ --note-edge:#344f46;--note-ink:#263f39;
  position:fixed;z-index:4;display:flex;flex-direction:column;overflow:hidden;transform-origin:top left;
- color-scheme:light;color:#293d39;background:#faf5e4;border:2px solid #47584c;
- border-radius:8px;box-shadow:0 3px 0 #29423475,0 5px 16px #243c3329;
- font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;
+ color-scheme:light;color:#293d39;background:#fff9e9;border:2px solid var(--note-edge);
+ border-radius:5px;box-shadow:inset 0 0 0 2px #ece0bf,0 0 0 1px #fff3cc,0 4px 0 #243c39ab,0 7px 12px #243c332a;
+ font-size:.875rem;line-height:1.42;overflow-wrap:anywhere;
 }
+#resident-card[data-habitat="lake"]{--note-edge:#32555d;--note-ink:#1d4650}
+#resident-card[data-habitat="sky"]{--note-edge:#485977;--note-ink:#243e58}
 #resident-card[hidden],#resident-card [hidden]{display:none}
-#resident-card header{display:flex;align-items:center;justify-content:space-between;flex:none;padding-left:10px}
-#resident-card header>div{min-width:0}
+#resident-card header{
+ position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;
+ min-height:51px;padding:0 0 6px 11px;border-bottom:2px solid var(--note-edge)
+}
+#resident-card .note-landscape{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#resident-card header>div{position:relative;min-width:0;display:flex;align-items:center;gap:5px}
 #resident-card h2{
- margin:0;color:#304d3e;font-family:Georgia,serif;
- font-size:1.0625rem;font-weight:600;line-height:1.25;
+ min-width:0;white-space:nowrap;margin:0 0 3px;color:var(--note-ink);font-family:Georgia,serif;
+ font-size:1.1rem;font-weight:700;line-height:1.08;text-shadow:0 1px #fff9e9;
 }
-#resident-card .resident-shiny{font-size:.6875rem;font-weight:650;color:#775b18}
-#resident-card .resident-note{min-height:0;margin:0;padding:0 10px 9px;overflow:auto;overscroll-behavior:contain}
+#resident-card .note-body{position:relative;display:flex;flex-direction:column;min-height:0}
+#resident-card .resident-note{
+ min-height:0;margin:2px;padding:7px 10px 9px;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#9caf96 transparent
+}
+#resident-card .note-portrait{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:7px;
+ background:radial-gradient(ellipse,#ffeeb7 0%,transparent 72%);
+}
 #resident-card button{
- display:grid;place-items:center;flex:none;width:44px;height:44px;
- margin:0;padding:0;appearance:none;color:#40584b;background:transparent;
- border:0;border-radius:6px;line-height:1;font-size:22px;touch-action:manipulation;
+ position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;
+ margin:0;padding:0;appearance:none;color:var(--note-edge);background:transparent;
+ border:0;border-radius:4px;line-height:1;font-size:0;touch-action:manipulation;
 }
+#resident-card .note-close:before{
+ content:"";position:absolute;width:20px;height:20px;background:#fff8df;border:2px solid var(--note-edge);
+ box-shadow:0 2px 0 #2a473560,inset 0 -2px #ead5a9;border-radius:4px;
+}
+#resident-card .note-close:after{
+ content:"";position:absolute;width:3px;height:3px;background:currentColor;
+ box-shadow:2px 2px,-2px -2px,2px -2px,-2px 2px,4px 4px,-4px -4px,4px -4px,-4px 4px;
+}
+#resident-card .note-close:hover:before{background:#ffebbe}
+#resident-card .resident-shiny{display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+#resident-card .resident-shiny canvas{width:44px;height:24px;margin-bottom:3px}
+#resident-card .resident-shiny[aria-pressed=true]{cursor:zoom-out;background:#ffdd7d55}
 #resident-card :focus-visible{outline:2px solid #356f63;outline-offset:-4px}
 </style>
 </head>
@@ -1776,6 +1802,14 @@ const types_js_1 = require("./types.js");
 const environment_js_1 = require("./environment.js");
 function setState(a, state, seconds) {
     a.quietPose = undefined;
+    if (a.state === 'social')
+        a.topic = undefined;
+    if (a.species.id === 25 || a.species.id === 265) {
+        if (state === 'idle' || state === 'rest' || state === 'look')
+            a.idleSince ??= a.age;
+        else
+            a.idleSince = undefined;
+    }
     a.state = state;
     a.timeLeft = seconds;
     a.total = seconds;
@@ -2594,6 +2628,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CozyScenes = exports.fires = void 0;
 exports.cleanCozy = cleanCozy;
 const schooling_js_1 = require("./schooling.js");
+const swimming_js_1 = require("./swimming.js");
 const orchard_offer_js_1 = require("./orchard-offer.js");
 const water_replies_js_1 = require("./water-replies.js");
 const original_casts_js_1 = require("./original-casts.js");
@@ -3156,7 +3191,7 @@ class CozyScenes {
             (0, behaviour_js_1.setState)(a, w.nav.isWater(a) ? direction.submerged ? 'submerge' : 'swim' : 'walk', 10);
             let speed = pace * (direction.pace ?? 1);
             if (this.scene?.walk && this.scene.players.some(p => p.a === a))
-                speed = (0, shared_walk_js_1.walkSpeed)(w, this.scene.walk, this.scene.players, a, dt);
+                speed = (0, shared_walk_js_1.walkSpeed)(this.scene.walk, this.scene.players, a);
             const swimmers = this.scene?.players;
             if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
                 const end = path[0], segment = (0, types_js_1.distance)(a, end);
@@ -3635,8 +3670,10 @@ class CozyScenes {
                     }
                 }
                 if (beat.destination && s.id === 'G-15') {
+                    // A passing detour can leave a swimmer behind the planned bend.
+                    // Check the next leg from its actual position before cutting across.
                     p.goal = beat.destination;
-                    p.path = [p.goal];
+                    p.path = (0, swimming_js_1.clearWater)(w.nav, p.a, p.goal) ? [p.goal] : (0, cozy_sites_js_1.routeTo)(w, p.a, p.goal, 'water', 12) ?? [];
                     p.pace = beat.pace;
                 }
                 else if (beat.cue === 'step') {
@@ -5077,6 +5114,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.exchange = exchange;
 exports.sleepCue = sleepCue;
 exports.bubble = bubble;
+exports.balloon = balloon;
 const encounters_js_1 = require("./encounters.js");
 const types_js_1 = require("./types.js");
 const symbols = {
@@ -5084,9 +5122,27 @@ const symbols = {
     happy: ['.E...E.', 'E.E.E.E', '.......', 'B.....B', '.E...E.', '..EEE..'],
     note: ['..EEEEE', '..EuuEE', '..E...E', '..E...E', '.EE..EE', 'EuE.EuE', 'EE..EE.'],
     question: ['.EEE.', 'EE.EE', '...EE', '..EE.', '..E..', '.....', '..E..'],
+    surprise: ['.rrr.', '.rpr.', '.rpr.', '.rrr.', '..r..', '.....', '..r..', '..r..'],
+    berry: ['...gg.LL.', '....gLL..', '..rrgrr..', '.rWppppr.', '.rppppbr.', '.rpppbbr.', '..rbbbr..', '...rrr...'],
+    bite: ['...gg.LL.', '....gLL..', '..rrgrr..', '.rWppy...', '.rpppyg..', '.rppbgy..', '..rbbbr..', '...rrr...'],
+    leaf: ['.....DD', '...DLLD', '..DmlLD', '.DmlmD.', '.DlmD..', '.DD....', 'D......'],
+    sprout: ['DD....DD.', 'DlD..DlLD', 'DmlDDmDD.', '.DDLD....', '...D.....', '...D.....', '..ggg....'],
+    flower: ['...rrr...', '.rrppprr.', '.rpyWypr.', '..rpypr..', '..rrDrr..', '....D.LD.', '..DlDLD..', '...DDD...'],
+    butterfly: ['CC.....CC', 'CuC.E.CuC', 'CuWE.EWuC', '.CCCECCC.', '..CuEuC..', '.CuCECuC.', '..C...C..'],
+    mushroom: ['...rrr...', '..rppWr..', '.rWppppr.', 'rpppWWppr', 'rrrrrrrrr', '...gWg...', '...gWg...', '..ggggg..'],
+    sun: ['...g...', '.g...g.', '..ggg..', 'g.gyg.g', '..ggg..', '.g...g.', '...g...'],
+    cloud: ['...CCC...', '..CWWWC..', '.CCWWWCC.', 'CWWWWWWWC', 'CuuuuuuuC', '.CCCCCCC.'],
+    drop: ['...C...', '..CuC..', '..CuC..', '.CWuuC.', 'CWuuuuC', 'CuuuuCC', '.CCCCC.'],
+    wave: ['...CCCC..', '..CWWuC..', '.CWuCC...', '.CuC..CC.', 'CuuWCWuuC', '.CCCCCCC.'],
+    fish: ['...CC....', '..CuuCC.C', '.CWEuuuCu', 'CuuuuuuCu', '.CCCCCC.C', '....C....'],
+    shell: ['..ggggg..', '.gWyyWWg.', 'gWygygyWg', 'gyygygyyg', '.gyygyyg.', '..ggggg..', '..gyyyg..'],
+    moon: ['..ggg..', '.gyg...', 'gWg....', 'gyg....', 'gyyg..g', '.gyyyg.', '..ggg..'],
     spark: ['...g...', '..gyg..', '.gyyyg.', 'gyyWyyg', '.gyyyg.', '..gyg..', '...g...']
 };
-const palette = { E: '#36475a', W: '#fff9dc', r: '#a54156', p: '#ff8393', b: '#f35a6f', B: '#ef9794', u: '#5aabbf', g: '#ab7038', y: '#ffca48' };
+const palette = {
+    E: '#36475a', W: '#fff9dc', r: '#a54156', p: '#ff8393', b: '#f35a6f', B: '#ef9794',
+    C: '#36567b', u: '#63bbd4', g: '#ab7038', y: '#ffca48', D: '#315b48', L: '#69a64e', l: '#b5db65', m: '#85ba53'
+};
 // Give the reply a physical beat. A listener leans in, then copies the
 // speaker's hop, dips in a bow, or rocks to the answering note.
 function exchange(a, elapsed) {
@@ -5142,6 +5198,9 @@ function bubble(c, a, elapsed, head) {
     const phase = reply.phase;
     const beat = exchange(a, elapsed);
     const x = Math.round(a.x + beat.x), y = Math.max(9, Math.round(a.y - head - 11 - Math.max(0, beat.lift)) + (phase < .05 ? 1 : 0));
+    balloon(c, x, y, reply.symbol, phase);
+}
+function balloon(c, x, y, symbol, phase) {
     const fill = (col, dx, dy, w, h) => {
         c.fillStyle = col;
         c.fillRect(x + dx, y + dy, w, h);
@@ -5162,13 +5221,13 @@ function bubble(c, a, elapsed, head) {
     fill(paper, -2, 5, 5, 2);
     fill(paper, -1, 7, 3, 1);
     fill('#c3d7cf', 0, 8, 1, 1);
-    if (reply.symbol === 'dots') {
-        const n = Math.min(3, 1 + Math.floor(phase * 5));
+    if (symbol === 'dots') {
+        const n = Math.min(3, 1 + Math.floor(phase * 12));
         for (let i = 0; i < n; i++)
-            fill(edge, -5 + 4 * i, phase * 5 - i < .52 ? -1 : 0, 2, 2);
+            fill(edge, -5 + 4 * i, phase * 12 - i < .52 ? -1 : 0, 2, 2);
     }
     else {
-        const icon = symbols[reply.symbol];
+        const icon = symbols[symbol];
         const left = Math.floor(icon[0].length / 2), top = Math.floor(icon.length / 2);
         for (let yy = 0; yy < icon.length; yy++)
             for (let xx = 0; xx < icon[yy].length; xx++) {
@@ -5338,6 +5397,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Encounters = void 0;
 exports.openLine = openLine;
 exports.meetingSpots = meetingSpots;
+exports.startConversation = startConversation;
 exports.lineFor = lineFor;
 const behaviour_js_1 = require("./behaviour.js");
 const types_js_1 = require("./types.js");
@@ -5413,7 +5473,7 @@ class Encounters {
             if (a.path.length || b.path.length)
                 return false;
             this.plan = undefined;
-            if ((0, behaviour_js_1.meet)(a, b, w.fx, r)) {
+            if (startConversation(w, a, b)) {
                 w.meetings++;
                 this.lastEnd = t + a.total;
                 return true;
@@ -5467,16 +5527,52 @@ class Encounters {
     }
 }
 exports.Encounters = Encounters;
-function lineFor(a, elapsed) {
+// Three related pictures form an exchange. Both speakers derive the same
+// subject without consuming the random numbers used for visits or movement.
+const stories = {
+    orchard: ['leaf', 'berry', 'heart'],
+    picnic: ['berry', 'bite', 'happy'],
+    garden: ['sprout', 'flower', 'butterfly'],
+    sunshine: ['sun', 'flower', 'happy'],
+    forest: ['leaf', 'mushroom', 'spark'],
+    shower: ['cloud', 'drop', 'sprout'],
+    pond: ['drop', 'wave', 'fish'],
+    shore: ['fish', 'wave', 'shell'],
+    night: ['moon', 'spark', 'note'],
+    lullaby: ['note', 'moon', 'heart']
+};
+const meadow = ['orchard', 'picnic', 'garden', 'sunshine', 'forest'];
+const lake = ['pond', 'shore', 'garden', 'pond', 'shore', 'shower'];
+function topicFor(a, wet = false, night = false, rain = false) {
+    const key = Math.min(a.uid, a.partner) * 13 + Math.max(a.uid, a.partner) * 23 + Math.round(a.total * 100);
+    if (rain && key % 3 !== 0)
+        return 'shower';
+    if (night && key % 4 !== 0)
+        return key % 2 ? 'night' : 'lullaby';
+    const choices = wet ? lake : meadow;
+    return choices[key % choices.length];
+}
+// Finish the same story even if it starts to rain halfway through.
+function startConversation(w, a, b) {
+    if (!(0, behaviour_js_1.meet)(a, b, w.fx, w.rng))
+        return false;
+    const { hour, current } = w.env;
+    a.topic = b.topic = topicFor(a, w.nav.isWater(a), hour >= 20 || hour < 5, current.rain > .35);
+    return true;
+}
+function lineFor(a, elapsed, topic) {
     if (a.state !== 'social' || a.partner === undefined)
         return;
     const first = a.uid < a.partner;
     const u = elapsed / a.total;
+    const story = stories[topic ?? a.topic ?? topicFor(a, a.depth > 0)];
     if (first && u > .035 && u < .285)
-        return { symbol: 'dots', phase: (u - .035) / .25 };
-    if (!first && u > .295 && u < .54)
-        return { symbol: a.interaction === 'bow' ? 'question' : 'dots', phase: (u - .295) / .245 };
-    const start = first ? .565 : .69;
+        return { symbol: u < .11 ? 'dots' : story[0], phase: (u - .035) / .25 };
+    if (!first && u > .295 && u < .57)
+        return { symbol: u >= .41 ? story[1] : a.interaction === 'bow' ? 'question' : 'dots', phase: (u - .295) / .275 };
+    if (first && u > .58 && u < .75)
+        return { symbol: story[2], phase: (u - .58) / .17 };
+    const start = first ? .765 : .79;
     if (u <= start || u >= .98)
         return;
     const symbol = a.interaction === 'play' ? 'heart' :
@@ -7250,7 +7346,7 @@ const resident_card_js_1 = require("./resident-card.js");
 const scene_input_js_1 = require("./scene-input.js");
 const frame_edges_js_1 = require("./frame-edges.js");
 const forest_frame_js_1 = require("./forest-frame.js");
-const behaviour_js_1 = require("./behaviour.js");
+const encounters_js_1 = require("./encounters.js");
 const signature_preview_js_1 = require("./signature-preview.js");
 const cozy_preview_js_1 = require("./cozy-preview.js");
 const seasons_js_1 = require("./seasons.js");
@@ -7308,8 +7404,8 @@ async function start() {
     const shiny = new Set(assets.species.filter(s => assets.hasShiny(s)).map(s => s.id));
     if (preview === 'encounter')
         cfg.seed = 6954;
-    if (preview === 'rest')
-        cfg = { ...cfg, rest: false, time: 'fixed', hour: 16, weather: 'clear' };
+    if (preview === 'rest' || preview === 'campfire')
+        cfg = { ...cfg, rest: false, time: 'fixed', hour: 16, weather: query.has('weather') ? cfg.weather : 'clear' };
     if (preview?.startsWith('cozy') && !query.has('time')) {
         const scene = query.get('scene')?.toUpperCase();
         const dark = !scene && preview === 'cozy' || ['C-P01', 'C-P06', 'C-E02', 'C-E04'].includes(scene ?? '');
@@ -7327,9 +7423,11 @@ async function start() {
     }
     const saved = preview ? undefined : (0, persistence_js_1.readHabitat)(storage, cfg.seed, Date.now());
     let world = new world_js_1.World(assets.map, assets.species, cfg, Date.now(), shiny, saved, assets.rates);
-    if (preview === 'rest') {
+    if (preview === 'rest' || preview === 'campfire') {
         world.residents.length = 0;
-        for (const [id, x, y] of [[4, 213, 168], [133, 248, 177], [25, 173, 195], [1, 125, 109], [179, 300, 149]])
+        if (preview === 'rest')
+            (0, cozy_preview_js_1.previewResident)(world, 4, 213, 168, 'land');
+        for (const [id, x, y] of [[133, 248, 177], [25, 173, 195], [1, 125, 109], [179, 300, 149]])
             (0, cozy_preview_js_1.previewResident)(world, id, x, y, 'land');
         for (const [id, x, y] of [[270, 371, 130], [194, 410, 171], [129, 384, 185]])
             (0, cozy_preview_js_1.previewResident)(world, id, x, y, 'water');
@@ -7385,7 +7483,7 @@ async function start() {
         (0, cozy_preview_js_1.previewResident)(world, 194, 354, 160, 'water');
         if (torchic && eevee) {
             torchic.socialLeft = eevee.socialLeft = 0;
-            if ((0, behaviour_js_1.meet)(torchic, eevee, world.fx, world.rng))
+            if ((0, encounters_js_1.startConversation)(world, torchic, eevee))
                 torchic.interaction = eevee.interaction = 'play';
         }
     }
@@ -7420,6 +7518,7 @@ async function start() {
         if (!scene)
             return;
         layout = (0, display_js_1.presentation)(width, height, measuredDpr, cfg.view, cfg.anchor, cfg.pan, cfg.zoom);
+        renderer.camera = layout;
         const previousEdges = renderer.frameEdges;
         const edges = renderer.frameEdges = (0, frame_edges_js_1.framedEdges)(layout);
         if (paused && (previousEdges?.left !== edges?.left || previousEdges?.right !== edges?.right ||
@@ -7591,6 +7690,7 @@ async function start() {
     if (!wallpaper && query.get('quick') === '1')
         quick?.show();
     debug.hidden = wallpaper || !cfg.debug;
+    let greetingTimer = 0;
     (0, scene_input_js_1.sceneInput)(canvas, panCamera, pan => moveCamera(cfg.zoom, pan), () => {
         controls?.sync(cfg);
         if (!preview)
@@ -7598,12 +7698,28 @@ async function start() {
     }, (x, y) => {
         const hit = (0, display_js_1.scenePoint)(x, y, canvas.getBoundingClientRect(), scene?.getBoundingClientRect());
         const resident = hit && renderer.residentAt(hit);
-        if (cfg.notes && hit && resident)
-            card.open(resident, hit, renderer.residentFootprints(resident), cfg.noteLanguage);
+        const reply = hit ? world.react(hit, resident ?? null, paused) : undefined;
+        if (greetingTimer)
+            window.clearTimeout(greetingTimer);
+        const previous = renderer.greeting;
+        renderer.greeting = reply;
+        if (previous || reply)
+            renderer.draw(world, currentFraction);
+        if (reply) {
+            // The feedback can end while the simulation is paused.
+            greetingTimer = window.setTimeout(() => {
+                renderer.greeting = undefined;
+                if (paused)
+                    renderer.draw(world, currentFraction);
+            }, 1700);
+        }
+        if (cfg.notes && hit && reply) {
+            const a = reply.subject;
+            const habitat = a.flight ? 'sky' : world.nav.isWater(a) ? 'lake' : 'meadow';
+            card.open(a, hit, renderer.residentFootprints(a), cfg.noteLanguage, habitat, renderer.portrait(a));
+        }
         else
             card.close();
-        if (hit && !paused)
-            world.react(hit, resident ?? null);
     }, controls?.show, { enabled: () => cfg.view === 'zoom', magnify });
     let disconnect = host ? (0, display_js_1.observeDisplay)(host, resize) : undefined;
     window.addEventListener('pagehide', () => {
@@ -8570,6 +8686,115 @@ class Neighborhood {
 exports.Neighborhood = Neighborhood;
 
 },
+"./note-art.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.glint = glint;
+exports.shinyBadge = shinyBadge;
+exports.noteLandscape = noteLandscape;
+// The tiny four-point stars use the same pixels on a visitor and its note.
+function glint(c, x, y, r) {
+    c.fillStyle = '#995829';
+    c.fillRect(x - r, y, 2 * r + 1, 1);
+    c.fillRect(x, y - r, 1, 2 * r + 1);
+    if (r > 1) {
+        c.fillRect(x - 1, y - 1, 3, 3);
+        c.fillStyle = '#ffcb48';
+        c.fillRect(x - r + 1, y, 2 * r - 1, 1);
+        c.fillRect(x, y - r + 1, 1, 2 * r - 1);
+    }
+    c.fillStyle = '#fffde5';
+    c.fillRect(x, y, 1, 1);
+}
+function shinyBadge(canvas) {
+    canvas.width = 22;
+    canvas.height = 12;
+    const c = canvas.getContext('2d');
+    glint(c, 4, 6, 4);
+    glint(c, 9, 2, 2);
+    glint(c, 9, 9, 1);
+    c.fillStyle = '#354d4c';
+    c.fillRect(13, 2, 5, 7);
+    c.fillRect(12, 3, 7, 5);
+    c.fillRect(17, 7, 2, 2);
+    c.fillRect(18, 8, 2, 2);
+    c.fillRect(19, 9, 2, 2);
+    c.fillStyle = '#91ced3';
+    c.fillRect(14, 3, 3, 5);
+    c.fillRect(13, 4, 5, 3);
+    c.fillStyle = '#fffcea';
+    c.fillRect(14, 4, 2, 1);
+    c.fillRect(14, 5, 1, 1);
+}
+// A small landscape along the foot of the heading. Leave the sky behind
+// the name clear, even when the translated note or the camera changes.
+function noteLandscape(canvas, habitat) {
+    const w = canvas.width = Math.round(canvas.clientWidth / 2);
+    const h = canvas.height = Math.round(canvas.clientHeight / 2);
+    const c = canvas.getContext('2d');
+    const lake = habitat === 'lake', sky = habitat === 'sky';
+    const rect = (color, x, y, width, height = 1) => {
+        c.fillStyle = color;
+        c.fillRect(x, h + y, width, height);
+    };
+    rect(sky ? '#d9ecf4' : lake ? '#d5eee9' : '#e8efd6', 0, -h, w, h);
+    rect(sky ? '#ffe8c9' : lake ? '#fff0c8' : '#fff1be', 0, -8, w, 8);
+    const sun = w - 29;
+    rect('#ffd482', sun - 4, -11, 9, 6);
+    rect('#ffd482', sun - 3, -12, 7, 8);
+    rect('#fff4bb', sun - 2, -11, 5, 2);
+    for (const [x, y] of [[3, -6], [w - 43, -8], [w - 15, -7]]) {
+        rect('#fffbea', x, y, 14, 2);
+        rect('#fffbea', x + 3, y - 1, 7);
+        rect('#fffbea', x + 5, y - 2, 3);
+    }
+    for (let x = 0; x < w; x++) {
+        const far = Math.round(4 + Math.sin(x * .2) + Math.cos(x * .14));
+        const near = Math.round(3 + 1.4 * Math.cos(x * .12));
+        rect(sky ? '#a3bcc9' : lake ? '#89bfbb' : '#a6c58e', x, -far, 1, far);
+        rect(sky ? '#7999b0' : lake ? '#598e88' : '#698e64', x, -near, 1, near);
+    }
+    if (sky) {
+        for (const [x, y] of [[w - 36, -10], [w - 45, -7], [w - 27, -7]]) {
+            rect('#456080', x, y, 2);
+            rect('#456080', x + 2, y + 1, 1);
+            rect('#456080', x + 3, y, 2);
+        }
+        rect('#ffe5bd', 0, -1, w);
+    }
+    else if (lake) {
+        rect('#559ba5', 0, -4, w, 4);
+        rect('#7cbebf', 0, -4, w);
+        for (let x = 3; x < w; x += 16) {
+            rect('#b9e3ce', x, -3, 6);
+            rect('#86c7c6', x + 8, -1, 5);
+        }
+        rect('#ffeab4', sun - 6, -4, 11);
+        rect('#fbd597', sun - 3, -2, 5);
+        for (const x of [2, 6, 11, w - 14, w - 9, w - 6, w - 3]) {
+            const n = 6 + x % 4;
+            rect('#436b50', x, -n, 1, n);
+            rect('#89583e', x, -n, 1, 3);
+            rect('#719356', x + 1, -3, 1, 3);
+        }
+    }
+    else {
+        for (const x of [3, 7, w - 22, w - 17, w - 10, w - 5]) {
+            const n = 6 + x % 4;
+            rect('#416951', x, -n, 1, n);
+            rect('#557c52', x - 1, 2 - n, 3, 2);
+            rect('#416951', x - 2, 4 - n, 5, 2);
+        }
+        rect('#83a858', 0, -2, w, 2);
+        for (let x = 9; x < w; x += 19) {
+            rect('#3b6552', x, -2, 1, 2);
+            rect('#fff5c8', x - 1, -3, 3);
+            rect('#dc865b', x, -3, 1);
+        }
+    }
+}
+
+},
 "./orchard-offer.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -8760,6 +8985,7 @@ function isExactCast(scene, lead, respondent) {
 "./passing.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.bedtimeStep = bedtimeStep;
 exports.openSpawn = openSpawn;
 exports.trailSpeed = trailSpeed;
 exports.advanceRoute = advanceRoute;
@@ -8777,19 +9003,27 @@ function occupied(p, space) {
     const dx = p.x - space.x, dy = (p.y - space.y) * depthScale;
     return dx * dx + dy * dy < space.gap * space.gap;
 }
-function spaces(w, s, self) {
+function spaces(w, s, self, bedtime = false) {
     const result = [];
     for (const b of w.residents) {
         if (b === self || b.flight)
             continue;
         // A sleeping pose spreads out sideways. Leave enough ground visible
         // between a passing pair of feet and the sleeper's head.
-        const gap = radius(s) + radius(b.species) + (b.state === 'sleep' ? 7 : 0);
+        const resting = bedtime || b.state === 'sleep';
+        const compact = !resting && b.lane === 'land' && b.passage !== 'trail' &&
+            !(0, cozy_profiles_js_1.largeSwimmer)(s.id) && !w.nav.isWater(b);
+        const gap = Math.max(13, radius(s) + radius(b.species) + (resting ? 7 : compact ? -1 : 0));
         result.push({ x: b.x, y: b.y, gap, actor: b });
         if (b.passage === 'trail' && b.state === 'arrive' && b.path.length)
             result.push({ ...b.path[0], gap });
     }
     return result;
+}
+// Plan bedtime walks before the neighbors finish lying down.
+function bedtimeStep(w, actor) {
+    const nearby = spaces(w, actor.species, actor, true);
+    return (p, q) => !w.nav.isWater(q) && nearby.every(b => contact(p, q, b) >= 1);
 }
 function habitat(w, s, p, mode) {
     const wet = w.nav.isWater(p);
@@ -8908,7 +9142,16 @@ function bypass(w, a, nearby, index) {
         index++;
     if (index > last)
         return false;
-    const goal = a.path[index], wet = nav.isWater(a);
+    // Rejoin a couple of tiles beyond a tight corner. Rejoining at the
+    // first clear pixel can send the next step straight back into the crowd.
+    const wet = nav.isWater(a);
+    if (!wet && !w.specials.sceneLocked) {
+        const first = a.path[index];
+        while (index < last && (0, types_js_1.distance)(first, a.path[index + 1]) <= 16 &&
+            !nav.isWater(a.path[index + 1]) && !nearby.some(b => occupied(a.path[index + 1], b)))
+            index++;
+    }
+    const goal = a.path[index];
     const mode = a.mode === 'amphibious' && nav.isWater(goal) === wet ?
         (wet ? 'water' : 'land') : a.mode;
     const limit = (0, types_js_1.distance)(a, goal) + 35;
@@ -8957,7 +9200,8 @@ function yielding(w, a, b, speed) {
     const wait = waits.get(a);
     if (wait?.path === a.path && wait.peer === b.uid)
         return w.time < wait.until;
-    waits.set(a, { path: a.path, peer: b.uid, until: w.time + (0, types_js_1.clamp)(24 / speed, 1.5, 6) });
+    const pause = w.nav.isWater(a) ? (0, types_js_1.clamp)(24 / speed, 1.5, 6) : (0, types_js_1.clamp)(4 / speed, .4, .9);
+    waits.set(a, { path: a.path, peer: b.uid, until: w.time + pause });
     return true;
 }
 // The final strip has no passing room. Follow the pace of everyone ahead
@@ -8988,8 +9232,18 @@ function advanceRoute(w, a, dt, speed) {
     let hit = obstruction(a, nearby, budget + 13);
     if (hit?.peer && yielding(w, a, hit.peer, speed))
         return;
-    if (hit && bypass(w, a, nearby, hit.index))
-        hit = obstruction(a, nearby, budget);
+    if (hit) {
+        const peer = hit.peer;
+        // The second walker sees the first walker's next few steps as well
+        // as its feet. That keeps both detours from curving to the same side.
+        if (peer?.path.length && a.uid > peer.uid && !w.nav.isWater(a) && !w.specials.sceneLocked) {
+            const aim = peer.path[0], k = Math.min(1, 12 / Math.max(1, (0, types_js_1.distance)(peer, aim)));
+            nearby.push({ x: peer.x + k * (aim.x - peer.x), y: peer.y + k * (aim.y - peer.y),
+                gap: radius(a.species) + radius(peer.species) - 1 });
+        }
+        if (bypass(w, a, nearby, hit.index))
+            hit = obstruction(a, nearby, budget);
+    }
     if (!hit || hit.room > budget) {
         (0, behaviour_js_1.move)(a, dt, speed);
         return;
@@ -9530,6 +9784,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.QuietMoments = exports.restPoses = void 0;
 exports.startPose = startPose;
 exports.quietFrame = quietFrame;
+exports.idleDrawing = idleDrawing;
 exports.yawnDetail = yawnDetail;
 const random_js_1 = require("./random.js");
 const stretch = (frames, clip) => ({ kind: 'stretch', frames, clip });
@@ -9595,6 +9850,35 @@ function quietFrame(a, t) {
     const frame = pose.frames[Math.floor(u * pose.frames.length)];
     const lift = a.species.id === 25 ? 0 : Math.sin(u * Math.PI) ** 2 * (pose.kind === 'yawn' ? 1 : .65);
     return { kind: pose.kind, clip: pose.clip, dir, frame, lift, u };
+}
+// Keep consecutive pauses on the same clock. A glance changes the drawing,
+// never the heading used by navigation or the duration of a visit.
+function idleDrawing(a, age) {
+    if (a.path.length || a.gesture || a.dance || a.berry !== undefined || a.partner !== undefined ||
+        !['idle', 'rest', 'look'].includes(a.state))
+        return;
+    const elapsed = age - (a.idleSince ?? 0);
+    const turn = 2.35 + a.phase % 1.15;
+    const u = elapsed % (9 + a.phase % 2);
+    if (u < turn)
+        return;
+    if (a.species.id === 265 || a.total < 7 && elapsed < 6) {
+        if (u - turn > 1.65)
+            return;
+        const toFront = a.dir > 0 && a.dir <= 4 ? -1 : 1;
+        return { dir: (a.dir + toFront + 8) % 8 };
+    }
+    if (a.species.id !== 25)
+        return;
+    const remaining = Math.min(a.timeLeft, a.visitLeft, turn + 4.7 - u);
+    const step = Math.min(u - turn, remaining);
+    if (step <= 0)
+        return;
+    const delta = 4 - a.dir;
+    const dir = a.dir + Math.sign(delta) * Math.min(Math.abs(delta), Math.floor(step / .13));
+    if (step < .56)
+        return { dir };
+    return { dir: 4, sit: step < .78 ? 0 : step < 1.05 ? 1 : 2 };
 }
 const faces = {
     'local-assets/residents/4-idle.png': { mouth: 9, eyes: { left: -4, right: 3, top: 14, height: 3, color: '#ff875f' } },
@@ -9724,11 +10008,13 @@ exports.Renderer = exports.viewport = void 0;
 const season_art_js_1 = require("./season-art.js");
 const frame_edges_js_1 = require("./frame-edges.js");
 const resident_picking_js_1 = require("./resident-picking.js");
+const resident_visits_js_1 = require("./resident-visits.js");
 const meadow_weather_js_1 = require("./meadow-weather.js");
 const cozy_sites_js_1 = require("./cozy-sites.js");
 const cozy_art_js_1 = require("./cozy-art.js");
 const landscape_js_1 = require("./landscape.js");
 const dialogue_js_1 = require("./dialogue.js");
+const note_art_js_1 = require("./note-art.js");
 const orchard_js_1 = require("./orchard.js");
 const feeding_js_1 = require("./feeding.js");
 const quiet_poses_js_1 = require("./quiet-poses.js");
@@ -9765,13 +10051,20 @@ class Renderer {
     canvas;
     assets;
     frameEdges;
+    camera;
+    greeting;
+    marks = [];
+    firstSeen = new WeakMap();
     ctx;
     air;
     landscape;
     props;
     picking = new resident_picking_js_1.ResidentPicking();
+    portrait(subject) {
+        return this.picking.bodyFor(subject);
+    }
     residentFootprints(subject) {
-        return this.picking.footprints(subject);
+        return [...this.picking.footprints(subject, this.greeting?.partner), ...this.marks];
     }
     residentAt(point) {
         return this.picking.at(point);
@@ -9864,7 +10157,10 @@ class Renderer {
     }
     resident(a, w, f, t) {
         const stateAge = a.total - a.timeLeft + f * .125;
-        const beat = a.state === 'social' ? (0, dialogue_js_1.exchange)(a, stateAge) : undefined;
+        const listening = this.greeting?.partner === a;
+        const beat = a.state !== 'social' ? undefined : listening ?
+            { x: 0, lift: 2 * Math.sin(Math.PI * (0, types_js_1.clamp)((t - this.greeting.started) / .52, 0, 1)) ** 2 } :
+            this.greeting?.subject === a ? undefined : (0, dialogue_js_1.exchange)(a, stateAge);
         const wet = w.nav.isWater(a) && a.lane !== 'air';
         const meal = a.state === 'eat' && a.snack && !wet && !a.flight && !a.path.length ?
             (0, feeding_js_1.feedingPose)(a, w.map, stateAge) : undefined;
@@ -9881,6 +10177,10 @@ class Renderer {
         const profile = a.species.special === 'leap' || a.mode === 'amphibious';
         const shuffle = w.cfg.rest && a.state === 'look' && a.gait !== a.prevGait && !wet;
         const quiet = !wet && !shuffle && !w.specials.watching(a) ? (0, quiet_poses_js_1.quietFrame)(a, t) : undefined;
+        const idle = (a.species.id === 25 || a.species.id === 265) && !wet && !quiet && !w.cfg.rest &&
+            !w.cozy.owns(a) && !w.specials.sceneLocked && this.greeting?.subject !== a ?
+            (0, quiet_poses_js_1.idleDrawing)(a, a.age + f * .125) : undefined;
+        const waiting = !wet && !a.flight && a.path.length > 0 && a.gait === a.prevGait;
         let key;
         if (a.dance)
             key = a.shiny ? 'shinyDance' : 'dance';
@@ -9888,6 +10188,8 @@ class Renderer {
             key = mythic && !a.shiny ? 'idle' : a.shiny ? 'shinyFly' : 'fly';
         else if (nativeNap)
             key = sleepKey;
+        else if (waiting)
+            key = a.shiny ? 'shinyIdle' : 'idle';
         else if (shuffle)
             key = a.shiny ? 'shiny' : 'walk';
         else if (wet && (a.species.id === 129 || a.species.primary))
@@ -9906,8 +10208,9 @@ class Renderer {
         const elapsed = gesture ? a.age - gesture.started + f * .125 : 0;
         const extra = meal ? (meal.native ? this.assets.gesture(a.species, 'Eat', a.shiny, 0) : undefined) :
             quiet?.clip ? this.assets.gesture(a.species, quiet.clip, a.shiny, quiet.dir) :
-                gesture && elapsed < gesture.duration ?
-                    this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
+                idle?.sit !== undefined ? this.assets.gesture(a.species, 'Sit', a.shiny, 4) :
+                    gesture && elapsed < gesture.duration ?
+                        this.assets.gesture(a.species, gesture.key, a.shiny, a.dir) : undefined;
         const art = extra ?? nativeNap ?? this.assets.get(a.species, key);
         if (!art)
             return;
@@ -9947,10 +10250,10 @@ class Renderer {
                 if (inFlight && !mythic && !a.species.primary && (t + a.phase) % 5.1 > 4.15)
                     frame = 0;
             }
-            // Pikachu's idle frames 1–5 depict a leap. Only frame zero has
-            // planted feet. Keep eating, sitting and sleeping on their own clips.
-            else if (a.species.id === 25 && !extra && !nativeNap &&
-                (sheet.file === 'local-assets/residents/25-idle.png' || sheet.file === 'local-assets/residents/25-shiny-walk.png'))
+            // These idle sheets include a leap or a long arched pose.
+            // Keep the neutral drawing between steps and intentional gestures.
+            else if (!extra && !nativeNap && (sheet.file === 'local-assets/residents/25-idle.png' || sheet.file === 'local-assets/residents/25-shiny-walk.png' ||
+                sheet.file === 'local-assets/residents/265-idle.png' || sheet.file === 'local-assets/residents/265-shinyIdle.png'))
                 frame = 0;
             else if (hasIdle || (sleeping && sheet !== base)) {
                 const duration = sheet.durations.reduce((sum, z) => sum + z, 0);
@@ -9960,7 +10263,7 @@ class Renderer {
             }
             else if (a.state === 'social' || a.state === 'look')
                 frame = Math.floor((t + a.phase) * .8) % sheet.frames;
-            let dir = sheet.dirs === 1 ? 0 : a.dir % sheet.dirs;
+            let dir = sheet.dirs === 1 ? 0 : (idle?.dir ?? a.dir) % sheet.dirs;
             const sky = w.specials.active?.actor;
             if (w.specials.watching(a) && sky && !wet && sheet.dirs > 1)
                 dir = sky.x > a.x ? 3 : 5;
@@ -9977,6 +10280,9 @@ class Renderer {
                 dir = sheet.dirs === 1 ? 0 : quiet.dir;
                 frame = (quiet.clip ? extra : hasIdle) && quiet.frame < sheet.frames ? quiet.frame : 0;
             }
+            else if (idle?.sit !== undefined && extra) {
+                frame = idle.sit;
+            }
             else if (w.cfg.rest && !wet && !nativeNap && !shuffle && !a.flight && !a.path.length) {
                 frame = 0;
             }
@@ -9992,7 +10298,10 @@ class Renderer {
             }
             else if (a.state === 'perch')
                 frame = 0;
-            const sole = sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
+            // The first two native sitting drawings have 5 and 3 empty rows
+            // beneath the feet. Ground them before easing down to the last pose.
+            const sole = a.species.id === 25 && sheet.file.startsWith('local-assets/residents/25-signature-sit-') ?
+                [23, 25, 28][frame] : sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
             const anchor = inFlight ? sheet.anchorY : sole;
             // Clip at the waterline and keep a faint view of the fin below it.
             const surfaceCut = sleeping ? Math.min(3, sole * .18) : sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
@@ -10184,8 +10493,56 @@ class Renderer {
             }
         c.restore();
     }
+    shine(a, t, resting) {
+        const body = this.picking.bodyFor(a);
+        if (!body || body.opacity < .55 || a.depth > .5 || (0, resident_visits_js_1.crossingTrail)(a))
+            return;
+        const start = this.firstSeen.get(a) ?? t;
+        this.firstSeen.set(a, start);
+        const period = (resting ? 36 : 14) + a.phase % 8;
+        const age = (t - start) % period - .75 - a.phase % .65;
+        if (age < 0 || age > 1.65)
+            return;
+        const c = this.ctx;
+        c.save();
+        for (const [dx, dy, delay, radius] of [[.06, .48, 0, 3], [.85, .21, .29, 4], [.96, .72, .6, 2]]) {
+            const u = Math.sin(Math.PI * (0, types_js_1.clamp)((age - delay) / 1.04, 0, 1));
+            if (u < .1)
+                continue;
+            c.globalAlpha = body.opacity * u * (resting || this.air.reducedMotion ? .55 : 1);
+            (0, note_art_js_1.glint)(c, Math.round(body.x + body.width * dx), Math.round(body.y + body.height * dy), Math.ceil(radius * u));
+        }
+        c.restore();
+    }
+    // Use this frame's painted body, including altitude, pose and waterline.
+    // A balloon stays within the visible crop even for a passing flyer.
+    acknowledge(a, subject, age) {
+        const body = this.picking.bodyFor(a);
+        if (!body || (0, resident_visits_js_1.crossingTrail)(a))
+            return;
+        const view = this.camera, page = window.visualViewport;
+        const left = view ? Math.max(0, ((page?.offsetLeft ?? 0) - view.x) / view.cssScaleX) : 0;
+        const top = view ? Math.max(0, ((page?.offsetTop ?? 0) - view.y) / view.cssScaleY) : 0;
+        const right = view ? Math.min(512, ((page?.offsetLeft ?? 0) + (page?.width ?? view.hostWidth) - view.x) / view.cssScaleX) : 512;
+        const bottom = view ? Math.min(300, ((page?.offsetTop ?? 0) + (page?.height ?? view.hostHeight) - view.y) / view.cssScaleY) : 300;
+        if (body.x + body.width <= left || body.x >= right || body.y + body.height <= top || body.y >= bottom)
+            return;
+        let x = Math.round((0, types_js_1.clamp)(body.x + body.width / 2, left + 10, right - 11));
+        let y = Math.round((0, types_js_1.clamp)(body.y - 10 + (age < .08 ? 1 : 0), top + 7, bottom - 11));
+        const first = this.marks[0];
+        if (first && Math.abs(first.x + 9 - x) < 21 && Math.abs(first.y + 6 - y) < 17) {
+            const side = first.x + 9 + (x < first.x + 9 ? -21 : 21);
+            if (side >= left + 10 && side <= right - 11)
+                x = side;
+            else
+                y = first.y + 6 + (first.y - 18 > top ? -18 : 18);
+        }
+        this.marks.push({ x: x - 9, y: y - 6, width: 19, height: 16, subject: true });
+        (0, dialogue_js_1.balloon)(this.ctx, x, y, subject ? 'question' : 'surprise', .5);
+    }
     draw(w, f) {
         this.picking.clear();
+        this.marks.length = 0;
         const c = this.ctx, e = w.env, t = w.time + f * .125, at = e.animationTime + f * .125 * w.cfg.ambient * e.motionRate;
         const sun = (0, atmosphere_js_1.light)(e.hour), wind = (.36 + e.wind() * .72) * w.cfg.ambient;
         c.globalAlpha = 1;
@@ -10278,6 +10635,10 @@ class Renderer {
         (0, season_art_js_1.seasonalAir)(c, w, at, this.air.reducedMotion);
         this.air.effects(c, w, true, f);
         for (const a of sort) {
+            if (a.shiny)
+                this.shine(a, t, w.cfg.rest);
+            if (a === this.greeting?.subject || a === this.greeting?.partner)
+                continue;
             const cue = w.rest.cue(a, t);
             if (cue && a.depth < .56) {
                 const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 3);
@@ -10286,7 +10647,14 @@ class Renderer {
             if (a.state !== 'social' || !sort.some(b => b.uid === a.partner && b.partner === a.uid && b.state === 'social'))
                 continue;
             const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 2);
-            (0, dialogue_js_1.bubble)(c, a, a.total - a.timeLeft + f * .125, w.nav.isWater(a) ? height - 2 : height + 2);
+            const wet = w.nav.isWater(a);
+            (0, dialogue_js_1.bubble)(c, a, a.total - a.timeLeft + f * .125, wet ? height - 2 : height + 2);
+        }
+        if (this.greeting) {
+            const { subject, partner, started } = this.greeting;
+            this.acknowledge(subject, true, t - started);
+            if (partner)
+                this.acknowledge(partner, false, t - started);
         }
     }
 }
@@ -10298,6 +10666,7 @@ exports.Renderer = Renderer;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.residentCard = residentCard;
 const field_notes_js_1 = require("./field-notes.js");
+const note_art_js_1 = require("./note-art.js");
 const types_js_1 = require("./types.js");
 function overlap(a, b) {
     return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
@@ -10305,6 +10674,7 @@ function overlap(a, b) {
 }
 function residentCard(canvas) {
     let section, title, note, shiny;
+    let sceneArt, portrait;
     let selection;
     function close() {
         selection = undefined;
@@ -10319,19 +10689,23 @@ function residentCard(canvas) {
         const left = (view?.offsetLeft ?? 0) + gap, top = (view?.offsetTop ?? 0) + gap;
         const width = Math.max(1, (view?.width ?? window.innerWidth) - 2 * gap);
         const height = Math.max(1, (view?.height ?? window.innerHeight) - 2 * gap);
-        // Let text grow a little when the browser pinches in, while keeping room for the scene.
-        const cardScale = Math.min(1, 1.15 / pageScale);
+        // The card lives in screen coordinates, even under a native browser pinch.
+        const cardScale = Math.min(1, 1 / pageScale);
         const scene = canvas.parentElement?.getBoundingClientRect() ?? map;
         const visible = Math.min(1, scene.width / Math.max(1, map.width), scene.height / Math.max(1, map.height));
         const preferredWidth = Math.min(222, width * .62 / cardScale);
-        section.style.width = preferredWidth * (.85 + .15 * visible) + 'px';
-        section.style.maxHeight = Math.min(height / cardScale, Math.max(108, height * .48 / cardScale)) + 'px';
+        const compact = preferredWidth * (.85 + .15 * visible);
+        section.style.width = compact + 'px';
         section.style.transform = cardScale === 1 ? '' : 'scale(' + cardScale + ')';
-        const card = section.getBoundingClientRect(), xScale = map.width / canvas.width, yScale = map.height / canvas.height;
-        if (note.scrollHeight > note.clientHeight)
-            note.tabIndex = 0;
-        else
-            note.removeAttribute('tabindex');
+        // Give a long name room next to the magnifier without shrinking either hit target.
+        title.style.fontSize = '';
+        if (title.scrollWidth > title.clientWidth) {
+            section.style.width = Math.min(preferredWidth, compact + title.scrollWidth - title.clientWidth + 1) + 'px';
+            if (title.scrollWidth > title.clientWidth)
+                title.style.fontSize = 1.1 * (title.clientWidth - 1) / title.scrollWidth + 'rem';
+        }
+        (0, note_art_js_1.noteLandscape)(sceneArt, selection.habitat);
+        const xScale = map.width / canvas.width, yScale = map.height / canvas.height;
         const x = map.left + selection.at.x * xScale, y = map.top + selection.at.y * yScale;
         const bodies = selection.bodies.map(b => ({
             left: map.left + b.x * xScale, right: map.left + (b.x + b.width) * xScale,
@@ -10341,11 +10715,25 @@ function residentCard(canvas) {
         const gear = document.querySelector('#quick-trigger');
         const control = gear && !gear.hidden ? gear.getBoundingClientRect() : undefined;
         const own = bodies.filter(b => b.subject);
+        const west = Math.min(x, ...own.map(b => b.left)) - gap;
+        const east = Math.max(x, ...own.map(b => b.right)) + gap;
+        const north = Math.min(y, ...own.map(b => b.top)) - gap;
+        const south = Math.max(y, ...own.map(b => b.bottom)) + gap;
+        const across = Math.max(west - left, left + width - east);
+        const vertical = Math.max(north - top, top + height - south);
+        // On narrow phones a shorter, scrollable note can leave both replies visible.
+        let limit = Math.max(108 * cardScale, height * .48);
+        if (across < section.getBoundingClientRect().width && vertical >= 128 * cardScale)
+            limit = Math.min(limit, vertical);
+        section.style.maxHeight = Math.min(height, limit) / cardScale + 'px';
+        const card = section.getBoundingClientRect();
+        if (note.scrollHeight > note.clientHeight)
+            note.tabIndex = 0;
+        else
+            note.removeAttribute('tabindex');
         const beside = [
-            [Math.max(x, ...own.map(b => b.right)) + gap, y - card.height / 2],
-            [Math.min(x, ...own.map(b => b.left)) - gap - card.width, y - card.height / 2],
-            [x - card.width / 2, Math.min(y, ...own.map(b => b.top)) - gap - card.height],
-            [x - card.width / 2, Math.max(y, ...own.map(b => b.bottom)) + gap]
+            [east, y - card.height / 2], [west - card.width, y - card.height / 2],
+            [x - card.width / 2, north - card.height], [x - card.width / 2, south]
         ];
         let chosen, best = Infinity;
         for (const [cx, cy] of beside) {
@@ -10376,7 +10764,12 @@ function residentCard(canvas) {
         note.scrollTop = 0;
         position();
     }
-    function open(resident, at, bodies, lang) {
+    function magnify(on) {
+        shiny.setAttribute('aria-pressed', String(on));
+        portrait.hidden = !on;
+        note.style.visibility = on ? 'hidden' : '';
+    }
+    function open(resident, at, bodies, lang, habitat, drawing) {
         if (!section) {
             section = document.createElement('section');
             section.id = 'resident-card';
@@ -10386,29 +10779,54 @@ function residentCard(canvas) {
             section.setAttribute('aria-atomic', 'true');
             title = document.createElement('h2');
             title.id = 'resident-name';
-            shiny = document.createElement('span');
+            sceneArt = document.createElement('canvas');
+            sceneArt.className = 'note-landscape';
+            sceneArt.setAttribute('aria-hidden', 'true');
+            shiny = document.createElement('button');
+            shiny.type = 'button';
             shiny.className = 'resident-shiny';
-            shiny.textContent = 'Shiny';
+            shiny.setAttribute('aria-label', 'Shiny · Magnify Pokémon');
+            shiny.title = 'Shiny · Magnify Pokémon';
+            const badge = document.createElement('canvas');
+            (0, note_art_js_1.shinyBadge)(badge);
+            shiny.append('Shiny', badge);
+            shiny.addEventListener('click', () => magnify(!!portrait.hidden));
             const dismiss = document.createElement('button');
             dismiss.type = 'button';
+            dismiss.className = 'note-close';
             dismiss.setAttribute('aria-label', 'Close field note');
             dismiss.textContent = '×';
             dismiss.addEventListener('click', close);
             const heading = document.createElement('header');
             const identity = document.createElement('div');
             identity.append(title, shiny);
-            heading.append(identity, dismiss);
+            heading.append(sceneArt, identity, dismiss);
             note = document.createElement('p');
             note.className = 'resident-note';
-            section.append(heading, note);
+            const body = document.createElement('div');
+            body.className = 'note-body';
+            portrait = document.createElement('canvas');
+            portrait.className = 'note-portrait';
+            portrait.setAttribute('role', 'img');
+            body.append(note, portrait);
+            section.append(heading, body);
             document.body.append(section);
         }
         title.textContent = resident.species.name;
         shiny.hidden = !resident.shiny;
+        magnify(false);
+        if (resident.shiny && drawing) {
+            const { image, sx, sy, width, height } = drawing;
+            portrait.width = width;
+            portrait.height = height;
+            portrait.getContext('2d').drawImage(image, sx, sy, width, height, 0, 0, width, height);
+            portrait.setAttribute('aria-label', 'Shiny ' + resident.species.name);
+        }
+        section.dataset.habitat = habitat;
         section.dataset.species = String(resident.species.id);
         section.dataset.shiny = String(!!resident.shiny);
         section.hidden = false;
-        selection = { at, bodies, species: resident.species.id };
+        selection = { at, bodies, species: resident.species.id, habitat };
         language(lang);
     }
     const dismissOutside = (event) => {
@@ -10466,8 +10884,14 @@ class ResidentPicking {
             }
         }
     }
-    footprints(subject) {
-        return this.bodies.map(({ x, y, width, height, resident }) => ({ x, y, width, height, subject: resident === subject }));
+    footprints(subject, partner) {
+        return this.bodies.map(({ x, y, width, height, resident }) => ({
+            x, y, width, height, subject: resident === subject || resident === partner
+        }));
+    }
+    // The upper draw follows the real pose, including flight and the waterline.
+    bodyFor(subject) {
+        return this.bodies.find(layer => layer.resident === subject);
     }
     at(point) {
         const x = Math.floor(point.x), y = Math.floor(point.y);
@@ -10501,14 +10925,21 @@ exports.ResidentPicking = ResidentPicking;
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LAKE_PASSAGE = exports.GRASS_FADE = void 0;
+exports.crossingTrail = crossingTrail;
 exports.trailLeg = trailLeg;
 exports.landEntrance = landEntrance;
+exports.atEntrance = atEntrance;
 exports.landDeparture = landDeparture;
 exports.lakeDeparture = lakeDeparture;
 exports.grassArrivalAt = grassArrivalAt;
 const types_js_1 = require("./types.js");
 exports.GRASS_FADE = 2.4;
 exports.LAKE_PASSAGE = 3.25;
+// Approaching the exit inside the clearing is still an ordinary visit.
+// The uninterrupted strip between the landing and the edge is transit only.
+function crossingTrail(a) {
+    return a.passage === 'trail' && (a.state === 'arrive' || a.state === 'depart' && a.path.length === 1);
+}
 // Resting front poses with good cover from a native tuft in both palettes.
 const grassVisitors = new Set([10, 155, 258, 285, 363, 406, 517, 546, 590, 595, 704, 840]);
 function trailLeg(nav, point) {
@@ -10523,12 +10954,14 @@ function landEntrance(nav, id, residents, r, invited) {
     }
     // Reserve the entire crossing, including the first fully visible position.
     // An invite can wait offstage when both entrances are in use.
-    const clear = nav.trailEnds.filter(end => residents.every(a => a.flight ||
-        Math.abs(a.x - end.edge.x) > 22 ||
-        (end.edge.y === 0 ? a.y > end.landing.y + 20 : a.y < end.landing.y - 20)));
+    const clear = nav.trailEnds.filter(end => !residents.some(a => atEntrance(a, end)));
     const end = clear.length ? r.pick(clear) : undefined;
     if (end)
         return { passage: 'trail', point: end.edge, path: [end.landing] };
+}
+function atEntrance(a, end) {
+    return !a.flight && Math.abs(a.x - end.edge.x) <= 22 &&
+        (end.edge.y === 0 ? a.y <= end.landing.y + 20 : a.y >= end.landing.y - 20);
 }
 function exactRoute(nav, from, goal, mode) {
     if (nav.index(from) === nav.index(goal))
@@ -10586,24 +11019,28 @@ function grassArrivalAt(nav, id, point) {
 }
 
 },
-"./rest.js":function(require,exports){
+"./rest-fire.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.RestMode = void 0;
+exports.NightCamp = void 0;
 const behaviour_js_1 = require("./behaviour.js");
 const cozy_scenes_js_1 = require("./cozy-scenes.js");
+const cozy_sites_js_1 = require("./cozy-sites.js");
 const encounters_js_1 = require("./encounters.js");
-const quiet_poses_js_1 = require("./quiet-poses.js");
-const random_js_1 = require("./random.js");
+const passing_js_1 = require("./passing.js");
+const resident_visits_js_1 = require("./resident-visits.js");
 const types_js_1 = require("./types.js");
 // A hearth needs bare, reachable ground within a short breath of the host.
 // Keep a clear sightline to the logs, including from behind a sleeping neighbor.
-function fireSite(w, host) {
+function fireSite(w, host, bed, central) {
     const side = Math.ceil(host.species.size / 2) + 7;
     for (const [dx, dy] of [[side, 4], [-side, 4], [0, 15], [side, -8], [-side, -8], [14, 14], [-14, 14],
         [0, 21], [24, 0], [-24, 0], [20, 15], [-20, 15], [side, -16], [-side, -16]]) {
-        const p = { x: Math.round(host.x + dx), y: Math.round(host.y + dy) };
-        if (!(0, encounters_js_1.openLine)(w.nav, host, p, false) || w.map.deck[0] <= p.x + 6 && p.x < w.map.deck[0] + w.map.deck[2] + 6 &&
+        const p = { x: Math.round(bed.x + dx), y: Math.round(bed.y + dy) };
+        if (central && ((0, types_js_1.distance)(p, cozy_sites_js_1.fireSpot) > 31 ||
+            w.map.grid[Math.floor(p.y / w.map.cell)]?.[Math.floor(p.x / w.map.cell)] !== 'g'))
+            continue;
+        if (!(0, encounters_js_1.openLine)(w.nav, bed, p, false) || w.map.deck[0] <= p.x + 6 && p.x < w.map.deck[0] + w.map.deck[2] + 6 &&
             p.y >= w.map.deck[1] - 3 && p.y <= w.map.deck[1] + w.map.deck[3] + 3)
             continue;
         if ([-6, 6].some(x => [-3, 3].some(y => {
@@ -10611,7 +11048,9 @@ function fireSite(w, host) {
             return w.nav.isWater(q) || !w.nav.can(w.nav.index(q), 'land');
         })))
             continue;
-        if (w.residents.some(a => !a.flight && Math.abs(a.x - p.x) < a.species.size / 2 + 6 &&
+        if (Math.abs(bed.x - p.x) < host.species.size / 2 + 6 && bed.y > p.y - 10)
+            continue;
+        if (w.residents.some(a => a !== host && !a.flight && Math.abs(a.x - p.x) < a.species.size / 2 + 6 &&
             a.y > p.y - 10 && a.y < p.y + a.species.size + 2))
             continue;
         if (w.map.props.some(q => q.y >= p.y - 6 && q.y < p.y + w.map.atlas[q.k].base[3] &&
@@ -10622,9 +11061,169 @@ function fireSite(w, host) {
         return p;
     }
 }
+// A host may already be on the trail. Keep that visit instead of admitting
+// a second Fire-type. A departing visitor beyond the landing keeps leaving.
+function canHost(w, a) {
+    return !a.flight && a.state !== 'hide' && !(a.state === 'depart' && (0, resident_visits_js_1.crossingTrail)(a)) &&
+        !w.nav.isWater(a) && (cozy_scenes_js_1.fires.includes(a.species.id) || a.species.id === 58);
+}
+function siteFor(w, host, start) {
+    const clear = (0, passing_js_1.bedtimeStep)(w, host);
+    for (const central of [true, false]) {
+        let origin;
+        function suitable(bed) {
+            if (central && (0, types_js_1.distance)(bed, cozy_sites_js_1.fireSpot) > 40 || w.nav.isWater(bed) ||
+                w.nav.trailEnds.some(end => (0, types_js_1.distance)(bed, end.landing) < 24))
+                return false;
+            origin = fireSite(w, host, bed, central);
+            return !!origin;
+        }
+        if (suitable(start) && origin)
+            return { origin, path: [] };
+        const path = w.nav.route(start, suitable, 'land', clear);
+        if (path.length && origin)
+            return { origin, path };
+    }
+}
+// One extra overnight guest can arrive even when the ordinary roster is
+// full. Register it like an invitation, without displacing an existing guest.
+function callCharmander(w) {
+    const species = w.species.find(s => s.id === 4);
+    if (species)
+        return w.spawn('land', false, species, undefined, undefined, true);
+}
+class NightCamp {
+    host;
+    origin;
+    bed;
+    onward;
+    walking = new Set();
+    walk(a, path) {
+        a.partner = a.berry = a.snack = a.homeGoal = a.gesture = a.shelterAlpha = undefined;
+        a.dance = false;
+        a.visitLeft = Math.max(a.visitLeft, 1);
+        a.path = path;
+        (0, behaviour_js_1.setState)(a, 'walk', 9999);
+        this.walking.add(a);
+    }
+    clearEntrance(w) {
+        for (const end of w.nav.trailEnds) {
+            const nearby = w.residents.filter(a => (0, resident_visits_js_1.atEntrance)(a, end));
+            if (nearby.some(a => (0, resident_visits_js_1.crossingTrail)(a) || this.walking.has(a)))
+                return;
+            for (const a of nearby) {
+                if (a.state === 'hide' || a.state === 'arrive')
+                    continue;
+                const path = w.nav.route(a, p => (0, types_js_1.distance)(p, end.landing) >= 38, 'land', (0, passing_js_1.bedtimeStep)(w, a));
+                if (path.length) {
+                    this.walk(a, path);
+                    return;
+                }
+            }
+        }
+    }
+    openLane(w, host, start) {
+        if (this.walking.size)
+            return;
+        const neighbors = w.residents.filter(a => a !== host && !a.flight && !a.passage &&
+            !w.nav.isWater(a) && (0, types_js_1.distance)(a, start) < 52)
+            .sort((a, b) => (0, types_js_1.distance)(a, start) - (0, types_js_1.distance)(b, start));
+        for (const a of neighbors) {
+            const path = w.nav.route(a, p => (0, types_js_1.distance)(p, start) >= 55 && Math.abs(p.x - start.x) > 28, 'land', (0, passing_js_1.bedtimeStep)(w, a));
+            if (path.length) {
+                this.walk(a, path);
+                return;
+            }
+        }
+    }
+    // Leave room for the logs, the host and the approach. Nearby neighbors
+    // can take a short walk to the fire. The rest keep their own sleeping spots.
+    gather(w, host, origin, bed) {
+        const friends = w.residents.filter(a => a !== host && !a.flight && !w.nav.isWater(a) &&
+            !a.passage && a.state !== 'sleep' && (0, types_js_1.distance)(a, origin) < 106)
+            .sort((a, b) => (0, types_js_1.distance)(a, origin) - (0, types_js_1.distance)(b, origin));
+        const places = [bed];
+        for (const a of friends) {
+            if (places.length === 3)
+                break;
+            if ((0, types_js_1.distance)(a, origin) <= 38) {
+                places.push(a);
+                continue;
+            }
+            const free = (0, passing_js_1.bedtimeStep)(w, a);
+            const path = w.nav.route(a, p => (0, types_js_1.distance)(p, origin) <= 32 &&
+                places.every(q => (0, types_js_1.distance)(p, q) >= 27) && Math.abs(p.x - origin.x) >= 15, 'land', (p, q) => free(p, q) && (0, types_js_1.distance)(q, origin) >= 20 && (0, types_js_1.distance)(q, bed) >= 24 &&
+                (this.onward ?? host.path).every(point => (0, types_js_1.distance)(q, point) >= 22));
+            if (path.length && path.length <= 11) {
+                places.push(path.at(-1));
+                this.walk(a, path);
+            }
+        }
+    }
+    prepare(w) {
+        if (this.host && this.onward && this.host.state !== 'arrive') {
+            this.walk(this.host, this.onward);
+            this.onward = undefined;
+        }
+        if (this.origin || w.specials.active)
+            return;
+        if (!this.host || !w.residents.includes(this.host)) {
+            this.host = w.residents.filter(a => canHost(w, a))
+                .sort((a, b) => (0, types_js_1.distance)(a, cozy_sites_js_1.fireSpot) - (0, types_js_1.distance)(b, cozy_sites_js_1.fireSpot))[0] ?? callCharmander(w);
+        }
+        const a = this.host;
+        if (!a) {
+            this.clearEntrance(w);
+            return;
+        }
+        if (a.state === 'arrive' && !(0, resident_visits_js_1.crossingTrail)(a))
+            return;
+        const start = a.state === 'arrive' ? a.path[0] : a;
+        const site = siteFor(w, a, start);
+        if (!site) {
+            this.openLane(w, a, start);
+            return;
+        }
+        this.origin = site.origin;
+        this.bed = site.path.at(-1) ?? { x: a.x, y: a.y };
+        if (a.state === 'arrive')
+            this.onward = site.path;
+        else if (site.path.length)
+            this.walk(a, site.path);
+        else
+            a.path = [];
+        this.gather(w, a, site.origin, this.bed);
+    }
+    advance(w, a, dt) {
+        if (!this.walking.has(a))
+            return false;
+        (0, passing_js_1.advanceRoute)(w, a, dt, a === this.host ? 16 : 11);
+        if (!a.path.length) {
+            this.walking.delete(a);
+            if (a === this.host && this.bed && (0, types_js_1.distance)(a, this.bed) > 1)
+                this.origin = this.bed = undefined;
+            (0, behaviour_js_1.setState)(a, 'look', 1);
+        }
+        return true;
+    }
+}
+exports.NightCamp = NightCamp;
+
+},
+"./rest.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.RestMode = void 0;
+const behaviour_js_1 = require("./behaviour.js");
+const rest_fire_js_1 = require("./rest-fire.js");
+const encounters_js_1 = require("./encounters.js");
+const quiet_poses_js_1 = require("./quiet-poses.js");
+const random_js_1 = require("./random.js");
+const types_js_1 = require("./types.js");
 class RestMode {
     active = false;
     hearth;
+    camp = new rest_fire_js_1.NightCamp();
     sleepers = new Map();
     stir;
     last;
@@ -10675,8 +11274,10 @@ class RestMode {
         if (!this.active)
             this.enter(w);
         const t = w.time;
+        if (!this.hearth)
+            this.camp.prepare(w);
         if (this.hearth) {
-            const target = t < this.hearth.lit || w.env.current.rain > .30 ? 0 : t - this.hearth.lit > 42 ? .56 : 1;
+            const target = t < this.hearth.lit ? 0 : w.env.current.rain > .30 ? .48 : t - this.hearth.lit > 42 ? .56 : 1;
             this.hearth.warmth += (0, types_js_1.clamp)(target - this.hearth.warmth, -dt * .22, dt * .55);
         }
         if (this.stir && t >= this.stir.end) {
@@ -10687,7 +11288,7 @@ class RestMode {
             this.dream = { actor: a, start: t };
             this.stir = undefined;
         }
-        if (t >= this.nextDream || t >= this.nextStir) {
+        if (this.hearth && (t >= this.nextDream || t >= this.nextStir)) {
             const asleep = [...this.sleepers.keys()].filter(a => a.state === 'sleep');
             if (t >= this.nextStir) {
                 this.nextStir = t + this.rng.between(32, 64);
@@ -10708,12 +11309,21 @@ class RestMode {
     control(w, a, dt) {
         // Never stop in a fade, above the water mid-leap, or in the air mid-flight.
         if (a.flight || a.state === 'arrive' || a.state === 'hide' ||
-            a.state === 'depart' && w.nav.inTrailMargin(a))
+            a.state === 'depart' && (w.nav.inTrailMargin(a) || a.passage === 'trail' && a.path.length === 1))
             return false;
+        if (this.camp.advance(w, a, dt)) {
+            this.sleepers.delete(a);
+            return true;
+        }
         const wet = w.nav.isWater(a);
         if (a.state === 'leap' && a.timeLeft > dt) {
             a.timeLeft -= dt;
             return true;
+        }
+        if (this.camp.host === a && !this.hearth) {
+            if (!this.camp.origin)
+                return true;
+            this.sleepers.delete(a);
         }
         let nap = this.sleepers.get(a);
         if (!nap) {
@@ -10724,13 +11334,10 @@ class RestMode {
             const start = w.time + this.rng.between(0, .95);
             nap = { start, asleep: start + this.rng.between(2.25, 4.2) };
             this.sleepers.set(a, nap);
-            if (!wet && !this.hearth && w.env.current.rain <= .3 && (cozy_scenes_js_1.fires.includes(a.species.id) || a.species.id === 58)) {
-                const origin = fireSite(w, a);
-                if (origin) {
-                    this.hearth = { origin, host: a, lit: start + 1.5, warmth: 0 };
-                    nap.asleep = start + 4.6;
-                    (0, behaviour_js_1.facing)(a, origin);
-                }
+            if (!wet && !this.hearth && this.camp.host === a && this.camp.origin) {
+                this.hearth = { origin: this.camp.origin, host: a, lit: start + 1.5, warmth: 0 };
+                nap.asleep = start + 4.6;
+                (0, behaviour_js_1.facing)(a, this.camp.origin);
             }
             if (a.state !== 'sleep' || this.hearth?.host === a) {
                 (0, behaviour_js_1.setState)(a, wet ? 'surface' : 'rest', 5);
@@ -10763,8 +11370,8 @@ class RestMode {
         else if (a.state !== 'sleep' && this.stir?.actor !== a) {
             if (w.time >= nap.asleep)
                 (0, behaviour_js_1.setState)(a, 'sleep', 0);
-            else if (!wet && this.hearth && (0, types_js_1.distance)(a, this.hearth.origin) < 56)
-                (0, behaviour_js_1.facing)(a, this.hearth.origin);
+            else if (!wet && this.camp.origin && (0, types_js_1.distance)(a, this.camp.origin) < 56)
+                (0, behaviour_js_1.facing)(a, this.camp.origin);
         }
         // A diving swimmer comes gently back to the surface and stays afloat.
         const drift = wet && this.stir?.actor === a && !this.stir.target ?
@@ -10788,6 +11395,7 @@ class RestMode {
             a.socialLeft = Math.max(a.socialLeft, delay);
         }
         this.sleepers.clear();
+        this.camp = new rest_fire_js_1.NightCamp();
         this.last = this.stir = this.dream = this.hearth = undefined;
         this.active = false;
     }
@@ -11697,6 +12305,8 @@ function stepSharedWalk(walk, players, age) {
         follower.goal = leg.ends[other];
         walk.joined = true;
     }
+    if (!walk.joined && !leader.path.length)
+        return 'abort';
     if (walk.joined && !walk.replied && (0, types_js_1.distance)(follower.a, leg.starts[other]) >= 4) {
         walk.replied = true;
         return 'response';
@@ -11710,25 +12320,17 @@ function stepSharedWalk(walk, players, age) {
         walk.stageAt = age;
     }
 }
-function walkSpeed(w, walk, players, a, dt) {
-    const leg = walk.legs[walk.leg], role = a === players[0].a ? 0 : 1, b = players[1 - role].a, p = players[role];
-    const next = p.path[0];
-    if (!next)
-        return 0;
-    const length = (0, types_js_1.distance)(a, next);
+// Match the partner's pace here. Only advanceRoute decides who yields or
+// detours, so two approaching players cannot freeze each other mid-chase.
+function walkSpeed(walk, players, a) {
+    const leg = walk.legs[walk.leg], role = a === players[0].a ? 0 : 1;
     const lead = players[leg.lead], follow = players[1 - leg.lead];
     const fraction = (walker, index) => 1 - lengthOf(walker.a, walker.path) / leg.lengths[index];
     const leadProgress = fraction(lead, leg.lead);
     const followerProgress = walk.joined ? fraction(follow, 1 - leg.lead) : 0;
     const lag = leadProgress - followerProgress;
-    const pace = walk.pace * (role === leg.lead ? (0, types_js_1.clamp)(1.05 - .8 * lag, .67, 1.06) :
+    return walk.pace * (role === leg.lead ? (0, types_js_1.clamp)(1.05 - .8 * lag, .67, 1.06) :
         leg.lengths[role] / leg.lengths[leg.lead] * (0, types_js_1.clamp)(.97 + lag, .91, 1.38));
-    const t = Math.min(1, dt * pace / Math.max(.001, length));
-    const step = { x: a.x + (next.x - a.x) * t, y: a.y + (next.y - a.y) * t };
-    const crowded = w.residents.some(peer => peer !== a && !peer.flight && (0, types_js_1.distance)(step, peer) <
-        (peer === b ? (0, types_js_1.clamp)((a.species.size + b.species.size) * .35, 13, 23) : 11) &&
-        (0, types_js_1.distance)(step, peer) < (0, types_js_1.distance)(a, peer) - .002);
-    return crowded ? 0 : pace;
 }
 
 },
@@ -13893,13 +14495,14 @@ class World {
         return true;
     }
     spawn(lane, initial = false, chosen, flock, land, guest = false) {
-        if (this.cfg.rest && !initial && !(lane === 'air' && land === false && !chosen && !guest && !flock))
+        const nightHost = this.cfg.rest && !initial && guest && lane === 'land' && chosen?.id === 4;
+        if (this.cfg.rest && !initial && !nightHost && !(lane === 'air' && land === false && !chosen && !guest && !flock))
             return;
         if (this.specials.blocksArrival(lane))
             return;
         if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && (this.specials.busy || this.cozy.busy))
             return;
-        if (this.residents.filter(a => a.lane === lane).length >= (0, settings_js_1.caps)(this.cfg)[lane] + (guest ? 2 : 0))
+        if (!nightHost && this.residents.filter(a => a.lane === lane).length >= (0, settings_js_1.caps)(this.cfg)[lane] + (guest ? 2 : 0))
             return;
         const r = this.rng;
         const site = lane === 'land' ? r.pick(['grove', 'grove', 'grove', 'meadow', 'meadow', 'shore']) : undefined;
@@ -14046,29 +14649,32 @@ class World {
                 (0, behaviour_js_1.depart)(a, this.nav, this.rng);
         }
     }
-    react(p, selected) {
-        if (this.cfg.rest)
-            return;
-        const hit = selected === undefined ? this.residents.slice().reverse().find(a => !['hide', 'depart', 'arrive'].includes(a.state) &&
-            (0, types_js_1.distance)({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65)) : selected;
-        if (hit && hit !== this.specials.active?.actor && !['hide', 'depart', 'arrive'].includes(hit.state)) {
-            if (this.specials.watching(hit) || this.cozy.owns(hit) || this.specials.arrival?.retreats.has(hit.uid))
+    react(p, selected, paused = false) {
+        const hit = selected === undefined ? this.residents.slice().reverse().find(a => (0, types_js_1.distance)({ x: a.x, y: a.y - a.altitude - a.species.size * .4 }, p) < Math.max(8, a.species.size * .65)) : selected;
+        if (hit) {
+            if ((0, resident_visits_js_1.crossingTrail)(hit))
                 return;
-            if (hit.flight) {
-                this.fx.add('note', { x: hit.x + 4, y: hit.y - hit.altitude - hit.species.size }, 1.2);
-                return;
-            }
-            hit.path = [];
-            hit.partner = undefined;
-            hit.berry = undefined;
-            (0, behaviour_js_1.setState)(hit, hit.state === 'perch' ? 'perch' : 'look', this.rng.between(2, 5));
-            hit.dir = this.rng.pick([0, 1, 7]);
-            if (this.nav.isWater(hit))
+            const partner = hit.state === 'social' ? this.residents.find(b => b.uid === hit.partner && b.partner === hit.uid && b.state === 'social') : undefined;
+            // Acknowledging a tap and interrupting an activity are separate decisions.
+            const greeting = { subject: hit, partner, started: this.time };
+            if (paused || this.cfg.rest || hit.flight || hit === this.specials.active?.actor)
+                return greeting;
+            if (partner)
+                (0, behaviour_js_1.facing)(partner, hit);
+            if (this.nav.isWater(hit)) {
                 this.fx.add('ripple', hit, 2.4, 1.3);
-            else
-                this.fx.add('question', { x: hit.x + 4, y: hit.y - hit.altitude - hit.species.size }, 1.6);
+            }
+            else if (!hit.path.length && !hit.gesture && !hit.quietPose && hit.berry === undefined &&
+                ['idle', 'look', 'rest'].includes(hit.state) && !this.cozy.owns(hit) &&
+                !this.specials.watching(hit) && !this.specials.arrival?.retreats.has(hit.uid)) {
+                hit.dir = 0;
+                (0, behaviour_js_1.setState)(hit, 'look', 2);
+            }
+            return greeting;
         }
-        else if (this.nav.isWater(p))
+        if (paused || this.cfg.rest)
+            return;
+        if (this.nav.isWater(p))
             this.fx.add('ripple', p, 2.6, 1.6);
         else {
             this.env.gust = Math.max(this.env.gust, .45);
@@ -14259,7 +14865,7 @@ class World {
             }
             if (a.path.length) {
                 const base = a.species.speed * a.speedFactor * this.cfg.speed;
-                const speed = a.passage === 'trail' ? (0, passing_js_1.trailSpeed)(this, a) :
+                const speed = a.passage === 'trail' ? (this.cfg.rest && a.state === 'arrive' ? 17 : (0, passing_js_1.trailSpeed)(this, a)) :
                     base * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
                 (0, passing_js_1.advanceRoute)(this, a, dt, (0, swimming_js_1.swimTurnSpeed)(a, this.nav, this.time, dt, speed));
                 if (!a.path.length) {

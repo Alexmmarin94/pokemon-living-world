@@ -52,11 +52,14 @@ for (const [kind, start, goal, other, end] of [
     const w = clearing(), water = kind === 'lake';
     const a = place(w, water ? 129 : 25, start, goal, water);
     const b = place(w, water ? 370 : 133, other ?? goal, end ?? start, water);
-    let turns = 0;
+    let turns = 0, closest = Infinity, still = 0;
     for (let i = 0; (a.path.length || b.path.length) && i < 300; i++) {
         const da = a.dir, db = b.dir;
         step(w);
         turns += Number(a.dir !== da) + Number(b.dir !== db);
+        closest = Math.min(closest, distance(a, b));
+        still = [a,b].some(r => r.path.length && r.gait === r.prevGait) ? still + STEP : 0;
+        if (!water) assert.ok(still <= 1, 'A head-on walker steps aside promptly');
         assert.ok(distance(a, b) >= 12);
         for (const actor of [a, b]) {
             assert.ok(w.nav.can(w.nav.index(actor), actor.mode));
@@ -64,6 +67,7 @@ for (const [kind, start, goal, other, end] of [
         }
     }
     assert.ok(turns < 12, 'The pair should not repeatedly mirror a detour');
+    if (kind === 'horizontal') assert.ok(closest < 14, 'Two awake walkers can pass at close range');
     assert.deepEqual(point(a), goal);
     assert.deepEqual(point(b), end ?? start);
 });
@@ -102,6 +106,7 @@ test('A faster follower stays in motion behind a slower departure through either
         for (const a of [leader, follower]) {
             setState(a, 'depart', 100);
             a.passage = 'trail';
+            assert.equal(w.react(a, a), undefined);
         }
         for (let i = 0; w.residents.includes(follower) && i < 100; i++) {
             const before = point(follower);
@@ -141,10 +146,18 @@ test('Ordinary populations keep distinct positions on land and in the lake', t =
         const cfg = settings({ seed, preset, time: 'cycle', cycleMinutes: 36 });
         const w = new World(map, species, cfg, 0, new Set(species.map(s => s.id)));
         let close = 0, sleeping = 0, stalled = 0;
+        const waits = new WeakMap();
+        let longestWait = 0, longWaits = 0;
         for (let tick = 0; tick < seconds / STEP; tick++) {
             step(w);
             const group = w.residents.filter(a => !a.flight && a.depth <= .75);
             for (const [i, a] of group.entries()) {
+                // A spectator deliberately stands still during a legendary flyover.
+                const waiting = a.path.length && a.gait === a.prevGait && !w.nav.isWater(a) && !w.specials.watching(a);
+                const duration = waiting ? (waits.get(a) ?? 0) + STEP : 0;
+                waits.set(a, duration);
+                longestWait = Math.max(longestWait, duration);
+                if (duration === 2) longWaits++;
                 if (a.path.length && a.passage === 'trail' && w.nav.inTrailMargin(a) && distance(a, a.prev) < .0001)
                     stalled++;
                 for (let j = i + 1; j < group.length; j++) {
@@ -155,7 +168,7 @@ test('Ordinary populations keep distinct positions on land and in the lake', t =
                 }
             }
         }
-        t.diagnostic(JSON.stringify({ preset, seed, seconds, visits: w.spawnCount, close, sleeping, stalled }));
+        t.diagnostic(JSON.stringify({ preset, seed, seconds, visits: w.spawnCount, close, sleeping, stalled, longestWait, longWaits }));
         assert.equal(close, 0);
         assert.equal(stalled, 0);
     }

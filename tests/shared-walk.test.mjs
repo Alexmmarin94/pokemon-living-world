@@ -52,6 +52,27 @@ for (const id of ['G-04','G-29']) test(id+' travels as a visibly separated pair 
     assert.ok(!w.cozy.owns(actors[0]) && !w.cozy.owns(companion));
 });
 
+test('Poochyena and Spheal detour when their chase converges at a bend', () => {
+    const w=make();
+    w.residents.length=0;
+    const a=previewResident(w,261,228,172,'land'), b=previewResident(w,363,251,180,'land');
+    assert.ok(w.cozy.startPair(w,[a,b],'greet','G-04'));
+    const scene=w.cozy.scene;
+    // At this bend both next steps approached the other partner. Two independent
+    // collision checks used to keep the pair in place for the entire scene.
+    Object.assign(scene.walk,{stage:'travel',joined:true,replied:true});
+    Object.assign(a,{x:97.5,y:177.5});
+    Object.assign(b,{x:106.5,y:191});
+    scene.players[0].path=[{x:100,y:180},{x:108,y:188},{x:116,y:196}];
+    scene.players[1].path=[{x:116,y:180},{x:124,y:172}];
+    const before=[coordinates(a),coordinates(b)];
+    for (let i=0;i<1/STEP;i++) {
+        tick(w);
+        assert.ok(gap(a,b)>12);
+    }
+    assert.ok(Math.max(gap(a,before[0]),gap(b,before[1]))>3,'One partner can take a side route');
+});
+
 test('The pair keeps both original paths when there is no walkable stretch and releases a play route on interruption', () => {
     const w=make();
     w.residents.length=0;
