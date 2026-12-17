@@ -258,7 +258,8 @@ test('A zero density world remains autonomous and free of residents', () => {
     assert.ok(w.env.berries[0] > .86);
 });
 test('A full simulated day at production tick resolution stays bounded', () => {
-    const w = create({ seed: 20261201, time: 'cycle', cycleMinutes: 36 }), seen = new Set(), states = new Set(), weathers = new Set();
+    const w = create({ seed: 20261201, time: 'cycle' }), seen = new Set(), states = new Set(), weathers = new Set();
+    const activity = { east: 0, west: 0, showers: 0, rainSeconds: 0, reactions: 0, puddleGames: 0 };
     const max = { land: 0, water: 0, air: 0, effects: 0 };
     let empty = 0;
     const limit = caps(w.cfg);
@@ -266,7 +267,12 @@ test('A full simulated day at production tick resolution stays bounded', () => {
     const start = performance.now();
     let ticks = 0;
     for (let t = 0; t < 86400; t += STEP) {
+        const raining = w.env.showers;
         w.step(STEP, stamp + t * 1000);
+        if (w.env.showers) {
+            if (!raining) activity.showers++;
+            activity.rainSeconds += STEP;
+        }
         ticks++;
         const count = { land: 0, water: 0, air: 0 };
         for (const a of w.residents) {
@@ -275,10 +281,15 @@ test('A full simulated day at production tick resolution stays bounded', () => {
             states.add(a.state);
             count[a.lane]++;
             assert.ok(fits(a.species, a.lane));
+            if (a.crossing?.elapsed === 0) activity[a.crossing.to.x > a.crossing.from.x ? 'east' : 'west']++;
+            if (a.rainExit?.at === w.time) activity.reactions++;
+            if (a.splash?.elapsed === 0) activity.puddleGames++;
             if (a.lane !== 'air') {
                 const outside = a.y < 0 || a.y >= w.map.height;
                 const crossing = a.passage === 'trail' && ['arrive', 'depart'].includes(a.state) && trailLeg(w.nav, a);
-                assert.ok(crossing || !outside && w.nav.can(w.nav.index(a), a.mode),
+                const hop = a.crossing?.elapsed >= 0 && a.x >= 380 && a.x <= 420 &&
+                    a.y >= 248 && a.y <= 252 && a.depth === 0;
+                assert.ok(crossing || hop || !outside && w.nav.can(w.nav.index(a), a.mode),
                     'Invalid movement for ' + a.species.name + ' at ' + a.x + ',' + a.y);
             }
         }
@@ -295,10 +306,11 @@ test('A full simulated day at production tick resolution stays bounded', () => {
     assert.ok(seen.size >= 40);
     assert.ok(weathers.size >= 5);
     assert.ok(w.eventCount > 0 && w.meetings > 0);
+    assert.ok(activity.east && activity.west && activity.reactions && activity.puddleGames);
     for (const key of ['submerge', 'surface', 'leap', 'fly', 'perch', 'eat', 'social', 'shelter', 'hide'])
         assert.ok(states.has(key), key);
     console.log(JSON.stringify({
-        hours: 24, ticks, seed: w.cfg.seed, uniqueSpecies: seen.size, visits: w.spawnCount, weatherStates: weathers.size,
+        hours: 24, ticks, seed: w.cfg.seed, activity, uniqueSpecies: seen.size, visits: w.spawnCount, weatherStates: weathers.size,
         weatherChanges: w.weatherChanges, events: w.eventCount, meetings: w.meetings, emptySeconds: empty, peak: max, states: [...states].sort(), wallSeconds: +((performance.now() - start) / 1000).toFixed(2)
     }));
 });
@@ -423,14 +435,14 @@ test('Mew uses only the rare active-time timer, resumes after sleep and leaves i
     }
     assert.equal(v.mewIn, w.mewIn);
 });
-test('The default clock completes a day every 36 active minutes, independently of local time', () => {
+test('The default clock advances 25% faster and completes a day in 28 minutes 48 seconds', () => {
     const config = settings({});
     assert.equal(config.time, 'cycle');
-    assert.equal(config.cycleMinutes, 36);
+    assert.equal(config.cycleMinutes, 28.8);
     const e = new Environment(new Random(17), config, stamp);
     const start = e.hour;
     for (let i = 1; i <= 36; i++) {
-        e.step(60, config, stamp);
+        e.step(48, config, stamp);
         if (i === 18)
             assert.ok(e.hour > 19 && e.hour < 22);
         assert.ok(e.weatherLeft <= 480);

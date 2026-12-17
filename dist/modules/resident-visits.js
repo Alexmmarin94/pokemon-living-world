@@ -20,7 +20,8 @@ export function landEntrance(nav, id, residents, r, invited) {
     }
     // Reserve the entire crossing, including the first fully visible position.
     // An invite can wait offstage when both entrances are in use.
-    const clear = nav.trailEnds.filter(end => !residents.some(a => atEntrance(a, end)));
+    const clear = nav.trailEnds.filter(end => !residents.some(a => atEntrance(a, end) ||
+        a.rainExit && a.state === 'depart' && a.path.at(-1)?.y === end.outside.y));
     const end = clear.length ? r.pick(clear) : undefined;
     if (end)
         return { passage: 'trail', point: end.edge, path: [end.landing] };
@@ -40,11 +41,33 @@ function exactRoute(nav, from, goal, mode) {
         route.push(goal);
     return route;
 }
-export function landDeparture(a, nav, r) {
+// Keep the outlet closed to ordinary walking, swimming and scene searches.
+// Only this two-hop crossing may join the two dry paths.
+export function approachStone(a, nav, exit = false) {
+    const bank = nav.crossing;
+    if (!bank || a.flight || a.mode === 'water' || nav.isWater(a))
+        return false;
+    const east = nav.eastBank(a);
+    if (exit && !east)
+        return false;
+    const from = east ? bank.east : bank.west, to = east ? bank.west : bank.east;
+    const path = exactRoute(nav, a, from, 'land');
+    if (!path)
+        return false;
+    // A wader just out of the pond can still have a fraction of its swimming
+    // depth. The entire approach and both landings take place above the water.
+    a.prevDepth = a.depth = 0;
+    a.swimStroke = undefined;
+    a.path = path;
+    a.crossing = { from, to, stone: bank.stone, exit, elapsed: -1, prev: -1 };
+    a.homeGoal = undefined;
+    return true;
+}
+export function landDeparture(a, nav, r, forceTrail = false) {
     const onTrail = trailLeg(nav, a);
     if (onTrail)
         return { passage: 'trail', path: [onTrail.outside] };
-    if (grassVisitors.has(a.species.id) && r.next() < .28) {
+    if (!forceTrail && grassVisitors.has(a.species.id) && r.next() < .28) {
         const cover = nav.grassCover.filter(p => distance(a, p) <= 68).sort((p, q) => distance(a, p) - distance(a, q));
         for (const point of cover) {
             const path = exactRoute(nav, a, point, 'land');
@@ -70,7 +93,9 @@ export function landDeparture(a, nav, r) {
 export function lakeDeparture(a, nav) {
     if (nav.isWater(a) && !nav.outsideLake(a))
         return [];
-    if (a.mode !== 'amphibious')
+    // At the pier a water tile can include a dry pixel. Swim out from under
+    // the boards before diving instead of retrying at this same pixel.
+    if (a.mode !== 'amphibious' && a.mode !== 'water')
         return;
     for (const goal of [nav.nearest(a, 'water'), nav.nearest({ x: 384, y: 148 }, 'water')]) {
         if (!nav.isWater(goal))

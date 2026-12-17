@@ -1,5 +1,42 @@
 # Validation
 
+## Showers and the southern crossing in v1.16.0
+
+The [day-long simulation](../tests/world.test.mjs) ran 691,200 steps
+at 8 Hz with Natural settings, seed 20261201, the default 28.8-minute
+day and automatic weather. There were no invitations or staged scenes.
+The run included 325 crossings to the east and 260 to the west, about
+one crossing every 2 minutes 28 seconds. During 42 showers the simulation
+recorded 103 rain reactions and 908 puddle games in 23,748 seconds of wet
+weather. That averages one two-jump game every 26 wet seconds across
+the whole clearing. These are counts from one run. A given visitor may
+never pass a puddle.
+
+The [route and weather tests](../tests/showers.test.mjs) check all 186
+walker and direction combinations, blocked landings, a mid-crossing
+reload, a wader fresh out of the pond and Rest mode during a hop.
+They check a manual shower and an automatic drizzle, a crowded exit,
+21 amphibious species that splash and three Grass-type swimmers that
+do not. The tests also measure drying over 60 seconds with a reload,
+Ice probabilities across rarity tiers, night flowers, fireflies and
+old Plash links.
+
+The [feeding checks](../tests/feeding-browser.mjs) compared body and
+berry pixels in 7,648 walking poses and at 3,184 bite points in both
+Chromium and WebKit. Both browsers passed the [Rest mode menu checks](../tests/rest-browser.mjs)
+and opened the two standalone HTML files with external requests blocked.
+Native macOS Plash was outside the Linux test environment.
+
+Each profile passed the [72-hour endurance run](../tests/soak.mjs).
+All seven weather states appeared. Population, effects, visitor memories
+and special visit spacing stayed within their limits.
+
+| Profile | Seed | Visits | Distinct species | Meetings | Peak land / water / air |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Ultra Chill | 4100 | 3,802 | 143 | 561 | 3 / 2 / 1 |
+| Natural | 4101 | 8,729 | 143 | 1,693 | 5 / 3 / 2 |
+| Lively | 4102 | 14,500 | 143 | 2,438 | 7 / 4 / 3 |
+
 ## Tap reactions and Slakoth in v1.15.1
 
 The [reaction tests](../tests/tap-reactions.test.mjs) track a walk, a swim,

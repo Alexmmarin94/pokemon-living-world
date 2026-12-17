@@ -63,7 +63,7 @@ if (process.argv.includes('--portable')) {
     fs.writeFileSync(at('Pokemon-Living-World.html'), portable);
     // The local website picker can use this self-contained folder without a running server.
     fs.mkdirSync(at('plash'), { recursive: true });
-    const wallpaper = portable.replace('<html lang="en">', '<html lang="en" data-options="wallpaper=1&amp;preset=natural&amp;time=cycle&amp;cycleMinutes=36&amp;weather=auto&amp;fps=30">');
+    const wallpaper = portable.replace('<html lang="en">', '<html lang="en" data-options="wallpaper=1&amp;preset=natural&amp;time=cycle&amp;weather=auto&amp;fps=30">');
     fs.writeFileSync(at('plash', 'index.html'), wallpaper);
     console.log('Standalone viewer and offline wallpaper ready.');
 }

@@ -14,7 +14,7 @@ adding another source of sound. These are the preferences behind this project;
 people with ADHD can have very different sensory and attention needs.
 
 **[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
-**[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit)** ·
+**[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=28.8&weather=auto&fps=30&view=fit)** ·
 [Watch the clearing fall asleep](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
 [Watch Torchic eat a berry](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&season=autumn&time=13&weather=clear&seed=5201&view=zoom&zoom=4&pan=0.09,0.69&species=255) ·
 [Extension guide](docs/EXTENDING.md)
@@ -37,7 +37,7 @@ This is an unofficial fan project. [Full credits and licenses](THIRD_PARTY_NOTIC
 3. Paste this complete public URL and click **Add**:
 
    ```text
-   https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit
+   https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=28.8&weather=auto&fps=30&view=fit
    ```
 
 4. Under **Show on**, choose the display where you want the wallpaper.
@@ -57,7 +57,7 @@ needed to load the hosted world. For reliable offline use, use the local options
 For a quieter wallpaper at 15 FPS, use:
 
 ```text
-https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=ultra-chill&time=cycle&cycleMinutes=36&weather=auto&fps=15
+https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=ultra-chill&time=cycle&cycleMinutes=28.8&weather=auto&fps=15
 ```
 
 [Plash author's setup guide](https://sindresorhus.com/guides/website-wallpaper-mac).
@@ -158,6 +158,29 @@ the background. You can still change the time and weather independently.
 | Evergreens frame a sage meadow. Look for a golden leaf passing between friends. | Snow settles on the trees. Rainy weather brings thicker flurries while swimmers keep the lake company. |
 
 Click any picture to open a separate preview. Your own clearing stays saved.
+When snow falls, Ice types are 50% more likely to appear among eligible
+visitors. Choosing Rain or Drizzle in winter brings heavier snow.
+
+## Across the pond and into the rain
+
+| [Slakoth on the stone](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=stepping-stone&species=287&seed=287&view=zoom&zoom=3&pan=0.92,0.96) | [The first drops](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=showers&seed=5282&view=zoom&zoom=2.6&pan=0.285,0.52) | [Wooper's splash](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=showers&seed=5282&view=zoom&zoom=2.6&pan=0.285,0.52) |
+| --- | --- | --- |
+| ![Slakoth pauses on the stone between the two banks](docs/captures/showers/stone.png) | ![A question mark and a raindrop appear above Pikachu as Wooper approaches a puddle](docs/captures/showers/rain.png) | ![Wooper smiles and kicks up droplets while Bulbasaur stays nearby](docs/captures/showers/splash.png) |
+
+Watch the narrow stream at the bottom of the lake. Any of the 93 walkers
+can pause at the edge, hop onto the rock, steady itself and jump to the
+other bank. [Watch Sentret come back from the right](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=stepping-stone&from=east&species=161&seed=161&view=zoom&zoom=3&pan=0.92,0.96).
+
+Try **Weather → Rain** or **Drizzle** outside winter. The first drops get
+the same reaction in Auto. Most walkers notice the rain and take a trail
+home. Amphibious visitors take their places. Watch for a smile, two little
+jumps and a spray of droplets when one steps in a puddle. Grass types can
+stay or arrive throughout the shower. Even Lotad keeps its feet still
+in puddles. Swimmers continue their visits and flights go on as usual.
+You can still invite a specific visitor.
+
+When the sky clears, puddles shrink away over one real minute. The visitors
+finish their stays at their own pace and the usual mix of walkers returns.
 
 ## Rest mode
 
@@ -168,8 +191,11 @@ its eyes for a yawn. Shinx stretches its front paws.
 Every group gets a campfire. A Fire-type already in the clearing lights it.
 If the group needs a host, Charmander comes down the trail as the others
 get sleepy. It looks for a clear patch beside the path near the lake. A
-neighbor or two can settle nearby. Rain keeps the flame low, and the glow
-softens to embers as the night goes on.
+neighbor or two can settle nearby. The glow softens to embers as the night
+goes on. Fireflies keep moving and flowers stay visible under the moonlight.
+
+Rest mode holds off rain and drizzle. Trying either weather control shows
+a quiet reminder. The previous weather setting resumes when you wake the group.
 
 | Getting sleepy | By the fire |
 | --- | --- |
@@ -232,7 +258,7 @@ swimmers taking the same bend a moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.15.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.15.1)
+[v1.16.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.16.0)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -293,16 +319,16 @@ scenery. On a 1024 × 600 display, 100% already fills the screen. Choose
 - **Occasional conversations:** two nearby Pokémon approach, face each other,
   and take turns replying in pixel speech bubbles for about ten seconds.
 - **Growing berries:** six trees in three groves each grow three berries through several stages.
-  Visitors eat them one at a time; the next harvest changes variety. Rain speeds
+  Visitors eat them one at a time. Carriers hold a berry close to their paws
+  or muzzle as they turn. The next harvest changes variety. Rain speeds
   growth, and some growth continues while the world is closed.
-- **Light and weather:** a full day lasts 36 minutes by default. Shallow and deep
+- **Daylight and weather** change as you watch. By default a day lasts
+  **28 minutes and 48 seconds**. Shallow and deep
   water, fragmented reflections, moving shadows, local mist, and the dock light
-  change the atmosphere. Rain leaves puddles that dry gradually. The longer
-  dusk is part of the same 36-minute day. A passing breeze moves treetops and
-  the lake, and some flowers close after dark or during rain.
-- **Slow seasons:** summer comes first; each season lasts five real days, with
+  change the atmosphere. A passing breeze moves the treetops and the lake.
+- **Slow seasons** start in summer. Each lasts five real days, with
   a gradual transition during its last day. Seasons continue while closed and
-  gently catch up when reopened, independently of the 36-minute day.
+  gently catch up when reopened, independently of the daylight cycle.
 - **Rare events:** Mew crosses in seconds, on a separate timer averaging 48 hours
   of active running time. Gyarados gives a shadow warning, then emerges, silently
   roars and descends over about ten seconds after roughly two active hours. One
@@ -392,7 +418,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.15.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.15.1.zip)
+Download the [complete v1.16.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.16.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -405,7 +431,7 @@ folder. This requires Python 3; keep its Terminal window open. Then follow the
 same **Add Website… → Add → Show on** steps using this local URL instead:
 
 ```text
-http://127.0.0.1:4173/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=36&weather=auto&fps=30&view=fit
+http://127.0.0.1:4173/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=28.8&weather=auto&fps=30&view=fit
 ```
 
 Here the server and Plash must run on the **same Mac**. Stop the server with
@@ -440,7 +466,7 @@ separate storage; moving between them does not transfer your saved world.
 | `quick` / `controls` | `quick=1` opens quick settings in the viewer; `controls=0` disables them. |
 | `preset` | `ultra-chill`, `natural`, `lively`. |
 | `time` | `local`, `cycle`, `fixed`, or a time such as `18:45`. |
-| `hour` / `cycleMinutes` | Fixed/start hour as a decimal; cycle length from 2 to 1440 minutes (default 36). |
+| `hour` / `cycleMinutes` | Fixed or starting hour as a decimal. The cycle lasts 2 to 1440 minutes (default 28.8). Legacy wallpaper links with 36 use the new default. Add `clock=custom` to keep 36. |
 | `weather` | `auto`, `clear`, `partly-cloudy`, `overcast`, `breeze`, `drizzle`, `rain`, `mist`. |
 | `fps` / `seed` | 15, 30, or 60 FPS; integer seed from 0 to 4294967295. |
 | `density` / `speed` / `spawns` | Population 0–1.8; speed 0.3–1.8; arrival rate 0.1–2. |

@@ -1,6 +1,33 @@
 import { setState, visitTree } from './behaviour.js';
 import { bites } from './feeding.js';
 import { previewResident } from './cozy-preview.js';
+import { approachStone } from './resident-visits.js';
+export function steppingStonePreview(w, species, east) {
+    const bank = w.nav.crossing;
+    if (!bank)
+        return;
+    const id = w.species.find(s => s.id === species && s.abilities.includes('walk') &&
+        s.appearance !== 'extraordinary')?.id ?? 287;
+    w.residents.length = 0;
+    const a = previewResident(w, id, east ? bank.east.x + 16 : bank.west.x - 16, bank.west.y, 'land');
+    if (a && approachStone(a, w.nav))
+        setState(a, 'walk', 9999);
+}
+export function showerPreview(w) {
+    w.residents.length = 0;
+    previewResident(w, 25, 220, 152, 'land');
+    previewResident(w, 1, 136, 204, 'land');
+    previewResident(w, 129, 368, 180, 'water');
+    const walker = previewResident(w, 194, 148, 168, 'land');
+    if (walker) {
+        walker.path = [{ x: 204, y: 168 }];
+        walker.speedFactor = 1;
+        setState(walker, 'walk', 9999);
+    }
+    w.env.wetness = .68;
+    w.cfg.weather = 'rain';
+    w.env.quickWeather();
+}
 // Show a diagonal pull, a northbound walk and a pause at the bend.
 export function slakothPreview(w) {
     w.residents.length = 0;

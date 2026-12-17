@@ -1,6 +1,9 @@
 import { clamp } from './types.js';
 import { SEASONS } from './seasons.js';
 export const WEATHERS = ['clear', 'partly-cloudy', 'overcast', 'breeze', 'drizzle', 'rain', 'mist'];
+export const isRain = (weather) => weather === 'rain' || weather === 'drizzle';
+export const restWeatherNotice = "Let's keep the clearing dry while everyone sleeps. Turn off Rest mode for rain.";
+export const DAY_MINUTES = 36 / 1.25;
 export const PRESETS = {
     'ultra-chill': { density: 0.54, speed: 0.63, spawns: 0.63, events: 0.55, ambient: 0.80 },
     natural: { density: 1, speed: 1, spawns: 1, events: 1, ambient: 1 },
@@ -12,7 +15,7 @@ export function clampZoom(value) {
 }
 export const DEFAULTS = {
     rest: false, season: 'auto',
-    view: 'fit', zoom: MIN_ZOOM, anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: 36, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
+    view: 'fit', zoom: MIN_ZOOM, anchor: 'center', pan: null, shortcuts: true, notes: true, noteLanguage: 'en', preset: 'natural', ...PRESETS.natural, time: 'cycle', hour: 10, cycleMinutes: DAY_MINUTES, seasonDays: 5, weather: 'auto', fps: 30, seed: 1, shinyChance: 1 / 2048, debug: false
 };
 const bounds = {
     zoom: [MIN_ZOOM, MAX_ZOOM], density: [0, 1.8], speed: [0.3, 1.8], spawns: [0.1, 2], events: [0, 3], ambient: [0, 1.6], hour: [0, 23.99], cycleMinutes: [2, 1440], seasonDays: [1, 90], seed: [0, 4294967295], shinyChance: [0, 1]
@@ -79,6 +82,9 @@ export function settings(raw, base = DEFAULTS) {
 export function fromURL(query, stored, randomSeed) {
     const base = settings(stored, { ...DEFAULTS, seed: randomSeed });
     const args = Object.fromEntries(query);
+    // Older Plash links included the old default even when it was never edited.
+    if (args.wallpaper === '1' && Number(args.cycleMinutes) === 36 && !args.clock)
+        args.cycleMinutes = String(DAY_MINUTES);
     if (args.time && /^\d{1,2}(:\d{2})?$/.test(args.time)) {
         const [h, m = '0'] = args.time.split(':');
         args.hour = String(Number(h) + Number(m) / 60);
@@ -99,6 +105,8 @@ export function wallpaperLink(c, base) {
     url.hash = '';
     const q = url.searchParams;
     q.set('wallpaper', '1');
+    if (c.cycleMinutes === 36)
+        q.set('clock', 'custom');
     q.set('view', c.view);
     if (c.view === 'zoom')
         q.set('zoom', String(clampZoom(c.zoom)));

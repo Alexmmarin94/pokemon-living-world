@@ -345,7 +345,8 @@ export class Neighborhood {
     }
     snapshot(w: World, visitSerial: number): NeighborhoodState {
         const active: Visit[] = w.residents.filter(a => a.identity && a.visitLeft > 0 && !['depart','hide'].includes(a.state)).slice(0,MAX_VISITS)
-            .map(a => ({...coords(a), uid:a.uid,identity:a.identity!,species:a.species.id,lane:a.lane,shiny:a.shiny,
+            .map(a => ({...coords(a.crossing && a.crossing.elapsed >= 0 ?
+                a.crossing.elapsed < 1.5 ? a.crossing.from : a.crossing.to : a), uid:a.uid,identity:a.identity!,species:a.species.id,lane:a.lane,shiny:a.shiny,
                 age:a.age,left:a.visitLeft,dir:a.dir,depth:a.depth,homeAt:a.homeAt ?? 0,
                 regular:!!a.regular,invited:!!a.invited,home:a.home && coords(a.home),recognized:a.recognized?.slice(-4),flight:a.flight && structuredClone(a.flight),
                 arrival:a.state === 'arrive' && a.passage ? { passage:a.passage, left:a.passage === 'trail' ? 0 : a.timeLeft } : undefined }));

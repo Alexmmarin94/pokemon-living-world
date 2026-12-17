@@ -40,7 +40,7 @@ export async function feedingBrowser(browser, base) {
                 }
                 return false;
             }
-            let checked = 0;
+            let checked = 0, carries = 0;
             const gaps = [];
             for (const s of assets.species.filter(s => bites[s.id])) for (const shiny of [false, true]) {
                 const a = makeResident(1, s, 'land', { x, y }, w.rng, true, shiny);
@@ -59,12 +59,33 @@ export async function feedingBrowser(browser, base) {
                     if (!touches(mask(body), mask(fruit))) gaps.push([s.name, shiny, side, kind, t]);
                     checked++;
                 }
+                // Check this palette before its sheet leaves the image cache.
+                // The gift draw covers shoulder occlusion and anchor rounding.
+                const sheet = assets.get(s, shiny ? 'shiny' : 'walk').frame;
+                a.snack = undefined;
+                setState(a, 'walk', 9999);
+                a.path = [{x: 188, y}];
+                w.cozy.gifts = [{ owner: a.uid, carrying: true, kind: 0, x, y, left: 180 }];
+                for (let dir = 0; dir < sheet.dirs; dir++) for (let f = 0; f < sheet.frames; f++) {
+                    a.dir = dir;
+                    a.gait = (f + .5) / .38;
+                    a.prevGait = a.gait - .5;
+                    w.cozy.gifts[0].kind = (f + dir) % 4;
+                    renderer.picking.clear();
+                    body.clearRect(x - size / 2, y - size / 2, size, size);
+                    fruit.clearRect(x - size / 2, y - size / 2, size, size);
+                    renderer.resident(a, w, 1, 2);
+                    if (!touches(mask(body), mask(fruit))) gaps.push([s.name, shiny, dir, f]);
+                    carries++;
+                }
+                w.cozy.gifts = [];
             }
-            return { gaps, checked };
+            return { gaps, checked, carries };
         });
         assert.ok(result.checked > 3000);
         assert.deepEqual(result.gaps, []);
-        console.log('Verified body and berry contact at ' + result.checked + ' bite points.');
+        assert.ok(result.carries > 3000);
+        console.log('Verified body and berry contact at ' + result.checked + ' bite points and ' + result.carries + ' walking poses.');
     } finally {
         await page.close();
     }

@@ -37,10 +37,11 @@
         <label>Ambient motion <span><input type="range" name="ambient" min="0" max="1.6" step=".05"><output data-for="ambient"></output></span></label>
         <label>Clock<select name="time"><option value="local">Local time</option><option value="cycle">Day–night cycle</option><option value="fixed">Fixed time</option></select></label>
         <label>Time <span><input type="range" name="hour" min="0" max="23.75" step=".25"><output data-for="hour"></output></span></label>
-        <label>Day length (minutes)<input type="number" name="cycleMinutes" min="2" max="1440"></label>
+        <label>Day length (minutes)<input type="number" name="cycleMinutes" min="2" max="1440" step="any"></label>
         <label>Season<select name="season"><option value="auto">Automatic</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
         <label>Days per season<input type="number" name="seasonDays" min="1" max="90" step="any"></label>
         <label>Weather<select name="weather"><option value="auto">Automatic</option></select></label>
+        <p id="rest-weather-notice" role="status" hidden></p>
       </fieldset>
       <fieldset><legend>Display and simulation</legend>
         <label>Frames per second<select name="fps"><option>15</option><option>30</option><option>60</option></select></label>

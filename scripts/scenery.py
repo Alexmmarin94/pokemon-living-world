@@ -368,6 +368,8 @@ for j in range((H+CELL-1)//CELL):
         c=samples[0]
         if "#" in samples: c="#"
         elif c!="b" and any(v=="w" for v in samples) and any(v not in ("w","b") for v in samples):c="s"
+        # Dry shoulder between the northeastern trunk and the bend in the lake.
+        if (cx,cy)==(484,108) and (cx,cy) not in pool: c="g"
         row+=c
     rows.append(row)
 # Run-length spans allow fast, exact water lookups without sampling the rendered image.

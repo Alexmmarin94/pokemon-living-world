@@ -34,7 +34,7 @@ function projected(a) {
 function perceives(w, a, s) {
     const bird = a.flight && (a.state === 'perch' || ['light', 'call', 'ripple', 'petal'].includes(s.kind));
     const leavingCover = s.kind === 'weather' && a.state === 'shelter' && w.env.current.rain < .25;
-    if (a === s.source || a.berry !== undefined || !(bird || leavingCover || receptive.has(a.state)) ||
+    if (w.reserved(a) || a === s.source || a.berry !== undefined || !(bird || leavingCover || receptive.has(a.state)) ||
         a.depth > .55 || a.visitLeft < (bird ? 2.8 : 9) || a.shelterAlpha !== undefined && a.shelterAlpha < .5)
         return false;
     const here = projected(a);
@@ -171,7 +171,7 @@ export class Witnesses {
     step(w) {
         for (const r of this.active.values()) {
             const a = r.actor;
-            if (w.cfg.rest || w.specials.busy || !w.cfg.events || !w.cfg.density || !w.residents.includes(a) ||
+            if (w.cfg.rest || w.specials.busy || a.rainExit !== undefined || !w.cfg.events || !w.cfg.density || !w.residents.includes(a) ||
                 ['depart', 'hide', 'social', 'approach'].includes(a.state) || a.visitLeft <= 1 ||
                 r.phase === 'notice' && r.source && !w.residents.includes(r.source))
                 this.release(w, r, 'interrupted');

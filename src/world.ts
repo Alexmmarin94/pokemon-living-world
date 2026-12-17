@@ -12,6 +12,8 @@ import { Navigation } from './navigation.js';
 import { Environment, type HabitatState } from './environment.js';
 import { caps, type Settings } from './settings.js';
 import { fits, Spawner, type RATES } from './spawning.js';
+import { SteppingStone } from './stepping-stone.js';
+import { Rain } from './rain.js';
 import { Effects, occasion } from './events.js';
 import { beginFarewell, decide, depart, facing, makeResident, move, setState, type Resident } from './behaviour.js';
 import { swimTurnSpeed } from './swimming.js';
@@ -34,6 +36,8 @@ export class World {
     readonly nav: Navigation;
     readonly env: Environment;
     readonly spawner: Spawner;
+    readonly rain: Rain;
+    private readonly stone: SteppingStone;
     readonly fx = new Effects();
     greeting?: Greeting;
     readonly residents: Resident[] = [];
@@ -84,6 +88,8 @@ export class World {
         for (const gift of this.cozy.gifts) Object.assign(gift,this.nav.clearNewPlot(gift,knownTrees));
         this.specials = new SpecialVisits(cfg.seed, saved?.habitat.specials);
         this.spawner = new Spawner(species, rates);
+        Object.assign(this.spawner.previous, saved?.habitat.recentVisitors);
+        this.stone = new SteppingStone(cfg.seed);
         this.mew = species.find(s => s.special === 'mythic');
         this.mewRandom = new Random((cfg.seed ^ 0x85ebca6b) >>> 0);
         this.mewIn = this.nextMew();
@@ -94,6 +100,7 @@ export class World {
         }
         this.shinyIds = shiny;
         this.env = new Environment(new Random((cfg.seed ^ 0x9e3779b9) >>> 0), cfg, stamp, saved?.habitat, saved?.offline, map.berries);
+        this.rain = new Rain(cfg.seed, !memory && this.env.showers);
         this.spawnIn = { land: this.rng.between(20, 58), water: this.rng.between(30, 75), air: this.rng.between(24, 65) };
         this.eventIn = this.rng.between(130, 460);
         this.calmIn = this.rng.between(450, 1320);
@@ -114,7 +121,7 @@ export class World {
         return 3600 + this.mewRandom.wait(47 * 3600);
     }
     snapshot(): HabitatState {
-        return { ...this.env.snapshot(), mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this), neighborhood: this.neighbors.snapshot(this, this.nextUid) };
+        return { ...this.env.snapshot(), recentVisitors: { ...this.spawner.previous }, mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this), neighborhood: this.neighbors.snapshot(this, this.nextUid) };
     }
     showMew() {
         if (this.specials.busy || this.cozy.busy || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
@@ -137,7 +144,8 @@ export class World {
             fullMoon: env.fullMoon, berries: env.berries.includes(1) };
         this.neighbors.season(this);
         const s = chosen ?? this.spawner.pick(r, lane, env.hour, env.weather, this.time, this.residents, habitat,
-            candidate => contextBias(candidate.id, context, present) * this.neighbors.bias(this, candidate, lane));
+            candidate => contextBias(candidate.id, context, present) * this.neighbors.bias(this, candidate, lane),
+            { showers: env.showers, replacement: this.rain.replacements > 0, snow: env.snow });
         if (!s)
             return;
         let p = r.pick(site ? this.nav.entries[site] : this.nav.portals[lane]);
@@ -220,8 +228,10 @@ export class World {
                 dailyHabits[a.species.id] ? habitSite(this, a) : undefined));
         this.neighbors.register(this, a, !chosen && !guest);
         this.residents.push(a);
-        if (!guest)
-            this.spawner.record(s, this.time);
+        if (!guest) {
+            this.spawner.record(s, this.time, lane);
+            if (lane === 'land' && this.rain.replacements) this.rain.replacements--;
+        }
         this.spawnCount++;
         return a;
     }
@@ -271,6 +281,9 @@ export class World {
         const g = this.greeting;
         return !!g && g.hold > 0 && this.time <= g.started + g.hold && g.participants.includes(a);
     }
+    reserved(a: Resident) {
+        return !!a.crossing || !!a.splash || a.rainExit !== undefined || this.holding(a);
+    }
     react(p: Point, selected?: Resident | null, paused = false): Greeting | undefined {
         this.greeting = undefined;
         const hit = selected === undefined ? this.residents.slice().reverse().find(a =>
@@ -288,7 +301,7 @@ export class World {
                 symbol: eating ? 'surprise' : 'question', hold: eating || paused ? 0 : STEP * 5 };
             if (!paused && !eating) {
                 if (partner) facing(partner, hit);
-                if (this.nav.isWater(hit) && !hit.flight && !this.cfg.rest) this.fx.add('ripple', hit, 2.4, 1.3);
+                if (!hit.crossing && this.nav.isWater(hit) && !hit.flight && !this.cfg.rest) this.fx.add('ripple', hit, 2.4, 1.3);
             }
             return this.greeting;
         }
@@ -315,7 +328,7 @@ export class World {
                 return;
         }
         else if (k === 'leap') {
-            const fish = this.residents.find(a => a.species.abilities.includes('jump') && this.nav.isWater(a) && !['depart', 'hide', 'arrive', 'approach', 'social'].includes(a.state));
+            const fish = this.residents.find(a => a.species.abilities.includes('jump') && !this.reserved(a) && this.nav.isWater(a) && !['depart', 'hide', 'arrive', 'approach', 'social'].includes(a.state));
             if (!fish)
                 return;
             fish.path = [];
@@ -343,7 +356,11 @@ export class World {
         if (this.env.weather !== oldWeather)
             this.weatherChanges++;
         this.fx.step(dt);
+        this.rain.step(this);
         if (this.cfg.rest) {
+            for (const a of this.residents) {
+                if (a.crossing && a.crossing.elapsed < 0) a.crossing = undefined;
+            }
             this.specials.step(this, dt);
             this.rest.step(this, dt);
         } else {
@@ -351,6 +368,7 @@ export class World {
             this.daytime(dt, oldWeather);
         }
         this.advanceResidents(dt);
+        this.rain.checkSteps(this);
         if (!this.cfg.rest) this.quietMoments.step(this);
     }
     private daytime(dt: number, oldWeather: Environment['weather']) {
@@ -367,11 +385,11 @@ export class World {
         }
         const lanes = ['land', 'water', 'air'] as const;
         for (const lane of lanes) {
-            const rain = this.env.current.rain;
-            const activity = lane === 'air' ? 1 - rain * .65 : lane === 'water' ? 1 + rain * .22 : 1 - rain * .08;
+            const activity = lane === 'water' ? 1 + this.env.current.rain * .22 : 1;
+            if (lane === 'land' && this.rain.replacements) this.spawnIn.land = Math.min(this.spawnIn.land, 2);
             this.spawnIn[lane] -= dt * this.cfg.spawns * activity;
             if (this.spawnIn[lane] <= 0) {
-                if (!this.quiet || r.next() < .32)
+                if (lane === 'land' && this.rain.replacements || !this.quiet || r.next() < .32)
                     this.spawn(lane);
                 const mean = { land: 36, water: 66, air: 110 }[lane] / Math.max(.35, this.cfg.density);
                 this.spawnIn[lane] = mean * .32 + r.wait(mean * .68);
@@ -389,6 +407,7 @@ export class World {
             }
         }
         this.specials.step(this, dt);
+        this.stone.plan(this);
         this.cozy.step(this, dt, oldWeather);
         this.eventIn -= dt * this.cfg.events;
         if (this.eventIn <= 0) {
@@ -417,6 +436,8 @@ export class World {
             a.prevDepth = a.depth;
             if (this.holding(a)) {
                 a.prevHeight = a.altitude;
+                if (a.crossing) a.crossing.prev = a.crossing.elapsed;
+                if (a.splash) a.splash.prev = a.splash.elapsed;
                 // These two animations use absolute world time instead of resident age.
                 if (a.quietPose) a.quietPose.start += dt;
                 if (a.swimStroke?.turn) a.swimStroke.turn.endsAt += dt;
@@ -428,6 +449,12 @@ export class World {
                 continue;
             }
             if (!this.cfg.rest || a.flight) a.age += dt;
+            if (this.rain.control(this, a, dt)) continue;
+            if (a.crossing && !this.specials.sceneLocked) {
+                if (!this.cfg.rest) a.visitLeft -= dt;
+                this.stone.control(this, a, dt);
+                continue;
+            }
             if (!a.flight && this.nav.outsideLake(a)) {
                 if (!a.returningToLake) {
                     a.path = this.nav.returnToLake(a);
@@ -480,7 +507,8 @@ export class World {
             }
             if (a.path.length) {
                 const base = a.species.speed * a.speedFactor * this.cfg.speed;
-                const speed = a.passage === 'trail' ? (this.cfg.rest && a.state === 'arrive' ? 17 : trailSpeed(this, a)) :
+                const speed = a.passage === 'trail' ? (this.cfg.rest && a.state === 'arrive' ? 17 :
+                    a.rainExit !== undefined ? Math.max(19 * this.cfg.speed, trailSpeed(this, a)) : trailSpeed(this, a)) :
                     base * (a.state === 'depart' ? 1.1 : a.state === 'submerge' ? .64 : 1);
                 advanceRoute(this, a, dt, swimTurnSpeed(a, this.nav, this.time, dt, speed));
                 if (!a.path.length) {

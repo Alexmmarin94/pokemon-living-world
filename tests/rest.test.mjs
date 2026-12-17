@@ -90,16 +90,20 @@ test('A group says goodnight, one host kindles a dry hearth, and the same reside
     assert.equal(hearth.warmth, .56);
     change(w, { weather: 'rain' });
     advance(w, 90);
-    assert.equal(hearth.warmth, .48);
+    assert.equal(w.env.current.rain, 0);
+    assert.equal(hearth.warmth, .56);
     change(w, { rest: false });
     advance(w, 4);
     assert.equal(w.env.hour, 13);
     assert.equal(w.rest.hearth, undefined);
-    assert.ok(w.residents.every(a => a.state !== 'sleep' && a.visitLeft < 120));
+    for (const [uid] of start) {
+        const a = w.residents.find(b => b.uid === uid);
+        assert.ok(a && a.state !== 'sleep' && a.visitLeft < 120);
+    }
     assert.equal(w.invite(25, 'land'), 'arriving');
 });
 
-test('A downpour leaves a low flame. A held visit waits through a full sleep cycle', () => {
+test('Rest keeps a downpour out until morning and holds an extraordinary visit', () => {
     const w = create({ weather: 'rain' });
     w.residents.length = 0;
     previewResident(w, 4, 213, 168, 'land');
@@ -107,13 +111,15 @@ test('A downpour leaves a low flame. A held visit waits through a full sleep cyc
     change(w, { rest: true });
     advance(w, 45);
     assert.equal(w.rest.hearth.host.species.id, 4);
-    assert.equal(w.rest.hearth.warmth, .48);
+    assert.equal(w.env.current.rain, 0);
+    assert.ok(w.rest.hearth.warmth >= .56);
     assert.equal(w.specials.active, undefined);
     assert.equal(w.specials.snapshot().request.id, 130);
     assert.equal(w.invite(243, 'land'), 'occupied');
     change(w, { rest: false });
     for (let i = 0; i < 160 && !w.specials.active; i++) advance(w);
     assert.equal(w.specials.active?.actor.species.id, 130);
+    assert.equal(w.env.weather, 'rain');
 });
 
 test('A single overnight Charmander comes down the trail, lights the fire and stays on reload', () => {
@@ -148,7 +154,8 @@ test('A single overnight Charmander comes down the trail, lights the fire and st
         assert.ok(initial.every(a => w.residents.includes(a)));
         const { origin, warmth } = w.rest.hearth;
         assert.equal(w.rest.hearth.host, host);
-        assert.equal(warmth, .48);
+        assert.equal(warmth, 1);
+        assert.equal(w.env.current.rain, 0);
         assert.ok(Math.hypot(origin.x - 229, origin.y - 163) < 32);
         assert.ok(Math.hypot(host.x - origin.x, host.y - origin.y) < 30);
         assert.ok(Math.hypot(neighbor.x - origin.x, neighbor.y - origin.y) < 42);

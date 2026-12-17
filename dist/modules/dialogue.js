@@ -164,3 +164,16 @@ export function balloon(c, x, y, symbol, phase) {
     }
     c.globalAlpha = 1;
 }
+// A small sky-blue drop beside the question keeps a shower distinct from a tap.
+export function rainMark(c, x, y) {
+    tapMark(c, x - 4, y, 'question');
+    const drop = symbols.drop;
+    for (let j = 0; j < drop.length; j++)
+        for (let i = 0; i < drop[j].length; i++) {
+            const color = palette[drop[j][i]];
+            if (color) {
+                c.fillStyle = color;
+                c.fillRect(x + i + 1, y + j - 3, 1, 1);
+            }
+        }
+}

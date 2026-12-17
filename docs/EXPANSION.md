@@ -25,11 +25,11 @@ The approved map layout, collision grid, water boundaries, perches, crops and
 ordinary actor positions are unchanged by render-only work. Rendering uses its
 own randomness; masks and image readback are prepared once, not every frame.
 
-Seasons do not run on the 36-minute day/night clock. `seasonDays=5` controls their
+Seasons run independently of the daylight cycle. `seasonDays=5` controls their
 real-day duration (1–90 supported). A backwards wall clock cannot rewind a
 season. On reopening, scenery blends toward the elapsed seasonal phase without
-generating missed visits. Wetness resumes from its stored value and dries during
-active simulation; it does not fast-forward a backlog of rain effects.
+generating missed visits. Remaining puddle time persists across reloads.
+Dry time away counts toward the one-minute limit.
 
 ## Gyarados and the running legends
 

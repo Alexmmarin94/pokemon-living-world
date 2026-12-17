@@ -6,10 +6,12 @@ import { groundPetal } from './meadow-weather.js';
 import { blossom, hollows } from './cozy-sites.js';
 import { firelight, drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js';
 import { Landscape } from './landscape.js';
-import { bubble, exchange, sleepCue, tapMark, tapPose } from './dialogue.js';
+import { balloon, bubble, exchange, rainMark, sleepCue, tapMark, tapPose } from './dialogue.js';
+import { stoneLift } from './stepping-stone.js';
+import { landings, splashLift } from './rain.js';
 import { glint } from './note-art.js';
 import { branches } from './orchard.js';
-import { drawBites, feedingPose } from './feeding.js';
+import { berryGrip, drawBites, feedingPose } from './feeding.js';
 import { idleDrawing, quietFrame, slakothFrame, yawnDetail } from './quiet-poses.js';
 import { waterPose } from './swimming.js';
 import { Atmosphere, light } from './atmosphere.js';
@@ -97,18 +99,8 @@ export class Renderer {
         wind += w.env.gustAt(p.x) * (.8 - w.env.current.rain * .52) * w.cfg.ambient;
         const osc = Math.sin(t * .75 + p.phase * .34) + .42 * Math.sin(t * .41 + p.phase);
         const dx = osc * wind > .52 ? 1 : osc * wind < -.80 ? -1 : 0;
-        if (p.flower !== undefined) {
-            const state = blossom(w, p.flower);
-            if (state === 'absent')
-                return;
-            if (state === 'closed') {
-                c.fillStyle = '#779564';
-                c.fillRect(p.x, p.y - 2, 1, 3);
-                c.fillStyle = '#c2b992';
-                c.fillRect(p.x, p.y - 3, 1, 2);
-                return;
-            }
-        }
+        if (p.flower !== undefined && blossom(w, p.flower) === 'absent')
+            return;
         const flexible = p.flower !== undefined || p.k.startsWith('grass') || p.k.startsWith('reeds') || p.k.startsWith('fern');
         const baseX = p.x + (flexible ? dx : 0);
         this.landscape.tile(c, style.base, baseX, p.y, w);
@@ -155,7 +147,7 @@ export class Renderer {
         const stateAge = a.total - a.timeLeft + f * .125;
         const reaction = this.greeting && tapPose(this.greeting, a, t, this.air.reducedMotion);
         const beat = reaction ?? (a.state === 'social' ? exchange(a, stateAge) : undefined);
-        const wet = w.nav.isWater(a) && a.lane !== 'air';
+        const wet = !a.crossing && w.nav.isWater(a) && a.lane !== 'air';
         const meal = a.state === 'eat' && a.snack && !wet && !a.flight && !a.path.length ?
             feedingPose(a, w.map, stateAge) : undefined;
         const c = this.ctx, entryX = a.prev.x + (a.x - a.prev.x) * f + (beat?.x ?? meal?.lean ?? 0);
@@ -215,7 +207,9 @@ export class Renderer {
         // must never affect body size. Scale only the finished scene in viewport().
         const prog = stateProgress(a, f);
         const gait = between(a.prevGait, a.gait, f);
-        const jump = a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
+        const spray = a.splash && between(a.splash.prev, a.splash.elapsed, f);
+        const jump = a.crossing ? stoneLift(a.crossing, f) : spray ? splashLift(spray) :
+            a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
         const hide = residentOpacity(a, prog);
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
         if (sleepingPose)
@@ -361,8 +355,27 @@ export class Renderer {
                     }
                 }
             }
+            if (a.crossing && a.crossing.elapsed >= 0) {
+                this.drawShadow(entryX, entryY, Math.min(7, a.species.size * .31) - jump * .17, false, .33 - jump * .013);
+            }
             if (!wet && (!inFlight || altitude < 14))
                 this.landscape.reflectActor(c, w, art, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, entryY, opacity, t);
+            const gift = w.cozy.gifts.find(g => g.carrying && g.owner === a.uid);
+            const behind = dir >= 3 && dir <= 5;
+            const carry = () => {
+                if (!gift)
+                    return;
+                c.globalAlpha = opacity;
+                const grip = berryGrip(art, a.species.id, dir, frame, sole);
+                const fruit = w.map.atlas['ripe' + gift.kind].base;
+                const hand = { x: x + grip.x + (behind ? dir === 3 ? 1 : -1 : 0), y: dy + grip.y + Math.floor(fruit[3] / 2) - 1 };
+                const branch = gift.origin ?? hand;
+                const lift = clamp((t - (gift.lifted ?? w.time - 2)) / .48, 0, 1);
+                this.tile(fruit, branch.x + (hand.x - branch.x) * lift, branch.y + (hand.y - branch.y) * lift - 2 * Math.sin(lift * Math.PI));
+                c.globalAlpha = 1;
+            };
+            if (behind)
+                carry();
             c.globalAlpha = opacity;
             c.drawImage(art.image, frame * sheet.w, dir * sheet.h, sheet.w, h, x, dy, sheet.w, h);
             if (quiet?.kind === 'yawn')
@@ -375,17 +388,32 @@ export class Renderer {
                 this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h + h, x, dy + h, sheet.w, under, c.globalAlpha);
             }
             c.globalAlpha = 1;
-            const gift = w.cozy.gifts.find(g => g.carrying && g.owner === a.uid);
-            if (gift) {
-                c.globalAlpha = exposure;
-                const right = a.dir > 0 && a.dir < 4 || a.dir === 0;
-                const hand = { x: entryX + (right ? 1 : -1) * (a.species.size * .38 + 3), y: footY - a.species.size * .24 };
-                const branch = gift.origin ?? hand, lift = clamp((t - (gift.lifted ?? w.time - 2)) / .85, 0, 1);
-                this.tile(w.map.atlas['ripe' + gift.kind].base, branch.x + (hand.x - branch.x) * lift, branch.y + (hand.y - branch.y) * lift - 3 * Math.sin(lift * Math.PI));
-                c.globalAlpha = 1;
-            }
+            if (!behind)
+                carry();
             if (meal)
                 drawBites(c, this.assets.scenery, w.map, meal, { x: entryX, y: footY });
+            if (spray)
+                this.spray(entryX, entryY, spray);
+        }
+    }
+    spray(x, y, t) {
+        const c = this.ctx;
+        for (const end of landings) {
+            const u = (t - end) / .55;
+            if (u < 0 || u >= 1)
+                continue;
+            c.globalAlpha = .9 * (1 - u * u);
+            this.air.ring(c, x, y, 3 + u * 10, '#d6f4f4');
+            for (const side of [-1, 1])
+                for (let i = 0; i < (this.air.reducedMotion ? 1 : 3); i++) {
+                    const dx = Math.round(x + side * (3 + u * (8 + 4 * i)));
+                    const dy = Math.round(y + 1 - 4 * u * (1 - u) * (i === 1 ? 10 : 5 + i));
+                    c.fillStyle = '#739bb0';
+                    c.fillRect(dx, dy, 2, 2);
+                    c.fillStyle = '#e0faf8';
+                    c.fillRect(dx, dy - 1, 1, 2);
+                }
+            c.globalAlpha = 1;
         }
     }
     trailExposure = (id, x, y) => {
@@ -575,7 +603,7 @@ export class Renderer {
         const sort = [...w.residents, ...(w.specials.active ? [w.specials.active.actor] : [])].sort((a, b) => a.y - b.y);
         const drawActor = (a) => a.species.appearance === 'extraordinary' ? this.extraordinary(w, f, t) : this.resident(a, w, f, t);
         for (const a of sort) {
-            if (a.species.id === 130)
+            if (a.species.id === 130 || a.crossing && a.crossing.elapsed >= 0)
                 continue;
             const wet = w.nav.isWater(a);
             const passage = wet && lakePassage(a);
@@ -623,7 +651,7 @@ export class Renderer {
             }
         }
         this.landscape.mist(c, w, at, false);
-        const groundActors = sort.filter(a => a.lane !== 'air');
+        const groundActors = sort.filter(a => a.lane !== 'air' && !(a.crossing && a.crossing.elapsed >= 0));
         let n = 0;
         for (const p of this.props) {
             while (n < groundActors.length && groundActors[n].y < p.y)
@@ -632,6 +660,10 @@ export class Renderer {
         }
         while (n < groundActors.length)
             drawActor(groundActors[n++]);
+        // Feet on top of the rock must paint after its dark front lip.
+        for (const a of sort)
+            if (a.crossing && a.crossing.elapsed >= 0)
+                drawActor(a);
         const fungi = [[51, 120], [116, 73], [252, 81], [228, 267], [74, 184], [283, 58], [309, 251], [453, 242]];
         for (let i = 0; i < Math.floor(e.mushrooms * fungi.length); i++) {
             const [x, y] = fungi[i];
@@ -646,7 +678,7 @@ export class Renderer {
         for (const a of sort)
             if (a.lane === 'air')
                 this.resident(a, w, f, t);
-        this.air.finish(c, w, at, sun);
+        this.air.finish(c, w, at, sun, t);
         firelight(c, w, at, sun.night);
         drawCozyAir(c, w, at);
         this.landscape.mist(c, w, at, true);
@@ -658,6 +690,17 @@ export class Renderer {
                 this.shine(a, t, w.cfg.rest);
             if (a === this.greeting?.subject || a === this.greeting?.partner)
                 continue;
+            if (a.splash || a.rainExit && t - a.rainExit.at < 2.45) {
+                const body = this.picking.bodyFor(a);
+                if (body && !crossingTrail(a)) {
+                    const x = Math.round(body.x + body.width / 2);
+                    if (a.splash)
+                        balloon(c, x, Math.max(8, body.y - 9), 'happy', a.splash.elapsed / 2.125);
+                    else
+                        rainMark(c, x, Math.max(6, body.y - 6));
+                }
+                continue;
+            }
             const cue = w.rest.cue(a, t);
             if (cue && a.depth < .56) {
                 const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 3);

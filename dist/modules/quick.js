@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { settings, PRESETS, MIN_ZOOM, MAX_ZOOM, plashURL } from './settings.js';
+import { settings, PRESETS, MIN_ZOOM, MAX_ZOOM, isRain, restWeatherNotice, plashURL } from './settings.js';
 import { fits } from './spawning.js';
 const hours = [['auto', 'Cycle', 'auto'], ['6.5', 'Dawn', 'dawn'], ['13', 'Day', 'clear'],
     ['18.5', 'Dusk', 'dusk'], ['22.5', 'Night', 'night']];
@@ -26,6 +26,8 @@ export function visitors(list, filter, search) {
         .sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name));
 }
 export function option(cfg, group, value) {
+    if (cfg.rest && group === 'weather' && isRain(value))
+        return cfg;
     if (group === 'hour')
         return settings(value === 'auto' ? { time: 'cycle' } : { time: 'fixed', hour: value }, cfg);
     return settings({ [group]: value }, cfg);
@@ -123,7 +125,9 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
       </section>
       <section><h3>Time<span id="q-time"></span></h3><div id="q-hour" role="group" aria-label="Time of day"></div></section>
       <section><h3>Season</h3><div id="q-season" role="group" aria-label="Season"></div></section>
-      <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div></section>
+      <section><h3>Weather</h3><div id="q-weather" role="group" aria-label="Weather"></div>
+        <p id="q-weather-notice" role="status" hidden></p>
+      </section>
       <button type="button" id="q-pick">Invite a Pokémon</button>
       <section id="q-presentation"><h3>View</h3>
         <label for="q-view">Framing</label>
@@ -248,7 +252,9 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
         box.querySelectorAll('#q-preset button, #q-hour button').forEach(b => b.disabled = cfg.rest);
         mark('q-season', cfg.season);
         mark('q-preset', stock.density === cfg.density && stock.spawns === cfg.spawns && stock.speed === cfg.speed ? cfg.preset : '');
-        mark('q-weather', cfg.weather);
+        mark('q-weather', cfg.rest && isRain(cfg.weather) ? 'clear' : cfg.weather);
+        el('q-weather-notice').hidden = true;
+        el('q-weather').querySelectorAll('button').forEach(b => b.setAttribute('aria-disabled', String(cfg.rest && isRain(b.value))));
         mark('q-hour', cfg.rest ? '22.5' : cfg.time === 'cycle' ? 'auto' : cfg.time === 'fixed' ? String(cfg.hour) : '');
         const minutes = Math.round(cfg.hour * 60) % 1440;
         el('q-time').textContent = cfg.rest ? 'Rest mode' : cfg.time === 'local' ? 'Local time' : cfg.time === 'cycle' ? cfg.cycleMinutes + ' min' :
@@ -265,6 +271,13 @@ export function quickPanel(assets, get, change, invite, advanced, togglePause, v
     for (const [group, choices] of [['preset', activity], ['hour', hours], ['season', seasons], ['weather', weather]]) {
         choices.forEach(([value, label, symbol]) => {
             const b = button(label, () => {
+                if (group === 'weather' && get().rest && isRain(value)) {
+                    const notice = el('q-weather-notice');
+                    notice.hidden = false;
+                    notice.textContent = restWeatherNotice;
+                    notice.scrollIntoView({ block: 'nearest' });
+                    return;
+                }
                 change(option(get(), group, value));
                 paint();
             });

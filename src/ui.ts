@@ -1,4 +1,4 @@
-import { DEFAULTS, PRESETS, WEATHERS, settings, plashURL, type Settings, type Preset } from './settings.js';
+import { DEFAULTS, PRESETS, WEATHERS, isRain, restWeatherNotice, settings, plashURL, type Settings, type Preset } from './settings.js';
 const weatherNames = ['Clear', 'Partly cloudy', 'Overcast', 'Breeze', 'Drizzle', 'Rain', 'Light mist'];
 export function panel(initial: Settings, onChange: (v: Settings) => void, onReset: () => void, onBreeze: () => void) {
     const dialog = document.querySelector<HTMLDialogElement>('#settings')!;
@@ -9,6 +9,7 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
     if (credits && embedded)
         credits.href = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(embedded);
     const weather = get('weather') as HTMLSelectElement;
+    const notice = document.querySelector<HTMLElement>('#rest-weather-notice')!;
     WEATHERS.forEach((v, i) => weather.add(new Option(weatherNames[i], v)));
     let cfg = initial;
     let previousFocus: HTMLElement | null = null;
@@ -46,6 +47,8 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
                 output.value = key === 'hour' ? String(Math.floor(cfg.hour)).padStart(2, '0') + ':' + String(Math.round((cfg.hour % 1) * 60)).padStart(2, '0') : Number(val).toFixed(2) + '×';
         }
         for (const name of ['preset', 'density', 'speed', 'spawns', 'events', 'time']) get(name).disabled = cfg.rest;
+        notice.hidden = true;
+        if (cfg.rest && isRain(cfg.weather)) weather.value = 'clear';
         get('hour').disabled = cfg.rest || cfg.time === 'local';
         get('cycleMinutes').disabled = cfg.rest || cfg.time !== 'cycle';
         get('seasonDays').disabled = cfg.season !== 'auto';
@@ -77,6 +80,12 @@ export function panel(initial: Settings, onChange: (v: Settings) => void, onRese
         const el = event.target as HTMLInputElement;
         if (!el.name || (el.type === 'number') !== (event.type === 'change'))
             return;
+        if (cfg.rest && el.name === 'weather' && isRain(el.value)) {
+            paint();
+            notice.hidden = false;
+            notice.textContent = restWeatherNotice;
+            return;
+        }
         if (el.name === 'preset')
             cfg = { ...cfg, preset: el.value as Preset, ...PRESETS[el.value as Preset] };
         else

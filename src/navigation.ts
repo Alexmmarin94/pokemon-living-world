@@ -13,6 +13,7 @@ export class Navigation {
     readonly height: number;
     readonly count: number;
     readonly lakeSouthLimit: number;
+    readonly crossing?: { west: Point; east: Point; stone: Point };
     private points: Record<Travel, Point[]> = { land: [], water: [], air: [], amphibious: [] };
     readonly entries: Record<'grove' | 'shore' | 'meadow', Point[]>;
     readonly portals: Record<'land' | 'water' | 'air', Point[]>;
@@ -63,6 +64,13 @@ export class Navigation {
         }
         const land = [...map.grass.map(g => this.nearest({ x: g[0], y: g[1] }, 'land')),
             this.nearest({ x: 120, y: 298 }, 'land'), this.nearest({ x: 223, y: 1 }, 'land')];
+        if (outlet) {
+            const span = map.water[outlet.y].find(([l, r]) => outlet.x >= l && outlet.x <= r)!;
+            const west = this.nearest({ x: span[0] - 1, y: outlet.y }, 'land');
+            const east = this.nearest({ x: span[1] + 1, y: outlet.y }, 'land');
+            if (west.x < outlet.x && outlet.x < east.x && east.x - west.x <= 6 * map.cell)
+                this.crossing = { west, east, stone: { x: outlet.x, y: outlet.y - 6 } };
+        }
         const shore = map.props.filter(p => p.k.startsWith('reeds')).map(p => this.nearest(p, 'land'));
         this.entries = { grove: land.slice(0, -2), meadow: land.slice(-2), shore };
         this.portals = {
@@ -109,6 +117,11 @@ export class Navigation {
             return false;
         const row = this.map.water[Math.round(p.y)];
         return !!row?.some(([a, b]) => p.x >= a && p.x <= b);
+    }
+    // The eastern meadow runs along the entire right edge of the lake.
+    eastBank(p: Point) {
+        const row = this.map.water[Math.round(p.y)];
+        return !!this.crossing && !!row?.length && p.x > row[row.length - 1][1];
     }
     nearest(p: Point, mode: Travel): Point {
         const i = this.index(p);

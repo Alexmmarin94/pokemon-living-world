@@ -1,5 +1,5 @@
 import { swimPath } from './swimming.js';
-import { GRASS_FADE, LAKE_PASSAGE, lakeDeparture, landDeparture } from './resident-visits.js';
+import { GRASS_FADE, LAKE_PASSAGE, lakeDeparture, landDeparture, approachStone } from './resident-visits.js';
 import { distance } from './types.js';
 import { periodWeight } from './environment.js';
 export function setState(a, state, seconds) {
@@ -75,6 +75,10 @@ export function move(a, dt, speed) {
     }
 }
 export function depart(a, nav, r) {
+    if (a.crossing) {
+        a.crossing.exit = true;
+        return;
+    }
     // A replacement invitation can shorten a visit once its walker is all the way inside.
     if (a.state === 'arrive' && a.passage === 'trail') {
         a.visitLeft = Math.min(a.visitLeft, 1);
@@ -85,9 +89,16 @@ export function depart(a, nav, r) {
     a.snack = undefined;
     if (a.flight)
         return;
-    const water = a.lane === 'water' || a.mode === 'amphibious' && nav.isWater(a);
+    // At a sloped waterline the feet can be on a dry pixel of a swim-only
+    // tile. A wader can still retreat to the water from that tile.
+    const water = a.lane === 'water' || a.mode === 'amphibious' && (nav.isWater(a) || !nav.can(nav.index(a), 'land'));
     const lake = water ? lakeDeparture(a, nav) : undefined;
-    const route = water ? lake && { passage: 'lake', path: lake } : landDeparture(a, nav, r);
+    if (!water && approachStone(a, nav, true)) {
+        a.gesture = undefined;
+        setState(a, 'walk', 9999);
+        return;
+    }
+    const route = water ? lake && { passage: 'lake', path: lake } : landDeparture(a, nav, r, a.rainExit !== undefined);
     if (route) {
         a.passage = route.passage;
         a.path = route.path;
@@ -249,13 +260,6 @@ export function decide(a, nav, e, fx, r, others) {
         return;
     }
     if (!isWet && a.mode !== 'water') {
-        if (e.current.rain > .32 && s.weather !== 'rain' && r.next() < .48) {
-            const cover = nav.portals.land.slice().sort((x, y) => distance(a, x) - distance(a, y))[0];
-            if (distance(a, cover) > 12 && travel(a, cover, nav, 'shelter'))
-                return;
-            setState(a, 'rest', r.between(14, 32));
-            return;
-        }
         const forager = ['forage', 'graze', 'greet'].includes(s.special);
         if (r.next() < (forager ? .20 : .095)) {
             const candidates = nav.map.berries.map(([x, y], i) => ({ x, y, i }))

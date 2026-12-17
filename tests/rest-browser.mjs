@@ -23,11 +23,22 @@ export async function restBrowser(browser, base, output, errors) {
         await load('quick=1');
         await active('#q-rest');
         await active('#q-season button[value=winter]');
+        for (const weather of ['rain', 'drizzle']) {
+            const button = page.locator('#q-weather button[value=' + weather + ']');
+            assert.equal(await button.getAttribute('aria-disabled'), 'true');
+            await button.click({ force: true });
+            await page.locator('#q-weather-notice').waitFor();
+            assert.match(await page.locator('#q-weather-notice').textContent(), /Rest mode/);
+            assert.equal((await saved()).weather, 'clear');
+        }
         await active('#q-hour button[value="22.5"]');
         for (const id of ['#q-pick', '#q-preset button', '#q-hour button'])
             assert.ok(await page.locator(id).first().isDisabled());
         await press('#q-season button[value=spring]');
         await press('#q-more');
+        await page.locator('[name=weather]').selectOption('rain');
+        assert.ok(await page.locator('#rest-weather-notice').isVisible());
+        assert.equal(await page.locator('[name=weather]').inputValue(), 'clear');
         const link = new URL(await page.locator('#wallpaper-link').inputValue());
         assert.equal(link.searchParams.get('season'), 'spring');
         assert.equal(link.searchParams.get('rest'), '1');
@@ -39,6 +50,9 @@ export async function restBrowser(browser, base, output, errors) {
         await press('#close');
         await active('#q-hour button[value="13"]');
         assert.ok(await page.locator('#q-pick').isEnabled());
+        await press('#q-weather button[value=rain]');
+        await active('#q-weather button[value=rain]');
+        assert.ok(await page.locator('#q-weather-notice').isHidden());
         await load(link.searchParams.toString());
         await page.keyboard.press('a');
         await active('#q-rest');

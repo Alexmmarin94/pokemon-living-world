@@ -10,7 +10,7 @@ const hours = Number(process.argv[2] ?? 72);
 if (!Number.isInteger(hours) || hours < 1 || hours > 1200)
     throw Error('Pass an integer between 1 and 1200 hours.');
 for (const [idx, preset] of ['ultra-chill', 'natural', 'lively'].entries()) {
-    const cfg = settings({ seed: 4100 + idx, time: 'cycle', cycleMinutes: 36, preset });
+    const cfg = settings({ seed: 4100 + idx, time: 'cycle', preset });
     const w = new World(map, species, cfg, 0, shinies), limits = caps(cfg), seen = new Set(), climates = new Set();
     const peak = { land: 0, water: 0, air: 0, effects: 0, identities: 0, witnesses: 0, traces: 0, bonds: 0 };
     const heap = [], specialSeen = new Set();

@@ -45,8 +45,6 @@ export class Seasons {
     }
     snapshot() { return { phase: this.phase, stamp: this.stamp }; }
 }
-export function surfaceWetness(value, seconds, rain, wind, sunshine) {
-    const soak = rain / 50;
-    const dry = (1 - rain) * (1 + sunshine * 1.1 + wind * .55) / 650;
-    return clamp(value + seconds * (rain > .05 ? soak : -dry), 0, 1);
+export function surfaceWetness(value, seconds, rain) {
+    return clamp(value + seconds * rain / 18, 0, 1);
 }

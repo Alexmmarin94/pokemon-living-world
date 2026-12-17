@@ -5,7 +5,7 @@ import { Seasons, cleanSeason, surfaceWetness, type SeasonState } from './season
 import { orchardTreeCount, Orchard, validCrop, type Crop } from './orchard.js';
 import { clamp, type Weather } from './types.js';
 import { Random } from './random.js';
-import { WEATHERS, type Settings } from './settings.js';
+import { isRain, WEATHERS, type Settings } from './settings.js';
 type WeatherValues = {
     cloud: number;
     rain: number;
@@ -25,6 +25,8 @@ const next: Record<Weather, Weather[]> = {
 };
 export type HabitatState = {
     wetness?: number;
+    dryLeft?: number;
+    recentVisitors?: { land?: number; water?: number; air?: number };
     season?: SeasonState;
     berries: number[];
     crops?: (Crop | undefined)[];
@@ -53,6 +55,9 @@ export function cleanHabitat(raw: unknown): HabitatState | undefined {
         Array.from({ length: count }, (_, i) => validCrop(r.crops![i]) ? { ...r.crops![i] } : undefined) : undefined;
     return {
         wetness: Number.isFinite(r.wetness) ? clamp(r.wetness!, 0, 1) : 0, season: cleanSeason(r.season),
+        dryLeft: Number.isFinite(r.dryLeft) ? clamp(r.dryLeft!, 0, 60) : undefined,
+        recentVisitors: Object.fromEntries((['land','water','air'] as const)
+            .filter(k => Number.isSafeInteger(r.recentVisitors?.[k])).map(k => [k, r.recentVisitors![k]])),
         crops,
         berries: r.berries.slice(0, count).map(x => clamp(x, 0, 1)), blooms: clamp(r.blooms, 0, 1), mushrooms: clamp(r.mushrooms, 0, 1),
         specials: cleanSpecial(r.specials), cozy: cleanCozy(r.cozy), neighborhood: cleanNeighborhood(r.neighborhood),
@@ -117,6 +122,16 @@ export function solarPhase(hour: number) {
 }
 export class Environment {
     wetness: number;
+    private dryLeft: number;
+    get snow() {
+        const { from, to, mix } = this.season.blend;
+        return from === 'winter' ? 1 - mix : to === 'winter' ? mix : 0;
+    }
+    get showers() { return !this.resting && isRain(this.weather) && this.snow < .5; }
+    private forecast(cfg: Settings) {
+        const weather = cfg.weather === 'auto' ? this.autoWeather : cfg.weather;
+        return cfg.rest && isRain(weather) ? 'clear' : weather;
+    }
     readonly season: Seasons;
     weather: Weather;
     private autoWeather: Weather;
@@ -135,7 +150,7 @@ export class Environment {
     get motionRate() { return this.resting ? .54 : 1; }
     lastHourChange = -Infinity;
     rainDue(cfg: Settings, within = 30) {
-        if (cfg.weather !== 'auto' || this.current.rain > .03 || this.weatherLeft > within) return false;
+        if (cfg.rest || this.snow >= .5 || cfg.weather !== 'auto' || this.current.rain > .03 || this.weatherLeft > within) return false;
         // The weather stream is independent of fauna and atmosphere. Peek without advancing it.
         const preview = new Random(this.rng.state);
         return ['drizzle', 'rain'].includes(preview.pick(next[this.autoWeather]));
@@ -159,11 +174,12 @@ export class Environment {
     windDistance = 0;
     constructor(readonly rng: Random, cfg: Settings, stamp: number, state?: HabitatState, offlineSeconds = 0, trees?: readonly [number, number][]) {
         this.wetness = state?.wetness ?? 0;
+        this.dryLeft = state?.dryLeft ?? 60;
         this.season = new Seasons(stamp, cfg.seasonDays, state?.season);
         this.season.selection = cfg.season;
         this.resting = cfg.rest;
         this.autoWeather = state?.weather ?? rng.pick(['clear', 'clear', 'partly-cloudy', 'breeze', 'mist'] as const);
-        this.weather = cfg.weather === 'auto' ? this.autoWeather : cfg.weather;
+        this.weather = this.forecast(cfg);
         this.previousTarget = this.weather;
         this.previousValues = { ...sky[this.weather] };
         this.current = { ...sky[this.weather] };
@@ -191,9 +207,16 @@ export class Environment {
     }
     settle(seconds: number, cfg: Settings) {
         seconds = clamp(seconds, 0, 4 * 3600);
+        if (seconds && !this.showers) this.dry(seconds);
         this.orchard.grow(seconds);
         if (cfg.time === 'cycle' && !cfg.rest)
             this.advanceSolar(seconds, cfg);
+    }
+    private dry(seconds: number) {
+        if (!this.wetness) return;
+        const left = Math.max(0, this.dryLeft - seconds);
+        this.wetness = left ? this.wetness * left / this.dryLeft : 0;
+        this.dryLeft = left;
     }
     private advanceSolar(seconds: number, cfg: Settings) {
         const nextPhase = this.cycleHour + seconds * 24 / (60 * cfg.cycleMinutes);
@@ -229,14 +252,14 @@ export class Environment {
         }
         else if (!cfg.rest && cfg.time !== 'fixed' && (Math.floor(before) + 1) % 24 === Math.floor(this.hour) &&
             (24 + this.hour - before) % 24 < .1) this.lastHourChange = this.elapsed;
-        if (cfg.weather === 'auto') {
+        if (cfg.weather === 'auto' && !cfg.rest) {
             this.weatherLeft -= dt;
             if (this.weatherLeft <= 0) {
                 this.autoWeather = this.rng.pick(next[this.autoWeather]);
                 this.weatherLeft = this.rng.between(180, 480);
             }
         }
-        const target = cfg.weather === 'auto' ? this.autoWeather : cfg.weather;
+        const target = this.forecast(cfg);
         if (target !== this.previousTarget) {
             this.previousValues = { ...this.current };
             this.previousTarget = target;
@@ -249,7 +272,11 @@ export class Environment {
         const t = this.blend * this.blend * (3 - 2 * this.blend);
         for (const key of ['cloud', 'rain', 'wind', 'fog'] as const)
             this.current[key] = this.previousValues[key] + (sky[target][key] - this.previousValues[key]) * t;
-        this.wetness = surfaceWetness(this.wetness, dt, this.current.rain, this.current.wind, this.hour > 7 && this.hour < 19 ? 1 - this.current.cloud : 0);
+        if (cfg.rest) this.current.rain = this.previousValues.rain = 0;
+        if (this.showers) {
+            this.dryLeft = 60;
+            this.wetness = surfaceWetness(this.wetness, dt, this.current.rain);
+        } else this.dry(dt);
         this.gust = Math.max(0, this.gust - dt / 12);
         this.gustIn -= dt;
         this.breezePulse += dt;
@@ -270,7 +297,7 @@ export class Environment {
     }
     snapshot(): HabitatState {
         return {
-            wetness: this.wetness, season: this.season.snapshot(),
+            wetness: this.wetness, dryLeft: this.dryLeft, season: this.season.snapshot(),
             berries: this.berries.slice(), crops: this.orchard.crops.map(c => ({ ...c })), blooms: this.blooms, mushrooms: this.mushrooms, weather: this.autoWeather, weatherLeft: this.weatherLeft, cycleHour: this.cycleHour, virtualDay: this.virtualDay
         };
     }

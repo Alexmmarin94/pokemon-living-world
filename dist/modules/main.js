@@ -8,7 +8,7 @@ import { signaturePreview } from './signature-preview.js';
 import { cozyPreview, previewResident } from './cozy-preview.js';
 import { SEASONS } from './seasons.js';
 import { solarPhase } from './environment.js';
-import { orchardPreview, passingPreview, slakothPreview } from './preview.js';
+import { orchardPreview, passingPreview, showerPreview, slakothPreview, steppingStonePreview } from './preview.js';
 import { Assets } from './assets.js';
 import { fromURL, MIN_ZOOM, MAX_ZOOM } from './settings.js';
 import { readPrefs, readHabitat, savePrefs, saveHabitat } from './persistence.js';
@@ -61,6 +61,8 @@ async function start() {
     const shiny = new Set(assets.species.filter(s => assets.hasShiny(s)).map(s => s.id));
     if (preview === 'encounter')
         cfg.seed = 6954;
+    if (preview === 'showers' || preview === 'stepping-stone')
+        cfg = { ...cfg, rest: false, time: 'fixed', hour: 13, weather: 'clear' };
     if (preview === 'rest' || preview === 'campfire')
         cfg = { ...cfg, rest: false, time: 'fixed', hour: 16, weather: query.has('weather') ? cfg.weather : 'clear' };
     if (preview?.startsWith('cozy') && !query.has('time')) {
@@ -94,6 +96,10 @@ async function start() {
         world.env.wetness = 1;
     if (preview === 'passing')
         passingPreview(world);
+    if (preview === 'stepping-stone')
+        steppingStonePreview(world, Number(query.get('species')), query.get('from') === 'east');
+    if (preview === 'showers')
+        showerPreview(world);
     if (preview === 'slakoth')
         slakothPreview(world);
     if (preview === 'orchard')
@@ -377,7 +383,7 @@ async function start() {
         }
         if (cfg.notes && hit && reply) {
             const a = reply.subject;
-            const habitat = a.flight ? 'sky' : world.nav.isWater(a) ? 'lake' : 'meadow';
+            const habitat = a.flight ? 'sky' : !a.crossing && world.nav.isWater(a) ? 'lake' : 'meadow';
             card.open(a, hit, renderer.residentFootprints(a), cfg.noteLanguage, habitat, renderer.portrait(a));
         }
         else

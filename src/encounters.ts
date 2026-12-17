@@ -74,7 +74,7 @@ export class Encounters {
                 this.plan = undefined;
                 return false;
             }
-            if (w.holding(a) || w.holding(b)) return false;
+            if (w.reserved(a) || w.reserved(b)) return false;
             if (!a.path.length)
                 facing(a, b);
             if (!b.path.length)
@@ -102,11 +102,11 @@ export class Encounters {
         const group = w.residents;
         for (let i = 0; i < group.length; i++) {
             const a = group[i];
-            if (!available(a) || w.holding(a) || w.cozy.owns(a))
+            if (!available(a) || w.reserved(a) || w.cozy.owns(a))
                 continue;
             for (let j = i + 1; j < group.length; j++) {
                 const b = group[j];
-                if (!available(b) || w.holding(b) || w.cozy.owns(b))
+                if (!available(b) || w.reserved(b) || w.cozy.owns(b))
                     continue;
                 const d = distance(a, b);
                 if (d > (nearby ? 112 : 30))

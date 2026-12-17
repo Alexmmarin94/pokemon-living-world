@@ -111,7 +111,8 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 #q-rest[aria-pressed=true] .q-switch{background:#ffdf8d;justify-content:flex-end}
 #q-rest[aria-pressed=true] .q-switch::after{background:#25475a}
 #q-rest-description{margin:8px 0 0;font-size:.8125rem;line-height:1.35}
-#quick button:disabled{opacity:.59;cursor:default}
+#quick button:disabled,#q-weather button[aria-disabled=true]{opacity:.59;cursor:default}
+#q-weather-notice,#rest-weather-notice{margin:8px 0 0;padding:7px 10px;border-left:3px solid #477669;background:#e2eee3;color:#23483f;font-size:.8125rem;line-height:1.4}
 #quick #q-pick{margin-top:17px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
  background:#ffdb81;color:#273c41;border:1px solid #a27935;box-shadow:0 2px #bf914d;font-weight:700;min-height:39px}
 #quick #q-pick:hover{background:#ffe49f}

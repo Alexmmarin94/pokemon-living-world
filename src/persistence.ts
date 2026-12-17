@@ -1,5 +1,5 @@
 import { cleanHabitat, type HabitatState } from './environment.js';
-import { type Settings } from './settings.js';
+import { DAY_MINUTES, type Settings } from './settings.js';
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const PREF = 'living-world.settings.v2', WORLD = 'living-world.habitat.v1';
 export function read(storage: Store | undefined, key: string): unknown {
@@ -13,10 +13,12 @@ export function read(storage: Store | undefined, key: string): unknown {
 }
 export function readPrefs(storage?: Store) {
     const latest = read(storage, PREF);
+    if (latest && typeof latest === 'object' && 'cycleMinutes' in latest && latest.cycleMinutes === 36 && !('clock' in latest))
+        return { ...latest, cycleMinutes: DAY_MINUTES };
     if (latest)
         return latest;
     const old = read(storage, 'living-world.settings.v1');
-    return old && typeof old === 'object' ? { ...old, time: 'cycle', hour: 10, cycleMinutes: 36 } : undefined;
+    return old && typeof old === 'object' ? { ...old, time: 'cycle', hour: 10, cycleMinutes: DAY_MINUTES } : undefined;
 }
 export function readHabitat(storage: Store | undefined, seed: number, stamp: number) {
     const value = read(storage, WORLD) as {
@@ -34,7 +36,7 @@ export function readHabitat(storage: Store | undefined, seed: number, stamp: num
 }
 export function savePrefs(storage: Store | undefined, cfg: Partial<Settings>) {
     try {
-        storage?.setItem(PREF, JSON.stringify(cfg));
+        storage?.setItem(PREF, JSON.stringify(cfg.cycleMinutes === 36 ? { ...cfg, clock: 'custom' } : cfg));
     }
     catch { /* Storage may be disabled in an embedded web view. */
     }

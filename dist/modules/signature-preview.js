@@ -84,7 +84,7 @@ export function signaturePreview(w, mode, query) {
         // Leave time for both neighbors to move before the blend brings the first raindrops.
         for (let steps = 0; steps < 3200 && !w.env.rainDue(w.cfg, 14); steps++) {
             const dt = Math.min(20, Math.max(.25, w.env.weatherLeft - 12));
-            w.env.step(dt, w.cfg, Date.now());
+            w.env.step(dt, w.cfg, w.env.season.stamp);
         }
     }
     if (key === 'P-28')

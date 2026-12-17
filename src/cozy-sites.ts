@@ -21,8 +21,7 @@ export function blossom(w: World, index: number) {
     const { from, to, mix } = w.env.season.blend;
     const flowering = seasonalBlooms[from] * (1 - mix) + seasonalBlooms[to] * mix;
     if (index % 13 / 13 > w.env.blooms + .28 + flowering) return 'absent';
-    const night = Math.min(1, (Math.cos(w.env.hour * Math.PI / 12) + .05) * 1.3);
-    return night > .45 && index % 9 / 9 < night || w.env.current.rain > .35 && index % 3 === 0 ? 'closed' : 'open';
+    return 'open';
 }
 
 export function siteFor(w: World, actor: Resident, action: Action): Point {

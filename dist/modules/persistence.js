@@ -1,4 +1,5 @@
 import { cleanHabitat } from './environment.js';
+import { DAY_MINUTES } from './settings.js';
 const PREF = 'living-world.settings.v2', WORLD = 'living-world.habitat.v1';
 export function read(storage, key) {
     try {
@@ -11,10 +12,12 @@ export function read(storage, key) {
 }
 export function readPrefs(storage) {
     const latest = read(storage, PREF);
+    if (latest && typeof latest === 'object' && 'cycleMinutes' in latest && latest.cycleMinutes === 36 && !('clock' in latest))
+        return { ...latest, cycleMinutes: DAY_MINUTES };
     if (latest)
         return latest;
     const old = read(storage, 'living-world.settings.v1');
-    return old && typeof old === 'object' ? { ...old, time: 'cycle', hour: 10, cycleMinutes: 36 } : undefined;
+    return old && typeof old === 'object' ? { ...old, time: 'cycle', hour: 10, cycleMinutes: DAY_MINUTES } : undefined;
 }
 export function readHabitat(storage, seed, stamp) {
     const value = read(storage, WORLD);
@@ -27,7 +30,7 @@ export function readHabitat(storage, seed, stamp) {
 }
 export function savePrefs(storage, cfg) {
     try {
-        storage?.setItem(PREF, JSON.stringify(cfg));
+        storage?.setItem(PREF, JSON.stringify(cfg.cycleMinutes === 36 ? { ...cfg, clock: 'custom' } : cfg));
     }
     catch { /* Storage may be disabled in an embedded web view. */
     }

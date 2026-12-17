@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.16.0 — December 17, 2026
+
+- Connect both banks at the southern stone. All 93 walkers can take two
+  short hops in either direction and use the trail to leave the meadow.
+- Keep carried berries against the current pose, including when a visitor
+  turns its back. Preserve the scale and colors of the original sheets.
+- Give rain and drizzle a shared arrival cue. Most walkers take shelter
+  off the map. Amphibians arrive and play in puddles. Grass types, lake
+  visitors and flyers keep their routines. Puddles dry over one real minute.
+- Keep Rest mode dry, explain blocked weather choices in both panels,
+  preserve flowers through nightfall and keep fireflies moving.
+- Speed up raindrops and the default daylight cycle. A day now takes
+  28 minutes 48 seconds. Snow raises the eligible Ice share by 50%.
+  Remember the previous natural visitor in each habitat across reloads.
+- Refresh the [live demos and offline downloads](README.md) and add
+  [route, weather and artwork checks](docs/VALIDATION.md).
+
 ## v1.15.1 — December 13, 2026
 
 - Bring back the small question mark above a visitor's head. A tap prompts

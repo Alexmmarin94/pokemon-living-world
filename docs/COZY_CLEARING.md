@@ -113,9 +113,9 @@ interpretations for this clearing.
 Use `?preview=cozy-event&scene=C-E01&seed=5200` with the event ID below.
 Eligibility in the normal world includes weather, time, season, available space
 and the cooldown since the last scene. Those times are independent of solar
-time. The 36-minute day now spends about four minutes on dawn, fourteen on
-daylight, seven on dusk and eleven at night. The lamps, paths, navigation and
-shoreline retain their original roles. An eight-night virtual cycle varies the
+time. The default day lasts 28 minutes 48 seconds. Dawn takes 3 minutes 12
+seconds, daylight 11 minutes 12 seconds, dusk 5 minutes 36 seconds and night
+8 minutes 48 seconds. An eight-night virtual cycle varies the
 existing moon reflections.
 
 | ID | Event | Conditions |

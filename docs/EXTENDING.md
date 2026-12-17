@@ -118,6 +118,8 @@ not rebuild changes. End users do not need Node for a downloaded prebuilt copy.
 | `src/special-arrival.ts` | Warning, reachable retreat slots, scene reservations and release of the original residents. |
 | `src/landscape.ts`, `water.ts`, `seasons.ts`, `season-art.ts` | Water masks, seasonal time and overrides, cached terrain palettes, fallen leaves and weather particles. |
 | `src/orchard.ts`, `environment.ts` | Crops, weather, clock, and persistent environment state. |
+| `src/rain.ts`, `spawning.ts` | Shower reactions, amphibian replacements, puddles, type preferences and recent visitors. |
+| `src/stepping-stone.ts`, `resident-visits.ts` | Two-stage hops, shoreline approaches, trail arrivals and departures. |
 | `src/renderer.ts`, `daylight.ts`, `atmosphere.ts`, `events.ts` | Depth order, pixels, lighting, water, and effects. |
 | `src/ui.ts`, `quick.ts`, `icons.ts` | Advanced settings, quick controls, and the visitor picker. |
 | `public/art/` | Species, ecology weights, terrain, and map. `scripts/scenery.py` generates the landscape. |
@@ -163,6 +165,59 @@ Check both directions at normal speed and with the camera zoomed in.
 starts with a direct route through a sleeping neighbor. The simulation
 chooses the detour. See [crossing tests](../tests/passing.test.mjs) and
 [sprite checks](../tests/passing-browser.mjs).
+
+### The southern crossing
+
+The rock at the outlet anchors `Navigation.crossing`. On this map the feet
+move from (380, 252) to (398, 248) to (420, 252), or in reverse. Keep the
+outlet closed to ordinary land and swimming routes. The dry tile at
+(484, 108) connects the northeastern clearing to the eastern landing.
+If you move a tree, check every dry tile on that bank.
+
+Use `approachStone()` for an outing or a return to the trail. While the
+visitor approaches on land, `crossing.elapsed` is negative. At the bank
+`SteppingStone.control()` checks the landing and reserves the route.
+The first pause takes 0.625 seconds, each flight takes 0.625 seconds,
+and the stone gets a half-second pause. `stoneLift()` changes only the
+rendered height. Paint the visitor after the rock and keep the shadow
+under its feet. A saved visit resumes on a dry bank. Rest waits for
+an airborne visitor to touch down.
+
+Use [the west bank](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=stepping-stone&species=287&seed=287&view=zoom&zoom=3&pan=0.92,0.96)
+or [the east bank](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=stepping-stone&from=east&species=161&seed=161&view=zoom&zoom=3&pan=0.92,0.96).
+Change `species` to any ordinary walker's Pokédex number.
+
+### Showers, puddles and winter visitors
+
+Use [the shower preview](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=showers&seed=5282&view=zoom&zoom=2.6&pan=0.285,0.52)
+to see a walker leave, a Grass type stay and a wader splash. It starts
+with damp soil. In normal use the first drops wet the ground gradually.
+
+- `Environment.showers` covers rain and drizzle outside Rest mode and
+  the snowy part of winter. The forecast and the visible rain intensity
+  are separate. At the first visible drops, `Rain.step()` releases scene
+  partners and reserves departing walkers. Each departure starts once so
+  a crowd can give way. A replacement becomes due after the walker leaves.
+- Add both `walk` and `swim` to amphibians. Keep `grassTypes` and
+  `iceTypes` in `spawning.ts` current for either type slot. Grass takes
+  precedence over puddle play. A snow bonus applies to the probability
+  after rarity weights, with a ceiling of 100%. The special sky visit
+  chooses Articuno half the time in full snow. The timer stays unchanged.
+- `pools` and `poolSize()` define both the visible ellipses and the
+  contact test. Keep them on dry walkable tiles outside the trail fade.
+  `landings` drives both jump timing and spray. Wetness and `dryLeft`
+  survive reloads. A dry minute clears the ground regardless of solar speed.
+- `DAY_MINUTES` sets the default to 28.8. The clock still stores linear
+  phase, so the existing dawn and dusk curves retain their proportions.
+  Legacy Plash links and saved defaults at 36 migrate once. Explicit new
+  36-minute choices carry `clock=custom`.
+
+Run `node --test tests/showers.test.mjs` after rebuilding. For new
+carriers, check the reach and mouth height in `feeding.ts`. `berryGrip()`
+caches a contact point from the alpha mask for each direction and frame.
+The rear views draw the berry first so only the outside edge shows. The
+[feeding browser test](../tests/feeding-browser.mjs) compares the original
+body and fruit pixels in both palettes.
 
 ### Greetings and field notes
 

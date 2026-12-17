@@ -78,7 +78,8 @@ export class SpecialVisits {
     }
     prepare(w) {
         if (!this.queued || this.active || this.arrival || this.retry > 0 ||
-            w.residents.some(a => a.species.special === 'mythic' || a.state === 'social' || a.state === 'approach'))
+            w.residents.some(a => a.species.special === 'mythic' || a.state === 'social' || a.state === 'approach' ||
+                a.splash || a.crossing && a.crossing.elapsed >= 0))
             return;
         const request = this.queued, path = legendaryPath(request.north);
         let anchor = { x: 390, y: 155 };
@@ -215,7 +216,7 @@ export class SpecialVisits {
             else if (this.runnerLeft <= 0)
                 this.start(w, [243, 244, 245][this.rng.int(3)], true);
             else if (this.skyLeft <= 0)
-                this.start(w, SKY_IDS[this.skyRandom.int(3)], true);
+                this.start(w, this.skyRandom.weighted(SKY_IDS, id => id === 144 ? 1 + w.env.snow * .5 : 1 - w.env.snow * .25), true);
         }
         if (!w.cfg.rest)
             this.prepare(w);

@@ -140,7 +140,7 @@ export class NightCamp {
             this.walk(this.host, this.onward);
             this.onward = undefined;
         }
-        if (this.origin || w.specials.active)
+        if (this.origin || w.specials.active || w.residents.some(a => a.crossing))
             return;
         if (!this.host || !w.residents.includes(this.host)) {
             this.host = w.residents.filter(a => canHost(w, a))

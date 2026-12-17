@@ -224,7 +224,7 @@ export class CozyScenes {
         }
     }
     eligible(a, w, pair = false) {
-        return visible(a) && !w.holding(a) && !incompatible.includes(a.state) && a.berry === undefined && !this.owns(a) &&
+        return visible(a) && !w.reserved(a) && !incompatible.includes(a.state) && a.berry === undefined && !this.owns(a) &&
             (a.flight ? flightRemaining(a) > 3 : a.visitLeft > (pair ? 21 : 18)) &&
             (!pair || (this.nextPair.get(a.uid) ?? 0) <= w.time);
     }
@@ -267,6 +267,18 @@ export class CozyScenes {
             const index = profile?.[0] === action ? 'a' : 'b';
             if (profile?.slice(0, 2).includes(action))
                 this.completed.add('B' + String(a.species.id).padStart(4, '0') + index);
+        }
+    }
+    leaveForRain(w, a) {
+        const solo = this.solos.get(a.uid);
+        if (solo)
+            this.endSolo(w, solo);
+        if (this.scene?.players.some(p => p.a === a))
+            this.releasePair(w, this.scene, false);
+        const partner = w.residents.find(b => b.uid === a.partner && b.partner === a.uid);
+        if (partner && partner.state === 'social') {
+            partner.partner = undefined;
+            setState(partner, 'look', 1.5);
         }
     }
     releaseSolos(w) {
@@ -1618,7 +1630,7 @@ export class CozyScenes {
                 this.endSolo(w, job);
         }
         this.recover(w);
-        if (!this.scene?.players.some(p => w.holding(p.a)))
+        if (!this.scene?.players.some(p => w.holding(p.a) || p.a.splash))
             this.stepPair(w, dt);
         windfall(w, dt);
         if (this.petal && w.time - this.petal.landed >= 46)

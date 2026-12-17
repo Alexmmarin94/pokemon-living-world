@@ -65,7 +65,7 @@ export class RestMode {
         if (!this.hearth)
             this.camp.prepare(w);
         if (this.hearth) {
-            const target = t < this.hearth.lit ? 0 : w.env.current.rain > .30 ? .48 : t - this.hearth.lit > 42 ? .56 : 1;
+            const target = t < this.hearth.lit ? 0 : t - this.hearth.lit > 42 ? .56 : 1;
             this.hearth.warmth += clamp(target - this.hearth.warmth, -dt * .22, dt * .55);
         }
         if (this.stir && t >= this.stir.end) {

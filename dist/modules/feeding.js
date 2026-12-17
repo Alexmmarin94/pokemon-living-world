@@ -130,6 +130,56 @@ export function feedingPose(a, map, t) {
     return { origin, dir: reach ? side > 0 ? 2 : 6 : 0, frame, native: style === 'native', lean, lift,
         dx, dy, count, beats, age: t, side, kind: snack.kind };
 }
+// Pin the middle of the fruit to a painted pixel of this exact drawing.
+// Transparent padding, outstretched tails and ears are poor size estimates.
+const grips = new WeakMap();
+export function berryGrip(art, id, dir, frame, sole) {
+    const { image, frame: sheet } = art;
+    let frames = grips.get(image);
+    if (!frames)
+        grips.set(image, frames = new Map());
+    const key = dir * sheet.frames + frame;
+    const cached = frames.get(key);
+    if (cached)
+        return cached;
+    const [, , reach, height] = bites[id] ?? ['paws', [], 0, 6];
+    const sign = dir <= 3 ? 1 : -1;
+    const back = dir >= 3 && dir <= 5;
+    const side = dir === 0 ? 0 : back ? 1 : dir % 2 ? .75 : 1;
+    const goal = {
+        x: sheet.anchorX + Math.round(sign * side * (reach || Math.max(4, height * .74))),
+        y: sole - height + (back ? -1 : 1)
+    };
+    const grip = { ...goal };
+    const tile = document.createElement('canvas');
+    tile.width = sheet.w;
+    tile.height = sheet.h;
+    const c = tile.getContext('2d');
+    if (c) {
+        c.drawImage(image, frame * sheet.w, dir * sheet.h, sheet.w, sheet.h, 0, 0, sheet.w, sheet.h);
+        try {
+            const pixels = c.getImageData(0, 0, sheet.w, sheet.h).data;
+            let best = Infinity;
+            for (let y = 0; y < sheet.h; y++)
+                for (let x = 0; x < sheet.w; x++) {
+                    if (pixels[4 * (y * sheet.w + x) + 3] < 160)
+                        continue;
+                    // Seen from behind, only a little fruit should peek out
+                    // around the shoulder on the far side of the silhouette.
+                    const edge = back && pixels[4 * (y * sheet.w + x + sign) + 3] < 160;
+                    const d = (x - goal.x) ** 2 + 2 * (y - goal.y) ** 2 + (back && !edge ? 48 : 0);
+                    if (d < best) {
+                        best = d;
+                        grip.x = x;
+                        grip.y = y;
+                    }
+                }
+        }
+        catch { /* Restricted image access still leaves the species-specific grip. */ }
+    }
+    frames.set(key, grip);
+    return grip;
+}
 export function drawBites(c, art, map, pose, foot) {
     const { origin, beats, age, dx, dy, side, count, kind } = pose;
     const [sx, sy, sw, sh] = map.atlas['ripe' + kind].base;

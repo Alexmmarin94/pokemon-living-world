@@ -1,4 +1,4 @@
-import { DEFAULTS, PRESETS, WEATHERS, settings, plashURL } from './settings.js';
+import { DEFAULTS, PRESETS, WEATHERS, isRain, restWeatherNotice, settings, plashURL } from './settings.js';
 const weatherNames = ['Clear', 'Partly cloudy', 'Overcast', 'Breeze', 'Drizzle', 'Rain', 'Light mist'];
 export function panel(initial, onChange, onReset, onBreeze) {
     const dialog = document.querySelector('#settings');
@@ -9,6 +9,7 @@ export function panel(initial, onChange, onReset, onBreeze) {
     if (credits && embedded)
         credits.href = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(embedded);
     const weather = get('weather');
+    const notice = document.querySelector('#rest-weather-notice');
     WEATHERS.forEach((v, i) => weather.add(new Option(weatherNames[i], v)));
     let cfg = initial;
     let previousFocus = null;
@@ -47,6 +48,9 @@ export function panel(initial, onChange, onReset, onBreeze) {
         }
         for (const name of ['preset', 'density', 'speed', 'spawns', 'events', 'time'])
             get(name).disabled = cfg.rest;
+        notice.hidden = true;
+        if (cfg.rest && isRain(cfg.weather))
+            weather.value = 'clear';
         get('hour').disabled = cfg.rest || cfg.time === 'local';
         get('cycleMinutes').disabled = cfg.rest || cfg.time !== 'cycle';
         get('seasonDays').disabled = cfg.season !== 'auto';
@@ -79,6 +83,12 @@ export function panel(initial, onChange, onReset, onBreeze) {
         const el = event.target;
         if (!el.name || (el.type === 'number') !== (event.type === 'change'))
             return;
+        if (cfg.rest && el.name === 'weather' && isRain(el.value)) {
+            paint();
+            notice.hidden = false;
+            notice.textContent = restWeatherNotice;
+            return;
+        }
         if (el.name === 'preset')
             cfg = { ...cfg, preset: el.value, ...PRESETS[el.value] };
         else

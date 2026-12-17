@@ -177,7 +177,7 @@ export class QuietMoments {
         this.next = w.time + this.rng.between(3, 7);
         if (w.specials.active || w.specials.arrival)
             return;
-        const free = w.residents.filter(a => restPoses[a.species.id] && !w.holding(a) && !a.flight && !a.gesture && !a.dance &&
+        const free = w.residents.filter(a => restPoses[a.species.id] && !w.reserved(a) && !a.flight && !a.gesture && !a.dance &&
             !a.partner && a.berry === undefined && !a.path.length && a.visitLeft > 4 && a.timeLeft >= 2.7 &&
             (a.state === 'idle' || a.state === 'look' || a.state === 'rest') && !w.nav.isWater(a) && !w.cozy.owns(a));
         if (!free.length)

@@ -1,3 +1,4 @@
+import { poolSize, pools } from './rain.js';
 import { recolor, seasonFloor } from './season-art.js';
 import { WaterMask } from './water.js';
 import { Random } from './random.js';
@@ -33,7 +34,6 @@ export class Landscape {
     fog = [];
     shallows = [];
     drippingTrees;
-    pools = [{ x: 177, y: 168, rx: 9, ry: 3 }, { x: 221, y: 40, rx: 7, ry: 2 }, { x: 126, y: 242, rx: 8, ry: 3 }];
     constructor(assets, seed) {
         this.assets = assets;
         const map = assets.map;
@@ -262,12 +262,12 @@ export class Landscape {
     }
     moisture(c, w, t) {
         const wet = w.env.wetness;
-        if (wet < .03)
+        if (wet <= 0)
             return;
-        for (const p of this.pools) {
-            const size = clamp((wet - .15) / .75, 0, 1);
+        const size = poolSize(wet);
+        for (const p of pools) {
             c.globalAlpha = wet * .35;
-            patch(c, p.x, p.y, p.rx + 3, p.ry + 2, '#657c71');
+            patch(c, p.x, p.y, Math.round((p.rx + 3) * size), Math.round((p.ry + 2) * size), '#657c71');
             if (size > .1) {
                 c.globalAlpha = wet * .48;
                 patch(c, p.x, p.y, Math.round(p.rx * size), Math.max(1, Math.round(p.ry * size)), '#9cb6ba');

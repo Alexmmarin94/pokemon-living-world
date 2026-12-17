@@ -13,6 +13,15 @@ const keys = [
     [8, 255, 222, 174, .22], [11, 255, 252, 226, .05], [14, 255, 248, 213, .07],
     [16.5, 255, 223, 164, .21], [18.1, 241, 165, 127, .42], [19.4, 166, 135, 172, .56], [21, 79, 96, 152, .66], [24, 51, 83, 129, .69]
 ];
+// A wandering flight with shorter changes in direction during each pulse.
+export function firefly(t: number, phase: number, i: number) {
+    const s = t * (.64 + i % 5 * .06) + phase;
+    return {
+        x: Math.sin(s * .53) * 10 + Math.cos(s * 1.48) * 3,
+        y: Math.cos(s * .87) * 6 + Math.sin(s * 1.92) * 1.6,
+        glow: Math.sin(s * .92)
+    };
+}
 export function light(hour: number) {
     const next = keys.findIndex(k => k[0] > hour), i = next < 0 ? keys.length - 2 : Math.max(0, next - 1);
     const a = keys[i], b = keys[i + 1];
@@ -116,7 +125,7 @@ export class Atmosphere {
         }
         c.restore();
     }
-    finish(c: Ctx, w: World, t: number, l: ReturnType<typeof light>) {
+    finish(c: Ctx, w: World, t: number, l: ReturnType<typeof light>, clock = w.time) {
         const e = w.env, ambient = w.cfg.ambient * (this.reducedMotion ? .24 : 1), rain = e.current.rain, wind = e.wind();
         const { from, to, mix } = e.season.blend;
         const summer = (from === 'summer' ? 1 - mix : 0) + (to === 'summer' ? mix : 0);
@@ -157,16 +166,21 @@ export class Atmosphere {
             }
             c.restore();c.globalAlpha = 1;
         }
-        for (let i = 0; i < Math.floor((16 + summer * 13 - winter * 16) * ambient); i++) {
+        const flightTime = clock * (this.reducedMotion ? .28 : 1);
+        for (let i = 0; i < Math.floor((16 + summer * 13 - winter * 12) * ambient); i++) {
             const p = this.motes[i];
             const phase = t * (.15 + (i % 4) * .03) + p.k;
             const x = (p.x + Math.sin(phase * .42) * 6 + t * .23 + drift * .12) % 512, y = p.y + Math.sin(phase * .53) * 3;
             const glow = Math.sin(phase * .87);
-            if (l.night > .2 && glow > .38 && rain < .5) {
-                c.globalAlpha = (glow - .35) * l.night * .74;
-                dots(c, '#cadb86', x - 1, y - 1, 3, 3);
-                c.globalAlpha = clamp(glow * l.night, 0, 1);
-                dots(c, '#faf1ab', x, y);
+            if (l.night > .2 && rain < .5) {
+                const bug = firefly(flightTime, p.k, i);
+                if (bug.glow <= .25) continue;
+                const fx = p.x + bug.x, fy = p.y + bug.y;
+                const pulse = (bug.glow - .25) / .75 * l.night;
+                c.globalAlpha = pulse * .48;
+                dots(c, '#cadb86', fx - 1, fy - 1, 3, 3);
+                c.globalAlpha = pulse;
+                dots(c, '#faf1ab', fx, fy);
             }
             else if (l.night < .35 && rain < .1 && glow > .48) {
                 c.globalAlpha = (glow - .4) * .65;
@@ -190,7 +204,8 @@ export class Atmosphere {
         }
         if (ambient > 0 && rain > .04) {
             for (let i = 0; i < Math.min(62, Math.round(rain * 46 * ambient)); i++) {
-                const p = this.motes[i], x = (p.x + t * 6 + drift * 3) % 514, y = (p.y + t * (29 + i % 7)) % 306 - 5;
+                const p = this.motes[i], speed = 96 + i % 7 * 4;
+                const x = (p.x + t * 16 + drift * 5) % 514, y = (p.y + t * speed) % 306 - 5;
                 c.globalAlpha = (.30 + .19 * rain) * (1 - winter);
                 dots(c, '#d5e7ff', x, y, 1, 3);
                 dots(c, '#d5e7ff', x - 1, y - 3, 1, 3);
@@ -249,7 +264,10 @@ export class Atmosphere {
                 const fire = v.kind === 'fireflies', r = v.kind === 'rustle';
                 const count = r ? 7 : fire ? 15 : 19;
                 for (let i = 0; i < count; i++) {
-                    const a = i * 2.39 + v.phase, spread = r ? 8 : 32, xx = x + Math.sin(a + v.age * .26) * spread + (fire ? 0 : f * 26), yy = y + Math.cos(a * 2 + v.age * .2) * spread * .48 + (r ? -f * 4 : fire ? 0 : f * 17);
+                    const a = i * 2.39 + v.phase, spread = r ? 8 : 32;
+                    const bug = fire && firefly(v.age, a, i);
+                    const xx = x + Math.sin(a + v.age * .26) * spread + (bug ? bug.x : f * 26);
+                    const yy = y + Math.cos(a * 2 + v.age * .2) * spread * .48 + (bug ? bug.y : r ? -f * 4 : f * 17);
                     c.globalAlpha = Math.max(0, Math.sin(f * Math.PI)) * (.4 + .42 * Math.abs(Math.sin(v.age + i)));
                     dots(c, fire ? '#f8eca8' : r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, fire ? 1 : 2);
                 }

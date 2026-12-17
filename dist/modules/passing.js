@@ -24,6 +24,8 @@ function spaces(w, s, self, bedtime = false) {
             !largeSwimmer(s.id) && !w.nav.isWater(b);
         const gap = Math.max(13, radius(s) + radius(b.species) + (resting ? 7 : compact ? -1 : 0));
         result.push({ x: b.x, y: b.y, gap, actor: b });
+        if (b.crossing && b.crossing.elapsed >= 0)
+            result.push({ ...b.crossing.to, gap });
         if (b.passage === 'trail' && b.state === 'arrive' && b.path.length)
             result.push({ ...b.path[0], gap });
     }
@@ -114,7 +116,9 @@ function rerouteExit(w, a, nearby) {
     else
         for (const end of ends) {
             // Near an opening, make room locally instead of crossing the whole map.
-            if (atOpening && end !== ends[0])
+            // A whole group can be leaving at the first drops. Let the back
+            // of the queue take the opposite trail when the closer one jams.
+            if (atOpening && end !== ends[0] && !a.rainExit)
                 break;
             if (nearby.some(b => occupied(end.landing, b)))
                 continue;
@@ -161,7 +165,7 @@ function bypass(w, a, nearby, index) {
             index++;
     }
     const goal = a.path[index];
-    const mode = a.mode === 'amphibious' && nav.isWater(goal) === wet ?
+    const mode = a.crossing ? 'land' : a.mode === 'amphibious' && nav.isWater(goal) === wet ?
         (wet ? 'water' : 'land') : a.mode;
     const limit = distance(a, goal) + 35;
     const safe = (p) => habitat(w, a.species, p, mode) &&
@@ -232,7 +236,7 @@ export function trailSpeed(w, a) {
 export function advanceRoute(w, a, dt, speed) {
     const budget = dt * speed;
     if (a.passage === 'trail' && (a.state === 'arrive' || a.path.length === 1) ||
-        !w.residents.some(b => a !== b && !b.flight && (b.passage === 'trail' ||
+        !w.residents.some(b => a !== b && !b.flight && (b.crossing || b.passage === 'trail' ||
             Math.abs(b.x - a.x) < 44 + budget && Math.abs(b.y - a.y) < 44 + budget))) {
         move(a, dt, speed);
         return;

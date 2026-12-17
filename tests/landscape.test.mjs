@@ -13,6 +13,10 @@ test('Visual improvements preserve the approved navigation, supports, and layout
     const {grid,water,props,berries,grass,perches,deck,waterfall}=map;
     const newPlots = new Map([[12,[29,30,31]],[13,[29,30,31,33,34]],[32, [26, 27]], [33, [26, 27, 29, 30, 31]], [34, [29, 30, 31]]]);
     const originalGrid = grid.map((row, y) => [...row].map((cell, x) => {
+        if (y === 13 && x === 60) {
+            assert.equal(cell, 'g');
+            return '#'; // Dry gap between the northeastern tree and the lake.
+        }
         if (y===11 && [33,34].includes(x)) {
             assert.equal(cell,'g');
             return '#'; // The removed northwestern cedar occupied these cells.
@@ -78,16 +82,19 @@ test('Solar shadows shorten at noon, reverse direction, and fade in bad weather'
 });
 test('Rain leaves persistent wetness which dries gradually without changing crops',()=>{
     let wet=0;
-    for(let i=0;i<60;i++)wet=surfaceWetness(wet,1,.88,.4,.1);
+    for(let i=0;i<60;i++)wet=surfaceWetness(wet,1,.88);
     assert.ok(wet>.95);
-    const after=surfaceWetness(wet,1,0,.4,1);
-    assert.ok(after>.98);
-    assert.equal(surfaceWetness(wet,650,0,.4,1),0);
-    assert.ok(surfaceWetness(.8,100,0,1,1)<surfaceWetness(.8,100,0,0,0));
     const cfg=settings({seed:13,weather:'rain'}),e=new Environment(new Random(5),cfg,1796299200000);
     e.step(60,cfg,1796299260000);
     const saved=cleanHabitat(e.snapshot()),restored=new Environment(new Random(5),cfg,1796299260000,saved);
     assert.equal(restored.wetness,e.wetness);
+    const dry = settings({ weather:'clear' },cfg);
+    restored.step(30,dry,1796299290000);
+    assert.equal(restored.wetness,.5);
+    const resumed=new Environment(new Random(5),dry,1796299319000,cleanHabitat(restored.snapshot()),29);
+    assert.ok(resumed.wetness > 0 && resumed.wetness < .02);
+    resumed.step(1,dry,1796299320000);
+    assert.equal(resumed.wetness,0);
     const old={...saved};delete old.wetness;delete old.season;
     assert.equal(new Environment(new Random(5),cfg,1796299260000,cleanHabitat(old)).wetness,0);
 });
