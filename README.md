@@ -195,10 +195,10 @@ Growlithe each get a turn before the first one comes back. The turn is saved
 when the visitor arrives. A neighbor or two can settle beside the fire as
 the glow softens to embers.
 
-Fireflies wander through the night, both in Rest mode and during ordinary
-visits. Each one twinkles at its own pace, goes dark for a moment and lights
-up a little farther along. A few linger above the grass in winter. Look for
-more by the lake in summer.
+On a clear night a few fireflies drift through the grass. Each tiny light
+shimmers gently for several seconds, fades away and reappears farther along.
+Look for a few more over the pond in summer. They follow the same slow
+rhythm in Rest mode and during ordinary visits.
 
 Rest mode holds off rain and drizzle. Trying either weather control shows
 a quiet reminder. The previous weather setting resumes when you wake the group.
@@ -251,11 +251,20 @@ there before flying on.
 | [Chikorita and Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-33&seed=5200) | A scented leaf drifts across the grass. Eevee comes closer for a rest. |
 | [Mudkip and Goldeen](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-34&seed=5200) | A ripple reaches Mudkip’s head fin. A second one travels back across the lake. |
 | [Ledyba and Budew](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-35&seed=5200) | Ledyba dips towards the bud, scattering pollen as it flies away. |
+| [Cottonee and Skitty](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-36&seed=5200) | Skitty chases a tuft of cotton. It floats back to Cottonee. |
+| [Zigzagoon and Lillipup](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-37&seed=5200) | Lillipup picks up the trail of paw prints and follows the bend. |
+| [Horsea and Marill](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-38&seed=5200) | Marill ducks under a line of bubbles and surfaces with a splash. |
+| [Glaceon and Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-39&seed=5200) | Ice crystals drift past Eevee, who shakes them off with a flick of its tail. |
+| [Torchic and Buneary](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-40&seed=5200) | Buneary edges closer to the warmth of Torchic and they doze off together. |
+| [Ducklett and Lotad](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-41&seed=5200) | Ducklett dives for pond moss and nudges a sprig towards Lotad. |
+| [Togepi and Pichu](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-42&seed=5200) | Two little halves of a heart meet above their heads. |
+| [Sewaddle and Caterpie](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-43&seed=5200) | Sewaddle stitches a leaf blanket for a drowsy Caterpie. |
+| [Finneon and Luvdisc](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-44&seed=5200) | One turn follows another, leaving pink and blue wakes in the pond. |
 
-These demos leave your saved visitors alone. In [24 hours of Natural
-sessions](docs/VALIDATION.md), a named encounter started about once every
-seven minutes on average. Which ones you see depends on the visitors,
-the time of day and the weather.
+These demos leave your saved visitors alone. In [72 hours of simulated
+Natural sessions](docs/VALIDATION.md), a named encounter started about
+once every six minutes on average. Some depend on a rare visitor.
+You can replay all 44 in the [gallery](docs/SIGNATURE_BEHAVIORS.md#named-moments).
 
 At the northwest corner of the pond, two berry trees grow between the bend in
 the path and the water. Each tree ripens on its own. Two visitors can pick a
@@ -283,7 +292,7 @@ swimmers taking the same bend a moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.17.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.17.1)
+[v1.18.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.18.0)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -445,7 +454,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.17.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.17.1.zip)
+Download the [complete v1.18.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.18.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

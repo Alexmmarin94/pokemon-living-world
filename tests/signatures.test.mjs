@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Assets, validFrame } from '../dist/modules/assets.js';
+import { drawCloseEncounter, drawTracks } from '../dist/modules/encounter-art.js';
 import { previewResident } from '../dist/modules/cozy-preview.js';
 import { cleanHabitat } from '../dist/modules/environment.js';
 import { Navigation } from '../dist/modules/navigation.js';
@@ -37,7 +38,7 @@ test('Every real species has one signature and all authored IDs and partners res
     assert.deepEqual(new Set([...ordinary, ...special]), ids);
     assert.equal(new Set([...ordinary, ...special].map(signatureId)).size, 150);
     assert.equal(Object.keys(groups).length, 30);
-    assert.equal(Object.keys(moments).length, 35);
+    assert.equal(Object.keys(moments).length, 44);
     for (const list of Object.values(identities)) {
         assert.ok(list.length >= 1);
         for (const id of list) assert.ok(groups[id]);
@@ -167,6 +168,66 @@ test('All authored P scenes finish without forced positions, spawn odds, or repe
         demo(fixture, id);
         assert.equal(fixture.shinyRandom.state, rng);
     }
+});
+
+test('Close encounters pause with both actors, draw in either motion setting and release their tracks', () => {
+    for (let n = 36; n <= 44; n++) {
+        const id = 'P-' + n;
+        const w = make();
+        demo(w, id);
+        const s = w.cozy.scene;
+        const [lead, peer] = s.players;
+        const wet = moments[id].context === 'water';
+        const frames = [0, 0];
+        const paths = s.players.map(() => new Set());
+        let tapped = false;
+        while (w.cozy.scene === s && w.time < 35) {
+            for (const [i, {a,tracks}] of s.players.entries()) {
+                paths[i].add(a.x + '/' + a.y);
+                assert.equal(w.nav.isWater(a), wet, id);
+                if (tracks) {
+                    assert.ok(tracks.length <= 24);
+                    for (const p of tracks) assert.ok(paths[i].has(p.x + '/' + p.y), id);
+                }
+            }
+            if (!tapped && s.age >= 4) {
+                const age = s.program.elapsed;
+                w.react(peer.a, peer.a);
+                assert.ok(w.holding(lead.a));
+                for (let j = 0; j < 4; j++) tick(w);
+                assert.equal(s.program.elapsed, age);
+                tapped = true;
+            }
+            for (const reduced of [false, true]) {
+                let drawn = false;
+                const c = { globalAlpha: 1, fillRect(x, y) {
+                    assert.ok(Number.isInteger(x) && Number.isInteger(y));
+                    assert.ok(this.globalAlpha >= 0 && this.globalAlpha <= 1);
+                    if (this.globalAlpha > .1) drawn = true;
+                }};
+                drawTracks(c, s, reduced);
+                drawCloseEncounter(c, s, s.program.elapsed, 0, reduced);
+                assert.equal(c.globalAlpha, 1);
+                if (drawn) frames[+reduced]++;
+            }
+            tick(w);
+        }
+        assert.ok(tapped && w.cozy.completed.has(id) && !w.cozy.scene, id);
+        assert.ok(frames.every(count => count >= 12), id);
+    }
+});
+
+test('A close encounter needs the right neighbor and one clear habitat', () => {
+    const w = make();
+    w.residents.length = 0;
+    const duck = previewResident(w, 580, 348, 168, 'water');
+    const dry = previewResident(w, 270, 309, 168, 'land');
+    const wrong = previewResident(w, 170, 390, 160, 'water');
+    assert.ok(!w.cozy.startMoment(w, [duck, dry], 'P-41'));
+    assert.ok(!w.cozy.startMoment(w, [duck, wrong], 'P-41'));
+    const far = previewResident(w, 270, 440, 150, 'water');
+    assert.ok(!w.cozy.startMoment(w, [duck, far], 'P-41'));
+    assert.ok(!w.cozy.busy);
 });
 
 test('Every group demo starts with a viable cast and clears its scene and objects', () => {

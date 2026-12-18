@@ -71,7 +71,16 @@ const stories = [
     'Static gathers in the fleece. A spark arcs to a neighbor and a second spark travels back.',
     'A leaf and a little pollen drift across the grass. The companion steps closer and settles.',
     'Mudkip feels an incoming ripple through its head fin and sends a wave back before moving aside.',
-    'Ledyba dips towards a plant, dusts it with pollen and lifts away as the plant turns.'
+    'Ledyba dips towards a plant, dusts it with pollen and lifts away as the plant turns.',
+    'Cottonee lets a tuft drift out. Its neighbor steps in to meet it, then Cottonee backs up as the tuft returns.',
+    'The first walker leaves prints on its route. The second follows the trail to its first mark and investigates the grass.',
+    'A string of bubbles arcs across the water. A swimmer dips under the last bubble and follows the sender.',
+    'Glaceon cools the air. A companion approaches through the falling ice crystals. Eevee can flick its tail in reply.',
+    'A warm visitor invites a neighbor closer. Small curls of heat rise between the two as they fall asleep in turn.',
+    'Ducklett dives and brings back a sprig of pond moss. A companion swims over to meet it.',
+    'One visitor approaches and its companion answers. The halves of a heart join and rise as both settle.',
+    'A neighbor approaches. Sewaddle stitches a leaf and drapes it over the new sleeper.',
+    'Finneon turns first. A second swimmer mirrors the turn, leaving two short wakes along their actual paths.'
 ];
 for (const [i,[key,m]] of Object.entries(moments).entries()) {
     const original = originalCasts[key];

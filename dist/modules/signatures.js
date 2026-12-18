@@ -609,6 +609,130 @@ export const moments = {
             { at: 6, cue: 'step', motion: 'veer' }, { at: 8, role: 1, face: 'partner', effect: 'heart' },
             { at: 10, role: 1, cue: 'rest' }
         ]
+    },
+    // The tuft slows at the second nose before the return puff.
+    'P-36': { leads: [546], partners: [300, 133, 427, 831, 172, 10, 263, 509, 417, 540, 744, 506, 25, 403, 161],
+        action: 'drift', style: 'greet', context: 'dry', reach: 68, length: 14,
+        solo: [
+            { at: 0, face: 'right' }, { at: 1, cue: 'step', motion: 'veer', pace: .7 },
+            { at: 5, cue: 'look', effect: 'leaf', face: 'left' }, { at: 9, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, face: 'partner' }, { at: 1.8, role: 1, face: 'partner', cue: 'look' },
+            { at: 2.5, role: 1, cue: 'step', motion: 'near' }, { at: 5.5, role: 1, face: 'partner' },
+            { at: 6, role: 1, pose: 'TailWhip' }, { at: 8, cue: 'step', motion: 'back', pace: .8 },
+            { at: 10.5, face: 'partner', cue: 'look' }, { at: 12, role: 1, cue: 'rest' }
+        ]
+    },
+    // A companion follows the actual prints instead of a fixed path through the map.
+    'P-37': { leads: [263, 506, 744], partners: [506, 744, 58, 261, 133, 25, 427, 403, 263, 827, 300, 161],
+        action: 'zigzag', style: 'greet', context: 'dry', reach: 57, length: 17,
+        solo: [
+            { at: 0, cue: 'look' }, { at: 2, cue: 'step', motion: 'side' },
+            { at: 5, cue: 'look', effect: 'rustle' }, { at: 7, cue: 'step', motion: 'veer' }, { at: 11, face: 'left' }
+        ],
+        scene: [
+            { at: 0, face: 'partner' }, { at: .8, cue: 'step', motion: 'back', pace: 1.1 },
+            { at: 1.8, role: 1, face: 'partner', cue: 'look' }, { at: 3, cue: 'step', motion: 'veer' },
+            { at: 3.5, role: 1, cue: 'step', motion: 'prints', pace: 1.1 },
+            { at: 6, cue: 'look', face: 'partner' }, { at: 8, role: 1, cue: 'look', face: 'partner', effect: 'rustle' },
+            { at: 9, cue: 'step', motion: 'side' }, { at: 10.5, role: 1, cue: 'step', motion: 'near' },
+            { at: 12.5, face: 'partner' }, { at: 12.75, role: 1, face: 'partner' },
+            { at: 13, cue: 'rest' }, { at: 14, role: 1, cue: 'rest' }
+        ]
+    },
+    'P-38': { leads: [116, 7, 656], partners: [183, 194, 60, 158, 270, 258, 118, 129, 370, 393, 501, 86, 535, 751, 456, 580],
+        action: 'float', style: 'float', context: 'water', reach: 71, length: 15,
+        solo: [
+            { at: 0, cue: 'surface', effect: 'ripple' }, { at: 2, face: 'right', effect: 'splash' },
+            { at: 4, cue: 'step', motion: 'side' }, { at: 8, cue: 'surface', face: 'left' }
+        ],
+        scene: [
+            { at: 0, cue: 'surface', face: 'partner' }, { at: 1.7, role: 1, cue: 'surface', face: 'partner' },
+            { at: 5, role: 1, cue: 'dip', effect: 'ripple' }, { at: 6.8, role: 1, cue: 'surface', effect: 'splash' },
+            { at: 8, cue: 'step', motion: 'side', pace: .8 }, { at: 10, role: 1, cue: 'step', motion: 'trail' },
+            { at: 12.5, face: 'partner' }, { at: 13.5, role: 1, face: 'partner' }
+        ]
+    },
+    'P-39': { leads: [471], partners: [133, 427, 37, 300, 831, 179, 161, 417, 744, 25, 363, 86, 585, 506, 403, 470, 175],
+        action: 'watch', style: 'frost', context: 'dry', reach: 65, length: 15,
+        solo: [
+            { at: 0, cue: 'look' }, { at: 2, effect: 'snow', face: 'right' }, { at: 5, cue: 'step', motion: 'side' },
+            { at: 8, effect: 'snow', face: 'left' }, { at: 11, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: 1, effect: 'snow' },
+            { at: 2.5, role: 1, face: 'partner', cue: 'look' }, { at: 4, role: 1, cue: 'step', motion: 'near', pace: .85 },
+            { at: 8, role: 1, face: 'partner', pose: 'TailWhip' }, { at: 9.5, role: 1, effect: 'snow' },
+            { at: 11, cue: 'rest' }, { at: 12, role: 1, cue: 'rest' }
+        ]
+    },
+    'P-40': { leads: [255, 37, 136, 155, 4], partners: [4, 37, 133, 175, 172, 25, 161, 427, 179, 831, 300, 287, 506, 744, 580, 403, 387, 1, 152],
+        action: 'warm', style: 'nap', context: 'dry', reach: 57, length: 18,
+        solo: [
+            { at: 0, cue: 'look' }, { at: 1, pose: 'Shake' }, { at: 4, cue: 'rest' },
+            { at: 7, cue: 'sleep' }, { at: 14, cue: 'look', pose: 'Shake' }
+        ],
+        scene: [
+            { at: 0, face: 'partner', pose: 'Shake' }, { at: 1.5, role: 1, cue: 'look', face: 'partner' },
+            { at: 2.6, role: 1, cue: 'step', motion: 'near', pace: .85 }, { at: 7.5, cue: 'rest', face: 'partner' },
+            { at: 8.5, role: 1, cue: 'rest', face: 'partner' }, { at: 10, role: 1, cue: 'sleep' },
+            { at: 12, cue: 'sleep' }
+        ]
+    },
+    'P-41': { leads: [580], partners: [270, 271, 194, 183, 258, 60, 7, 86, 393, 501, 118, 129, 54, 535, 158, 456],
+        action: 'dive', style: 'lotus', context: 'water', reach: 67, length: 17,
+        solo: [
+            { at: 0, cue: 'surface' }, { at: 1, cue: 'dip', effect: 'ripple' },
+            { at: 4.5, cue: 'surface', effect: 'splash' }, { at: 6.5, effect: 'leaf' }, { at: 9, cue: 'step', motion: 'side' }
+        ],
+        scene: [
+            { at: 0, cue: 'surface', face: 'partner' }, { at: 1, cue: 'dip', effect: 'ripple' },
+            { at: 2.5, role: 1, cue: 'look', face: 'partner' }, { at: 4.5, cue: 'surface', effect: 'splash' },
+            { at: 6, face: 'partner' }, { at: 8, role: 1, cue: 'step', motion: 'near', pace: .8 },
+            { at: 11.5, role: 1, cue: 'surface', face: 'partner', effect: 'ripple' },
+            { at: 13, cue: 'step', motion: 'side', pace: .7 }, { at: 15.5, role: 1, face: 'partner' }
+        ]
+    },
+    'P-42': { leads: [175, 280, 700], partners: [172, 25, 133, 35, 39, 280, 427, 406, 1, 152, 417, 300, 161, 744, 179, 831, 311, 312, 700],
+        action: 'skip', style: 'affection', context: 'dry', reach: 62, length: 15,
+        solo: [
+            { at: 0, face: 'left' }, { at: 1, cue: 'step', motion: 'side' }, { at: 4, effect: 'heart', face: 'right' },
+            { at: 7, cue: 'step', motion: 'veer' }, { at: 11, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: .8, cue: 'step', motion: 'near' },
+            { at: 2, role: 1, cue: 'look', face: 'partner' }, { at: 4.5, face: 'partner' },
+            { at: 5.5, role: 1, pose: 'Appeal', face: 'partner' }, { at: 9, role: 1, cue: 'rest' },
+            { at: 11, cue: 'rest' }
+        ]
+    },
+    'P-43': { leads: [540], partners: [10, 265, 427, 133, 287, 1, 43, 406, 387, 152, 546, 548, 172, 285, 175, 590],
+        action: 'watch', style: 'flowers', context: 'dry', reach: 54, length: 18,
+        solo: [
+            { at: 0, face: 'left', effect: 'leaf' }, { at: 2, cue: 'step', motion: 'near' },
+            { at: 6, face: 'right', effect: 'leaf' }, { at: 9, cue: 'sleep' }
+        ],
+        scene: [
+            { at: 0, face: 'partner', effect: 'leaf' }, { at: 1, role: 1, cue: 'look', face: 'partner' },
+            { at: 1.5, role: 1, cue: 'step', motion: 'near' }, { at: 5.5, role: 1, face: 'partner', cue: 'rest' },
+            { at: 6.5, cue: 'look', face: 'partner' }, { at: 11, role: 1, cue: 'sleep' },
+            { at: 13.5, cue: 'rest' }
+        ]
+    },
+    'P-44': { leads: [456], partners: [370, 116, 118, 129, 746, 170, 535, 60, 183, 194, 147, 458, 258, 751, 7, 550, 223],
+        action: 'glide', style: 'wake', context: 'water', reach: 68, length: 18,
+        solo: [
+            { at: 0, cue: 'surface' }, { at: 1, cue: 'step', motion: 'veer' }, { at: 4, cue: 'step', motion: 'turn' },
+            { at: 8, face: 'right', effect: 'glow' }, { at: 11, cue: 'step', motion: 'side' }
+        ],
+        scene: [
+            { at: 0, face: 'partner', effect: 'glow' }, { at: 1, cue: 'step', motion: 'veer', pace: .75 },
+            { at: 1.7, role: 1, face: 'partner', cue: 'surface' }, { at: 3, role: 1, cue: 'step', motion: 'veer', pace: .75 },
+            { at: 5, cue: 'step', motion: 'near', pace: .74 }, { at: 7, role: 1, cue: 'step', motion: 'near', pace: .74 },
+            { at: 10, cue: 'step', motion: 'back', pace: .72 }, { at: 11.5, role: 1, cue: 'step', motion: 'back', pace: .72 },
+            { at: 14, face: 'partner', effect: 'ripple' }, { at: 15.5, role: 1, face: 'partner', effect: 'ripple' }
+        ]
     }
 };
 export const leadMoments = new Map();

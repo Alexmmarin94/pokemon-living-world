@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.18.0 — December 18, 2026
+
+- Give the meadow fewer fireflies, smaller halos, slow arcs and gentle fades
+  in ordinary nights and Rest mode. Soften passing groups around the pond.
+- Add nine [shared encounters](docs/SIGNATURE_BEHAVIORS.md#named-moments)
+  and their solo routines. Visitors follow paw prints, chase cotton,
+  stitch a blanket, share warmth, meet under a heart or watch ice crystals.
+  Swimmers blow bubbles, share pond moss and leave paired wakes.
+- Update nine field notes in English and Spanish. Include live demos,
+  recordings and [measurements](docs/VALIDATION.md) for all nine encounters.
+
 ## v1.17.1 — December 18, 2026
 
 - Give fireflies shorter, staggered glints with dark pauses in between.

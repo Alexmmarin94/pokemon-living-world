@@ -1,5 +1,58 @@
 # Validation
 
+## Quiet nights and close encounters in v1.18.0
+
+The [firefly tests](../tests/fireflies.test.mjs) sample the same four
+clear nights as the v1.17.1 check below. They count ambient lights only,
+using a center pixel at 25% opacity or higher. Occasional groups have
+their own smaller limits of three in the meadow and four near the pond.
+
+| Clear night, Natural | v1.16.0 | v1.17.1 | v1.18.0 |
+| --- | ---: | ---: | ---: |
+| Mean lights in winter | 1.42 | 4.92 | 1.89 |
+| Mean lights in spring or autumn | 5.69 | 8.75 | 3.31 |
+| Mean lights in summer | 10.33 | 12.03 | 4.73 |
+| Mean time above the threshold per glint | 3.19 s | 1.76 s | 7.26 s |
+| Mean flight speed in map pixels per second | 4.49 | 4.49 | 1.66 |
+
+The last two rows follow 30 individual lights for one minute at 30 frames
+per second. The duration excludes incomplete glints at either end. In the
+separate winter count, nine of 7,680 samples had no center above the
+threshold, down from 1,370 in v1.16.0. No other season had an empty sample
+in v1.18.0. Reduced motion, rain and dawn can make the lights fainter.
+
+The [traffic sample](../tests/night-frequency.mjs) ran six Natural worlds
+for 12 hours each with ordinary weather and no invitations. It counted
+703 named scene starts, including 204 from the nine new routines. This
+counts a routine with any eligible partner. The [gallery](SIGNATURE_BEHAVIORS.md#named-moments)
+shows one example of each. Reproduce the sample with
+`node tests/night-frequency.mjs . 12` after building.
+
+| Scene | Starts in 72 simulated hours |
+| --- | ---: |
+| P-36 · Drifting cotton | 7 |
+| P-37 · Following paw prints | 18 |
+| P-38 · Bubbles | 87 |
+| P-39 · Diamond dust | 1 |
+| P-40 · Sharing warmth | 18 |
+| P-41 · Pond moss | 57 |
+| P-42 · A shared heart | 4 |
+| P-43 · Leaf blanket | 2 |
+| P-44 · Paired wakes | 10 |
+
+The lake offers many opportunities to meet. Glaceon and Sewaddle need
+the right companion nearby on dry ground, so either scene may be absent
+for a long stretch. These are counts of starts in one sample. A visitor
+leaving early can interrupt the scene.
+
+All nine demos completed in Chromium at 1024 × 600 and in WebKit with
+shiny visitors at a 320 CSS-pixel viewport. The [interaction tests](../tests/signatures.test.mjs)
+also check taps, habitat boundaries, reduced motion and trail placement.
+Both offline files opened with network requests blocked in both engines.
+The [72-hour stability run](../tests/soak.mjs) completed separately for
+Ultra Chill, Natural and Lively with 3,778, 8,701 and 14,536 visits.
+Native Plash on macOS was outside the Linux test environment.
+
 ## Firefly brightness in v1.17.1
 
 The table gives the mean number of ambient fireflies with a center pixel
@@ -16,8 +69,8 @@ alone. It excludes passing groups and Pokémon.
 
 At least two lights met the threshold in each of the 30,720 samples in
 v1.17.1. Rain, twilight and reduced motion can make the lights sparser.
-The [pulse test](../tests/showers.test.mjs) checks that individual lights
-go completely dark, move and brighten again at different times.
+The [v1.17.1 pulse test](https://github.com/Alexmmarin94/pokemon-living-world/blob/v1.17.1/tests/showers.test.mjs)
+checked that individual lights went completely dark, moved and brightened again at different times.
 
 ## Fireflies and night visits in v1.17.0
 

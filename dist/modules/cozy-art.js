@@ -1,4 +1,5 @@
-import { fireflyGlow } from './atmosphere.js';
+import { firefly } from './atmosphere.js';
+import { drawCloseEncounter, drawTracks } from './encounter-art.js';
 import { blossom } from './cozy-sites.js';
 const fire = ['#9e6d5f', '#dc966c', '#f5cb91', '#fae5b3'];
 const berries = ['#86a7cd', '#d999a1', '#d8bd74', '#ba795e'];
@@ -71,7 +72,9 @@ export function drawTrail(c, w, sky, f, night, exposure) {
     }
     c.globalAlpha = 1;
 }
-export function drawCozyGround(c, w, t, night, fraction = 0) {
+export function drawCozyGround(c, w, t, night, fraction = 0, reduced = false) {
+    if (w.cozy.scene?.players[0]?.tracks)
+        drawTracks(c, w.cozy.scene, reduced);
     for (const p of [...w.cozy.traces, ...w.cozy.objects]) {
         c.globalAlpha = .92;
         if (p.kind === 'leaf') {
@@ -145,11 +148,13 @@ function sharedSignals(c, w, f, reduced) {
     if (!scene || !program || scene.cue < 0 || !scene.players[1])
         return;
     const id = program.id;
-    if (!['P-03', 'P-32', 'P-33', 'P-34', 'P-35'].includes(id))
-        return;
     const [a, b] = scene.players;
     const blend = scene.players.some(p => w.holding(p.a) || p.a.splash) ? 0 : f;
     const t = program.elapsed + blend * .125;
+    if (!['P-03', 'P-32', 'P-33', 'P-34', 'P-35'].includes(id)) {
+        drawCloseEncounter(c, scene, t, blend, reduced);
+        return;
+    }
     const point = ({ a }) => ({
         x: a.prev.x + (a.x - a.prev.x) * blend,
         y: a.prev.y + (a.y - a.prev.y) * blend - a.prevHeight - (a.altitude - a.prevHeight) * blend -
@@ -231,31 +236,30 @@ export function drawCozyAir(c, w, t, f, reduced) {
             dot(c, x, y + 2, '#96b5ae', 2);
         }
     }
-    const petal = event?.id === 'C-E01';
-    const swarm = event?.id === 'C-E02';
-    if (petal || swarm) {
-        const count = swarm ? (reduced ? 4 : 10) : 17;
-        for (let i = 0; i < count; i++) {
-            const phase = i * 2.4 + (event?.seed ?? 0);
-            const age = (t * (swarm ? .16 : .085) + i * .381) % 1;
+    if (event?.id === 'C-E02') {
+        const age = Math.min(event.duration, event.age + f * .125);
+        const fade = Math.min(1, age / 5, (event.duration - age) / 5);
+        for (let i = 0; i < (reduced ? 1 : 4); i++) {
+            const phase = i * 2.4 + event.seed;
+            const bug = firefly(age * (reduced ? .28 : 1) + event.seed, phase, i);
+            c.globalAlpha = fade * bug.glow;
+            dot(c, (i === 3 ? 246 : 387) + Math.sin(phase) * 47 + bug.x, (i === 3 ? 201 : 141) + Math.cos(phase) * 32 + bug.y, '#f0d998');
+        }
+    }
+    else if (event?.id === 'C-E01') {
+        for (let i = 0; i < 17; i++) {
+            const phase = i * 2.4 + event.seed;
+            const age = (t * .085 + i * .381) % 1;
             const flowerIndex = (i * 13 + 5) % w.map.flowers.length;
-            if (petal && blossom(w, flowerIndex) !== 'open')
+            if (blossom(w, flowerIndex) !== 'open')
                 continue;
-            const flower = petal ? w.map.flowers[flowerIndex] : undefined;
-            const overPond = i % 4 !== 3;
-            const x = swarm ? (overPond ? 387 : 246) + Math.sin(phase + t * .35) * (38 + age * 34) :
-                (flower?.[0] ?? 83 + i * 139 % 319) + Math.sin(phase + t * .55) * 6 + age * 41;
-            let y = swarm ? (overPond ? 141 : 201) + Math.cos(phase + t * .27) * 44 :
-                (flower?.[1] ?? 54 + i * 161 % 181) + Math.min(.82, age) * 31;
-            if (!swarm && w.nav.isWater({ x, y }))
+            const [fx, fy] = w.map.flowers[flowerIndex];
+            const x = fx + Math.sin(phase + t * .55) * 6 + age * 41;
+            let y = fy + Math.min(.82, age) * 31;
+            if (w.nav.isWater({ x, y }))
                 y += Math.sin(t * 1.1 + i) * .7;
-            c.globalAlpha = Math.sin(Math.PI * age) * (swarm ? fireflyGlow(t, phase, i) : .57) *
-                (event ? Math.min(1, event.age / 3, (event.duration - event.age) / 3) : 1);
-            dot(c, x, y, swarm ? '#f0d998' : '#ecc4b7', swarm ? 1 : 2);
-            if (swarm && i % 5 === 0) {
-                c.globalAlpha *= .36;
-                dot(c, x - 1, y, '#f3e3b8', 3);
-            }
+            c.globalAlpha = Math.sin(Math.PI * age) * .57 * Math.min(1, event.age / 3, (event.duration - event.age) / 3);
+            dot(c, x, y, '#ecc4b7', 2);
         }
     }
     const sun = w.env.hour;

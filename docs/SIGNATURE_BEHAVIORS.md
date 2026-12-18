@@ -33,7 +33,7 @@ all demo parameters.
   · [The same trees after dark](captures/signatures/orchard-night.png)
   · [Snack at the lower grove](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-24&seed=5200&grove=lower)
 
-The silent GIFs show prepared demonstrations at the clearing’s native 512 × 300 resolution. P-03 and P-32 through P-35 use the v1.17 renderer. The earlier clips use v1.6. In the Piplup clip, its body tips sideways beside the dock, then gets up and poses. Mantine's group uses its regular swim sheets and physical routes through wide water. Look for its broad sweep and the gap before the smaller swimmer follows. See the [v1.17 measurements](VALIDATION.md) and [earlier field recordings](LIVING_MEADOW_VALIDATION.md) for unattended sessions.
+The silent GIFs show prepared demonstrations at the clearing’s native 512 × 300 resolution. P-03 and P-36 through P-44 use the v1.18 renderer. P-32 through P-35 use v1.17. The earlier clips use v1.6. In the Piplup clip, its body tips sideways beside the dock, then gets up and poses. Mantine's group uses its regular swim sheets and physical routes through wide water. Look for its broad sweep and the gap before the smaller swimmer follows. See the [current measurements](VALIDATION.md) and [earlier field recordings](LIVING_MEADOW_VALIDATION.md) for unattended sessions.
 
 The night fire has separate places on either side and room for a north-facing sitter to the south. The flame emerges between the bodies, lights the grass, then falls back to embers. A pixel check sampled the fire's full-warmth frames in Chromium and WebKit at 1024 × 600 and at a 320 CSS-pixel viewport. All 140 sampled full-warmth frames in each run retained the bright center. The compact image shows the shiny cast. [Full fire at 1024 × 600](captures/signatures/campfire-rest.png) · [Compact fire](captures/signatures/campfire-compact.png) · [Embers](captures/signatures/campfire-embers.png)
 
@@ -80,6 +80,21 @@ To reproduce the gallery, run `node tests/signature-captures.mjs /tmp/clearing-g
 | [P-33](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-33&seed=5200) | Chikorita and Eevee | A scented leaf drifts across the grass. The companion steps closer and settles down. | [GIF](captures/signatures/P-33.gif) |
 | [P-34](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-34&seed=5200) | Mudkip and Goldeen | Mudkip senses the first ripple and sends a second one back before turning aside. Both stay in the water. | [GIF](captures/signatures/P-34.gif) |
 | [P-35](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-35&seed=5200) | Ledyba and Budew | Ledyba dips towards the bud. A few grains of pollen float down and Budew turns to follow the departing visitor. | [GIF](captures/signatures/P-35.gif) |
+| [P-36](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-36&seed=5200) | Cottonee and Skitty | Skitty chases a tuft of cotton. It floats back to Cottonee. | [GIF](captures/signatures/P-36.gif) |
+| [P-37](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-37&seed=5200) | Zigzagoon and Lillipup | Lillipup picks up the trail of paw prints and follows the bend. | [GIF](captures/signatures/P-37.gif) |
+| [P-38](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-38&seed=5200) | Horsea and Marill | Marill ducks under a line of bubbles and surfaces with a splash. | [GIF](captures/signatures/P-38.gif) |
+| [P-39](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-39&seed=5200) | Glaceon and Eevee | Ice crystals drift past Eevee, who shakes them off with a flick of its tail. | [GIF](captures/signatures/P-39.gif) |
+| [P-40](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-40&seed=5200) | Torchic and Buneary | Buneary edges closer to the warmth of Torchic and they doze off together. | [GIF](captures/signatures/P-40.gif) |
+| [P-41](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-41&seed=5200) | Ducklett and Lotad | Ducklett dives for pond moss and nudges a sprig towards Lotad. | [GIF](captures/signatures/P-41.gif) |
+| [P-42](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-42&seed=5200) | Togepi and Pichu | Two little halves of a heart meet above their heads. | [GIF](captures/signatures/P-42.gif) |
+| [P-43](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-43&seed=5200) | Sewaddle and Caterpie | Sewaddle stitches a leaf blanket for a drowsy Caterpie. | [GIF](captures/signatures/P-43.gif) |
+| [P-44](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-44&seed=5200) | Finneon and Luvdisc | One turn follows another, leaving pink and blue wakes in the pond. | [GIF](captures/signatures/P-44.gif) |
+
+The nine new scenes draw on [Pokédex entries recorded by PokéAPI](FIELD_NOTES.md#sources).
+For example, Skitty chases moving objects, Glaceon can freeze moisture
+in the air and Ducklett dives for pond moss. The cotton game, the tail
+flick and the shared sprig are little stories written for the clearing.
+The [cast list](SPECIES_ROUTINES.md) covers the other possible partners.
 
 During ordinary night flights, an eligible Illumise or Volbeat can invite
 its counterpart along when the sky has room. They need a dry crossing

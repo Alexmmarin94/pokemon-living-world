@@ -26,6 +26,7 @@ try {
         '<!doctype html><html><head><link rel="stylesheet" href="/style.css"></head><body><main><canvas></canvas></main></body></html>' }));
     const shots = ['P-01','P-02','P-03','P-04','P-05','P-06','P-07','P-08','P-09','P-11','P-12',
         'P-13','P-14','P-15','P-18','P-25','P-30','P-31','P-32','P-33','P-34','P-35',
+        'P-36','P-37','P-38','P-39','P-40','P-41','P-42','P-43','P-44',
         'G-02','G-13','G-19','G-24','campfire','gyarados','orchard-day','orchard-night'];
     const results = [];
     for (const name of shots.filter(id => !selection.length || selection.includes(id))) {
@@ -149,7 +150,7 @@ try {
             assert.ok(report.stageFrames.accepted-report.stageFrames.offered >= 3*fps);
         }
         if (name === 'P-12') for (const key of ['Trip','Wake','Pose']) assert.ok(report.roles.some(r=>r.startsWith('393/'+key+'/')),key);
-        if (['P-15','P-30','P-31'].includes(name)) assert.ok(report.cast.filter(c=>c[1]>=8).length>=2,name+' visible swim legs');
+        if (['P-15','P-30','P-31','P-44'].includes(name)) assert.ok(report.cast.filter(c=>c[1]>=8).length>=2,name+' visible swim legs');
         const first = isStill ? 0 : Math.min(images.length - 1, name === 'campfire' ? report.stageFrames.rest + fps * 5 :
             name === 'gyarados' ? report.stageFrames.emergence : 22);
         if (name === 'campfire' || name === 'gyarados') {

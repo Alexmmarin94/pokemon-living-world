@@ -1,4 +1,5 @@
 import { schoolPass } from './schooling.js';
+import { openLine } from './encounters.js';
 import { clearWater } from './swimming.js';
 import { harvestPairs, offerPlaces } from './orchard-offer.js';
 import { clearOpening, lakeReply, lakeReplyLeg } from './water-replies.js';
@@ -576,7 +577,7 @@ export class CozyScenes {
             if (this.scene?.walk && this.scene.players.some(p => p.a === a))
                 speed = walkSpeed(this.scene.walk, this.scene.players, a);
             const swimmers = this.scene?.players;
-            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
+            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31', 'P-38', 'P-41', 'P-44'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
                 const end = path[0], segment = distance(a, end);
                 const f = Math.min(1, dt * speed / Math.max(.001, segment));
                 const next = { x: a.x + (end.x - a.x) * f, y: a.y + (end.y - a.y) * f };
@@ -613,6 +614,16 @@ export class CozyScenes {
         a.visitLeft -= dt;
         const path = solo?.path ?? player.path;
         const pace = clamp(w.cfg.speed, .63, 1.3) * (solo?.action === 'drift' ? .73 : 1);
+        // Record the soles and fins on simulation ticks. Blocked movement
+        // leaves no prints and an interrupted scene takes its trail with it.
+        if (player?.tracks && path.length) {
+            const last = player.tracks.at(-1), step = this.scene.id === 'P-37' ? 6 : 2;
+            if (!last || distance(a, last) >= step) {
+                player.tracks.push({ x: a.x, y: a.y, at: this.scene.age });
+                if (player.tracks.length > 24)
+                    player.tracks.shift();
+            }
+        }
         this.travel(w, a, path, dt, (a.species.speed + (player ? 4 : 1)) * pace, solo ?? player);
         if (solo?.signalLeg && solo.program && distance(a, solo.signalLeg.from) >= 3) {
             this.signalBeat(w, a, solo.program, solo.signalLeg.beat, true);
@@ -643,6 +654,12 @@ export class CozyScenes {
         const moment = moments[id];
         if (!a || !moment.leads.includes(a.species.id) || !fits(w, id, a))
             return false;
+        if (moment.reach) {
+            const b = actors[1];
+            if (!b || b === a || b.flight || !moment.partners?.includes(b.species.id) ||
+                distance(a, b) > moment.reach || !openLine(w.nav, a, b, moment.context === 'water'))
+                return false;
+        }
         if (moment.context === 'water' && actors.some(b => b.flight || !w.nav.isWater(b)))
             return false;
         if (id === 'P-35' && (!actors[1] || w.nav.isWater(actors[1]) || distance(a, actors[1]) > 75 ||
@@ -797,6 +814,11 @@ export class CozyScenes {
             if (index !== -1)
                 this.traces.splice(index, 1);
         }
+        if (key === 'P-37')
+            players[0].tracks = [];
+        if (key === 'P-44')
+            for (const p of players)
+                p.tracks = [];
         for (const p of players)
             p.resume = p.a.path.at(-1) ?? { x: p.a.x, y: p.a.y };
         for (const { a, path, tree } of players) {
@@ -1391,10 +1413,12 @@ export class CozyScenes {
                     const m = moments[key];
                     // A long lake visit can provide several different partners
                     // without a change of cast on land. Leave room for other stories.
-                    if (key === 'P-34' && w.time - (this.recent.get(key) ?? -Infinity) < 960)
+                    if (m.reach && gap > m.reach)
                         continue;
-                    if (m.partners?.includes(b.species.id) && m.scene && fits(w, key, a) &&
-                        (!onlyMatches || w.time - (this.recent.get(key) ?? -Infinity) >= 440)) {
+                    const cooldown = key === 'P-38' ? 1200 : key === 'P-34' ? 960 : m.reach ? 600 : onlyMatches ? 440 : 0;
+                    if (w.time - (this.recent.get(key) ?? -Infinity) < cooldown)
+                        continue;
+                    if (m.partners?.includes(b.species.id) && m.scene && fits(w, key, a)) {
                         add(key, 3.45, () => this.startMoment(w, [a, b], key), a, b);
                     }
                 }

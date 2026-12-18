@@ -67,5 +67,5 @@ export function groupStep(w, s, p, beat) {
 }
 export function lingering(id, style) {
     return ['G-03', 'G-05', 'G-06', 'G-07', 'G-09', 'G-16', 'G-18', 'G-21', 'G-24', 'G-25', 'G-26', 'G-27',
-        'P-02', 'P-06', 'P-09', 'P-21', 'P-23', 'P-28'].includes(id) || ['nap', 'lullaby', 'sun', 'moon'].includes(style);
+        'P-02', 'P-06', 'P-09', 'P-21', 'P-23', 'P-28', 'P-43'].includes(id) || ['nap', 'lullaby', 'sun', 'moon'].includes(style);
 }

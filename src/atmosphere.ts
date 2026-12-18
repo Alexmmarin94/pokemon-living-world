@@ -13,23 +13,17 @@ const keys = [
     [8, 255, 222, 174, .22], [11, 255, 252, 226, .05], [14, 255, 248, 213, .07],
     [16.5, 255, 223, 164, .21], [18.1, 241, 165, 127, .42], [19.4, 166, 135, 172, .56], [21, 79, 96, 152, .66], [24, 51, 83, 129, .69]
 ];
-// Stagger nearby lights so a dark pause for one insect can coincide
-// with a neighbor's flash. A smaller glint breaks up each long pulse.
-export function fireflyGlow(t: number, phase: number, i: number) {
-    const beat = t * (1.68 + Math.floor(i / 3) % 4 * .2) + i * 2.4;
-    const wave = Math.sin(beat + .64 * Math.sin(t * .67 + phase));
-    const u = clamp((wave + .68) / 1.36, 0, 1);
-    const glint = .78 + .22 * Math.sin(beat * 2 + t * .6 + phase);
-    return u * u * (3 - 2 * u) * glint;
-}
-
-// Keep flying through the dark part of the pulse.
+// Spread the lights around a slow cycle. Each can drift a little ahead
+// or behind its neighbors. The small shimmer never switches a light off.
 export function firefly(t: number, phase: number, i: number) {
-    const s = t * (.64 + i % 5 * .06) + phase;
+    const wave = Math.sin(t * .41 + i * 2.4 + .4 * Math.sin(t * .16 + phase));
+    const u = clamp((wave + .34) / 1.07, 0, 1);
+    const shimmer = .72 + .055 * Math.sin(t * 1.26 + phase);
+    const s = t * (.32 + i % 5 * .024) + phase;
     return {
-        x: Math.sin(s * .53) * 10 + Math.cos(s * 1.48) * 3,
-        y: Math.cos(s * .87) * 6 + Math.sin(s * 1.92) * 1.6,
-        glow: fireflyGlow(t, phase, i)
+        x: Math.sin(s * .53) * 9 + Math.cos(s * 1.08) * 1.5,
+        y: Math.cos(s * .87) * 5 + Math.sin(s * 1.21),
+        glow: u * u * (3 - 2 * u) * shimmer
     };
 }
 export function light(hour: number) {
@@ -176,10 +170,11 @@ export class Atmosphere {
             }
             c.restore();c.globalAlpha = 1;
         }
-        const flightTime = clock * (this.reducedMotion ? .28 : 1);
+        const flightTime = clock * (this.reducedMotion ? .28 : 1) + this.motes[0].k;
         const night = l.night > .2;
-        const count = night ? 16 + summer * 6 - winter * 7 : 16 + summer * 13 - winter * 12;
-        for (let i = 0; i < Math.floor(count * ambient); i++) {
+        const count = night ? (7 + summer * 3 - winter * 3) * ambient :
+            Math.floor((16 + summer * 13 - winter * 12) * ambient);
+        for (let i = 0; i < count; i++) {
             const p = this.motes[i];
             if (night) {
                 const bug = firefly(flightTime, p.k, i);
@@ -188,14 +183,11 @@ export class Atmosphere {
                 // even in winter, when there are fewer insects.
                 const fx = 35 + (i * 3 % 5 + p.x / 512) * 88 + bug.x;
                 const fy = 36 + (i % 3 + p.y / 300) * 76 + bug.y;
-                const pulse = bug.glow * l.night * (1 - rain * .74);
-                c.globalAlpha = pulse ** 2 * .23;
-                dots(c, '#e4ee84', fx - 2, fy, 5, 1);
-                dots(c, '#e4ee84', fx, fy - 2, 1, 5);
-                c.globalAlpha = pulse * .43;
+                const pulse = bug.glow * ((l.night - .2) / .8) * (1 - rain * .74) * Math.min(1, count - i);
+                c.globalAlpha = pulse * .38;
                 dots(c, '#cadb86', fx - 1, fy - 1, 3, 3);
                 c.globalAlpha = pulse;
-                dots(c, '#fff8bc', fx, fy);
+                dots(c, '#faf1ab', fx, fy);
                 continue;
             }
             const phase = t * (.15 + (i % 4) * .03) + p.k;
@@ -279,17 +271,22 @@ export class Atmosphere {
                     dots(c, '#d8e8d2', x + Math.cos(a) * f * 13 - 5, y - Math.sin(a) * Math.sin(f * Math.PI) * 9, 1, 2);
                 }
             }
-            else if (v.kind === 'petals' || v.kind === 'fireflies' || v.kind === 'rustle') {
-                const fire = v.kind === 'fireflies', r = v.kind === 'rustle';
-                const count = r ? 7 : fire ? 8 : 19;
+            else if (v.kind === 'fireflies') {
+                for (let i = 0; i < 3; i++) {
+                    const a = i * 2.39 + v.phase;
+                    const bug = firefly(f * v.life + v.phase, a, i);
+                    c.globalAlpha = Math.sin(f * Math.PI) * bug.glow;
+                    dots(c, '#f8eca8', x + Math.sin(a) * 31 + bug.x, y + Math.cos(a) * 16 + bug.y);
+                }
+            }
+            else if (v.kind === 'petals' || v.kind === 'rustle') {
+                const r = v.kind === 'rustle', count = r ? 7 : 19;
                 for (let i = 0; i < count; i++) {
                     const a = i * 2.39 + v.phase, spread = r ? 8 : 32;
-                    const bug = fire && firefly(v.age, a, i);
-                    const xx = x + Math.sin(a + v.age * .26) * spread + (bug ? bug.x : f * 26);
-                    const yy = y + Math.cos(a * 2 + v.age * .2) * spread * .48 + (bug ? bug.y : r ? -f * 4 : f * 17);
-                    c.globalAlpha = Math.max(0, Math.sin(f * Math.PI)) *
-                        (bug ? bug.glow : .4 + .42 * Math.abs(Math.sin(v.age + i)));
-                    dots(c, fire ? '#f8eca8' : r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, fire ? 1 : 2);
+                    const xx = x + Math.sin(a + v.age * .26) * spread + f * 26;
+                    const yy = y + Math.cos(a * 2 + v.age * .2) * spread * .48 + (r ? -f * 4 : f * 17);
+                    c.globalAlpha = Math.max(0, Math.sin(f * Math.PI)) * (.4 + .42 * Math.abs(Math.sin(v.age + i)));
+                    dots(c, r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, 2);
                 }
             }
             else if (v.kind === 'glow' || v.kind === 'snow' || v.kind === 'leaf') {

@@ -99,7 +99,8 @@ export function directLeg(w, p, b, used, origin, other, object, key) {
         return;
     const a = p.a, wet = w.nav.isWater(a), sign = a.x < origin.x ? -1 : 1;
     const neighbor = other?.a ?? origin, left = a.x <= neighbor.x ? -1 : 1;
-    const space = Math.max(12, (a.species.size + (other?.a.species.size ?? 12)) * .48 + 3);
+    // Leave room between the faces for Sewaddle's thread and folded leaf.
+    const space = Math.max(key === 'P-43' ? 24 : 12, (a.species.size + (other?.a.species.size ?? 12)) * .48 + 3);
     const behind = other?.a.swimDir === 6 ? 1 : -1;
     const heading = origin.x > 389 ? -1 : 1;
     const roleSide = b.role === 2 ? -1 : 1;
@@ -112,6 +113,11 @@ export function directLeg(w, p, b, used, origin, other, object, key) {
     }
     let goal;
     switch (m) {
+        case 'prints':
+            if (!other?.tracks?.length)
+                return;
+            goal = other.tracks[0];
+            break;
         case 'near':
         case 'rally':
             goal = { x: neighbor.x + left * space, y: neighbor.y + (m === 'rally' ? 6 : 1) };

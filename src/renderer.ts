@@ -567,7 +567,7 @@ export class Renderer {
         this.air.surface(c, w, at, sun.night);
         this.prelude(w, f);
         this.air.effects(c, w, false, f);
-        drawCozyGround(c, w, at, sun.night, f);
+        drawCozyGround(c, w, at, sun.night, f, this.air.reducedMotion);
         for (const gift of w.cozy.gifts) if (!gift.carrying) {
             c.globalAlpha = Math.min(1,gift.left/5);
             c.fillStyle = '#59684f';

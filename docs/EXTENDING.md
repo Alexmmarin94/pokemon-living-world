@@ -25,6 +25,22 @@ Use `node tests/night-frequency.mjs . 4` to count actual branch stops and
 named encounters across six Natural seeds. The final placement probe
 chooses Sentret explicitly and runs separately from the traffic sample.
 
+For a close exchange such as P-41, set `reach` in the moment definition.
+The pair needs a clear line across the same habitat. Check the available
+roles against the roster and choose an approach that leaves room for
+both silhouettes. Add the prop to `src/encounter-art.ts`. Use the shared
+clock and interpolated positions so a tap holds the prop with the actors.
+For paw prints and wakes, keep at most 24 actual positions on each
+participant. Draw them beneath the sprites and release them with the scene.
+Add the fixture to `tests/signature-captures.mjs`, update both field-note
+tables and check the new scene in ordinary sessions as well as a demo.
+
+To adjust night lighting, use `firefly()` in `src/atmosphere.ts`. Both
+passing groups and ambient lights use this curve. Keep the small shimmer
+separate from the long fade. Run `node --test tests/fireflies.test.mjs`
+to check speed, changes in brightness and the number of visible lights
+in each season.
+
 The complete original release is preserved at `v1.0.0`. The English website and
 interface are introduced in `v1.1.0`. Read [AGENTS.md](../AGENTS.md), the
 [README](../README.md), and [asset notices](../THIRD_PARTY_NOTICES.md) first.

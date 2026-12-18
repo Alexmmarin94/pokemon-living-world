@@ -1445,7 +1445,6 @@ exports.Assets = Assets;
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Atmosphere = void 0;
-exports.fireflyGlow = fireflyGlow;
 exports.firefly = firefly;
 exports.light = light;
 const daylight_js_1 = require("./daylight.js");
@@ -1460,22 +1459,17 @@ const keys = [
     [8, 255, 222, 174, .22], [11, 255, 252, 226, .05], [14, 255, 248, 213, .07],
     [16.5, 255, 223, 164, .21], [18.1, 241, 165, 127, .42], [19.4, 166, 135, 172, .56], [21, 79, 96, 152, .66], [24, 51, 83, 129, .69]
 ];
-// Stagger nearby lights so a dark pause for one insect can coincide
-// with a neighbor's flash. A smaller glint breaks up each long pulse.
-function fireflyGlow(t, phase, i) {
-    const beat = t * (1.68 + Math.floor(i / 3) % 4 * .2) + i * 2.4;
-    const wave = Math.sin(beat + .64 * Math.sin(t * .67 + phase));
-    const u = (0, types_js_1.clamp)((wave + .68) / 1.36, 0, 1);
-    const glint = .78 + .22 * Math.sin(beat * 2 + t * .6 + phase);
-    return u * u * (3 - 2 * u) * glint;
-}
-// Keep flying through the dark part of the pulse.
+// Spread the lights around a slow cycle. Each can drift a little ahead
+// or behind its neighbors. The small shimmer never switches a light off.
 function firefly(t, phase, i) {
-    const s = t * (.64 + i % 5 * .06) + phase;
+    const wave = Math.sin(t * .41 + i * 2.4 + .4 * Math.sin(t * .16 + phase));
+    const u = (0, types_js_1.clamp)((wave + .34) / 1.07, 0, 1);
+    const shimmer = .72 + .055 * Math.sin(t * 1.26 + phase);
+    const s = t * (.32 + i % 5 * .024) + phase;
     return {
-        x: Math.sin(s * .53) * 10 + Math.cos(s * 1.48) * 3,
-        y: Math.cos(s * .87) * 6 + Math.sin(s * 1.92) * 1.6,
-        glow: fireflyGlow(t, phase, i)
+        x: Math.sin(s * .53) * 9 + Math.cos(s * 1.08) * 1.5,
+        y: Math.cos(s * .87) * 5 + Math.sin(s * 1.21),
+        glow: u * u * (3 - 2 * u) * shimmer
     };
 }
 function light(hour) {
@@ -1627,10 +1621,11 @@ class Atmosphere {
             c.restore();
             c.globalAlpha = 1;
         }
-        const flightTime = clock * (this.reducedMotion ? .28 : 1);
+        const flightTime = clock * (this.reducedMotion ? .28 : 1) + this.motes[0].k;
         const night = l.night > .2;
-        const count = night ? 16 + summer * 6 - winter * 7 : 16 + summer * 13 - winter * 12;
-        for (let i = 0; i < Math.floor(count * ambient); i++) {
+        const count = night ? (7 + summer * 3 - winter * 3) * ambient :
+            Math.floor((16 + summer * 13 - winter * 12) * ambient);
+        for (let i = 0; i < count; i++) {
             const p = this.motes[i];
             if (night) {
                 const bug = firefly(flightTime, p.k, i);
@@ -1640,14 +1635,11 @@ class Atmosphere {
                 // even in winter, when there are fewer insects.
                 const fx = 35 + (i * 3 % 5 + p.x / 512) * 88 + bug.x;
                 const fy = 36 + (i % 3 + p.y / 300) * 76 + bug.y;
-                const pulse = bug.glow * l.night * (1 - rain * .74);
-                c.globalAlpha = pulse ** 2 * .23;
-                dots(c, '#e4ee84', fx - 2, fy, 5, 1);
-                dots(c, '#e4ee84', fx, fy - 2, 1, 5);
-                c.globalAlpha = pulse * .43;
+                const pulse = bug.glow * ((l.night - .2) / .8) * (1 - rain * .74) * Math.min(1, count - i);
+                c.globalAlpha = pulse * .38;
                 dots(c, '#cadb86', fx - 1, fy - 1, 3, 3);
                 c.globalAlpha = pulse;
-                dots(c, '#fff8bc', fx, fy);
+                dots(c, '#faf1ab', fx, fy);
                 continue;
             }
             const phase = t * (.15 + (i % 4) * .03) + p.k;
@@ -1734,17 +1726,22 @@ class Atmosphere {
                     dots(c, '#d8e8d2', x + Math.cos(a) * f * 13 - 5, y - Math.sin(a) * Math.sin(f * Math.PI) * 9, 1, 2);
                 }
             }
-            else if (v.kind === 'petals' || v.kind === 'fireflies' || v.kind === 'rustle') {
-                const fire = v.kind === 'fireflies', r = v.kind === 'rustle';
-                const count = r ? 7 : fire ? 8 : 19;
+            else if (v.kind === 'fireflies') {
+                for (let i = 0; i < 3; i++) {
+                    const a = i * 2.39 + v.phase;
+                    const bug = firefly(f * v.life + v.phase, a, i);
+                    c.globalAlpha = Math.sin(f * Math.PI) * bug.glow;
+                    dots(c, '#f8eca8', x + Math.sin(a) * 31 + bug.x, y + Math.cos(a) * 16 + bug.y);
+                }
+            }
+            else if (v.kind === 'petals' || v.kind === 'rustle') {
+                const r = v.kind === 'rustle', count = r ? 7 : 19;
                 for (let i = 0; i < count; i++) {
                     const a = i * 2.39 + v.phase, spread = r ? 8 : 32;
-                    const bug = fire && firefly(v.age, a, i);
-                    const xx = x + Math.sin(a + v.age * .26) * spread + (bug ? bug.x : f * 26);
-                    const yy = y + Math.cos(a * 2 + v.age * .2) * spread * .48 + (bug ? bug.y : r ? -f * 4 : f * 17);
-                    c.globalAlpha = Math.max(0, Math.sin(f * Math.PI)) *
-                        (bug ? bug.glow : .4 + .42 * Math.abs(Math.sin(v.age + i)));
-                    dots(c, fire ? '#f8eca8' : r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, fire ? 1 : 2);
+                    const xx = x + Math.sin(a + v.age * .26) * spread + f * 26;
+                    const yy = y + Math.cos(a * 2 + v.age * .2) * spread * .48 + (r ? -f * 4 : f * 17);
+                    c.globalAlpha = Math.max(0, Math.sin(f * Math.PI)) * (.4 + .42 * Math.abs(Math.sin(v.age + i)));
+                    dots(c, r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, 2);
                 }
             }
             else if (v.kind === 'glow' || v.kind === 'snow' || v.kind === 'leaf') {
@@ -2142,6 +2139,7 @@ exports.drawCozyGround = drawCozyGround;
 exports.drawCozyAir = drawCozyAir;
 exports.firelight = firelight;
 const atmosphere_js_1 = require("./atmosphere.js");
+const encounter_art_js_1 = require("./encounter-art.js");
 const cozy_sites_js_1 = require("./cozy-sites.js");
 const fire = ['#9e6d5f', '#dc966c', '#f5cb91', '#fae5b3'];
 const berries = ['#86a7cd', '#d999a1', '#d8bd74', '#ba795e'];
@@ -2214,7 +2212,9 @@ function drawTrail(c, w, sky, f, night, exposure) {
     }
     c.globalAlpha = 1;
 }
-function drawCozyGround(c, w, t, night, fraction = 0) {
+function drawCozyGround(c, w, t, night, fraction = 0, reduced = false) {
+    if (w.cozy.scene?.players[0]?.tracks)
+        (0, encounter_art_js_1.drawTracks)(c, w.cozy.scene, reduced);
     for (const p of [...w.cozy.traces, ...w.cozy.objects]) {
         c.globalAlpha = .92;
         if (p.kind === 'leaf') {
@@ -2288,11 +2288,13 @@ function sharedSignals(c, w, f, reduced) {
     if (!scene || !program || scene.cue < 0 || !scene.players[1])
         return;
     const id = program.id;
-    if (!['P-03', 'P-32', 'P-33', 'P-34', 'P-35'].includes(id))
-        return;
     const [a, b] = scene.players;
     const blend = scene.players.some(p => w.holding(p.a) || p.a.splash) ? 0 : f;
     const t = program.elapsed + blend * .125;
+    if (!['P-03', 'P-32', 'P-33', 'P-34', 'P-35'].includes(id)) {
+        (0, encounter_art_js_1.drawCloseEncounter)(c, scene, t, blend, reduced);
+        return;
+    }
     const point = ({ a }) => ({
         x: a.prev.x + (a.x - a.prev.x) * blend,
         y: a.prev.y + (a.y - a.prev.y) * blend - a.prevHeight - (a.altitude - a.prevHeight) * blend -
@@ -2374,31 +2376,30 @@ function drawCozyAir(c, w, t, f, reduced) {
             dot(c, x, y + 2, '#96b5ae', 2);
         }
     }
-    const petal = event?.id === 'C-E01';
-    const swarm = event?.id === 'C-E02';
-    if (petal || swarm) {
-        const count = swarm ? (reduced ? 4 : 10) : 17;
-        for (let i = 0; i < count; i++) {
-            const phase = i * 2.4 + (event?.seed ?? 0);
-            const age = (t * (swarm ? .16 : .085) + i * .381) % 1;
+    if (event?.id === 'C-E02') {
+        const age = Math.min(event.duration, event.age + f * .125);
+        const fade = Math.min(1, age / 5, (event.duration - age) / 5);
+        for (let i = 0; i < (reduced ? 1 : 4); i++) {
+            const phase = i * 2.4 + event.seed;
+            const bug = (0, atmosphere_js_1.firefly)(age * (reduced ? .28 : 1) + event.seed, phase, i);
+            c.globalAlpha = fade * bug.glow;
+            dot(c, (i === 3 ? 246 : 387) + Math.sin(phase) * 47 + bug.x, (i === 3 ? 201 : 141) + Math.cos(phase) * 32 + bug.y, '#f0d998');
+        }
+    }
+    else if (event?.id === 'C-E01') {
+        for (let i = 0; i < 17; i++) {
+            const phase = i * 2.4 + event.seed;
+            const age = (t * .085 + i * .381) % 1;
             const flowerIndex = (i * 13 + 5) % w.map.flowers.length;
-            if (petal && (0, cozy_sites_js_1.blossom)(w, flowerIndex) !== 'open')
+            if ((0, cozy_sites_js_1.blossom)(w, flowerIndex) !== 'open')
                 continue;
-            const flower = petal ? w.map.flowers[flowerIndex] : undefined;
-            const overPond = i % 4 !== 3;
-            const x = swarm ? (overPond ? 387 : 246) + Math.sin(phase + t * .35) * (38 + age * 34) :
-                (flower?.[0] ?? 83 + i * 139 % 319) + Math.sin(phase + t * .55) * 6 + age * 41;
-            let y = swarm ? (overPond ? 141 : 201) + Math.cos(phase + t * .27) * 44 :
-                (flower?.[1] ?? 54 + i * 161 % 181) + Math.min(.82, age) * 31;
-            if (!swarm && w.nav.isWater({ x, y }))
+            const [fx, fy] = w.map.flowers[flowerIndex];
+            const x = fx + Math.sin(phase + t * .55) * 6 + age * 41;
+            let y = fy + Math.min(.82, age) * 31;
+            if (w.nav.isWater({ x, y }))
                 y += Math.sin(t * 1.1 + i) * .7;
-            c.globalAlpha = Math.sin(Math.PI * age) * (swarm ? (0, atmosphere_js_1.fireflyGlow)(t, phase, i) : .57) *
-                (event ? Math.min(1, event.age / 3, (event.duration - event.age) / 3) : 1);
-            dot(c, x, y, swarm ? '#f0d998' : '#ecc4b7', swarm ? 1 : 2);
-            if (swarm && i % 5 === 0) {
-                c.globalAlpha *= .36;
-                dot(c, x - 1, y, '#f3e3b8', 3);
-            }
+            c.globalAlpha = Math.sin(Math.PI * age) * .57 * Math.min(1, event.age / 3, (event.duration - event.age) / 3);
+            dot(c, x, y, '#ecc4b7', 2);
         }
     }
     const sun = w.env.hour;
@@ -2758,6 +2759,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CozyScenes = exports.fires = void 0;
 exports.cleanCozy = cleanCozy;
 const schooling_js_1 = require("./schooling.js");
+const encounters_js_1 = require("./encounters.js");
 const swimming_js_1 = require("./swimming.js");
 const orchard_offer_js_1 = require("./orchard-offer.js");
 const water_replies_js_1 = require("./water-replies.js");
@@ -3335,7 +3337,7 @@ class CozyScenes {
             if (this.scene?.walk && this.scene.players.some(p => p.a === a))
                 speed = (0, shared_walk_js_1.walkSpeed)(this.scene.walk, this.scene.players, a);
             const swimmers = this.scene?.players;
-            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
+            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31', 'P-38', 'P-41', 'P-44'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
                 const end = path[0], segment = (0, types_js_1.distance)(a, end);
                 const f = Math.min(1, dt * speed / Math.max(.001, segment));
                 const next = { x: a.x + (end.x - a.x) * f, y: a.y + (end.y - a.y) * f };
@@ -3372,6 +3374,16 @@ class CozyScenes {
         a.visitLeft -= dt;
         const path = solo?.path ?? player.path;
         const pace = (0, types_js_1.clamp)(w.cfg.speed, .63, 1.3) * (solo?.action === 'drift' ? .73 : 1);
+        // Record the soles and fins on simulation ticks. Blocked movement
+        // leaves no prints and an interrupted scene takes its trail with it.
+        if (player?.tracks && path.length) {
+            const last = player.tracks.at(-1), step = this.scene.id === 'P-37' ? 6 : 2;
+            if (!last || (0, types_js_1.distance)(a, last) >= step) {
+                player.tracks.push({ x: a.x, y: a.y, at: this.scene.age });
+                if (player.tracks.length > 24)
+                    player.tracks.shift();
+            }
+        }
         this.travel(w, a, path, dt, (a.species.speed + (player ? 4 : 1)) * pace, solo ?? player);
         if (solo?.signalLeg && solo.program && (0, types_js_1.distance)(a, solo.signalLeg.from) >= 3) {
             this.signalBeat(w, a, solo.program, solo.signalLeg.beat, true);
@@ -3402,6 +3414,12 @@ class CozyScenes {
         const moment = signatures_js_1.moments[id];
         if (!a || !moment.leads.includes(a.species.id) || !(0, signature_phases_js_1.fits)(w, id, a))
             return false;
+        if (moment.reach) {
+            const b = actors[1];
+            if (!b || b === a || b.flight || !moment.partners?.includes(b.species.id) ||
+                (0, types_js_1.distance)(a, b) > moment.reach || !(0, encounters_js_1.openLine)(w.nav, a, b, moment.context === 'water'))
+                return false;
+        }
         if (moment.context === 'water' && actors.some(b => b.flight || !w.nav.isWater(b)))
             return false;
         if (id === 'P-35' && (!actors[1] || w.nav.isWater(actors[1]) || (0, types_js_1.distance)(a, actors[1]) > 75 ||
@@ -3556,6 +3574,11 @@ class CozyScenes {
             if (index !== -1)
                 this.traces.splice(index, 1);
         }
+        if (key === 'P-37')
+            players[0].tracks = [];
+        if (key === 'P-44')
+            for (const p of players)
+                p.tracks = [];
         for (const p of players)
             p.resume = p.a.path.at(-1) ?? { x: p.a.x, y: p.a.y };
         for (const { a, path, tree } of players) {
@@ -4150,10 +4173,12 @@ class CozyScenes {
                     const m = signatures_js_1.moments[key];
                     // A long lake visit can provide several different partners
                     // without a change of cast on land. Leave room for other stories.
-                    if (key === 'P-34' && w.time - (this.recent.get(key) ?? -Infinity) < 960)
+                    if (m.reach && gap > m.reach)
                         continue;
-                    if (m.partners?.includes(b.species.id) && m.scene && (0, signature_phases_js_1.fits)(w, key, a) &&
-                        (!onlyMatches || w.time - (this.recent.get(key) ?? -Infinity) >= 440)) {
+                    const cooldown = key === 'P-38' ? 1200 : key === 'P-34' ? 960 : m.reach ? 600 : onlyMatches ? 440 : 0;
+                    if (w.time - (this.recent.get(key) ?? -Infinity) < cooldown)
+                        continue;
+                    if (m.partners?.includes(b.species.id) && m.scene && (0, signature_phases_js_1.fits)(w, key, a)) {
                         add(key, 3.45, () => this.startMoment(w, [a, b], key), a, b);
                     }
                 }
@@ -5624,6 +5649,195 @@ function observeDisplay(host, measure) {
 }
 
 },
+"./encounter-art.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.drawTracks = drawTracks;
+exports.drawCloseEncounter = drawCloseEncounter;
+const types_js_1 = require("./types.js");
+const mix = (a, b, u) => a + (b - a) * u;
+const progress = (t, start, end) => (0, types_js_1.clamp)((t - start) / (end - start), 0, 1);
+function pixel(c, x, y, color, w = 1, h = 1) {
+    c.fillStyle = color;
+    c.fillRect(Math.round(x), Math.round(y), w, h);
+}
+// Draw in the ground pass so the next set of paws or fins covers the trail.
+function drawTracks(c, scene, reduced) {
+    const prints = scene.id === 'P-37';
+    for (const [role, player] of scene.players.entries()) {
+        const path = player.tracks;
+        if (!path)
+            continue;
+        for (const [i, p] of path.entries()) {
+            const age = scene.age - p.at;
+            const fade = 1 - progress(age, prints ? 4 : 1.8, prints ? 7.5 : 4.8);
+            if (!fade)
+                continue;
+            c.globalAlpha = fade * (reduced ? .35 : .72) * Math.min(1, scene.seconds - scene.age);
+            if (prints) {
+                const y = p.y + (i % 2 ? -1 : 2);
+                pixel(c, p.x - 1, y, '#705d43', 3, 2);
+                for (const dx of [-2, 0, 2])
+                    pixel(c, p.x + dx, y - 2, '#705d43');
+            }
+            else {
+                pixel(c, p.x - 1, p.y, role ? '#9aebf4' : '#ffaad4', 3, 2);
+                if (!reduced && i % 3 === 0)
+                    pixel(c, p.x, p.y + 3, '#ffefdf');
+            }
+        }
+    }
+    c.globalAlpha = 1;
+}
+function tuft(c, x, y) {
+    pixel(c, x - 3, y - 1, '#87947e', 7, 3);
+    pixel(c, x - 2, y + 2, '#b4c29b', 5);
+    pixel(c, x - 2, y - 2, '#fff3cd', 5, 4);
+    pixel(c, x - 1, y - 3, '#fffbe4', 2, 3);
+    pixel(c, x + 1, y, '#e5d8ab', 2, 2);
+}
+function bubbles(c, a, b, t, reduced) {
+    for (let i = 0; i < (reduced ? 1 : 3); i++) {
+        const u = (t - 1 - i * .72) / 4;
+        if (u < 0 || u >= 1.14)
+            continue;
+        const x = mix(a.x, b.x, Math.min(1, u));
+        const y = mix(a.y, b.y, Math.min(1, u)) - Math.sin(Math.PI * u) * (reduced ? 5 : 14 + i * 3);
+        const r = i === 1 ? 2 : 3;
+        if (u < 1) {
+            c.globalAlpha = Math.min(1, u * 6) * (reduced ? .6 : .88);
+            for (const sign of [-1, 1]) {
+                pixel(c, x - r + 2, y + sign * r, '#9de3f7', 2 * r - 3);
+                pixel(c, x + sign * r, y - r + 2, '#9de3f7', 1, 2 * r - 3);
+                pixel(c, x - r + 1, y + sign * (r - 1), '#e6fbff');
+                pixel(c, x + r - 1, y + sign * (r - 1), '#bcdcf8');
+            }
+            pixel(c, x - 1, y - r + 1, '#fffde8', 2);
+        }
+        else if (!reduced) {
+            c.globalAlpha = .8 * (1 - (u - 1) / .14);
+            const d = 3 + (u - 1) * 32;
+            for (const dx of [-1, 1])
+                pixel(c, x + dx * d, y - d * 1.5, '#dff9ff', 2);
+            pixel(c, x, y - d * 2, '#bdebf4');
+        }
+    }
+}
+function ice(c, a, b, t, reduced) {
+    for (let i = 0; i < (reduced ? 3 : 8); i++) {
+        const u = (t - 1 - i * .6) / 5;
+        if (u <= 0 || u >= 1)
+            continue;
+        const x = mix(a.x, b.x, u) + Math.sin(u * 5 + i) * (reduced ? 2 : 6);
+        const y = mix(a.y, b.y, u) - Math.sin(u * Math.PI) * (11 + i % 4 * 3) + i % 3 * 3;
+        c.globalAlpha = Math.sin(u * Math.PI) * (reduced ? .48 : .88);
+        pixel(c, x - 1, y, '#73bdde', 3);
+        pixel(c, x, y - 2, '#c6efff', 1, 5);
+        pixel(c, x, y, '#fffce1');
+    }
+}
+function warmth(c, a, b, t, reduced) {
+    for (let i = 0; i < (reduced ? 2 : 4); i++) {
+        const u = (t - 1 - i * 2.6) / 4.6;
+        if (u < 0 || u > 1)
+            continue;
+        const x = mix(a.x, b.x, i % 2 ? .59 : .32);
+        const y = mix(a.y, b.y, .35) - 13 * u;
+        c.globalAlpha = Math.sin(u * Math.PI) * (reduced ? .36 : .74);
+        for (let j = 0; j < 8; j++)
+            pixel(c, x + Math.sin(j * .76 + u * 4) * 1.5, y - j, j < 4 ? '#f5ae69' : '#fff0bd', 2);
+    }
+}
+// Both halves reach the seam before the heart floats up.
+const half = ['.###.', '#rrr#', '#phrr', '#prrr', '.#prr', '..#pr', '...#p', '....#'];
+function heart(c, a, b, t, reduced) {
+    const top = Math.min(a.y, b.y) - 18;
+    for (const p of [a, b]) {
+        const u = progress(t, p === a ? 3 : 5, 7.8);
+        const side = (p === a) === (a.x <= b.x) ? -1 : 1;
+        const x = mix(p.x, (a.x + b.x) / 2 + side * .5, u);
+        const y = mix(p.y - 7, top, u) - progress(t, 7.8, 11) * (reduced ? 3 : 10);
+        c.globalAlpha = Math.min(1, u * 4) * (1 - progress(t, 9.5, 11)) * (reduced ? .72 : 1);
+        for (const [j, row] of half.entries())
+            for (let k = 0; k < row.length; k++) {
+                const v = row[k];
+                if (v !== '.')
+                    pixel(c, x + side * (4 - k), y + j, v === '#' ? '#753d49' : v === 'h' ? '#fff1be' : v === 'p' ? '#ffb2a1' : '#ee7377');
+            }
+    }
+}
+function sprig(c, a, b, t) {
+    const u = progress(t, 6, 11.6);
+    const x = mix(a.x, b.x, u), y = mix(a.y, b.y, u) + Math.sin(u * 8) * 1.5;
+    c.globalAlpha = progress(t, 5.7, 6.4) * (1 - progress(t, 11.7, 13));
+    pixel(c, x - 5, y + 1, '#a3d8e1', 11);
+    pixel(c, x - 3, y, '#346258', 7);
+    pixel(c, x - 4, y - 2, '#78aa55', 4, 2);
+    pixel(c, x + 1, y - 3, '#81bb6a', 3, 3);
+    pixel(c, x + 2, y - 4, '#d6e686', 3);
+    pixel(c, x - 4, y - 3, '#d6e686', 2);
+    pixel(c, x, y - 1, '#def09c', 2);
+}
+function stitch(c, a, b, t, reduced) {
+    const u = progress(t, 8, 11.4);
+    const x = mix((a.x + b.x) / 2, b.x, u), y = mix(a.y + 3, b.y, u) - Math.sin(Math.PI * u) * 4;
+    c.globalAlpha = progress(t, 4.7, 5.5) * (1 - progress(t, 15, 17.8));
+    pixel(c, x - 6, y, '#355741', 13, 3);
+    pixel(c, x - 5, y - 2, '#528049', 11, 4);
+    pixel(c, x - 4, y - 3, '#9cc65c', 8, 4);
+    pixel(c, x - 2, y - 4, '#cde17e', 6);
+    pixel(c, x - 6, y - 1, '#d9df87', 12);
+    const done = progress(t, 5.4, 8);
+    for (let i = 0; i < done * 4; i++)
+        pixel(c, x - 4 + i * 3, y, '#fff3c6', 1, 2);
+    if (reduced || t < 5.4 || t >= 8)
+        return;
+    const needle = x - 4 + done * 9;
+    const length = Math.ceil(Math.hypot(needle - a.x, y - a.y));
+    for (let i = 0; i < length; i++) {
+        const f = i / length;
+        pixel(c, mix(a.x, needle, f), mix(a.y, y, f) - Math.sin(f * Math.PI) *
+            (2 + 1.5 * Math.sin(done * Math.PI * 8)), '#fff3c6');
+    }
+}
+// Project the real actors at the same interpolation fraction as the sprites.
+// Each prop uses the scene clock, including pauses for a tap or a puddle.
+function drawCloseEncounter(c, scene, t, f, reduced) {
+    const id = scene.id;
+    if (!['P-36', 'P-38', 'P-39', 'P-40', 'P-41', 'P-42', 'P-43'].includes(id))
+        return;
+    const [a, b] = scene.players.map(({ a }) => ({
+        x: mix(a.prev.x, a.x, f), y: mix(a.prev.y, a.y, f), size: a.species.size
+    }));
+    const gap = Math.hypot(b.x - a.x, b.y - a.y);
+    const nose = (p, q) => ({
+        x: p.x + (q.x - p.x) * Math.min(.25, p.size * .31 / Math.max(1, gap)),
+        y: p.y - p.size * .45
+    });
+    const start = nose(a, b), end = nose(b, a);
+    if (id === 'P-36') {
+        const u = progress(t, 1, 6), back = progress(t, 6, 10.5);
+        const x = mix(start.x, end.x, u - back);
+        const y = mix(start.y, end.y, u - back) - Math.sin((u + back) * Math.PI) ** 2 * (reduced ? 4 : 15);
+        c.globalAlpha = Math.min(1, u * 6, (1 - back) * 5);
+        tuft(c, x, y);
+    }
+    else if (id === 'P-38')
+        bubbles(c, start, end, t, reduced);
+    else if (id === 'P-39')
+        ice(c, start, end, t, reduced);
+    else if (id === 'P-40')
+        warmth(c, start, end, t, reduced);
+    else if (id === 'P-41')
+        sprig(c, { ...start, y: a.y }, { ...end, y: b.y }, t);
+    else if (id === 'P-42')
+        heart(c, start, end, t, reduced);
+    else if (gap < 34)
+        stitch(c, start, { x: b.x, y: b.y - 2 }, t, reduced);
+    c.globalAlpha = 1;
+}
+
+},
 "./encounters.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -6411,7 +6625,7 @@ exports.fieldNotesES = {
     79: "Slowpoke pesca con la cola. A Shellder le da tiempo a acercarse a una onda, curiosear y seguir su camino antes de que Slowpoke se vuelva a mirar.",
     86: "Seel puede abrirse paso por el hielo con el cuerno. En este lago tiene sitio para algo más tranquilo, como flotar junto a la silueta redonda de Spheal.",
     90: "Hasta con la concha cerrada, a Shellder se le ve la lengua. Cerca de Slowpoke puede investigar una onda junto a la cola y luego alejarse despacio.",
-    116: "Horsea se guía con una pequeña aleta en el lomo. Sigue su zigzag desde el recodo del lago y quizá lo veas acompasar el nado con Luvdisc.",
+    116: "Horsea dirige el chorro de agua con su largo hocico. En el estanque suelta unas burbujas y Marill se zambulle al pasar la última.",
     118: "Las aletas de Goldeen dibujan hasta el giro más leve. Si nada en grupo con Wishiwashi, fíjate en cómo el cambio de rumbo pasa de un pez al siguiente.",
     120: "El núcleo rojo de Staryu puede brillar de noche. Desde la orilla, Umbreon quizá reciba respuesta de lo que parecía una estrella en el agua.",
     129: "Una corriente fuerte puede arrastrar a Magikarp. Mira hacia dónde apunta el hocico cuando avanza un poco, se para y empieza a retroceder.",
@@ -6435,7 +6649,7 @@ exports.fieldNotesES = {
     170: "Chinchou lleva una lucecita en cada antena. Si Umbreon se ilumina en la orilla, mira hacia la parte honda del lago por si llega una respuesta.",
     171: "La luz de Lanturn llega muy lejos en aguas oscuras. De noche, tras el destello de Umbreon en la orilla puede encenderse otro en mitad del lago.",
     172: "Pichu aún está aprendiendo a controlar su electricidad. Frente a una baya madura, puede quedarse observando las chispas que brotan de las mejillas de Pikachu.",
-    175: "Se dice que el cascarón de Togepi guarda felicidad. En tierra saluda con un saltito, mientras que Togetic puede acercarse a saludar desde el aire.",
+    175: "Se dice que el cascarón de Togepi guarda felicidad. Cuando Pichu le devuelve el saludo, dos mitades de un corazón se juntan sobre sus cabezas.",
     176: "Togetic busca la compañía de quienes lo tratan bien. Si hay un Togepi en el prado, fíjate en cómo el visitante alado frena hasta quedarse suspendido.",
     179: "La lana de Mareep acumula electricidad estática. Joltik espera una chispita, pero a veces Pichu le devuelve otra.",
     183: "La bola de la cola ayuda a Marill a mantenerse a flote. Busca esa forma redonda en el agua cuando Vaporeon se sumerja y Marill siga su recorrido.",
@@ -6453,10 +6667,10 @@ exports.fieldNotesES = {
     244: "Entei recorre grandes distancias con la fuerza de un volcán. Cuando se despeja el camino pasa de una carrera y deja unas brasas rojas suspendidas tras él.",
     245: "Las leyendas relacionan a Suicune con el viento del norte y el agua limpia. Aquí cruza por tierra y deja una hilera de destellos azules ante los vecinos.",
     252: "Treecko nota la humedad con la cola. Si coincide con Espeon y cambia el tiempo, cada uno puede buscarse un rincón distinto a cubierto.",
-    255: "Torchic lleva su fuente de calor en la barriga. Busca una pequeña figura naranja haciéndose un hueco junto a Charmander para descansar.",
+    255: "Torchic guarda el calor en la barriga. A veces le basta con sacudir las alitas para que Buneary se acerque a echar una siesta a su lado.",
     258: "Mudkip percibe hasta el menor movimiento del lago con la aleta de la cabeza. Fíjate en la onda que le llega de un vecino y en la que le devuelve.",
     261: "Poochyena acostumbra a moverse en manada. En el camino puede echar una carrera con un vecino juguetón y turnarse con él para ir en cabeza.",
-    263: "A Zigzagoon le cuesta seguir en línea recta si ve algo interesante. Entre los árboles frutales siempre hay algún motivo para cambiar de dirección.",
+    263: "Zigzagoon curiosea a ambos lados del camino. A veces Lillipup se detiene a olfatear la primera huella antes de seguir las demás.",
     265: "Wurmple se sujeta con las patas y se alimenta de savia. En este claro, las hojas y las raíces le ofrecen un rincón donde quedarse un rato.",
     267: "El polen dulce atrae a Beautifly hasta las flores abiertas. Mira dónde se detiene en el aire y por dónde anda el pequeño Combee que visita el mismo macizo.",
     269: "A Dustox le atraen las luces nocturnas. Cuando se encienda la del muelle, busca un par de alas anchas dando vueltas a su alrededor.",
@@ -6492,11 +6706,11 @@ exports.fieldNotesES = {
     417: "Pachirisu guarda bayas en los huecos de los árboles. Una rama cargada puede atraerlo al huerto, donde Chespin es buena compañía para buscar comida.",
     427: "Buneary suele llevar una oreja enrollada. Sus pausas en el camino permiten apreciar mejor los saltos rápidos que da cuando encuentra compañía para jugar.",
     446: "Munchlax llega a olvidar la comida que esconde en su propio pelo. Le entusiasma el huerto, aunque una nana de Jigglypuff puede interrumpir la merienda.",
-    456: "Las marcas de la cola de Finneon pueden brillar después de un día al sol. De noche, esa lucecita puede responder a Umbreon desde el otro lado del agua.",
+    456: "Finneon guarda luz del sol en las marcas de la cola. Al girar deja una estela rosa y, cuando Luvdisc imita el giro, aparece otra azul.",
     458: "Mantyke percibe las corrientes con las antenas. Al lado de Mantine puede mantener su propio recorrido y seguir el giro de la raya mayor un instante después.",
     468: "Se dice que Togekiss visita lugares tranquilos. En su amplio planeo sobre el prado puede acercarse a un Togetic más pequeño antes de seguir de largo.",
     470: "Leafeon obtiene energía de la luz del sol. En un día claro puede pasar un largo rato tomando el sol en el prado, con Chikorita a su lado.",
-    471: "Glaceon enfría el aire hasta formar cristales de hielo. Antes de buscarlo cerca de Spheal, vale la pena echar un vistazo a su rincón a la sombra.",
+    471: "Glaceon enfría el aire hasta formar cristales de hielo diminutos. A veces Eevee se acerca para verlos caer y se sacude unos cuantos de la cola.",
     501: "Oshawott usa piedras de río para cuidar la concha de su barriga. Fíjate en el guijarro que examina junto al agua y en el hueco que después deja a Corphish.",
     506: "Lillipup explora con los pelos largos que le rodean la cara. En el camino puede mirar a un lado y a otro antes de salir corriendo con un vecino juguetón.",
     509: "Purrloin sabe distraer a quien intenta seguirle las patas. Cuando se aparta de un guijarro interesante, puede acercarse un Nickit a curiosear en el mismo sitio.",
@@ -6504,13 +6718,13 @@ exports.fieldNotesES = {
     519: "Pidove es un ave afable, aunque a veces le falle la memoria. Una rama junto al camino permite que un compañero de vuelo haga una parada a la vista.",
     527: "Woobat se orienta mediante ultrasonidos. Sigue la silueta redonda cuando pasa cerca de los árboles y vuelve a curvar su vuelo hacia el claro.",
     535: "Tympole se comunica por vibraciones. En el recodo del lago pueden aparecer dos anillos de agua, con una pausa entre ambos, antes de que se mueva a un lado.",
-    540: "Sewaddle confecciona su ropa mordisqueando hojas. Puede estar tan pendiente de la hojarasca que dé un paso atrás cuando se mueva un Foongus cercano.",
+    540: "Sewaddle se hace la ropa con hojas e hilo pegajoso. A veces cose una mantita de hoja para Caterpie justo a tiempo para la siesta.",
     543: "Venipede explora con los sensores de ambos extremos de su cuerpo. En el camino se detiene, se gira y examina el suelo desde otro ángulo.",
-    546: "Cottonee se deja llevar por una brisa seca, pero el agua le pesa. Puede flotar sobre el prado o buscar un rincón tranquilo al pie de un árbol.",
+    546: "Cuando hay humedad, a Cottonee le pesa el algodón. Con una brisa seca, una mota puede volar hasta el hocico de Skitty y volver flotando.",
     548: "A Petilil le vuelven a crecer las hojas de la cabeza después de podarlas. Busca su pequeña corona entre las flores cuando dé el sol en el prado.",
     550: "Basculin está hecho para aguas más bravas. En la corriente del lago, su arrancada destaca entre los giros lentos de los demás nadadores.",
     557: "Dwebble escoge una piedra para convertirla en su hogar. Si lo ves detenerse entre las rocas del claro, fíjate en cómo vuelve a examinarlas.",
-    580: "Ducklett bucea en los estanques para buscar plantas. En el recodo del lago puede asomar una cabecita azul que se entretiene picando en la zona poco profunda.",
+    580: "Ducklett bucea en busca de musgo. Cuando asome de nuevo la cabecita azul, fíjate en la ramita verde que flota hacia Lotad.",
     585: "El pelaje de Deerling está ligado a las estaciones. En el claro, la estación también influye en el macizo de flores abiertas que se acerca a explorar.",
     590: "El sombrero de Foongus tiene el dibujo de una Poké Ball. Fíjate en el Oddish que se acerca justo cuando Foongus se mueve y se acaba el engaño.",
     595: "Joltik obtiene electricidad estática de otros Pokémon. Si una mota amarilla se acerca a la lana de Mareep y espera, mira por si le responde una chispa.",
@@ -6572,7 +6786,7 @@ exports.fieldNotes = {
     79: "Slowpoke fishes with its tail. A Shellder can investigate the ripple and move on before Slowpoke gets around to looking back.",
     86: "A Seel’s horn can break through ice. In this open lake it has room for a gentler pastime, floating near the rounder silhouette of Spheal.",
     90: "A closed Shellder still has a tongue sticking out. Near Slowpoke, the small shell investigates a ripple beside the tail and then drifts away.",
-    116: "Horsea steers with a small fin on its back. Follow its zigzag out of the inlet and you may catch it settling into pace alongside Luvdisc.",
+    116: "Horsea can aim a jet of water with its long snout. In the pond it blows a few bubbles and Marill ducks under the last one.",
     118: "Goldeen’s trailing fins make even a change of heading easy to see. In a school with Wishiwashi, the turn travels from one fish to the next.",
     120: "The red core in the middle of Staryu can shine after dark. From shore, Umbreon may get a reply from what looked like a star in the water.",
     129: "A strong current can carry Magikarp away. Notice where its nose points as it gains a little ground, pauses and slips back downstream.",
@@ -6596,7 +6810,7 @@ exports.fieldNotes = {
     170: "Chinchou carries a light on each feeler. If Umbreon glows on the bank, watch the deeper water for the small reply.",
     171: "Lanturn’s light can travel a long way through dark water. At night, one glow on the bank from Umbreon may be followed by one out in the lake.",
     172: "Pichu is still learning to handle its charge. Around a ripe berry, it can pause across from Pikachu and watch the older Pokémon’s cheek sparks.",
-    175: "Togepi’s shell is said to hold happiness. On the ground its greeting is a small skip, while Togetic can bring a greeting in from the air.",
+    175: "Togepi’s shell is said to hold happiness. When Pichu answers its greeting, the two halves of a heart can meet above them.",
     176: "Togetic seeks out kind company. Above a meadow with Togepi in it, watch for the winged one slowing its flight to a hover.",
     179: "Static builds up in Mareep’s fleece. Joltik waits for a little spark, but Pichu sometimes sends one right back.",
     183: "The ball at the end of Marill’s tail helps it float. Look for the round shape trailing along when Vaporeon dips out of sight.",
@@ -6614,10 +6828,10 @@ exports.fieldNotes = {
     244: "Entei is a traveler of volcanic strength. A cleared path gives it room for an uninterrupted run, with red embers hanging briefly behind.",
     245: "Old stories link Suicune to the north wind and clear water. Here it races through on land, leaving a line of blue glints for the onlookers.",
     252: "Treecko can sense humidity with its tail. Near Espeon, a change in the weather can send the two looking for separate spots under cover.",
-    255: "Torchic carries its warmth in its belly. Look for a small orange shape taking up a place near Charmander for a shared rest.",
+    255: "Torchic carries its warmth in its belly. A shake of those little wings can draw Buneary close enough for a nap together.",
     258: "Mudkip’s head fin picks up the faintest movement in the lake. Watch a ripple arrive from a neighbor, then travel back the other way.",
     261: "Poochyena is a pack traveler. On the path, a playful neighbor can lead it into a chase that gives both of them a turn at the front.",
-    263: "Zigzagoon has trouble passing anything interesting in a straight line. The orchard gives it plenty to investigate on its zigzag rounds.",
+    263: "Zigzagoon checks both sides of the trail as it goes. Sometimes Lillipup stops to sniff the first paw print before following the rest.",
     265: "Wurmple clings with its feet and feeds on tree sap. In the clearing, the leaves and roots offer a place for this tiny visitor to settle.",
     267: "Sweet pollen draws Beautifly to an open flower. Watch the hovering butterfly and the smaller Combee making their rounds of the same patch.",
     269: "Dustox is drawn to lights at night. When the light by the dock comes on, look for a pair of broad wings circling its glow.",
@@ -6653,11 +6867,11 @@ exports.fieldNotes = {
     417: "Pachirisu stores berries in tree hollows. A loaded branch can bring it into the orchard, where Chespin makes a good foraging companion.",
     427: "One of Buneary’s long ears usually stays rolled up. Its pauses on the path make a nice contrast with the quick hops of a playful visit.",
     446: "Munchlax can forget the food tucked into its own fur. It is an eager orchard visitor, though a lullaby from Jigglypuff may cut foraging short.",
-    456: "Finneon’s tail markings can shine after a day in the sun. At night that small light may answer Umbreon across the water.",
+    456: "Finneon stores sunlight in its tail markings. Look for a pink wake as it turns, then a blue one as Luvdisc follows suit.",
     458: "Mantyke feels the flow of water with its antennae. Beside Mantine, the smaller ray can hold a separate lane and follow the larger ray’s turn.",
     468: "Togekiss is said to visit peaceful places. Its wide glide over the meadow can bring it close to a smaller Togetic before it carries on.",
     470: "Leafeon makes energy from sunlight. It can spend a bright stretch of the day basking in the meadow, with Chikorita sharing the patch.",
-    471: "Glaceon can cool the air until fine ice crystals form. Its quiet spot in the shade is worth checking before looking for it near Spheal.",
+    471: "Glaceon chills the air until tiny ice crystals form. Eevee sometimes steps into the flurry and flicks a few off its tail.",
     501: "Oshawott maintains its belly shell with river stones. Watch it inspect one pebble at the shore, then give Corphish space to investigate.",
     506: "Lillipup explores with the long hairs around its face. On the path it pauses to look both ways before setting off with a playful neighbor.",
     509: "Purrloin is adept at distracting anyone watching its paws. After it steps away from an interesting pebble, a Nickit may approach the same spot.",
@@ -6665,13 +6879,13 @@ exports.fieldNotes = {
     519: "Pidove is a friendly bird, even if its memory lets it down. A branch near the path gives a passing flockmate somewhere to pause within sight.",
     527: "Woobat finds its bearings with ultrasound. Follow the small round silhouette as its flight bends past the tree roots and back out again.",
     535: "Tympole sends messages through vibrations. Watch the inlet for a pair of rings with a short pause between them before it moves sideways.",
-    540: "Sewaddle makes its clothes by chewing leaves. It can be so intent on the leaf litter that a Foongus stirring nearby makes it step back.",
+    540: "Sewaddle makes its clothes from leaves and sticky thread. It may stitch a little leaf blanket for Caterpie just in time for a nap.",
     543: "Venipede feels its way with the sensors at either end of its body. On the path it pauses, turns and checks the ground from another angle.",
-    546: "Cottonee rides a dry breeze but gets heavy when wet. A drift over the meadow and a quiet spot by the roots suit its two moods.",
+    546: "A damp breeze weighs down Cottonee, but a dry one can carry a tuft of its cotton to Skitty. Watch for the little puff floating back.",
     548: "Fresh leaves grow back from Petilil’s head after pruning. Look for its little crown among the flowers when the meadow offers a sunny spot.",
     550: "Basculin is built for a much rougher river. Its quick run in the current stands out among the other swimmers’ slower turns.",
     557: "Dwebble chooses a stone to make its home. A pause and a second inspection around the clearing’s stones are worth a closer look.",
-    580: "Ducklett dives for plants in ponds. Check the inlet for a small blue head lingering in the shallows for a nibble.",
+    580: "Ducklett dives for pond moss. Look for a little green sprig drifting towards Lotad when that blue head pops back up.",
     585: "Deerling’s coat is associated with the seasons. The season also helps decide which open flower bed it will investigate in the clearing.",
     590: "Foongus’s cap has the markings of a Poké Ball. Watch the approaching Oddish as the trick suddenly ends and Foongus moves.",
     595: "Joltik gathers static from other Pokémon. If a little yellow speck approaches Mareep’s fleece and waits, keep an eye out for the answering spark.",
@@ -8332,7 +8546,8 @@ function directLeg(w, p, b, used, origin, other, object, key) {
         return;
     const a = p.a, wet = w.nav.isWater(a), sign = a.x < origin.x ? -1 : 1;
     const neighbor = other?.a ?? origin, left = a.x <= neighbor.x ? -1 : 1;
-    const space = Math.max(12, (a.species.size + (other?.a.species.size ?? 12)) * .48 + 3);
+    // Leave room between the faces for Sewaddle's thread and folded leaf.
+    const space = Math.max(key === 'P-43' ? 24 : 12, (a.species.size + (other?.a.species.size ?? 12)) * .48 + 3);
     const behind = other?.a.swimDir === 6 ? 1 : -1;
     const heading = origin.x > 389 ? -1 : 1;
     const roleSide = b.role === 2 ? -1 : 1;
@@ -8345,6 +8560,11 @@ function directLeg(w, p, b, used, origin, other, object, key) {
     }
     let goal;
     switch (m) {
+        case 'prints':
+            if (!other?.tracks?.length)
+                return;
+            goal = other.tracks[0];
+            break;
         case 'near':
         case 'rally':
             goal = { x: neighbor.x + left * space, y: neighbor.y + (m === 'rally' ? 6 : 1) };
@@ -11198,7 +11418,7 @@ class Renderer {
         this.air.surface(c, w, at, sun.night);
         this.prelude(w, f);
         this.air.effects(c, w, false, f);
-        (0, cozy_art_js_1.drawCozyGround)(c, w, at, sun.night, f);
+        (0, cozy_art_js_1.drawCozyGround)(c, w, at, sun.night, f, this.air.reducedMotion);
         for (const gift of w.cozy.gifts)
             if (!gift.carrying) {
                 c.globalAlpha = Math.min(1, gift.left / 5);
@@ -12865,7 +13085,7 @@ function groupStep(w, s, p, beat) {
 }
 function lingering(id, style) {
     return ['G-03', 'G-05', 'G-06', 'G-07', 'G-09', 'G-16', 'G-18', 'G-21', 'G-24', 'G-25', 'G-26', 'G-27',
-        'P-02', 'P-06', 'P-09', 'P-21', 'P-23', 'P-28'].includes(id) || ['nap', 'lullaby', 'sun', 'moon'].includes(style);
+        'P-02', 'P-06', 'P-09', 'P-21', 'P-23', 'P-28', 'P-43'].includes(id) || ['nap', 'lullaby', 'sun', 'moon'].includes(style);
 }
 
 },
@@ -13301,7 +13521,16 @@ const fixtures = {
     'P-32': [land(179, 209, 171), land(172, 254, 168)],
     'P-33': [land(152, 214, 168), land(133, 260, 174)],
     'P-34': [water(258, 354, 150), water(118, 404, 162)],
-    'P-35': [air(165, 190, 170), land(406, 228, 163)]
+    'P-35': [air(165, 190, 170), land(406, 228, 163)],
+    'P-36': [land(546, 206, 166), land(300, 258, 172)],
+    'P-37': [land(263, 172, 140), land(506, 140, 140)],
+    'P-38': [water(116, 353, 151), water(183, 408, 155)],
+    'P-39': [land(471, 207, 165), land(133, 255, 170)],
+    'P-40': [land(255, 244, 164), land(427, 284, 164)],
+    'P-41': [water(580, 355, 150), water(270, 406, 153)],
+    'P-42': [land(175, 214, 172), land(172, 253, 170)],
+    'P-43': [land(540, 228, 148), land(10, 268, 148)],
+    'P-44': [water(456, 365, 143), water(370, 406, 165)]
 };
 const samples = {
     'G-01': [land(827, 229, 174), land(767, 253, 170)],
@@ -14057,6 +14286,130 @@ exports.moments = {
             { at: 2.8, effect: 'petals' }, { at: 4.5, role: 1, face: 'partner', pose: 'Pose', effect: 'leaf' },
             { at: 6, cue: 'step', motion: 'veer' }, { at: 8, role: 1, face: 'partner', effect: 'heart' },
             { at: 10, role: 1, cue: 'rest' }
+        ]
+    },
+    // The tuft slows at the second nose before the return puff.
+    'P-36': { leads: [546], partners: [300, 133, 427, 831, 172, 10, 263, 509, 417, 540, 744, 506, 25, 403, 161],
+        action: 'drift', style: 'greet', context: 'dry', reach: 68, length: 14,
+        solo: [
+            { at: 0, face: 'right' }, { at: 1, cue: 'step', motion: 'veer', pace: .7 },
+            { at: 5, cue: 'look', effect: 'leaf', face: 'left' }, { at: 9, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, face: 'partner' }, { at: 1.8, role: 1, face: 'partner', cue: 'look' },
+            { at: 2.5, role: 1, cue: 'step', motion: 'near' }, { at: 5.5, role: 1, face: 'partner' },
+            { at: 6, role: 1, pose: 'TailWhip' }, { at: 8, cue: 'step', motion: 'back', pace: .8 },
+            { at: 10.5, face: 'partner', cue: 'look' }, { at: 12, role: 1, cue: 'rest' }
+        ]
+    },
+    // A companion follows the actual prints instead of a fixed path through the map.
+    'P-37': { leads: [263, 506, 744], partners: [506, 744, 58, 261, 133, 25, 427, 403, 263, 827, 300, 161],
+        action: 'zigzag', style: 'greet', context: 'dry', reach: 57, length: 17,
+        solo: [
+            { at: 0, cue: 'look' }, { at: 2, cue: 'step', motion: 'side' },
+            { at: 5, cue: 'look', effect: 'rustle' }, { at: 7, cue: 'step', motion: 'veer' }, { at: 11, face: 'left' }
+        ],
+        scene: [
+            { at: 0, face: 'partner' }, { at: .8, cue: 'step', motion: 'back', pace: 1.1 },
+            { at: 1.8, role: 1, face: 'partner', cue: 'look' }, { at: 3, cue: 'step', motion: 'veer' },
+            { at: 3.5, role: 1, cue: 'step', motion: 'prints', pace: 1.1 },
+            { at: 6, cue: 'look', face: 'partner' }, { at: 8, role: 1, cue: 'look', face: 'partner', effect: 'rustle' },
+            { at: 9, cue: 'step', motion: 'side' }, { at: 10.5, role: 1, cue: 'step', motion: 'near' },
+            { at: 12.5, face: 'partner' }, { at: 12.75, role: 1, face: 'partner' },
+            { at: 13, cue: 'rest' }, { at: 14, role: 1, cue: 'rest' }
+        ]
+    },
+    'P-38': { leads: [116, 7, 656], partners: [183, 194, 60, 158, 270, 258, 118, 129, 370, 393, 501, 86, 535, 751, 456, 580],
+        action: 'float', style: 'float', context: 'water', reach: 71, length: 15,
+        solo: [
+            { at: 0, cue: 'surface', effect: 'ripple' }, { at: 2, face: 'right', effect: 'splash' },
+            { at: 4, cue: 'step', motion: 'side' }, { at: 8, cue: 'surface', face: 'left' }
+        ],
+        scene: [
+            { at: 0, cue: 'surface', face: 'partner' }, { at: 1.7, role: 1, cue: 'surface', face: 'partner' },
+            { at: 5, role: 1, cue: 'dip', effect: 'ripple' }, { at: 6.8, role: 1, cue: 'surface', effect: 'splash' },
+            { at: 8, cue: 'step', motion: 'side', pace: .8 }, { at: 10, role: 1, cue: 'step', motion: 'trail' },
+            { at: 12.5, face: 'partner' }, { at: 13.5, role: 1, face: 'partner' }
+        ]
+    },
+    'P-39': { leads: [471], partners: [133, 427, 37, 300, 831, 179, 161, 417, 744, 25, 363, 86, 585, 506, 403, 470, 175],
+        action: 'watch', style: 'frost', context: 'dry', reach: 65, length: 15,
+        solo: [
+            { at: 0, cue: 'look' }, { at: 2, effect: 'snow', face: 'right' }, { at: 5, cue: 'step', motion: 'side' },
+            { at: 8, effect: 'snow', face: 'left' }, { at: 11, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: 1, effect: 'snow' },
+            { at: 2.5, role: 1, face: 'partner', cue: 'look' }, { at: 4, role: 1, cue: 'step', motion: 'near', pace: .85 },
+            { at: 8, role: 1, face: 'partner', pose: 'TailWhip' }, { at: 9.5, role: 1, effect: 'snow' },
+            { at: 11, cue: 'rest' }, { at: 12, role: 1, cue: 'rest' }
+        ]
+    },
+    'P-40': { leads: [255, 37, 136, 155, 4], partners: [4, 37, 133, 175, 172, 25, 161, 427, 179, 831, 300, 287, 506, 744, 580, 403, 387, 1, 152],
+        action: 'warm', style: 'nap', context: 'dry', reach: 57, length: 18,
+        solo: [
+            { at: 0, cue: 'look' }, { at: 1, pose: 'Shake' }, { at: 4, cue: 'rest' },
+            { at: 7, cue: 'sleep' }, { at: 14, cue: 'look', pose: 'Shake' }
+        ],
+        scene: [
+            { at: 0, face: 'partner', pose: 'Shake' }, { at: 1.5, role: 1, cue: 'look', face: 'partner' },
+            { at: 2.6, role: 1, cue: 'step', motion: 'near', pace: .85 }, { at: 7.5, cue: 'rest', face: 'partner' },
+            { at: 8.5, role: 1, cue: 'rest', face: 'partner' }, { at: 10, role: 1, cue: 'sleep' },
+            { at: 12, cue: 'sleep' }
+        ]
+    },
+    'P-41': { leads: [580], partners: [270, 271, 194, 183, 258, 60, 7, 86, 393, 501, 118, 129, 54, 535, 158, 456],
+        action: 'dive', style: 'lotus', context: 'water', reach: 67, length: 17,
+        solo: [
+            { at: 0, cue: 'surface' }, { at: 1, cue: 'dip', effect: 'ripple' },
+            { at: 4.5, cue: 'surface', effect: 'splash' }, { at: 6.5, effect: 'leaf' }, { at: 9, cue: 'step', motion: 'side' }
+        ],
+        scene: [
+            { at: 0, cue: 'surface', face: 'partner' }, { at: 1, cue: 'dip', effect: 'ripple' },
+            { at: 2.5, role: 1, cue: 'look', face: 'partner' }, { at: 4.5, cue: 'surface', effect: 'splash' },
+            { at: 6, face: 'partner' }, { at: 8, role: 1, cue: 'step', motion: 'near', pace: .8 },
+            { at: 11.5, role: 1, cue: 'surface', face: 'partner', effect: 'ripple' },
+            { at: 13, cue: 'step', motion: 'side', pace: .7 }, { at: 15.5, role: 1, face: 'partner' }
+        ]
+    },
+    'P-42': { leads: [175, 280, 700], partners: [172, 25, 133, 35, 39, 280, 427, 406, 1, 152, 417, 300, 161, 744, 179, 831, 311, 312, 700],
+        action: 'skip', style: 'affection', context: 'dry', reach: 62, length: 15,
+        solo: [
+            { at: 0, face: 'left' }, { at: 1, cue: 'step', motion: 'side' }, { at: 4, effect: 'heart', face: 'right' },
+            { at: 7, cue: 'step', motion: 'veer' }, { at: 11, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: .8, cue: 'step', motion: 'near' },
+            { at: 2, role: 1, cue: 'look', face: 'partner' }, { at: 4.5, face: 'partner' },
+            { at: 5.5, role: 1, pose: 'Appeal', face: 'partner' }, { at: 9, role: 1, cue: 'rest' },
+            { at: 11, cue: 'rest' }
+        ]
+    },
+    'P-43': { leads: [540], partners: [10, 265, 427, 133, 287, 1, 43, 406, 387, 152, 546, 548, 172, 285, 175, 590],
+        action: 'watch', style: 'flowers', context: 'dry', reach: 54, length: 18,
+        solo: [
+            { at: 0, face: 'left', effect: 'leaf' }, { at: 2, cue: 'step', motion: 'near' },
+            { at: 6, face: 'right', effect: 'leaf' }, { at: 9, cue: 'sleep' }
+        ],
+        scene: [
+            { at: 0, face: 'partner', effect: 'leaf' }, { at: 1, role: 1, cue: 'look', face: 'partner' },
+            { at: 1.5, role: 1, cue: 'step', motion: 'near' }, { at: 5.5, role: 1, face: 'partner', cue: 'rest' },
+            { at: 6.5, cue: 'look', face: 'partner' }, { at: 11, role: 1, cue: 'sleep' },
+            { at: 13.5, cue: 'rest' }
+        ]
+    },
+    'P-44': { leads: [456], partners: [370, 116, 118, 129, 746, 170, 535, 60, 183, 194, 147, 458, 258, 751, 7, 550, 223],
+        action: 'glide', style: 'wake', context: 'water', reach: 68, length: 18,
+        solo: [
+            { at: 0, cue: 'surface' }, { at: 1, cue: 'step', motion: 'veer' }, { at: 4, cue: 'step', motion: 'turn' },
+            { at: 8, face: 'right', effect: 'glow' }, { at: 11, cue: 'step', motion: 'side' }
+        ],
+        scene: [
+            { at: 0, face: 'partner', effect: 'glow' }, { at: 1, cue: 'step', motion: 'veer', pace: .75 },
+            { at: 1.7, role: 1, face: 'partner', cue: 'surface' }, { at: 3, role: 1, cue: 'step', motion: 'veer', pace: .75 },
+            { at: 5, cue: 'step', motion: 'near', pace: .74 }, { at: 7, role: 1, cue: 'step', motion: 'near', pace: .74 },
+            { at: 10, cue: 'step', motion: 'back', pace: .72 }, { at: 11.5, role: 1, cue: 'step', motion: 'back', pace: .72 },
+            { at: 14, face: 'partner', effect: 'ripple' }, { at: 15.5, role: 1, face: 'partner', effect: 'ripple' }
         ]
     }
 };

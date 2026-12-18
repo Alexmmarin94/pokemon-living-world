@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { firefly } from '../dist/modules/atmosphere.js';
 import { depart, setState } from '../dist/modules/behaviour.js';
 import { previewResident } from '../dist/modules/cozy-preview.js';
 import { blossom } from '../dist/modules/cozy-sites.js';
@@ -258,30 +257,6 @@ test('Rest keeps flowers, pauses a wet forecast and prevents new rain', () => {
     w.cfg.rest = false;
     advance(w, 24);
     assert.ok(w.env.showers && w.env.current.rain > .8);
-});
-
-test('Fireflies blink out individually and keep moving between glints', () => {
-    const winter = Array(160).fill(0);
-    for (let i = 0; i < 30; i++) {
-        const points = new Set();
-        let dark = 0, bright = 0, flashes = 0, lit = false;
-        for (let frame = 0; frame < winter.length; frame++) {
-            const p = firefly(frame / 8, i * .73, i);
-            assert.ok(p.glow >= 0 && p.glow <= 1);
-            if (!p.glow) dark++;
-            bright = Math.max(bright, p.glow);
-            if (p.glow >= .25) {
-                if (!lit) flashes++;
-                if (i < 9) winter[frame]++;
-                points.add([Math.round(p.x), Math.round(p.y)].join(','));
-            }
-            lit = p.glow >= .25;
-        }
-        assert.ok(dark >= 24 && dark <= 58 && bright > .92);
-        assert.ok(flashes >= 4 && flashes <= 10);
-        assert.ok(points.size > 20);
-    }
-    assert.ok(winter.every(n => n > 0 && n < 9));
 });
 
 test('Snow multiplies the actual Ice share across rarity tiers by 1.5 and never starts a rain departure', () => {
