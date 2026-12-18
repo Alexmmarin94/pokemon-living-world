@@ -16,7 +16,10 @@ export function firefly(t, phase, i) {
     return {
         x: Math.sin(s * .53) * 10 + Math.cos(s * 1.48) * 3,
         y: Math.cos(s * .87) * 6 + Math.sin(s * 1.92) * 1.6,
-        glow: Math.sin(s * .92)
+        // A slow breath with a quicker glint on top. Even between flashes
+        // the moving core stays visible against dark leaves.
+        glow: .38 + .47 * (.5 + .5 * Math.sin(s * 1.24)) +
+            .15 * (.5 + .5 * Math.sin(s * 3.17 + i)) ** 3
     };
 }
 export function light(hour) {
@@ -169,23 +172,30 @@ export class Atmosphere {
             c.globalAlpha = 1;
         }
         const flightTime = clock * (this.reducedMotion ? .28 : 1);
-        for (let i = 0; i < Math.floor((16 + summer * 13 - winter * 12) * ambient); i++) {
+        const night = l.night > .2;
+        const count = night ? 19 + summer * 9 - winter * 8 : 16 + summer * 13 - winter * 12;
+        for (let i = 0; i < Math.floor(count * ambient); i++) {
             const p = this.motes[i];
+            if (night) {
+                const bug = firefly(flightTime, p.k, i);
+                // Stagger the home patches across the pond, path and woods
+                // even in winter, when there are fewer insects.
+                const fx = 35 + (i * 3 % 5 + p.x / 512) * 88 + bug.x;
+                const fy = 36 + (i % 3 + p.y / 300) * 76 + bug.y;
+                const pulse = bug.glow * l.night * (1 - rain * .74);
+                c.globalAlpha = pulse ** 2 * .23;
+                dots(c, '#e4ee84', fx - 2, fy, 5, 1);
+                dots(c, '#e4ee84', fx, fy - 2, 1, 5);
+                c.globalAlpha = pulse * .43;
+                dots(c, '#cadb86', fx - 1, fy - 1, 3, 3);
+                c.globalAlpha = pulse;
+                dots(c, '#fff8bc', fx, fy);
+                continue;
+            }
             const phase = t * (.15 + (i % 4) * .03) + p.k;
             const x = (p.x + Math.sin(phase * .42) * 6 + t * .23 + drift * .12) % 512, y = p.y + Math.sin(phase * .53) * 3;
             const glow = Math.sin(phase * .87);
-            if (l.night > .2 && rain < .5) {
-                const bug = firefly(flightTime, p.k, i);
-                if (bug.glow <= .25)
-                    continue;
-                const fx = p.x + bug.x, fy = p.y + bug.y;
-                const pulse = (bug.glow - .25) / .75 * l.night;
-                c.globalAlpha = pulse * .48;
-                dots(c, '#cadb86', fx - 1, fy - 1, 3, 3);
-                c.globalAlpha = pulse;
-                dots(c, '#faf1ab', fx, fy);
-            }
-            else if (l.night < .35 && rain < .1 && glow > .48) {
+            if (rain < .1 && glow > .48) {
                 c.globalAlpha = (glow - .4) * .65;
                 dots(c, i % 5 ? '#f4e3a9' : '#bdad6b', x, y, i % 5 ? 1 : 2);
             }

@@ -7,11 +7,14 @@ export const sid = (id, beats, length) => ({ id, beats, length, elapsed: 0, curs
 export function fits(w, moment, a) {
     const { context } = moments[moment];
     const rain = w.env.current.rain, hour = w.env.hour;
+    if (context === 'water' && !w.nav.isWater(a))
+        return false;
     if (context === 'dry' && (rain >= .28 || (w.nav.isWater(a) && moment !== 'P-03')))
         return false;
     if (context === 'rain' && rain < .25 && !w.env.rainDue(w.cfg))
         return false;
-    if (moment === 'P-02' && !w.residents.some(b => b !== a && w.time - (b.effortAt ?? -Infinity) < 30 && distance(a, b) < 76))
+    if (moment === 'P-02' && !w.residents.some(b => b !== a && distance(a, b) < 76 &&
+        (w.time - (b.effortAt ?? -Infinity) < 30 || b.species.id === (a.species.id === 311 ? 312 : 311))))
         return false;
     if (moment === 'P-22' && (w.env.elapsed - w.env.lastHourChange > 35 || a.state !== 'perch'))
         return false;

@@ -1465,7 +1465,10 @@ function firefly(t, phase, i) {
     return {
         x: Math.sin(s * .53) * 10 + Math.cos(s * 1.48) * 3,
         y: Math.cos(s * .87) * 6 + Math.sin(s * 1.92) * 1.6,
-        glow: Math.sin(s * .92)
+        // A slow breath with a quicker glint on top. Even between flashes
+        // the moving core stays visible against dark leaves.
+        glow: .38 + .47 * (.5 + .5 * Math.sin(s * 1.24)) +
+            .15 * (.5 + .5 * Math.sin(s * 3.17 + i)) ** 3
     };
 }
 function light(hour) {
@@ -1618,23 +1621,30 @@ class Atmosphere {
             c.globalAlpha = 1;
         }
         const flightTime = clock * (this.reducedMotion ? .28 : 1);
-        for (let i = 0; i < Math.floor((16 + summer * 13 - winter * 12) * ambient); i++) {
+        const night = l.night > .2;
+        const count = night ? 19 + summer * 9 - winter * 8 : 16 + summer * 13 - winter * 12;
+        for (let i = 0; i < Math.floor(count * ambient); i++) {
             const p = this.motes[i];
+            if (night) {
+                const bug = firefly(flightTime, p.k, i);
+                // Stagger the home patches across the pond, path and woods
+                // even in winter, when there are fewer insects.
+                const fx = 35 + (i * 3 % 5 + p.x / 512) * 88 + bug.x;
+                const fy = 36 + (i % 3 + p.y / 300) * 76 + bug.y;
+                const pulse = bug.glow * l.night * (1 - rain * .74);
+                c.globalAlpha = pulse ** 2 * .23;
+                dots(c, '#e4ee84', fx - 2, fy, 5, 1);
+                dots(c, '#e4ee84', fx, fy - 2, 1, 5);
+                c.globalAlpha = pulse * .43;
+                dots(c, '#cadb86', fx - 1, fy - 1, 3, 3);
+                c.globalAlpha = pulse;
+                dots(c, '#fff8bc', fx, fy);
+                continue;
+            }
             const phase = t * (.15 + (i % 4) * .03) + p.k;
             const x = (p.x + Math.sin(phase * .42) * 6 + t * .23 + drift * .12) % 512, y = p.y + Math.sin(phase * .53) * 3;
             const glow = Math.sin(phase * .87);
-            if (l.night > .2 && rain < .5) {
-                const bug = firefly(flightTime, p.k, i);
-                if (bug.glow <= .25)
-                    continue;
-                const fx = p.x + bug.x, fy = p.y + bug.y;
-                const pulse = (bug.glow - .25) / .75 * l.night;
-                c.globalAlpha = pulse * .48;
-                dots(c, '#cadb86', fx - 1, fy - 1, 3, 3);
-                c.globalAlpha = pulse;
-                dots(c, '#faf1ab', fx, fy);
-            }
-            else if (l.night < .35 && rain < .1 && glow > .48) {
+            if (rain < .1 && glow > .48) {
                 c.globalAlpha = (glow - .4) * .65;
                 dots(c, i % 5 ? '#f4e3a9' : '#bdad6b', x, y, i % 5 ? 1 : 2);
             }
@@ -2260,7 +2270,88 @@ function drawCozyGround(c, w, t, night, fraction = 0) {
     }
     c.globalAlpha = 1;
 }
-function drawCozyAir(c, w, t) {
+// A reply travels between the actual actors. Use their scene clock so a
+// tap pauses both the drawings and the little signal between them.
+function sharedSignals(c, w, f, reduced) {
+    const scene = w.cozy.scene, program = scene?.program;
+    if (!scene || !program || scene.cue < 0 || !scene.players[1])
+        return;
+    const id = program.id;
+    if (!['P-03', 'P-32', 'P-33', 'P-34', 'P-35'].includes(id))
+        return;
+    const [a, b] = scene.players;
+    const blend = scene.players.some(p => w.holding(p.a) || p.a.splash) ? 0 : f;
+    const t = program.elapsed + blend * .125;
+    const point = ({ a }) => ({
+        x: a.prev.x + (a.x - a.prev.x) * blend,
+        y: a.prev.y + (a.y - a.prev.y) * blend - a.prevHeight - (a.altitude - a.prevHeight) * blend -
+            (id === 'P-34' ? -2 : a.species.size * .62)
+    });
+    const start = point(a), end = point(b);
+    if (Math.hypot(end.x - start.x, end.y - start.y) > 102)
+        return;
+    const send = (when, duration, reverse = false) => {
+        const u = (t - when) / duration;
+        if (u < 0 || u > 1)
+            return;
+        const life = Math.min(1, u * 6, (1 - u) * 6) * (reduced ? .55 : 1);
+        const n = reduced ? 1 : id === 'P-34' ? 2 : 5;
+        for (let i = 0; i < n; i++) {
+            const v = u - i * .055;
+            if (v < 0)
+                continue;
+            const k = reverse ? 1 - v : v, arc = Math.sin(v * Math.PI);
+            const x = start.x + (end.x - start.x) * k;
+            let y = start.y + (end.y - start.y) * k;
+            c.globalAlpha = life * (1 - i * .14);
+            if (id === 'P-34') {
+                if (!w.nav.isWater({ x, y }))
+                    continue;
+                const width = 2 + Math.round(arc * 4);
+                dot(c, x - width, y, '#a1dce9', 2);
+                dot(c, x - 2, y + 1, '#daf8ed', 4);
+                dot(c, x + width - 1, y, '#a1dce9', 2);
+            }
+            else if (id === 'P-32' || id === 'P-03') {
+                y -= arc * (id === 'P-32' ? 11 + Math.sin(v * 23) * 2 : Math.sin(v * 7) * 9);
+                dot(c, x, y, '#fffac2', 2);
+                if (i === 0) {
+                    dot(c, x, y - 2, '#fffac2', 1, 5);
+                    c.globalAlpha *= .27;
+                    dot(c, x - 2, y - 1, '#ffdf74', 6, 3);
+                }
+            }
+            else {
+                y -= arc * ((id === 'P-35' ? 4 : 12) + Math.sin(v * 10 + i) * 4);
+                dot(c, x, y, i % 2 ? '#f5e381' : '#fff1c0', 2);
+                if (id === 'P-33' && i === 0) {
+                    dot(c, x - 2, y + 1, '#487755', 4);
+                    dot(c, x - 1, y, '#a6cf65', 4);
+                    dot(c, x + 1, y - 1, '#d7e98a', 2);
+                }
+            }
+        }
+    };
+    if (id === 'P-03') {
+        send(program.length * .11, program.length * .26, true);
+        send(program.length * .48, program.length * .29);
+    }
+    else if (id === 'P-32') {
+        send(2, 2.3);
+        send(8, 2.3, true);
+    }
+    else if (id === 'P-33')
+        send(1.5, 4);
+    else if (id === 'P-34') {
+        send(0, 3.2, true);
+        send(3.2, 3.2);
+    }
+    else
+        send(program.length * .14, program.length * .35);
+    c.globalAlpha = 1;
+}
+function drawCozyAir(c, w, t, f, reduced) {
+    sharedSignals(c, w, f, reduced);
     const event = w.cozy.event;
     if (event?.id === 'C-E05') {
         c.globalAlpha = Math.sin(Math.PI * event.age / event.duration) * .46;
@@ -3298,6 +3389,11 @@ class CozyScenes {
         const moment = signatures_js_1.moments[id];
         if (!a || !moment.leads.includes(a.species.id) || !(0, signature_phases_js_1.fits)(w, id, a))
             return false;
+        if (moment.context === 'water' && actors.some(b => b.flight || !w.nav.isWater(b)))
+            return false;
+        if (id === 'P-35' && (!actors[1] || w.nav.isWater(actors[1]) || (0, types_js_1.distance)(a, actors[1]) > 75 ||
+            a.flight && a.age > a.flight.first + a.flight.pause))
+            return false;
         let anchor = (0, moment_direction_js_1.momentOrigin)(w, id, a);
         if (id === 'P-23' && !actors.slice(1).some(b => this.recentScare(b)))
             return false;
@@ -4004,7 +4100,7 @@ class CozyScenes {
         for (const a of candidates) {
             const profile = cozy_profiles_js_1.profiles[a.species.id];
             for (const b of candidates) {
-                if (a === b || (0, types_js_1.distance)(a, b) > (a.flight || b.flight ? 115 : 81))
+                if (a === b || (0, types_js_1.distance)(a, b) > (a.flight || b.flight ? 115 : 94))
                     continue;
                 // A shared walk needs an actual moving leader; a school needs open water;
                 // play needs a willing neighbor of comparable size. Use those overlaps
@@ -4039,12 +4135,16 @@ class CozyScenes {
                 }
                 for (const key of signatures_js_1.leadMoments.get(a.species.id) ?? []) {
                     const m = signatures_js_1.moments[key];
+                    // A long lake visit can provide several different partners
+                    // without a change of cast on land. Leave room for other stories.
+                    if (key === 'P-34' && w.time - (this.recent.get(key) ?? -Infinity) < 960)
+                        continue;
                     if (m.partners?.includes(b.species.id) && m.scene && (0, signature_phases_js_1.fits)(w, key, a) &&
-                        (!onlyMatches || w.time - (this.recent.get(key) ?? -Infinity) >= 530)) {
-                        add(key, 1.34, () => this.startMoment(w, [a, b], key), a, b);
+                        (!onlyMatches || w.time - (this.recent.get(key) ?? -Infinity) >= 440)) {
+                        add(key, 3.45, () => this.startMoment(w, [a, b], key), a, b);
                     }
                 }
-                if (onlyMatches)
+                if (onlyMatches || gap > 81 && !a.flight && !b.flight)
                     continue;
                 if (collectors.includes(a.species.id) && !a.flight && !b.flight && !w.nav.isWater(a) && !w.nav.isWater(b)) {
                     const tree = this.trees(w, a)[0], fruit = w.map.berries[tree];
@@ -4327,6 +4427,27 @@ class CozyScenes {
         if (w.specials.busy || w.residents.some(a => a.species.special === 'mythic'))
             return;
         const social = w.residents.some(a => a.state === 'social' || a.state === 'approach');
+        // The two insects may share the screen for only a few seconds. Check
+        // during that crossing before either one takes a solo turn.
+        if (!social && !this.busy && w.time - this.lastShared > 24 && w.env.current.rain < .25) {
+            const lead = w.residents.find(a => a.species.id === 314 && visible(a));
+            const tail = lead && w.residents.find(a => a.species.id === 313 && (0, types_js_1.distance)(a, lead) < 78);
+            if (lead && tail && w.time - (this.recent.get('P-03') ?? -Infinity) >= 480 &&
+                this.startMoment(w, [lead, tail], 'P-03')) {
+                this.recent.set('P-03', w.time);
+                this.socialAt = Math.max(this.socialAt, w.time + 45);
+                return;
+            }
+            const ladybug = w.residents.find(a => a.species.id === 165 && a.flight?.stop &&
+                a.age >= a.flight.first - 1.5 && a.age <= a.flight.first + .5);
+            const bud = ladybug && w.residents.find(a => signatures_js_1.moments['P-35'].partners.includes(a.species.id) && (0, types_js_1.distance)(a, ladybug) <= 55);
+            if (ladybug && bud && w.time - (this.recent.get('P-35') ?? -Infinity) >= 600 &&
+                this.startMoment(w, [ladybug, bud], 'P-35')) {
+                this.recent.set('P-35', w.time);
+                this.socialAt = Math.max(this.socialAt, w.time + 45);
+                return;
+            }
+        }
         if (!this.busy && !social && this.next <= 0) {
             const ids = [...eventIds];
             const first = this.rng.int(ids.length);
@@ -4339,8 +4460,8 @@ class CozyScenes {
         const activity = (0, types_js_1.clamp)(Math.sqrt(w.cfg.events * w.cfg.density), .62, 1.24);
         // A short real overlap can end before the next general gathering. Give
         // locally present specialists one opportunity while preserving breathing space.
-        if (!this.busy && !social && w.time < this.socialAt && w.time >= this.matchAt && w.time - this.lastShared > 47 * tempo / activity) {
-            this.matchAt = w.time + this.rng.between(5, 10);
+        if (!this.busy && !social && w.time < this.socialAt && w.time >= this.matchAt && w.time - this.lastShared > 40 * tempo / activity) {
+            this.matchAt = w.time + this.rng.between(4, 8);
             if (this.choosePair(w, true)) {
                 this.socialAt = Math.max(this.socialAt, w.time + 36 * tempo / activity);
                 return;
@@ -4348,7 +4469,7 @@ class CozyScenes {
         }
         if (!this.busy && !social && this.socialAt <= w.time) {
             const started = this.choosePair(w);
-            this.socialAt = w.time + (started ? this.rng.between(120, 182) * tempo / activity : this.rng.between(9, 18));
+            this.socialAt = w.time + (started ? this.rng.between(107, 159) * tempo / activity : this.rng.between(9, 18));
             if (started)
                 return;
         }
@@ -4377,7 +4498,7 @@ class CozyScenes {
             // Less populated sessions already have fewer viable neighbors. A nearby
             // witness should not also wait twice as long for the host to take a turn.
             const quietPace = w.cfg.preset === 'ultra-chill' && weighted.some(({ a }) => close(a)) ? 1 : tempo / activity;
-            this.microAt = w.time + (started ? this.rng.between(35, 57) * quietPace : this.rng.between(5, 10));
+            this.microAt = w.time + (started ? this.rng.between(30, 48) * quietPace : this.rng.between(5, 10));
             if (started)
                 return;
         }
@@ -5161,6 +5282,7 @@ const types_js_1 = require("./types.js");
 const symbols = {
     heart: ['.rr.rr.', 'rWprppr', 'rpppppr', 'rpbbpbr', '.rbbbr.', '..rbr..', '...r...'],
     happy: ['.E...E.', 'E.E.E.E', '.......', 'B.....B', '.E...E.', '..EEE..'],
+    yawn: ['E.E...E.E', '.E.....E.', '....E....', 'BB.ErE.BB', '...EpE...', '....E....'],
     note: ['..EEEEE', '..EuuEE', '..E...E', '..E...E', '.EE..EE', 'EuE.EuE', 'EE..EE.'],
     question: ['.EEE.', 'EE.EE', '...EE', '..EE.', '..E..', '.....', '..E..'],
     surprise: ['.rrr.', '.rpr.', '.rpr.', '.rrr.', '..r..', '.....', '..r..', '..r..'],
@@ -5292,7 +5414,8 @@ function balloon(c, x, y, symbol, phase) {
     // A stepped balloon with a three-pixel pointer. Draw after the light pass
     // so responses keep the same contrast whether it is noon or midnight.
     const edge = '#334055', paper = '#fffbea';
-    c.globalAlpha = Math.min(1, phase * 22, (1 - phase) * 22);
+    const fade = symbol === 'yawn' ? 5 : 22;
+    c.globalAlpha = Math.min(1, phase * fade, (1 - phase) * fade);
     fill(edge, -9, -4, 19, 9);
     fill(edge, -8, -5, 17, 11);
     fill(edge, -7, -6, 15, 13);
@@ -5722,6 +5845,10 @@ function cleanHabitat(raw) {
     return {
         wetness: Number.isFinite(r.wetness) ? (0, types_js_1.clamp)(r.wetness, 0, 1) : 0, season: (0, seasons_js_1.cleanSeason)(r.season),
         dryLeft: Number.isFinite(r.dryLeft) ? (0, types_js_1.clamp)(r.dryLeft, 0, 60) : undefined,
+        campCursor: Number.isSafeInteger(r.campCursor) && r.campCursor >= 0 ? r.campCursor : undefined,
+        visitRandom: Number.isSafeInteger(r.visitRandom) ? r.visitRandom >>> 0 : undefined,
+        lastEast: Number.isSafeInteger(r.lastEast) ? r.lastEast : undefined,
+        lastTrails: Object.fromEntries(Object.entries(r.lastTrails ?? {}).filter(([id, y]) => /^[1-9]\d{0,3}$/.test(id) && Number.isInteger(y) && y >= 0 && y <= 300).slice(0, 256)),
         recentVisitors: Object.fromEntries(['land', 'water', 'air']
             .filter(k => Number.isSafeInteger(r.recentVisitors?.[k])).map(k => [k, r.recentVisitors[k]])),
         crops,
@@ -6286,18 +6413,18 @@ exports.fieldNotesES = {
     146: "Moltres lleva fuego en las alas. Mira justo detrás de las puntas al verlo cruzar el cielo y aún distinguirás unas brasas rojas.",
     147: "Dratini busca cascadas mientras crece y muda de piel. Búscalo bajo el salto de agua cuando se sumerge, o junto a Lapras en una travesía más larga.",
     151: "Se ve tan poco a Mew que es fácil tomarlo por un destello. Fíjate en el instante en que se detiene en el aire y algún vecino levanta la vista.",
-    152: "La hoja de Chikorita percibe los cambios en el aire. Si Espeon busca refugio antes de un chaparrón, Chikorita puede encontrar otro rincón a cubierto.",
+    152: "Chikorita agita su hoja y un aroma dulce recorre la hierba. Sigue la hojita verde para ver quién se acomoda a su lado.",
     155: "Cuando le entra la timidez, Cyndaquil tiende a hacerse un ovillo. Una raíz le sirve de escondite desde el que asomarse antes de compartir un rato al calor.",
     158: "Totodile suele investigarlo todo a mordiscos. En esta orilla puede dejar lo que estaba examinando si el orgulloso Piplup da un traspié.",
     161: "Sentret se apoya en la cola para ver más lejos. Mientras Slakoth se acomoda, busca al pequeño centinela erguido que sigue pendiente del claro.",
     163: "Hoothoot es muy puntual. Al cambiar la hora en el prado, puede llamar dos veces y dejar una pausa para que un Rowlet posado se desperece.",
-    165: "Ledyba se siente más seguro en compañía. Sobre el prado puedes ver dos vuelos que se van acercando hasta que sus alas vuelven a tomar rumbos distintos.",
+    165: "Ledyba se siente más seguro en compañía. Fíjate en el poquito de polen que deja al bajar a saludar a Budew antes de remontar el vuelo.",
     170: "Chinchou lleva una lucecita en cada antena. Si Umbreon se ilumina en la orilla, mira hacia la parte honda del lago por si llega una respuesta.",
     171: "La luz de Lanturn llega muy lejos en aguas oscuras. De noche, tras el destello de Umbreon en la orilla puede encenderse otro en mitad del lago.",
     172: "Pichu aún está aprendiendo a controlar su electricidad. Frente a una baya madura, puede quedarse observando las chispas que brotan de las mejillas de Pikachu.",
     175: "Se dice que el cascarón de Togepi guarda felicidad. En tierra saluda con un saltito, mientras que Togetic puede acercarse a saludar desde el aire.",
     176: "Togetic busca la compañía de quienes lo tratan bien. Si hay un Togepi en el prado, fíjate en cómo el visitante alado frena hasta quedarse suspendido.",
-    179: "La lana de Mareep acumula electricidad estática. Joltik puede colocarse a su lado, esperar una chispita y seguir su camino.",
+    179: "La lana de Mareep acumula electricidad estática. Joltik espera una chispita, pero a veces Pichu le devuelve otra.",
     183: "La bola de la cola ayuda a Marill a mantenerse a flote. Busca esa forma redonda en el agua cuando Vaporeon se sumerja y Marill siga su recorrido.",
     186: "A Politoed le basta una llamada para reunir a los suyos. Mira desde la orilla por si asoma un Poliwag cerca y, un poco después, otro más lejos.",
     187: "Hoppip pesa tan poco que la brisa se lo puede llevar. Sigue la curva de su vuelo por el prado, sobre todo si hay otro viajero a la deriva.",
@@ -6314,7 +6441,7 @@ exports.fieldNotesES = {
     245: "Las leyendas relacionan a Suicune con el viento del norte y el agua limpia. Aquí cruza por tierra y deja una hilera de destellos azules ante los vecinos.",
     252: "Treecko nota la humedad con la cola. Si coincide con Espeon y cambia el tiempo, cada uno puede buscarse un rincón distinto a cubierto.",
     255: "Torchic lleva su fuente de calor en la barriga. Busca una pequeña figura naranja haciéndose un hueco junto a Charmander para descansar.",
-    258: "Mudkip percibe el movimiento del agua con la aleta de la cabeza. Cuando Oshawott se aparta de un guijarro en la orilla, Mudkip puede acercarse a curiosear.",
+    258: "Mudkip percibe hasta el menor movimiento del lago con la aleta de la cabeza. Fíjate en la onda que le llega de un vecino y en la que le devuelve.",
     261: "Poochyena acostumbra a moverse en manada. En el camino puede echar una carrera con un vecino juguetón y turnarse con él para ir en cabeza.",
     263: "A Zigzagoon le cuesta seguir en línea recta si ve algo interesante. Entre los árboles frutales siempre hay algún motivo para cambiar de dirección.",
     265: "Wurmple se sujeta con las patas y se alimenta de savia. En este claro, las hojas y las raíces le ofrecen un rincón donde quedarse un rato.",
@@ -6447,18 +6574,18 @@ exports.fieldNotes = {
     146: "Moltres carries fire on its wings. Look just behind the tips as it crosses the sky for the last red embers of its passage.",
     147: "Dratini seeks out waterfalls while it grows and sheds its skin. Look below the cascade for a dive, or beside Lapras for a longer crossing.",
     151: "Mew is so seldom seen that a glimpse can feel like a trick of the light. Watch for its brief hover and for a neighbor looking up.",
-    152: "Chikorita’s leaf senses changes in the air. If Espeon heads for cover before a shower, look for Chikorita finding a sheltered spot of its own.",
+    152: "Chikorita waves its leaf and a sweet scent drifts across the grass. Follow the little green leaf to see who settles down nearby.",
     155: "A timid Cyndaquil likes to curl up. A tree root makes a good place to peek out from, with space nearby for a warmer, sociable pause.",
     158: "Totodile usually investigates things with its jaws. Along this bank it can put its inspection on hold when a proud little Piplup stumbles.",
     161: "Sentret uses its tail as a lookout stand. While Slakoth settles down, watch for the upright sentry keeping the other side of the clearing in view.",
     163: "Hoothoot keeps remarkably good time. Around the turn of a world hour it may call twice, with a pause for a perched Rowlet to stir.",
-    165: "A Ledyba feels safer in company. Above the meadow, one flight can draw close to another before the two little sets of wings part again.",
+    165: "Ledyba feels safer in company. Look for a little dusting of pollen as it dips towards Budew and lifts away again.",
     170: "Chinchou carries a light on each feeler. If Umbreon glows on the bank, watch the deeper water for the small reply.",
     171: "Lanturn’s light can travel a long way through dark water. At night, one glow on the bank from Umbreon may be followed by one out in the lake.",
     172: "Pichu is still learning to handle its charge. Around a ripe berry, it can pause across from Pikachu and watch the older Pokémon’s cheek sparks.",
     175: "Togepi’s shell is said to hold happiness. On the ground its greeting is a small skip, while Togetic can bring a greeting in from the air.",
     176: "Togetic seeks out kind company. Above a meadow with Togepi in it, watch for the winged one slowing its flight to a hover.",
-    179: "Static builds up in Mareep’s fleece. A Joltik can sidle up to its flank, wait for a little spark and then move away.",
+    179: "Static builds up in Mareep’s fleece. Joltik waits for a little spark, but Pichu sometimes sends one right back.",
     183: "The ball at the end of Marill’s tail helps it float. Look for the round shape trailing along when Vaporeon dips out of sight.",
     186: "A Politoed can gather its kin with a call. Look out from the bank for Poliwag surfacing, one close by and sometimes another farther out.",
     187: "Hoppip weighs so little that a breeze can carry it away. Watch its path bend across the meadow, especially when another drifter is nearby.",
@@ -6475,7 +6602,7 @@ exports.fieldNotes = {
     245: "Old stories link Suicune to the north wind and clear water. Here it races through on land, leaving a line of blue glints for the onlookers.",
     252: "Treecko can sense humidity with its tail. Near Espeon, a change in the weather can send the two looking for separate spots under cover.",
     255: "Torchic carries its warmth in its belly. Look for a small orange shape taking up a place near Charmander for a shared rest.",
-    258: "Mudkip’s head fin picks up movement in water. When Oshawott steps aside from a pebble at the bank, Mudkip can come closer for its own look.",
+    258: "Mudkip’s head fin picks up the faintest movement in the lake. Watch a ripple arrive from a neighbor, then travel back the other way.",
     261: "Poochyena is a pack traveler. On the path, a playful neighbor can lead it into a chase that gives both of them a turn at the front.",
     263: "Zigzagoon has trouble passing anything interesting in a straight line. The orchard gives it plenty to investigate on its zigzag rounds.",
     265: "Wurmple clings with its feet and feeds on tree sap. In the clearing, the leaves and roots offer a place for this tiny visitor to settle.",
@@ -6575,6 +6702,7 @@ function fieldNote(id, language = 'en') {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.planFlight = planFlight;
+exports.lanternFlight = lanternFlight;
 exports.planLegendaryFlight = planLegendaryFlight;
 exports.beginFlight = beginFlight;
 exports.advanceFlight = advanceFlight;
@@ -6605,7 +6733,8 @@ function planFlight(a, map, r, speed, land, wind = .4, occupied = [], focus) {
     let hover = false;
     if (mythical)
         stop = { x: r.between(185, 337), y: r.between(113, 200) };
-    else if (habit !== 'pollinate' && habit !== 'echo' && (!cozy || a.species.abilities.includes('perch')) && (land ?? r.next() < (a.species.special === 'perch' || cozy ? .64 : .28))) {
+    else if (a.species.abilities.includes('perch') && (land ?? r.next() <
+        (habit === 'pollinate' || habit === 'echo' ? .32 : a.species.special === 'perch' || cozy ? .82 : .56))) {
         const treetops = map.props.filter(p => p.k === 'tree' && p.x >= 32 && p.x <= 470 && p.y > 84 && p.y < 291 &&
             occupied.every(branch => (0, types_js_1.distance)(branch, p) > 12));
         if (treetops.length) {
@@ -6613,8 +6742,8 @@ function planFlight(a, map, r, speed, land, wind = .4, occupied = [], focus) {
             stop = { x: tree.x, y: tree.y };
         }
     }
-    if (!stop && focus && land !== false && (habit === 'pollinate' || habit === 'echo' || id === 669)) {
-        stop = { x: focus.x, y: focus.y + 21 };
+    if (!stop && focus && land !== false && (habit === 'pollinate' || habit === 'echo' || id === 669 || id === 165)) {
+        stop = id === 165 ? { x: focus.x + (positive ? -22 : 22), y: focus.y + 9 } : { x: focus.x, y: focus.y + 21 };
         hover = true;
     }
     if (!stop && land !== false && cozy && [165, 193, 267, 269, 313, 314, 415, 176, 279].includes(id)) {
@@ -6625,7 +6754,7 @@ function planFlight(a, map, r, speed, land, wind = .4, occupied = [], focus) {
                 : id === 165 ? { x: 176, y: 123 } : { x: 370 + (id === 314 ? 28 : 0), y: 172 };
     }
     const d1 = (0, types_js_1.distance)(from, stop ?? to), d2 = stop ? (0, types_js_1.distance)(stop, to) : 0;
-    const pause = stop ? mythical ? 1.5 : hover ? r.between(2.6, 4.8) : id === 722 ? r.between(5.5, 9.5) : r.between(2.5, 6.5) : 0;
+    const pause = stop ? mythical ? 1.5 : hover ? r.between(2.6, 4.8) : r.between(5, 9.5) : 0;
     const velocity = (42 + 3 * a.species.speed) * r.between(.86, 1.2) * (0, types_js_1.clamp)(speed, .77, 1.24);
     const drift = [187, 189].includes(id) ? (0, types_js_1.clamp)(.67 + wind * .12, .68, .85) : 1;
     const slow = id === 334 ? .48 : id === 468 ? .78 : drift;
@@ -6634,6 +6763,14 @@ function planFlight(a, map, r, speed, land, wind = .4, occupied = [], focus) {
         from, to, stop, first: transit * d1 / (d1 + d2), last: transit * d2 / (d1 + d2), pause,
         height: [193, 279].includes(id) ? r.between(22, 27) : r.between(26, 39), bend: r.between(-15, 15) * (id === 334 ? 1.7 : 1), mythical, hover
     };
+}
+// Follow the same bend and keep two distinct silhouettes through the hover.
+// The longer approach places the second insect behind the leader offstage.
+function lanternFlight(leader) {
+    const dx = Math.sign(leader.from.x - leader.to.x) * 32;
+    return { ...leader, from: { x: leader.from.x + dx, y: leader.from.y + 16 },
+        stop: leader.stop && { x: leader.stop.x + dx, y: leader.stop.y + 16 },
+        to: { x: leader.to.x, y: leader.to.y + 16 }, last: leader.last + .55 };
 }
 // A full, high crossing with enough margin for both native palettes.
 function planLegendaryFlight(species, r, west) {
@@ -7521,6 +7658,7 @@ function stepLeafPass(w, pass, players, elapsed, dt) {
 "./main.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+const rest_fire_js_1 = require("./rest-fire.js");
 const display_js_1 = require("./display.js");
 const resident_card_js_1 = require("./resident-card.js");
 const scene_input_js_1 = require("./scene-input.js");
@@ -7609,6 +7747,8 @@ async function start() {
         world.residents.length = 0;
         if (preview === 'rest')
             (0, cozy_preview_js_1.previewResident)(world, 4, 213, 168, 'land');
+        else
+            world.campCursor = Math.max(0, rest_fire_js_1.campHosts.indexOf(Number(query.get('species'))));
         for (const [id, x, y] of [[133, 248, 177], [25, 173, 195], [1, 125, 109], [179, 300, 149]])
             (0, cozy_preview_js_1.previewResident)(world, id, x, y, 'land');
         for (const [id, x, y] of [[270, 371, 130], [194, 410, 171], [129, 384, 185]])
@@ -10745,12 +10885,14 @@ class Renderer {
                 [23, 25, 28][frame] : sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
             const anchor = inFlight ? sheet.anchorY : sole;
             // Clip at the waterline and keep a faint view of the fin below it.
-            const surfaceCut = sleeping ? Math.min(3, sole * .18) : sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
+            const surfaceCut = wet ? (0, swimming_js_1.waterline)(a, sheet, sole, dir, sleeping) : 0;
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             // A startled swimmer peeks out a little further at the same waterline.
             const peek = wet && reaction ? reaction.lift * .62 : 0;
-            const cut = Math.max(0, Math.round(dip - peek)), h = wet ? (0, types_js_1.clamp)(sole + 1 - cut, 1, sheet.h) : sheet.h;
-            const dy = Math.round(footY - anchor + cut);
+            // Bob through the waterline, keeping it attached to the wake.
+            const afloat = wet && a.mode === 'water' && jump < 1 ? bob : 0;
+            const cut = Math.max(0, Math.round(dip - peek - afloat)), h = wet ? (0, types_js_1.clamp)(sole + 1 - cut, 1, sheet.h) : sheet.h;
+            const dy = Math.round(footY + afloat - anchor + cut);
             const exposure = (0, frame_edges_js_1.edgeOpacity)(residentEdges(a, this.frameEdges, wet), x, dy, sheet.w, h);
             const opacity = exposure * hide * (0, types_js_1.clamp)(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
             if (opacity <= 0)
@@ -10834,6 +10976,14 @@ class Renderer {
                 c.globalAlpha = opacity * .27;
                 c.drawImage(art.image, frame * sheet.w, dir * sheet.h + h, sheet.w, under, x, dy + h, sheet.w, under);
                 this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h + h, x, dy + h, sheet.w, under, c.globalAlpha);
+                if (cut >= 4 && jump < 1 && a.mode === 'water') {
+                    // A broken reflection crosses the near fin at the actual clip edge.
+                    const mid = Math.round(entryX + 1.5 * Math.sin(t * 1.8 + a.phase));
+                    c.globalAlpha = opacity * (sleepingPose ? .46 : .62);
+                    c.fillStyle = '#b7eaef';
+                    c.fillRect(mid - 5, dy + h, 5, 1);
+                    c.fillRect(mid + 2, dy + h + 1, 3, 1);
+                }
             }
             c.globalAlpha = 1;
             if (!behind)
@@ -11128,7 +11278,7 @@ class Renderer {
                 this.resident(a, w, f, t);
         this.air.finish(c, w, at, sun, t);
         (0, cozy_art_js_1.firelight)(c, w, at, sun.night);
-        (0, cozy_art_js_1.drawCozyAir)(c, w, at);
+        (0, cozy_art_js_1.drawCozyAir)(c, w, at, f, this.air.reducedMotion);
         this.landscape.mist(c, w, at, true);
         this.landscape.details(c, w, at);
         (0, season_art_js_1.seasonalAir)(c, w, at, this.air.reducedMotion);
@@ -11152,7 +11302,13 @@ class Renderer {
             const cue = w.rest.cue(a, t);
             if (cue && a.depth < .56) {
                 const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 3);
-                (0, dialogue_js_1.sleepCue)(c, a, height, cue.phase, cue.kind === 'dream');
+                if (cue.kind === 'yawn') {
+                    const body = this.picking.bodyFor(a);
+                    if (body)
+                        (0, dialogue_js_1.balloon)(c, Math.round(body.x + body.width / 2), Math.max(8, Math.round(body.y - 9 - 2 * cue.phase)), 'yawn', cue.phase);
+                }
+                else
+                    (0, dialogue_js_1.sleepCue)(c, a, height, cue.phase, cue.kind === 'dream');
             }
             if (a.state !== 'social' || !sort.some(b => b.uid === a.partner && b.partner === a.uid && b.state === 'social'))
                 continue;
@@ -11457,7 +11613,7 @@ function trailLeg(nav, point) {
     return nav.trailEnds.find(end => Math.abs(point.x - end.edge.x) < .01 &&
         point.y >= Math.min(end.outside.y, end.landing.y) && point.y <= Math.max(end.outside.y, end.landing.y));
 }
-function landEntrance(nav, id, residents, r, invited) {
+function landEntrance(nav, id, residents, r, invited, lastY) {
     if (!invited && grassVisitors.has(id) && r.next() < .28) {
         const cover = nav.grassCover.filter(p => residents.every(a => a.flight || (0, types_js_1.distance)(a, p) >= 24));
         if (cover.length)
@@ -11467,7 +11623,7 @@ function landEntrance(nav, id, residents, r, invited) {
     // An invite can wait offstage when both entrances are in use.
     const clear = nav.trailEnds.filter(end => !residents.some(a => atEntrance(a, end) ||
         a.rainExit && a.state === 'depart' && a.path.at(-1)?.y === end.outside.y));
-    const end = clear.length ? r.pick(clear) : undefined;
+    const end = r.weighted(clear, option => option.edge.y === lastY ? .18 : 1);
     if (end)
         return { passage: 'trail', point: end.edge, path: [end.landing] };
 }
@@ -11558,7 +11714,7 @@ function grassArrivalAt(nav, id, point) {
 "./rest-fire.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NightCamp = void 0;
+exports.NightCamp = exports.campHosts = void 0;
 const behaviour_js_1 = require("./behaviour.js");
 const cozy_scenes_js_1 = require("./cozy-scenes.js");
 const cozy_sites_js_1 = require("./cozy-sites.js");
@@ -11597,11 +11753,12 @@ function fireSite(w, host, bed, central) {
         return p;
     }
 }
+exports.campHosts = [...cozy_scenes_js_1.fires, 58];
 // A host may already be on the trail. Keep that visit instead of admitting
 // a second Fire-type. A departing visitor beyond the landing keeps leaving.
 function canHost(w, a) {
     return !a.flight && a.state !== 'hide' && !(a.state === 'depart' && (0, resident_visits_js_1.crossingTrail)(a)) &&
-        !w.nav.isWater(a) && (cozy_scenes_js_1.fires.includes(a.species.id) || a.species.id === 58);
+        !w.nav.isWater(a) && exports.campHosts.includes(a.species.id);
 }
 function siteFor(w, host, start) {
     const clear = (0, passing_js_1.bedtimeStep)(w, host);
@@ -11623,10 +11780,18 @@ function siteFor(w, host, start) {
 }
 // One extra overnight guest can arrive even when the ordinary roster is
 // full. Register it like an invitation, without displacing an existing guest.
-function callCharmander(w) {
-    const species = w.species.find(s => s.id === 4);
-    if (species)
-        return w.spawn('land', false, species, undefined, undefined, true);
+function callHost(w) {
+    for (let i = 0; i < exports.campHosts.length; i++) {
+        const slot = (w.campCursor + i) % exports.campHosts.length;
+        const species = w.species.find(s => s.id === exports.campHosts[slot]);
+        if (!species)
+            continue;
+        const guest = w.spawn('land', false, species, undefined, undefined, true);
+        // A blocked trail is a delay, not a turn in the rotation.
+        if (guest)
+            w.campCursor = (slot + 1) % exports.campHosts.length;
+        return guest;
+    }
 }
 class NightCamp {
     host;
@@ -11705,7 +11870,7 @@ class NightCamp {
             return;
         if (!this.host || !w.residents.includes(this.host)) {
             this.host = w.residents.filter(a => canHost(w, a))
-                .sort((a, b) => (0, types_js_1.distance)(a, cozy_sites_js_1.fireSpot) - (0, types_js_1.distance)(b, cozy_sites_js_1.fireSpot))[0] ?? callCharmander(w);
+                .sort((a, b) => (0, types_js_1.distance)(a, cozy_sites_js_1.fireSpot) - (0, types_js_1.distance)(b, cozy_sites_js_1.fireSpot))[0] ?? callHost(w);
         }
         const a = this.host;
         if (!a) {
@@ -11756,6 +11921,7 @@ const encounters_js_1 = require("./encounters.js");
 const quiet_poses_js_1 = require("./quiet-poses.js");
 const random_js_1 = require("./random.js");
 const types_js_1 = require("./types.js");
+const breath = 1.625;
 class RestMode {
     active = false;
     hearth;
@@ -11796,14 +11962,16 @@ class RestMode {
         const wet = w.nav.isWater(a), t = w.time;
         const move = this.rng.next() < (wet ? .52 : quiet_poses_js_1.restPoses[a.species.id] ? .32 : .65);
         const target = move ? this.nearby(w, a, wet) : undefined;
-        const span = this.rng.between(target ? 4.8 : 3.8, 5.85);
+        const span = target ? this.rng.between(6.375, 7.125) : this.rng.between(3.8, 5.85);
         this.dream = undefined;
         (0, behaviour_js_1.setState)(a, wet ? 'surface' : 'look', span);
         (0, behaviour_js_1.facing)(a, target ?? (this.hearth && !wet ? this.hearth.origin : { x: 325, y: 145 }));
         this.stir = { actor: a, start: t, end: t + span, origin: { x: a.x, y: a.y }, target, heading: a.dir };
         if (wet)
             w.fx.add('ripple', a, 2.8, .65);
-        else if (!target)
+        else if (target)
+            (0, quiet_poses_js_1.startPose)(a, t, breath);
+        else
             (0, quiet_poses_js_1.startPose)(a, t + .45, span * .69);
     }
     step(w, dt) {
@@ -11831,7 +11999,7 @@ class RestMode {
         if (this.hearth && (t >= this.nextDream || t >= this.nextStir)) {
             const asleep = [...this.sleepers.keys()].filter(a => a.state === 'sleep' && !w.holding(a));
             if (t >= this.nextStir) {
-                this.nextStir = t + this.rng.between(32, 64);
+                this.nextStir = t + this.rng.between(29, 58);
                 if (asleep.length && w.cfg.events > 0)
                     this.stirOne(w, asleep);
             }
@@ -11893,11 +12061,13 @@ class RestMode {
             // A short trip out and back with a pause to look around. The resident
             // stays on the same terrain and never acquires an ordinary travel goal.
             const { target, origin, start, end } = this.stir;
-            const u = (w.time - start) / (end - start);
-            const phase = (0, types_js_1.clamp)((Math.min(u, 1 - u) - .07) / .31, 0, 1);
+            const u = (0, types_js_1.clamp)((w.time - start - breath) / (end - start - 2 * breath), 0, 1);
+            const phase = (0, types_js_1.clamp)(Math.min(u, 1 - u) / .39, 0, 1);
             const x = origin.x + (target.x - origin.x) * (.5 - .5 * Math.cos(Math.PI * phase));
-            if (u > .56)
+            if (u > .56 && u < 1)
                 (0, behaviour_js_1.facing)(a, origin);
+            if (!wet && u === 1 && a.quietPose && a.quietPose.start < end - breath)
+                (0, quiet_poses_js_1.startPose)(a, end - breath, breath);
             a.gait += Math.abs(x - a.x);
             a.x = x;
         }
@@ -11916,10 +12086,16 @@ class RestMode {
         // A diving swimmer comes gently back to the surface and stays afloat.
         const drift = wet && this.stir?.actor === a && !this.stir.target ?
             Math.sin(Math.PI * (w.time - this.stir.start) / (this.stir.end - this.stir.start)) ** 2 : 0;
-        a.depth += (0, types_js_1.clamp)((wet ? .21 - .19 * drift : 0) - a.depth, -dt * .38, dt * .26);
+        a.depth += (0, types_js_1.clamp)((wet ? .21 - .055 * drift : 0) - a.depth, -dt * .38, dt * .26);
         return true;
     }
     cue(a, t) {
+        const s = this.stir;
+        if (s?.actor === a && s.target && (!a.quietPose || quiet_poses_js_1.restPoses[a.species.id]?.kind !== 'yawn')) {
+            const phase = (t - (t < s.start + breath ? s.start : s.end - breath)) / breath;
+            if (phase >= 0 && phase < 1)
+                return { kind: 'yawn', phase };
+        }
         const nap = this.sleepers.get(a);
         if (nap && t >= nap.start && t < nap.start + 2.2)
             return { kind: 'goodnight', phase: (t - nap.start) / 2.2 };
@@ -12901,11 +13077,14 @@ exports.sid = sid;
 function fits(w, moment, a) {
     const { context } = signatures_js_1.moments[moment];
     const rain = w.env.current.rain, hour = w.env.hour;
+    if (context === 'water' && !w.nav.isWater(a))
+        return false;
     if (context === 'dry' && (rain >= .28 || (w.nav.isWater(a) && moment !== 'P-03')))
         return false;
     if (context === 'rain' && rain < .25 && !w.env.rainDue(w.cfg))
         return false;
-    if (moment === 'P-02' && !w.residents.some(b => b !== a && w.time - (b.effortAt ?? -Infinity) < 30 && (0, types_js_1.distance)(a, b) < 76))
+    if (moment === 'P-02' && !w.residents.some(b => b !== a && (0, types_js_1.distance)(a, b) < 76 &&
+        (w.time - (b.effortAt ?? -Infinity) < 30 || b.species.id === (a.species.id === 311 ? 312 : 311))))
         return false;
     if (moment === 'P-22' && (w.env.elapsed - w.env.lastHourChange > 35 || a.state !== 'perch'))
         return false;
@@ -13105,7 +13284,11 @@ const fixtures = {
     'P-28': [land(35, 261, 172), land(35, 294, 160)],
     'P-29': [air(334, 211, 153), air(333, 177, 174)],
     'P-30': [water(746, 369, 150), water(746, 415, 162)],
-    'P-31': [water(129, 393, 215), water(129, 401, 178)]
+    'P-31': [water(129, 393, 215), water(129, 401, 178)],
+    'P-32': [land(179, 209, 171), land(172, 254, 168)],
+    'P-33': [land(152, 214, 168), land(133, 260, 174)],
+    'P-34': [water(258, 354, 150), water(118, 404, 162)],
+    'P-35': [air(165, 190, 170), land(406, 228, 163)]
 };
 const samples = {
     'G-01': [land(827, 229, 174), land(767, 253, 170)],
@@ -13179,6 +13362,13 @@ function signaturePreview(w, mode, query) {
             (0, flight_js_1.beginFlight)(a, { from: { x: -55, y: 201 }, stop: { x: 78, y: 217 }, to: { x: 568, y: 228 },
                 first: 6, pause: 4.5, last: 13, height: 32, bend: 10, mythical: false, hover: true });
             a.age = 4.8;
+            (0, flight_js_1.advanceFlight)(a);
+            a.prev = { x: a.x, y: a.y };
+        }
+        else if (medium === 'air' && key === 'P-35') {
+            (0, flight_js_1.beginFlight)(a, { from: { x: -55, y: 194 }, stop: { x: 206, y: 172 }, to: { x: 568, y: 176 },
+                first: 7, pause: 4.75, last: 10, height: 32, bend: 9, mythical: false, hover: true });
+            a.age = 5.5;
             (0, flight_js_1.advanceFlight)(a);
             a.prev = { x: a.x, y: a.y };
         }
@@ -13803,6 +13993,57 @@ exports.moments = {
             { at: 7, cue: 'step', motion: 'eddy', pace: 0.35 }, { at: 8, role: 1, face: 'partner', cue: 'look' },
             { at: 13, role: 1, cue: 'step', motion: 'current' }, { at: 15, cue: 'rest' },
             { at: 18, role: 1, cue: 'step', motion: 'eddy', pace: 0.35 }, { at: 21, role: 1, cue: 'surface' }
+        ]
+    },
+    // A little static gathers in Mareep's fleece. The reply is softer.
+    'P-32': { leads: [179], partners: [25, 172, 403, 311, 312, 179], action: 'signal', style: 'signals', length: 14, context: 'dry',
+        solo: [
+            { at: 0, cue: 'rest' }, { at: 1.6, effect: 'glow' }, { at: 3.2, effect: 'spark', face: 'left' },
+            { at: 5, cue: 'step', motion: 'side' }, { at: 9, cue: 'look', face: 'right', effect: 'glow' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner', effect: 'glow' }, { at: 1, role: 1, face: 'partner' },
+            { at: 2, effect: 'spark' }, { at: 4.3, role: 1, effect: 'spark', pose: 'Appeal' },
+            { at: 6, role: 1, cue: 'step', motion: 'near' }, { at: 8, role: 1, face: 'partner', effect: 'spark' },
+            { at: 10.3, cue: 'look', face: 'partner', effect: 'glow' }, { at: 12, role: 1, cue: 'rest' }
+        ]
+    },
+    // A scented leaf drifts to a neighbor who settles down beside it.
+    'P-33': { leads: [152, 1, 406], partners: [1, 152, 406, 43, 387, 133, 831, 427, 285, 10, 161, 179, 287, 540, 585], action: 'roots', style: 'sun', length: 17, context: 'dry',
+        solo: [
+            { at: 0, cue: 'look', face: 'left' }, { at: 2, effect: 'leaf', face: 'right' },
+            { at: 4.5, effect: 'petals' }, { at: 8, cue: 'rest' }, { at: 13, face: 'left' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: 1.5, effect: 'leaf' }, { at: 3, role: 1, face: 'partner' },
+            { at: 5.5, role: 1, cue: 'step', motion: 'near', pace: .7 }, { at: 8, effect: 'petals' },
+            { at: 10, role: 1, face: 'partner', cue: 'rest', effect: 'heart' }, { at: 12, cue: 'rest' }
+        ]
+    },
+    // Mudkip feels a disturbance through its fin, then answers across the water.
+    'P-34': { leads: [258], partners: [60, 118, 129, 158, 170, 183, 194, 270, 393, 535], action: 'float', style: 'ripples', length: 16, context: 'water',
+        solo: [
+            { at: 0, cue: 'surface', effect: 'ripple' }, { at: 2, face: 'right' }, { at: 4, face: 'left' },
+            { at: 6, cue: 'step', motion: 'side', pace: .6 }, { at: 10, cue: 'surface', effect: 'ripple' }
+        ],
+        scene: [
+            { at: 0, role: 1, cue: 'surface', effect: 'ripple' }, { at: 1.5, face: 'partner', cue: 'look' },
+            { at: 3.2, effect: 'ripple' }, { at: 5, role: 1, face: 'partner' }, { at: 6.4, role: 1, effect: 'ripple' },
+            { at: 8, cue: 'step', motion: 'side', pace: .65 }, { at: 10, role: 1, cue: 'step', motion: 'trail', pace: .7 },
+            { at: 13.5, cue: 'surface', effect: 'ripple' }
+        ]
+    },
+    // Ledyba dips towards a blossom and leaves a little pollen in the breeze.
+    'P-35': { leads: [165], partners: [406, 43, 152, 1, 387, 548, 585, 540, 546], action: 'watch', style: 'flowers', length: 13, context: 'dry',
+        solo: [
+            { at: 0, cue: 'step', motion: 'veer' }, { at: 1.8, cue: 'step', motion: 'turn', effect: 'petals' },
+            { at: 4, cue: 'step', motion: 'spread' }, { at: 6, effect: 'leaf' }
+        ],
+        scene: [
+            { at: 0, role: 1, face: 'partner', cue: 'look' }, { at: 1.2, cue: 'step', motion: 'turn' },
+            { at: 2.8, effect: 'petals' }, { at: 4.5, role: 1, face: 'partner', pose: 'Pose', effect: 'leaf' },
+            { at: 6, cue: 'step', motion: 'veer' }, { at: 8, role: 1, face: 'partner', effect: 'heart' },
+            { at: 10, role: 1, cue: 'rest' }
         ]
     }
 };
@@ -14495,15 +14736,26 @@ function blocked(w, a, c) {
     return w.residents.some(b => b !== a && !b.flight && (b.crossing && b.crossing.elapsed >= 0 ||
         (0, types_js_1.distance)(b, c.to) < (b.state === 'sleep' ? 28 : 21) || (0, types_js_1.distance)(b, c.stone) < 18));
 }
-function clearBank(w, a, east) {
-    const goal = east ? { x: 452, y: 220 } : { x: 340, y: 212 };
-    a.path = w.nav.route(a, goal, 'land');
+function clearBank(w, a, east, rng) {
+    const spots = east ? [[452, 220], [465, 198], [472, 159], [444, 246], [477, 233], [451, 262]] :
+        [[340, 212], [307, 220], [342, 243], [318, 187], [300, 248]];
+    const start = rng.int(spots.length);
+    for (let i = 0; i < spots.length; i++) {
+        const [x, y] = spots[(i + start) % spots.length];
+        const goal = w.nav.near({ x, y }, 'land', rng, 16);
+        if (w.nav.eastBank(goal) !== east || (0, types_js_1.distance)(goal, a) < 22 ||
+            w.residents.some(b => b !== a && !b.flight && (0, types_js_1.distance)(goal, b) < 24))
+            continue;
+        a.path = w.nav.route(a, goal, 'land');
+        if (a.path.length)
+            break;
+    }
     (0, behaviour_js_1.setState)(a, a.path.length ? 'walk' : 'look', a.path.length ? 9999 : 2);
 }
 class SteppingStone {
     rng;
     next;
-    last;
+    lastEast;
     constructor(seed) {
         this.rng = new random_js_1.Random(seed ^ 0x71a1b5);
         this.next = this.rng.between(36, 82);
@@ -14522,12 +14774,11 @@ class SteppingStone {
             (w.nav.eastBank(a) || (0, types_js_1.distance)(a, banks.west) < 205 && a.visitLeft > 48));
         if (!candidates.length)
             return;
-        const a = this.rng.weighted(candidates, b => (b.species.id === this.last ? .12 : 1) *
+        const a = this.rng.weighted(candidates, b => (b.species.id === this.lastEast && !w.nav.eastBank(b) ? .08 : 1) *
             (w.nav.eastBank(b) ? 5 : 100 / Math.max(50, (0, types_js_1.distance)(b, banks.west))));
         if (!(0, resident_visits_js_1.approachStone)(a, w.nav))
             return;
         (0, behaviour_js_1.setState)(a, 'walk', 9999);
-        this.last = a.species.id;
         this.next = w.time + this.rng.between(115, 208) / Math.sqrt(w.cfg.events);
     }
     control(w, a, dt) {
@@ -14543,7 +14794,7 @@ class SteppingStone {
                 // Yield away from the landing, including two opposite requests.
                 a.crossing = undefined;
                 const east = w.nav.eastBank(a);
-                clearBank(w, a, east);
+                clearBank(w, a, east, this.rng);
                 if (c.exit)
                     a.visitLeft = 2.5;
                 return;
@@ -14563,10 +14814,12 @@ class SteppingStone {
         if (t < settled)
             return;
         a.crossing = undefined;
+        if (c.to.x > c.from.x)
+            this.lastEast = a.species.id;
         if (!w.cfg.rest && (c.exit || a.visitLeft <= 0))
             (0, behaviour_js_1.depart)(a, w.nav, w.rng);
         else
-            clearBank(w, a, c.to.x > c.from.x);
+            clearBank(w, a, c.to.x > c.from.x, this.rng);
     }
 }
 exports.SteppingStone = SteppingStone;
@@ -14575,12 +14828,28 @@ exports.SteppingStone = SteppingStone;
 "./swimming.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.waterline = waterline;
 exports.swimTurnSpeed = swimTurnSpeed;
 exports.clearWater = clearWater;
 exports.swimPath = swimPath;
 exports.waterPose = waterPose;
 const cozy_profiles_js_1 = require("./cozy-profiles.js");
 const types_js_1 = require("./types.js");
+// Pixels below the surface in side, turning and curled sleeping drawings.
+// The trailing fins and transparent padding vary between the three poses.
+const waterlines = {
+    118: [8, 7, 7], 116: [7, 6, 7], 170: [7, 6, 7], 171: [10, 8, 8],
+    456: [7, 6, 7], 746: [4, 3, 4], 223: [7, 6, 5], 370: [6, 5, 6]
+};
+function waterline(a, sheet, sole, dir, sleeping) {
+    const cuts = waterlines[a.species.id];
+    if (cuts && sheet.file.startsWith('local-assets/residents/' + a.species.id + '-'))
+        return Math.min(sole, cuts[sleeping ? 2 : dir === 0 || dir === 4 ? 1 : 0]);
+    if (sleeping)
+        return Math.min(3, sole * .18);
+    return sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ?
+        Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
+}
 // These pairs have been reviewed at the waterline in both directions and palettes.
 const verticalSwims = {
     54: { normal: '54-idle.png', shiny: '54-shiny-walk.png', cycle: [0, 1, 2, 1] }, // Psyduck
@@ -15092,6 +15361,7 @@ exports.FixedClock = exports.World = exports.STEP = void 0;
 const daily_habits_js_1 = require("./daily-habits.js");
 const neighborhood_js_1 = require("./neighborhood.js");
 const cozy_scenes_js_1 = require("./cozy-scenes.js");
+const signatures_js_1 = require("./signatures.js");
 const cozy_profiles_js_1 = require("./cozy-profiles.js");
 const cozy_sites_js_1 = require("./cozy-sites.js");
 const special_visits_js_1 = require("./special-visits.js");
@@ -15110,6 +15380,7 @@ const behaviour_js_1 = require("./behaviour.js");
 const swimming_js_1 = require("./swimming.js");
 const resident_visits_js_1 = require("./resident-visits.js");
 const rest_js_1 = require("./rest.js");
+const rest_fire_js_1 = require("./rest-fire.js");
 const quiet_poses_js_1 = require("./quiet-poses.js");
 const passing_js_1 = require("./passing.js");
 exports.STEP = .125;
@@ -15131,6 +15402,8 @@ class World {
     cozy;
     neighbors;
     rest = new rest_js_1.RestMode();
+    campCursor;
+    lastTrails = {};
     quietMoments;
     time = 0;
     nextUid = 1;
@@ -15155,7 +15428,7 @@ class World {
         this.map = map;
         this.species = species;
         this.cfg = cfg;
-        this.rng = new random_js_1.Random(cfg.seed);
+        this.rng = new random_js_1.Random(saved?.habitat.visitRandom ?? cfg.seed);
         this.quietMoments = new quiet_poses_js_1.QuietMoments(cfg.seed);
         this.shinyRandom = new random_js_1.Random((cfg.seed ^ 0x37a4d912) >>> 0);
         if (saved?.habitat.shinyRandom !== undefined)
@@ -15171,7 +15444,11 @@ class World {
         this.specials = new special_visits_js_1.SpecialVisits(cfg.seed, saved?.habitat.specials);
         this.spawner = new spawning_js_1.Spawner(species, rates);
         Object.assign(this.spawner.previous, saved?.habitat.recentVisitors);
+        this.campCursor = saved?.habitat.campCursor !== undefined ? saved.habitat.campCursor % rest_fire_js_1.campHosts.length :
+            new random_js_1.Random(cfg.seed ^ 0x68656174).int(rest_fire_js_1.campHosts.length);
         this.stone = new stepping_stone_js_1.SteppingStone(cfg.seed);
+        this.stone.lastEast = saved?.habitat.lastEast;
+        Object.assign(this.lastTrails, saved?.habitat.lastTrails);
         this.mew = species.find(s => s.special === 'mythic');
         this.mewRandom = new random_js_1.Random((cfg.seed ^ 0x85ebca6b) >>> 0);
         this.mewIn = this.nextMew();
@@ -15203,7 +15480,10 @@ class World {
         return 3600 + this.mewRandom.wait(47 * 3600);
     }
     snapshot() {
-        return { ...this.env.snapshot(), recentVisitors: { ...this.spawner.previous }, mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this), neighborhood: this.neighbors.snapshot(this, this.nextUid) };
+        return { ...this.env.snapshot(), recentVisitors: { ...this.spawner.previous }, campCursor: this.campCursor,
+            visitRandom: this.rng.state, lastEast: this.stone.lastEast, lastTrails: { ...this.lastTrails },
+            mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state,
+            specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this), neighborhood: this.neighbors.snapshot(this, this.nextUid) };
     }
     showMew() {
         if (this.specials.busy || this.cozy.busy || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
@@ -15212,7 +15492,7 @@ class World {
         return true;
     }
     spawn(lane, initial = false, chosen, flock, land, guest = false) {
-        const nightHost = this.cfg.rest && !initial && guest && lane === 'land' && chosen?.id === 4;
+        const nightHost = this.cfg.rest && !initial && guest && lane === 'land' && chosen && rest_fire_js_1.campHosts.includes(chosen.id);
         if (this.cfg.rest && !initial && !nightHost && !(lane === 'air' && land === false && !chosen && !guest && !flock))
             return;
         if (this.specials.blocksArrival(lane))
@@ -15228,11 +15508,17 @@ class World {
         const context = { hour: env.hour, weather: env.weather, habitat, season: env.season.blend.from,
             fullMoon: env.fullMoon, berries: env.berries.includes(1) };
         this.neighbors.season(this);
-        const s = chosen ?? this.spawner.pick(r, lane, env.hour, env.weather, this.time, this.residents, habitat, candidate => (0, cozy_profiles_js_1.contextBias)(candidate.id, context, present) * this.neighbors.bias(this, candidate, lane), { showers: env.showers, replacement: this.rain.replacements > 0, snow: env.snow });
+        // Favor a compatible neighbor within the chosen rarity tier. Keep
+        // placement, eligibility, cooldowns and the shiny roll independent.
+        const partnerFor = (id) => !initial && this.cfg.events > 0 && !this.cfg.rest &&
+            present.some(other => signatures_js_1.leadMoments.get(other)?.some(key => signatures_js_1.moments[key].partners?.includes(id)) ||
+                signatures_js_1.leadMoments.get(id)?.some(key => signatures_js_1.moments[key].partners?.includes(other)));
+        const s = chosen ?? this.spawner.pick(r, lane, env.hour, env.weather, this.time, this.residents, habitat, candidate => (0, cozy_profiles_js_1.contextBias)(candidate.id, context, present) * this.neighbors.bias(this, candidate, lane) *
+            (partnerFor(candidate.id) ? 1.6 : 1), { showers: env.showers, replacement: this.rain.replacements > 0, snow: env.snow });
         if (!s)
             return;
         let p = r.pick(site ? this.nav.entries[site] : this.nav.portals[lane]);
-        const entrance = lane === 'land' && !initial ? (0, resident_visits_js_1.landEntrance)(this.nav, s.id, this.residents, r, guest) : undefined;
+        const entrance = lane === 'land' && !initial ? (0, resident_visits_js_1.landEntrance)(this.nav, s.id, this.residents, r, guest, this.lastTrails[s.id]) : undefined;
         if (lane === 'land' && !initial && !entrance)
             return;
         if (entrance)
@@ -15243,10 +15529,18 @@ class World {
         }
         if (initial) {
             if (lane === 'land') {
-                const spots = site === 'shore' ? this.nav.entries.shore : s.habitats.length === 1 && s.habitats[0] === 'grove' ? this.map.grass.map(g => ({ x: g[0], y: g[1] })) :
+                // Grove visitors can start in a grassy patch or beside the orchard.
+                // Choose by habitat even when a test or a preview supplies a species.
+                const grove = s.habitats.length === 1 && s.habitats[0] === 'grove';
+                const spots = grove ? [
+                    ...this.map.grass.map(([x, y, width, height]) => ({ x: x + width / 2, y: y + height / 2 })),
+                    ...this.map.berries.map(([x, y]) => ({ x, y: y + 13 }))
+                ] : site === 'shore' ? this.nav.entries.shore :
                     [[128, 123], [205, 177], [224, 129], [130, 212], [275, 189], [149, 106], [219, 233], [92, 175]].map(v => ({ x: v[0], y: v[1] }));
+                const avoidEast = this.stone.lastEast === s.id || this.residents.some(a => this.nav.eastBank(a));
+                const available = avoidEast ? spots.filter(q => !this.nav.eastBank(q)) : spots;
                 for (let i = 0; i < 12; i++) {
-                    p = this.nav.near(r.pick(spots), 'land', r, 19);
+                    p = this.nav.near(r.pick(available.length ? available : spots), 'land', r, 19);
                     if (this.residents.every(a => (0, types_js_1.distance)(a, p) > 30))
                         break;
                 }
@@ -15301,6 +15595,7 @@ class World {
             a.passage = entrance.passage;
             a.path = entrance.path;
             if (entrance.passage === 'trail') {
+                this.lastTrails[s.id] = p.y;
                 (0, behaviour_js_1.facing)(a, a.path[0]);
                 (0, behaviour_js_1.setState)(a, 'arrive', 9999);
             }
@@ -15315,9 +15610,15 @@ class World {
             a.depth = 1;
             (0, behaviour_js_1.setState)(a, 'arrive', resident_visits_js_1.LAKE_PASSAGE);
         }
-        if (lane === 'air')
-            (0, flight_js_1.beginFlight)(a, flock ?? (0, flight_js_1.planFlight)(a, this.map, r, this.cfg.speed, land, this.env.current.wind, this.residents.flatMap(b => b.flight?.stop && !b.flight.hover ? [b.flight.stop] : []), daily_habits_js_1.dailyHabits[a.species.id] ? (0, daily_habits_js_1.habitSite)(this, a) : undefined));
+        if (lane === 'air') {
+            const bloom = s.id === 165 && !this.cfg.rest && this.cfg.events > 0 &&
+                this.residents.find(b => signatures_js_1.moments['P-35'].partners.includes(b.species.id) &&
+                    !b.passage && b.x > 62 && b.x < 450 && b.y > 62 && b.y < 248 && !this.nav.isWater(b));
+            (0, flight_js_1.beginFlight)(a, flock ?? (0, flight_js_1.planFlight)(a, this.map, r, this.cfg.speed, land, this.env.current.wind, this.residents.flatMap(b => b.flight?.stop && !b.flight.hover ? [b.flight.stop] : []), bloom || (daily_habits_js_1.dailyHabits[a.species.id] ? (0, daily_habits_js_1.habitSite)(this, a) : undefined)));
+        }
         this.neighbors.register(this, a, !chosen && !guest);
+        if (lane === 'land' && this.nav.eastBank(p))
+            this.stone.lastEast = s.id;
         this.residents.push(a);
         if (!guest) {
             this.spawner.record(s, this.time, lane);
@@ -15325,6 +15626,19 @@ class World {
                 this.rain.replacements--;
         }
         this.spawnCount++;
+        if (lane === 'air' && !chosen && !guest && !flock && land !== false &&
+            (s.id === 313 || s.id === 314) && !this.quiet && !this.cfg.rest && this.cfg.events > 0 &&
+            (env.hour >= 19 || env.hour < 6) && env.current.rain < .25 && !this.cozy.busy && !this.specials.busy &&
+            !present.includes(313) && !present.includes(314) && r.next() < .76) {
+            const partner = this.species.find(b => b.id === (s.id === 313 ? 314 : 313));
+            if (partner && this.spawner.rates[partner.rarity] > 0 &&
+                this.time - (this.spawner.last.get(partner.id) ?? -Infinity) >= partner.cooldown) {
+                const lead = a.flight, follow = (0, flight_js_1.lanternFlight)(lead);
+                const peer = this.spawn('air', false, partner, s.id === 314 ? follow : lead);
+                if (peer && s.id === 313)
+                    (0, flight_js_1.beginFlight)(a, follow);
+            }
+        }
         return a;
     }
     invite(id, lane) {

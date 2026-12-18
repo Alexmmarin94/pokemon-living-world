@@ -67,9 +67,18 @@ const stories = [
     'On a clear full-moon night Clefairy dances and waits. A second Clefairy can answer while other species watch.',
     'Altaria glides through two separated phrases. Another flyer approaches laterally, follows a curve and splits off.',
     'Wishiwashi waits for its companions to converge. A shared turn is followed by a widening gap.',
-    'Magikarp gains ground against the current, pauses and drifts backwards while still facing upstream.'
+    'Magikarp gains ground against the current, pauses and drifts backwards while still facing upstream.',
+    'Static gathers in the fleece. A spark arcs to a neighbor and a second spark travels back.',
+    'A leaf and a little pollen drift across the grass. The companion steps closer and settles.',
+    'Mudkip feels an incoming ripple through its head fin and sends a wave back before moving aside.',
+    'Ledyba dips towards a plant, dusts it with pollen and lifts away as the plant turns.'
 ];
-for (const [i,[key,m]] of Object.entries(moments).entries()) rows.push('| '+demo(key)+' | '+named(m.leads)+' | '+named(m.partners)+' | '+named(originalCasts[key].leads)+' → '+named(originalCasts[key].partners)+' | '+stories[i]+' |');
+for (const [i,[key,m]] of Object.entries(moments).entries()) {
+    const original = originalCasts[key];
+    const cast = original ? named(original.leads)+' → '+named(original.partners) : 'Added after v1.5';
+    if (!stories[i]) throw Error('Missing description for '+key);
+    rows.push('| '+demo(key)+' | '+named(m.leads)+' | '+named(m.partners)+' | '+cast+' | '+stories[i]+' |');
+}
 rows.push('', '## Shared group routes', '', 'A ground, water or flying visitor uses compatible base artwork when an optional gesture cannot be drawn in its current medium or direction.', '',
     '| Live group | Shared activity | Dry-land action | Water action |', '| --- | --- | --- | --- |');
 for (const [key,g] of Object.entries(groups)) rows.push('| '+demo(key)+' | '+g.style+' | '+g.land+' | '+g.water+' |');

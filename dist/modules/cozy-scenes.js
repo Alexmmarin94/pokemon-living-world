@@ -643,6 +643,11 @@ export class CozyScenes {
         const moment = moments[id];
         if (!a || !moment.leads.includes(a.species.id) || !fits(w, id, a))
             return false;
+        if (moment.context === 'water' && actors.some(b => b.flight || !w.nav.isWater(b)))
+            return false;
+        if (id === 'P-35' && (!actors[1] || w.nav.isWater(actors[1]) || distance(a, actors[1]) > 75 ||
+            a.flight && a.age > a.flight.first + a.flight.pause))
+            return false;
         let anchor = momentOrigin(w, id, a);
         if (id === 'P-23' && !actors.slice(1).some(b => this.recentScare(b)))
             return false;
@@ -1349,7 +1354,7 @@ export class CozyScenes {
         for (const a of candidates) {
             const profile = profiles[a.species.id];
             for (const b of candidates) {
-                if (a === b || distance(a, b) > (a.flight || b.flight ? 115 : 81))
+                if (a === b || distance(a, b) > (a.flight || b.flight ? 115 : 94))
                     continue;
                 // A shared walk needs an actual moving leader; a school needs open water;
                 // play needs a willing neighbor of comparable size. Use those overlaps
@@ -1384,12 +1389,16 @@ export class CozyScenes {
                 }
                 for (const key of leadMoments.get(a.species.id) ?? []) {
                     const m = moments[key];
+                    // A long lake visit can provide several different partners
+                    // without a change of cast on land. Leave room for other stories.
+                    if (key === 'P-34' && w.time - (this.recent.get(key) ?? -Infinity) < 960)
+                        continue;
                     if (m.partners?.includes(b.species.id) && m.scene && fits(w, key, a) &&
-                        (!onlyMatches || w.time - (this.recent.get(key) ?? -Infinity) >= 530)) {
-                        add(key, 1.34, () => this.startMoment(w, [a, b], key), a, b);
+                        (!onlyMatches || w.time - (this.recent.get(key) ?? -Infinity) >= 440)) {
+                        add(key, 3.45, () => this.startMoment(w, [a, b], key), a, b);
                     }
                 }
-                if (onlyMatches)
+                if (onlyMatches || gap > 81 && !a.flight && !b.flight)
                     continue;
                 if (collectors.includes(a.species.id) && !a.flight && !b.flight && !w.nav.isWater(a) && !w.nav.isWater(b)) {
                     const tree = this.trees(w, a)[0], fruit = w.map.berries[tree];
@@ -1672,6 +1681,27 @@ export class CozyScenes {
         if (w.specials.busy || w.residents.some(a => a.species.special === 'mythic'))
             return;
         const social = w.residents.some(a => a.state === 'social' || a.state === 'approach');
+        // The two insects may share the screen for only a few seconds. Check
+        // during that crossing before either one takes a solo turn.
+        if (!social && !this.busy && w.time - this.lastShared > 24 && w.env.current.rain < .25) {
+            const lead = w.residents.find(a => a.species.id === 314 && visible(a));
+            const tail = lead && w.residents.find(a => a.species.id === 313 && distance(a, lead) < 78);
+            if (lead && tail && w.time - (this.recent.get('P-03') ?? -Infinity) >= 480 &&
+                this.startMoment(w, [lead, tail], 'P-03')) {
+                this.recent.set('P-03', w.time);
+                this.socialAt = Math.max(this.socialAt, w.time + 45);
+                return;
+            }
+            const ladybug = w.residents.find(a => a.species.id === 165 && a.flight?.stop &&
+                a.age >= a.flight.first - 1.5 && a.age <= a.flight.first + .5);
+            const bud = ladybug && w.residents.find(a => moments['P-35'].partners.includes(a.species.id) && distance(a, ladybug) <= 55);
+            if (ladybug && bud && w.time - (this.recent.get('P-35') ?? -Infinity) >= 600 &&
+                this.startMoment(w, [ladybug, bud], 'P-35')) {
+                this.recent.set('P-35', w.time);
+                this.socialAt = Math.max(this.socialAt, w.time + 45);
+                return;
+            }
+        }
         if (!this.busy && !social && this.next <= 0) {
             const ids = [...eventIds];
             const first = this.rng.int(ids.length);
@@ -1684,8 +1714,8 @@ export class CozyScenes {
         const activity = clamp(Math.sqrt(w.cfg.events * w.cfg.density), .62, 1.24);
         // A short real overlap can end before the next general gathering. Give
         // locally present specialists one opportunity while preserving breathing space.
-        if (!this.busy && !social && w.time < this.socialAt && w.time >= this.matchAt && w.time - this.lastShared > 47 * tempo / activity) {
-            this.matchAt = w.time + this.rng.between(5, 10);
+        if (!this.busy && !social && w.time < this.socialAt && w.time >= this.matchAt && w.time - this.lastShared > 40 * tempo / activity) {
+            this.matchAt = w.time + this.rng.between(4, 8);
             if (this.choosePair(w, true)) {
                 this.socialAt = Math.max(this.socialAt, w.time + 36 * tempo / activity);
                 return;
@@ -1693,7 +1723,7 @@ export class CozyScenes {
         }
         if (!this.busy && !social && this.socialAt <= w.time) {
             const started = this.choosePair(w);
-            this.socialAt = w.time + (started ? this.rng.between(120, 182) * tempo / activity : this.rng.between(9, 18));
+            this.socialAt = w.time + (started ? this.rng.between(107, 159) * tempo / activity : this.rng.between(9, 18));
             if (started)
                 return;
         }
@@ -1722,7 +1752,7 @@ export class CozyScenes {
             // Less populated sessions already have fewer viable neighbors. A nearby
             // witness should not also wait twice as long for the host to take a turn.
             const quietPace = w.cfg.preset === 'ultra-chill' && weighted.some(({ a }) => close(a)) ? 1 : tempo / activity;
-            this.microAt = w.time + (started ? this.rng.between(35, 57) * quietPace : this.rng.between(5, 10));
+            this.microAt = w.time + (started ? this.rng.between(30, 48) * quietPace : this.rng.between(5, 10));
             if (started)
                 return;
         }

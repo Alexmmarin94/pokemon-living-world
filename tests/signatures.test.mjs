@@ -6,6 +6,8 @@ import { Assets, validFrame } from '../dist/modules/assets.js';
 import { previewResident } from '../dist/modules/cozy-preview.js';
 import { cleanHabitat } from '../dist/modules/environment.js';
 import { Navigation } from '../dist/modules/navigation.js';
+import { waterline } from '../dist/modules/swimming.js';
+import { planFlight } from '../dist/modules/flight.js';
 import { settings } from '../dist/modules/settings.js';
 import { signaturePreview } from '../dist/modules/signature-preview.js';
 import { extraordinarySignatures, groups, identities, moments, signatureId } from '../dist/modules/signatures.js';
@@ -35,7 +37,7 @@ test('Every real species has one signature and all authored IDs and partners res
     assert.deepEqual(new Set([...ordinary, ...special]), ids);
     assert.equal(new Set([...ordinary, ...special].map(signatureId)).size, 150);
     assert.equal(Object.keys(groups).length, 30);
-    assert.equal(Object.keys(moments).length, 31);
+    assert.equal(Object.keys(moments).length, 35);
     for (const list of Object.values(identities)) {
         assert.ok(list.length >= 1);
         for (const id of list) assert.ok(groups[id]);
@@ -50,6 +52,62 @@ test('Every real species has one signature and all authored IDs and partners res
                 last = beat.at;
             }
         }
+    }
+});
+
+test('Night insects sometimes travel together and exchange light within the ordinary flight cap', () => {
+    const insects = species.filter(s => [313,314].includes(s.id));
+    const night = (seed, cfg = {}) => new World(map, insects, settings({seed, time: 'fixed', hour: 22,
+        weather: 'clear', ...cfg}), stamp, ids);
+    let paired = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+        const w = night(seed);
+        w.spawn('air');
+        if (w.residents.length === 2) {
+            paired++;
+            const [guide, tail] = [314,313].map(id => w.residents.find(a => a.species.id === id));
+            const sign = Math.sign(guide.flight.to.x - guide.flight.from.x);
+            assert.ok(sign * (guide.x - tail.x) > 24);
+            wait(w, () => w.cozy.scene?.id === 'P-03', 9);
+            assert.equal(w.cozy.scene.players[0].a, guide);
+            wait(w, () => w.cozy.completed.has('P-03'), 24);
+        }
+        for (const cfg of [{preset: 'ultra-chill'}, {hour: 13}, {events: 0}, {weather: 'rain'}]) {
+            const quiet = night(seed, cfg);
+            quiet.spawn('air');
+            assert.ok(quiet.residents.length <= 1);
+        }
+    }
+    assert.ok(paired >= 15 && paired < 40);
+});
+
+test('Branches are for suitable flyers. Passing traffic and Rest flights still cross without landing', () => {
+    const w = make();
+    let perched = 0;
+    for (const s of species.filter(s => s.abilities.includes('fly') && !s.special?.includes('mythic') && s.appearance !== 'extraordinary')) {
+        const a = {species: s};
+        assert.ok(!planFlight(a, map, w.rng, 1, false).stop);
+        for (let i = 0; i < 50; i++) {
+            const f = planFlight(a, map, w.rng, 1);
+            if (!f.stop || f.hover) continue;
+            assert.ok(s.abilities.includes('perch'));
+            assert.ok(f.pause >= 5 && f.pause <= 9.5);
+            assert.ok(map.props.some(p => p.k === 'tree' && p.x === f.stop.x && p.y === f.stop.y));
+            perched++;
+        }
+    }
+    assert.ok(perched >= 360 && perched < 720, String(perched));
+});
+
+test('Goldeen has separate fin, turn and sleeping cuts in both palettes. Custom sheets retain their own anchors', () => {
+    const w = make();
+    const a = previewResident(w,118,388,160,'water');
+    const pack = json('local-assets/residents/pack.json')[a.species.art];
+    for (const [swim, nap] of [[pack.swim,pack.sleep],[pack.shinySwim,pack.shinySleep]]) {
+        assert.equal(waterline(a, swim, swim.anchorY, 2, false), 8);
+        assert.equal(waterline(a, swim, swim.anchorY, 4, false), 7);
+        assert.equal(waterline(a, nap, nap.anchorY, 0, true), 7);
+        assert.equal(waterline(a, {...swim, file:'custom.png', surfaceCut:4}, 12, 2, false), 4);
     }
 });
 

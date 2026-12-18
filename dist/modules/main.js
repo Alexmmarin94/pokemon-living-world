@@ -1,3 +1,4 @@
+import { campHosts } from './rest-fire.js';
 import { observeDisplay, panForZoom, presentation, scenePoint } from './display.js';
 import { residentCard } from './resident-card.js';
 import { sceneInput } from './scene-input.js';
@@ -86,6 +87,8 @@ async function start() {
         world.residents.length = 0;
         if (preview === 'rest')
             previewResident(world, 4, 213, 168, 'land');
+        else
+            world.campCursor = Math.max(0, campHosts.indexOf(Number(query.get('species'))));
         for (const [id, x, y] of [[133, 248, 177], [25, 173, 195], [1, 125, 109], [179, 300, 149]])
             previewResident(world, id, x, y, 'land');
         for (const [id, x, y] of [[270, 371, 130], [194, 410, 171], [129, 384, 185]])

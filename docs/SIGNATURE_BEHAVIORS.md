@@ -33,7 +33,7 @@ all demo parameters.
   · [The same trees after dark](captures/signatures/orchard-night.png)
   · [Snack at the lower grove](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=G-24&seed=5200&grove=lower)
 
-The silent GIFs are prepared demonstrations from the v1.6 renderer at the clearing’s native 512 × 300 resolution. In the Piplup clip, its body tips sideways beside the dock, then gets up and poses. Those are supported native sheets. Mantine's group uses its regular swim sheets and physical routes through wide water. Look for its broad sweep and the gap before the smaller swimmer follows. The [unprepared recordings and frequency measurements](LIVING_MEADOW_VALIDATION.md) show how often a passing observer can see a shared act.
+The silent GIFs show prepared demonstrations at the clearing’s native 512 × 300 resolution. P-03 and P-32 through P-35 use the v1.17 renderer. The earlier clips use v1.6. In the Piplup clip, its body tips sideways beside the dock, then gets up and poses. Mantine's group uses its regular swim sheets and physical routes through wide water. Look for its broad sweep and the gap before the smaller swimmer follows. See the [v1.17 measurements](VALIDATION.md) and [earlier field recordings](LIVING_MEADOW_VALIDATION.md) for unattended sessions.
 
 The night fire has separate places on either side and room for a north-facing sitter to the south. The flame emerges between the bodies, lights the grass, then falls back to embers. A pixel check sampled the fire's full-warmth frames in Chromium and WebKit at 1024 × 600 and at a 320 CSS-pixel viewport. All 140 sampled full-warmth frames in each run retained the bright center. The compact image shows the shiny cast. [Full fire at 1024 × 600](captures/signatures/campfire-rest.png) · [Compact fire](captures/signatures/campfire-compact.png) · [Embers](captures/signatures/campfire-embers.png)
 
@@ -47,7 +47,7 @@ To reproduce the gallery, run `node tests/signature-captures.mjs /tmp/clearing-g
 | --- | --- | --- | --- |
 | [P-01](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-01&seed=5200) | Pikachu | Carries or finds an orchard berry, sparks beside it, and eats it once using its Eat sheet. | [GIF](captures/signatures/P-01.gif) |
 | [P-02](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-02&seed=5200) | Plusle and Minun | Take turns posing and answering with small sparks on dry ground. | [GIF](captures/signatures/P-02.gif) |
-| [P-03](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-03&seed=5200) | Illumise and Volbeat | Cross on independent routes and exchange local lights after dark. | [GIF](captures/signatures/P-03.gif) |
+| [P-03](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-03&seed=5200) | Illumise and Volbeat | Illumise leads a night crossing. A little chain of glints travels between them. | [GIF](captures/signatures/P-03.gif) |
 | [P-04](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-04&seed=5200) | Applin | Holds its native apple silhouette before unfolding. Noibat investigates in passing. | [GIF](captures/signatures/P-04.gif) |
 | [P-05](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-05&seed=5200) | Foongus | Holds the Poké Ball disguise from its native Shake sheet while a companion investigates. | [GIF](captures/signatures/P-05.gif) |
 | [P-06](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-06&seed=5200) | Sentret | Balances on its tail and looks both ways. A companion can rest and take over. | [GIF](captures/signatures/P-06.gif) |
@@ -76,6 +76,17 @@ To reproduce the gallery, run `node tests/signature-captures.mjs /tmp/clearing-g
 | [P-29](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-29&seed=5200) | Altaria | Glides with a softer wing beat and takes a staggered formation with Swablu. | Live demo |
 | [P-30](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-30&seed=5200) | Wishiwashi | The small swimmers close the gap, turn and drift apart in their original forms. | [GIF](captures/signatures/P-30.gif) |
 | [P-31](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-31&seed=5200) | Magikarp | Advances with short bursts and drifts. The approved normal and shiny swim sheets keep the fish upright. | [GIF](captures/signatures/P-31.gif) |
+| [P-32](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-32&seed=5200) | Mareep and Pichu | A spark jumps from the wool to a neighbor, who comes closer and sends one back. | [GIF](captures/signatures/P-32.gif) |
+| [P-33](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-33&seed=5200) | Chikorita and Eevee | A scented leaf drifts across the grass. The companion steps closer and settles down. | [GIF](captures/signatures/P-33.gif) |
+| [P-34](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-34&seed=5200) | Mudkip and Goldeen | Mudkip senses the first ripple and sends a second one back before turning aside. Both stay in the water. | [GIF](captures/signatures/P-34.gif) |
+| [P-35](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-35&seed=5200) | Ledyba and Budew | Ledyba dips towards the bud. A few grains of pollen float down and Budew turns to follow the departing visitor. | [GIF](captures/signatures/P-35.gif) |
+
+During ordinary night flights, an eligible Illumise or Volbeat can invite
+its counterpart along when the sky has room. They need a dry crossing
+with enough time left for a reply. This leaves Ultra Chill at its default
+one-flyer limit. In Rest mode a visitor only flies through.
+The separate moving lights in the grass and above the pond are ambient
+fireflies. They stay visible between pulses even when the pair is away.
 
 ## Shared routines
 

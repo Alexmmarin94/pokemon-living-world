@@ -4,6 +4,7 @@ import { openLine } from './encounters.js';
 import { restPoses, startPose } from './quiet-poses.js';
 import { Random } from './random.js';
 import { clamp, distance } from './types.js';
+const breath = 1.625;
 export class RestMode {
     active = false;
     hearth;
@@ -44,14 +45,16 @@ export class RestMode {
         const wet = w.nav.isWater(a), t = w.time;
         const move = this.rng.next() < (wet ? .52 : restPoses[a.species.id] ? .32 : .65);
         const target = move ? this.nearby(w, a, wet) : undefined;
-        const span = this.rng.between(target ? 4.8 : 3.8, 5.85);
+        const span = target ? this.rng.between(6.375, 7.125) : this.rng.between(3.8, 5.85);
         this.dream = undefined;
         setState(a, wet ? 'surface' : 'look', span);
         facing(a, target ?? (this.hearth && !wet ? this.hearth.origin : { x: 325, y: 145 }));
         this.stir = { actor: a, start: t, end: t + span, origin: { x: a.x, y: a.y }, target, heading: a.dir };
         if (wet)
             w.fx.add('ripple', a, 2.8, .65);
-        else if (!target)
+        else if (target)
+            startPose(a, t, breath);
+        else
             startPose(a, t + .45, span * .69);
     }
     step(w, dt) {
@@ -79,7 +82,7 @@ export class RestMode {
         if (this.hearth && (t >= this.nextDream || t >= this.nextStir)) {
             const asleep = [...this.sleepers.keys()].filter(a => a.state === 'sleep' && !w.holding(a));
             if (t >= this.nextStir) {
-                this.nextStir = t + this.rng.between(32, 64);
+                this.nextStir = t + this.rng.between(29, 58);
                 if (asleep.length && w.cfg.events > 0)
                     this.stirOne(w, asleep);
             }
@@ -141,11 +144,13 @@ export class RestMode {
             // A short trip out and back with a pause to look around. The resident
             // stays on the same terrain and never acquires an ordinary travel goal.
             const { target, origin, start, end } = this.stir;
-            const u = (w.time - start) / (end - start);
-            const phase = clamp((Math.min(u, 1 - u) - .07) / .31, 0, 1);
+            const u = clamp((w.time - start - breath) / (end - start - 2 * breath), 0, 1);
+            const phase = clamp(Math.min(u, 1 - u) / .39, 0, 1);
             const x = origin.x + (target.x - origin.x) * (.5 - .5 * Math.cos(Math.PI * phase));
-            if (u > .56)
+            if (u > .56 && u < 1)
                 facing(a, origin);
+            if (!wet && u === 1 && a.quietPose && a.quietPose.start < end - breath)
+                startPose(a, end - breath, breath);
             a.gait += Math.abs(x - a.x);
             a.x = x;
         }
@@ -164,10 +169,16 @@ export class RestMode {
         // A diving swimmer comes gently back to the surface and stays afloat.
         const drift = wet && this.stir?.actor === a && !this.stir.target ?
             Math.sin(Math.PI * (w.time - this.stir.start) / (this.stir.end - this.stir.start)) ** 2 : 0;
-        a.depth += clamp((wet ? .21 - .19 * drift : 0) - a.depth, -dt * .38, dt * .26);
+        a.depth += clamp((wet ? .21 - .055 * drift : 0) - a.depth, -dt * .38, dt * .26);
         return true;
     }
     cue(a, t) {
+        const s = this.stir;
+        if (s?.actor === a && s.target && (!a.quietPose || restPoses[a.species.id]?.kind !== 'yawn')) {
+            const phase = (t - (t < s.start + breath ? s.start : s.end - breath)) / breath;
+            if (phase >= 0 && phase < 1)
+                return { kind: 'yawn', phase };
+        }
         const nap = this.sleepers.get(a);
         if (nap && t >= nap.start && t < nap.start + 2.2)
             return { kind: 'goodnight', phase: (t - nap.start) / 2.2 };

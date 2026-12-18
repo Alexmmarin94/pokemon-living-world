@@ -39,7 +39,8 @@ export function planFlight(a: Resident, map: MapData, r: Random, speed: number, 
     let hover = false;
     if (mythical)
         stop = { x: r.between(185, 337), y: r.between(113, 200) };
-    else if (habit !== 'pollinate' && habit !== 'echo' && (!cozy || a.species.abilities.includes('perch')) && (land ?? r.next() < (a.species.special === 'perch' || cozy ? .64 : .28))) {
+    else if (a.species.abilities.includes('perch') && (land ?? r.next() <
+        (habit === 'pollinate' || habit === 'echo' ? .32 : a.species.special === 'perch' || cozy ? .82 : .56))) {
         const treetops = map.props.filter(p => p.k === 'tree' && p.x >= 32 && p.x <= 470 && p.y > 84 && p.y < 291 &&
             occupied.every(branch => distance(branch,p) > 12));
         if (treetops.length) {
@@ -47,8 +48,8 @@ export function planFlight(a: Resident, map: MapData, r: Random, speed: number, 
             stop = { x: tree.x, y: tree.y };
         }
     }
-    if (!stop && focus && land !== false && (habit === 'pollinate' || habit === 'echo' || id === 669)) {
-        stop = { x: focus.x, y: focus.y + 21 };
+    if (!stop && focus && land !== false && (habit === 'pollinate' || habit === 'echo' || id === 669 || id === 165)) {
+        stop = id === 165 ? { x: focus.x + (positive ? -22 : 22), y: focus.y + 9 } : { x: focus.x, y: focus.y + 21 };
         hover = true;
     }
     if (!stop && land !== false && cozy && [165, 193, 267, 269, 313, 314, 415, 176, 279].includes(id)) {
@@ -59,7 +60,7 @@ export function planFlight(a: Resident, map: MapData, r: Random, speed: number, 
             : id === 165 ? { x: 176, y: 123 } : { x: 370 + (id === 314 ? 28 : 0), y: 172 };
     }
     const d1 = distance(from, stop ?? to), d2 = stop ? distance(stop, to) : 0;
-    const pause = stop ? mythical ? 1.5 : hover ? r.between(2.6, 4.8) : id === 722 ? r.between(5.5, 9.5) : r.between(2.5, 6.5) : 0;
+    const pause = stop ? mythical ? 1.5 : hover ? r.between(2.6, 4.8) : r.between(5, 9.5) : 0;
     const velocity = (42 + 3 * a.species.speed) * r.between(.86, 1.2) * clamp(speed, .77, 1.24);
     const drift = [187, 189].includes(id) ? clamp(.67 + wind * .12, .68, .85) : 1;
     const slow = id === 334 ? .48 : id === 468 ? .78 : drift;
@@ -68,6 +69,14 @@ export function planFlight(a: Resident, map: MapData, r: Random, speed: number, 
         from, to, stop, first: transit * d1 / (d1 + d2), last: transit * d2 / (d1 + d2), pause,
         height: [193, 279].includes(id) ? r.between(22, 27) : r.between(26, 39), bend: r.between(-15, 15) * (id === 334 ? 1.7 : 1), mythical, hover
     };
+}
+// Follow the same bend and keep two distinct silhouettes through the hover.
+// The longer approach places the second insect behind the leader offstage.
+export function lanternFlight(leader: Flight): Flight {
+    const dx = Math.sign(leader.from.x - leader.to.x) * 32;
+    return { ...leader, from: {x: leader.from.x + dx, y: leader.from.y + 16},
+        stop: leader.stop && {x: leader.stop.x + dx, y: leader.stop.y + 16},
+        to: {x: leader.to.x, y: leader.to.y + 16}, last: leader.last + .55 };
 }
 // A full, high crossing with enough margin for both native palettes.
 export function planLegendaryFlight(species: Resident['species'], r: Random, west: boolean): Flight {

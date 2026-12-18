@@ -72,6 +72,35 @@ test('All 93 walkers pause, hop twice and clear the landing on either bank, incl
     assert.equal(count, 186);
 });
 
+test('Sentret can visit both banks and prefers a fresh entrance on a later visit', () => {
+    const sentret = species.find(s => s.id === 161);
+    let east = 0, flips = 0;
+    const goals = new Set();
+    for (let seed = 1; seed <= 160; seed++) {
+        const w = create({seed});
+        const starter = w.spawn('land', true, sentret);
+        if (w.nav.eastBank(starter)) east++;
+        w.residents.length = 0;
+        const first = w.spawn('land', false, sentret);
+        w.residents.length = 0;
+        const memory = cleanHabitat(w.snapshot());
+        assert.equal(memory.lastTrails[161], first.y);
+        assert.equal(memory.visitRandom, w.rng.state);
+        const next = restore(w);
+        const second = next.spawn('land', false, sentret);
+        if (second.y !== first.y) flips++;
+        steppingStonePreview(w, 161, false);
+        const a = w.residents[0];
+        for (let i = 0; i < 80 && a.crossing; i++) advance(w);
+        const goal = a.path.at(-1);
+        assert.ok(goal && w.nav.eastBank(goal) && !w.nav.isWater(goal));
+        goals.add(w.nav.index(goal));
+        assert.equal(restore(w).snapshot().lastEast, 161);
+    }
+    assert.ok(east > 1 && east < 25 && flips > 114 && flips < 160 && goals.size > 12,
+        JSON.stringify({east,flips,goals:goals.size}));
+});
+
 test('A visitor returns from the northeast to leave by a trail. A reload never strands it on water', () => {
     const w = create();
     const a = previewResident(w, 161, 484, 84, 'land');
@@ -228,10 +257,14 @@ test('Rest keeps flowers and fireflies, pauses a wet forecast and prevents new r
     assert.ok(!w.env.current.rain && !w.env.showers);
     for (let i = 0; i < 30; i++) {
         const points = new Set();
+        let dim = 1, bright = 0;
         for (let t = 0; t < 10; t += .125) {
             const p = firefly(t, i * .73, i);
+            dim = Math.min(dim, p.glow);
+            bright = Math.max(bright, p.glow);
             if (p.glow > .25) points.add([Math.round(p.x), Math.round(p.y)].join(','));
         }
+        assert.ok(dim >= .3 && bright <= 1 && bright - dim > .36);
         assert.ok(points.size > 5);
     }
     w.cfg.rest = false;

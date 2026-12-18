@@ -4,6 +4,7 @@ import test from 'node:test';
 import { previewResident } from '../dist/modules/cozy-preview.js';
 import { exchange } from '../dist/modules/dialogue.js';
 import { quietFrame, restPoses } from '../dist/modules/quiet-poses.js';
+import { campHosts } from '../dist/modules/rest-fire.js';
 import { cleanHabitat, solarHour } from '../dist/modules/environment.js';
 import { SEASONS } from '../dist/modules/seasons.js';
 import { fromURL, settings, wallpaperLink } from '../dist/modules/settings.js';
@@ -122,9 +123,10 @@ test('Rest keeps a downpour out until morning and holds an extraordinary visit',
     assert.equal(w.env.weather, 'rain');
 });
 
-test('A single overnight Charmander comes down the trail, lights the fire and stays on reload', () => {
+test('A single overnight Fire visitor comes down the trail, lights the fire and stays on reload', () => {
     for (const blocked of [false, true]) {
         const w = create({ weather: 'rain' });
+        const slot = w.campCursor;
         w.residents.length = 0;
         const neighbor = previewResident(w, 133, 248, 177, 'land');
         if (blocked) for (const { landing } of w.nav.trailEnds)
@@ -132,12 +134,14 @@ test('A single overnight Charmander comes down the trail, lights the fire and st
         const initial = w.residents.slice();
         change(w, { rest: true });
         advance(w);
-        const find = w => w.residents.filter(a => a.species.id === 4);
+        const find = w => w.residents.filter(a => campHosts.includes(a.species.id));
         if (blocked) {
+            assert.equal(w.campCursor, slot);
             assert.equal(find(w).length, 0, 'Wait for space at the entrance');
             for (let i = 0; i < 10 / STEP && !find(w).length; i++) advance(w);
         }
         const [host] = find(w);
+        assert.equal(host.species.id, campHosts[slot]);
         assert.equal(host.passage, 'trail');
         assert.equal(w.react(host, host), undefined, 'No card or greeting inside the fade');
         assert.equal(w.rest.hearth, undefined);
@@ -163,8 +167,28 @@ test('A single overnight Charmander comes down the trail, lights the fire and st
         advance(copy, 22);
         assert.deepEqual(find(copy).map(a => a.uid), [host.uid]);
         assert.equal(copy.rest.hearth.host.uid, host.uid);
+        assert.equal(copy.campCursor, (slot + 1) % campHosts.length);
         assert.ok(copy.rest.hearth.warmth);
     }
+});
+
+test('Every eligible overnight visitor gets a turn, including across saved nights', () => {
+    let w = create();
+    const hosts = [];
+    for (let i = 0; i <= campHosts.length; i++) {
+        w.residents.length = 0;
+        previewResident(w, 133, 248, 177, 'land');
+        change(w, { rest: true });
+        advance(w, 29);
+        const fire = w.rest.hearth;
+        assert.ok(fire?.warmth && fire.host.state === 'sleep');
+        hosts.push(fire.host.species.id);
+        change(w, { rest: false });
+        advance(w);
+        w = create(w.cfg, { habitat: cleanHabitat(w.snapshot()), offline: 40 });
+    }
+    assert.deepEqual(new Set(hosts.slice(0, -1)), new Set([4, 37, 58, 136, 155, 255, 390, 653]));
+    assert.equal(hosts[0], hosts.at(-1));
 });
 
 test('A trail arrival crosses the whole margin before stopping for the night', () => {
@@ -229,7 +253,7 @@ test('Eight hours of rest keep residents and the solar clock, with only brief so
                 if (a.state !== 'sleep') {
                     if (!waking) {
                         assert.notEqual(a.uid, lastActor);
-                        if (lastTime) assert.ok(w.time - lastTime >= 32 && w.time - lastTime <= 64.125);
+                        if (lastTime) assert.ok(w.time - lastTime >= 29 && w.time - lastTime <= 58.125);
                         lastTime = w.time;
                         lastActor = a.uid;
                     }
@@ -249,9 +273,9 @@ test('Eight hours of rest keep residents and the solar clock, with only brief so
         active += awake * STEP;
     }
     t.diagnostic(JSON.stringify({ stirs, longest, active, poses: poses.size, flights: guests.size, sleepers: start.length }));
-    assert.ok(longest <= 6 && stirs > 510 && stirs < 700 && moved > 0);
-    assert.ok(active > 8 * 3600 * .07 && active < 8 * 3600 * .14);
-    if (waking) advance(w, 6);
+    assert.ok(longest <= 7.125 && stirs > 610 && stirs < 705 && moved > 0);
+    assert.ok(active > 8 * 3600 * .09 && active < 8 * 3600 * .145);
+    if (waking) advance(w, 7.25);
     assert.ok(guests.size > 0 && guests.size <= 96);
     assert.deepEqual(residentTime(), before);
     assert.deepEqual(w.specials.snapshot(), schedule);
@@ -276,8 +300,10 @@ test('Eight hours of rest keep residents and the solar clock, with only brief so
 
 test('A mixed group stretches and yawns before sleep and during stirs. Turning Rest off cancels the gesture', () => {
     const w = create({ rest: true });
+    // Keep this pair clear of the host's route and gathering circle.
+    previewResident(w, 4, 216, 164, 'land');
     w.residents.length = 0;
-    const cast = [previewResident(w, 133, 248, 177, 'land'), previewResident(w, 403, 190, 188, 'land')];
+    const cast = [previewResident(w, 133, 94, 146, 'land'), previewResident(w, 403, 128, 226, 'land')];
     advance(w);
     assert.deepEqual(cast.map(a => restPoses[a.species.id].kind), ['yawn', 'stretch']);
     assert.ok(cast.every(a => a.quietPose));
@@ -293,6 +319,33 @@ test('A mixed group stretches and yawns before sleep and during stirs. Turning R
     change(w, { rest: false });
     advance(w);
     assert.ok(cast.every(a => !a.quietPose && a.state !== 'sleep'));
+});
+
+test('A sleepy walk or swim has a visible yawn before leaving and after returning', () => {
+    const w = create({ rest: true });
+    w.residents.length = 0;
+    previewResident(w, 4, 213, 168, 'land');
+    const fish = previewResident(w, 118, 389, 146, 'water');
+    const eevee = previewResident(w, 133, 114, 148, 'land');
+    const seen = new Set(), seenStart = new Set(), walking = new Set();
+    for (let i = 0; i < 1800 / STEP && seen.size < 2; i++) {
+        advance(w);
+        const s = w.rest.stir;
+        if (!s?.target || ![fish,eevee].includes(s.actor)) continue;
+        const a = s.actor, key = a.uid + '/' + s.start;
+        const yawning = a === fish ? w.rest.cue(a, w.time)?.kind === 'yawn' : quietFrame(a, w.time)?.kind === 'yawn';
+        if (w.time - s.start === .75) {
+            assert.ok(yawning && a.x === s.origin.x);
+            seenStart.add(key);
+        } else if (Math.abs(a.x - s.origin.x) >= 3) {
+            assert.ok(!yawning && seenStart.has(key));
+            walking.add(key);
+        } else if (s.end - w.time < .8 && s.end - w.time > .6) {
+            assert.ok(yawning && a.x === s.origin.x && walking.has(key));
+            seen.add(a.uid);
+        }
+    }
+    assert.equal(seen.size, 2);
 });
 
 test('Normal activity allows occasional solo poses in dry pauses and honors the event switch', () => {

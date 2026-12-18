@@ -41,7 +41,11 @@ const fixtures: Record<MomentId, Placement[]> = {
     'P-28': [land(35, 261, 172), land(35, 294, 160)],
     'P-29': [air(334, 211, 153), air(333, 177, 174)],
     'P-30': [water(746, 369, 150), water(746, 415, 162)],
-    'P-31': [water(129, 393, 215), water(129, 401, 178)]
+    'P-31': [water(129, 393, 215), water(129, 401, 178)],
+    'P-32': [land(179, 209, 171), land(172, 254, 168)],
+    'P-33': [land(152, 214, 168), land(133, 260, 174)],
+    'P-34': [water(258, 354, 150), water(118, 404, 162)],
+    'P-35': [air(165, 190, 170), land(406, 228, 163)]
 };
 const samples: Readonly<Partial<Record<GroupId, Placement[]>>> = {
     'G-01': [land(827, 229, 174), land(767, 253, 170)],
@@ -112,6 +116,12 @@ export function signaturePreview(w: World, mode: string, query: URLSearchParams)
             a.age=4.8;
             advanceFlight(a);
             a.prev={x:a.x,y:a.y};
+        } else if (medium === 'air' && key === 'P-35') {
+            beginFlight(a, {from: {x:-55,y:194}, stop: {x:206,y:172}, to: {x:568,y:176},
+                first:7, pause:4.75, last:10, height:32, bend:9, mythical:false, hover:true});
+            a.age = 5.5;
+            advanceFlight(a);
+            a.prev = {x:a.x,y:a.y};
         } else if (medium === 'air' && (n === 722 || key === 'P-22' && n === 163 || key === 'P-17' && n === 333)) {
             const branch = w.map.props.filter(p => p.k === 'tree')
                 .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];

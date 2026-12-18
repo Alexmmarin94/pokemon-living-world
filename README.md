@@ -189,29 +189,36 @@ into night. Little Zs appear as the group gets ready for bed. Eevee closes
 its eyes for a yawn. Shinx stretches its front paws.
 
 Every group gets a campfire. A Fire-type already in the clearing lights it.
-If the group needs a host, Charmander comes down the trail as the others
-get sleepy. It looks for a clear patch beside the path near the lake. A
-neighbor or two can settle nearby. The glow softens to embers as the night
-goes on. Fireflies keep moving and flowers stay visible under the moonlight.
+When the group needs a host, eight visitors take turns coming down the trail.
+Charmander, Vulpix, Flareon, Cyndaquil, Torchic, Chimchar, Fennekin and
+Growlithe each get a turn before the first one comes back. The turn is saved
+when the visitor arrives. A neighbor or two can settle beside the fire as
+the glow softens to embers.
+
+Fireflies wander all through the night, both here and during ordinary visits.
+Watch for a quick glint inside a slower pulse. A few linger above the grass
+even in winter. In summer, look for more of them by the lake.
 
 Rest mode holds off rain and drizzle. Trying either weather control shows
 a quiet reminder. The previous weather setting resumes when you wake the group.
 
 | Getting sleepy | By the fire |
 | --- | --- |
-| ![Sleepy bubbles over the meadow and the lake at dusk](docs/captures/seasons/goodnight.png) | ![Charmander and Eevee asleep by the campfire while Magikarp floats in the lake](docs/captures/seasons/rest.png) |
+| ![Sleepy bubbles over the meadow and the lake at dusk](docs/captures/seasons/goodnight.png) | ![Vulpix by the fire with Eevee asleep nearby and fireflies drifting over the lake](docs/captures/seasons/vulpix.png) |
 
-After the first half minute, one Pokémon stirs roughly every 32–64 seconds.
-It might yawn, take a couple of steps and return, or rise to the surface
-for a breath. Each stir lasts under six seconds. In an [eight-hour
-test](docs/VALIDATION.md), the whole group slept together about 89% of the time.
+After the first half minute, one Pokémon stirs every 29–58 seconds with
+events enabled. A little walk or swim starts and ends with a yawn. When a
+visitor has no suitable pose, a sleepy face appears above its head instead.
+In an [eight-hour test](docs/VALIDATION.md), the whole group slept together
+about 87% of the time. [See Pikachu, Mareep and Lotad wake up and settle
+again](docs/captures/seasons/waking.png).
 
 A flyer may cross without landing. Visit timers pause and invitations wait
 until morning. Tap a sleeper to read its field note quietly.
 Turn **Rest mode** off to resume the previous
 activity and clock. Choosing **Night** under **Time** alone leaves visits active.
 
-[Watch Charmander arrive](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=campfire&season=autumn&seed=5255) ·
+[Watch Vulpix arrive](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=campfire&species=37&season=summer&seed=5255) ·
 [Watch a resident light the fire](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
 [Open a snowy sleeping wallpaper](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&rest=1&season=winter)
 
@@ -231,6 +238,23 @@ You can [watch shiny Pikachu](https://pokemon-living-world.smokypanel7.chatgpt.s
 `species` in the preview URL to another visitor’s Pokédex number.
 
 ## Things to watch for
+
+At night, [Illumise can lead Volbeat across the pond](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-03&seed=5200).
+Follow the delayed glints between them. By day, watch the branches along
+the edge of the meadow. Birds can spend five to nine and a half seconds
+there before flying on.
+
+| Watch a moment | What to look for |
+| --- | --- |
+| [Mareep and Pichu](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-32&seed=5200) | A spark jumps from the wool. Pichu sends a tiny reply. |
+| [Chikorita and Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-33&seed=5200) | A scented leaf drifts across the grass. Eevee comes closer for a rest. |
+| [Mudkip and Goldeen](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-34&seed=5200) | A ripple reaches Mudkip’s head fin. A second one travels back across the lake. |
+| [Ledyba and Budew](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-35&seed=5200) | Ledyba dips towards the bud, scattering pollen as it flies away. |
+
+These demos leave your saved visitors alone. In [24 hours of Natural
+sessions](docs/VALIDATION.md), a named encounter started about once every
+seven minutes on average. Which ones you see depends on the visitors,
+the time of day and the weather.
 
 At the northwest corner of the pond, two berry trees grow between the bend in
 the path and the water. Each tree ripens on its own. Two visitors can pick a
@@ -258,11 +282,13 @@ swimmers taking the same bend a moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.16.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.16.0)
+[v1.17.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.17.0)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
-or wandering. Look for an occasional rustle in tall grass as
+or wandering. When both ends are clear, a returning species is more likely
+to try the other end. Across the stepping stone, walkers head for different
+parts of the far bank. Look for an occasional rustle in tall grass as
 a small Pokémon disappears into cover or peeks out. Lake visitors rise and dive
 with a ripple and a shadow under the water. Flyers cross the edge of the scene
 on the way in and out. [Watch arrivals and farewells](docs/captures/pondside/arrivals-and-farewells.gif)
@@ -418,7 +444,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.16.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.16.0.zip)
+Download the [complete v1.17.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.17.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 
@@ -451,7 +477,11 @@ Nothing in the project installs a background service automatically.
 
 Settings, berries, flowers, mushrooms, wetness, seasons, automatic weather, cycle
 phase, moon phase, berry gifts, shiny randomness, and all special-visit timers are saved in local browser storage when available. Ordinary visitors can return to the same physical visit on reload,
-including their shiny palette and remembered neighbors. Interrupted choreography releases its reservations. Special-visit timers pause while closed; seasons use elapsed real time. Returning from sleep recovers at most four hours of growth and cycle
+including their shiny palette and remembered neighbors. The next campfire
+guest, recent trail choices and the sequence of ordinary visits also carry
+over. Interrupted choreography releases its reservations. Special-visit
+timers pause while closed. Seasons use elapsed real time. Returning from
+sleep recovers at most four hours of growth and cycle
 progress. The hosted website, local files, local server, and Plash can have
 separate storage; moving between them does not transfer your saved world.
 
@@ -474,7 +504,7 @@ separate storage; moving between them does not transfer your saved world.
 | `seasonDays` | Real days per season, 1–90; default 5. |
 | `shinyChance` | Exactly 1/2048 in normal use. Isolated demos accept 0–1 for inspection. |
 | `season` | `auto`, `spring`, `summer`, `autumn`, or `winter` in the viewer or wallpaper. In the viewer, a fixed season with an explicit seed opens an isolated gallery preview. |
-| `rest` | `1` starts Rest mode. `0` restores ordinary activity. Try `preview=rest` with a resident host or `preview=campfire` with an arriving Charmander. Both previews leave your save alone. |
+| `rest` | `1` starts Rest mode. `0` restores ordinary activity. Try `preview=rest` with a resident host or `preview=campfire&species=58` with an arriving Growlithe. The campfire demo defaults to Charmander. Both previews leave your save alone. |
 | `preview=orchard` | Add `species=255` for Torchic or another walker’s number. Unsupported numbers default to Pikachu. Add `shinyChance=1` to see the visitor’s shiny colors. |
 | `debug` | `1`, in the viewer only. |
 

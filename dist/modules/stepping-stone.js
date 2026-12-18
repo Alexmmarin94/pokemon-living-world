@@ -20,15 +20,26 @@ function blocked(w, a, c) {
     return w.residents.some(b => b !== a && !b.flight && (b.crossing && b.crossing.elapsed >= 0 ||
         distance(b, c.to) < (b.state === 'sleep' ? 28 : 21) || distance(b, c.stone) < 18));
 }
-function clearBank(w, a, east) {
-    const goal = east ? { x: 452, y: 220 } : { x: 340, y: 212 };
-    a.path = w.nav.route(a, goal, 'land');
+function clearBank(w, a, east, rng) {
+    const spots = east ? [[452, 220], [465, 198], [472, 159], [444, 246], [477, 233], [451, 262]] :
+        [[340, 212], [307, 220], [342, 243], [318, 187], [300, 248]];
+    const start = rng.int(spots.length);
+    for (let i = 0; i < spots.length; i++) {
+        const [x, y] = spots[(i + start) % spots.length];
+        const goal = w.nav.near({ x, y }, 'land', rng, 16);
+        if (w.nav.eastBank(goal) !== east || distance(goal, a) < 22 ||
+            w.residents.some(b => b !== a && !b.flight && distance(goal, b) < 24))
+            continue;
+        a.path = w.nav.route(a, goal, 'land');
+        if (a.path.length)
+            break;
+    }
     setState(a, a.path.length ? 'walk' : 'look', a.path.length ? 9999 : 2);
 }
 export class SteppingStone {
     rng;
     next;
-    last;
+    lastEast;
     constructor(seed) {
         this.rng = new Random(seed ^ 0x71a1b5);
         this.next = this.rng.between(36, 82);
@@ -47,12 +58,11 @@ export class SteppingStone {
             (w.nav.eastBank(a) || distance(a, banks.west) < 205 && a.visitLeft > 48));
         if (!candidates.length)
             return;
-        const a = this.rng.weighted(candidates, b => (b.species.id === this.last ? .12 : 1) *
+        const a = this.rng.weighted(candidates, b => (b.species.id === this.lastEast && !w.nav.eastBank(b) ? .08 : 1) *
             (w.nav.eastBank(b) ? 5 : 100 / Math.max(50, distance(b, banks.west))));
         if (!approachStone(a, w.nav))
             return;
         setState(a, 'walk', 9999);
-        this.last = a.species.id;
         this.next = w.time + this.rng.between(115, 208) / Math.sqrt(w.cfg.events);
     }
     control(w, a, dt) {
@@ -68,7 +78,7 @@ export class SteppingStone {
                 // Yield away from the landing, including two opposite requests.
                 a.crossing = undefined;
                 const east = w.nav.eastBank(a);
-                clearBank(w, a, east);
+                clearBank(w, a, east, this.rng);
                 if (c.exit)
                     a.visitLeft = 2.5;
                 return;
@@ -88,9 +98,11 @@ export class SteppingStone {
         if (t < settled)
             return;
         a.crossing = undefined;
+        if (c.to.x > c.from.x)
+            this.lastEast = a.species.id;
         if (!w.cfg.rest && (c.exit || a.visitLeft <= 0))
             depart(a, w.nav, w.rng);
         else
-            clearBank(w, a, c.to.x > c.from.x);
+            clearBank(w, a, c.to.x > c.from.x, this.rng);
     }
 }

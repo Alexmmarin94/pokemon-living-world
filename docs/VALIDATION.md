@@ -1,5 +1,67 @@
 # Validation
 
+## Fireflies and night visits in v1.17.0
+
+The [traffic sample](../tests/night-frequency.mjs) ran six Natural worlds
+for four active hours each. Both versions used the same six seeds, the
+default day cycle, automatic weather, no invitations and no staged scenes.
+Run `node tests/night-frequency.mjs . 4` after building. To compare an older
+revision, replace the dot with its checkout path. The earlier build was
+v1.16.0 at `9b3c330`. The two simulations can diverge after any decision.
+
+| What the viewer could see in 24 active hours | v1.16.0 | v1.17.0 |
+| --- | ---: | ---: |
+| Ordinary flights | 779 | 816 |
+| Flights with a real tree stop | 225 (28.9%) | 321 (39.3%) |
+| Mean time on a branch | 4.67 s | 7.25 s |
+| All shared scenes reaching their first cue | 787 | 881 |
+| Named P encounters reaching their first cue | 89 | 197 |
+| Different named encounters | 13 | 21 |
+| Illumise and Volbeat together in P-03 | 0 | 9 |
+
+Flights count once per visitor. Hovering over flowers or water does not
+count as perching. Named scenes exclude solo gestures, ordinary conversations,
+failed approaches and the rest of the shared scenes. The original 31 scenes
+accounted for 136 starts in the new build. The four additions contributed
+6 spark exchanges, 11 scented leaves, 36 ripple exchanges and 8 pollen
+visits. This gives one named scene per 7.3 minutes across the sample,
+up from one per 16.2 minutes. The individual encounters have different
+requirements and may be absent from a short visit.
+
+The placement check runs separately. In 6,000 fresh Natural worlds per
+version, Sentret began east of the lake in 52 of 305 appearances in
+v1.16.0 (17.0%) and 27 of 313 in v1.17.0 (8.6%). Reloading a saved world
+keeps the existing visitor in place.
+
+A second check chooses Sentret for the first land slot in 1,200 empty
+clearings with seeds 1 through 1,200. The eastern
+bank accounted for 280 starts before and 102 after (23.3% and 8.5%).
+This measures placement given a particular species. It does not estimate
+how often Sentret visits. The [bank tests](../tests/showers.test.mjs)
+also exercise both entrances, varied destinations and save restoration.
+
+The [eight-hour Rest test](../tests/rest.test.mjs) recorded 666 brief
+stirs, at most one at once. The longest lasted 7.125 seconds. The group
+was asleep together for 87.1% of the session. A separate walk and swim
+test checks for a yawn before movement and after the return. The rotation
+test includes all eight overnight visitors across saved nights. A blocked
+trail or a resident lighting the fire keeps the next guest's turn.
+
+![Pikachu, Mareep and Lotad at the first yawn, during the outing, at the second yawn and asleep again](captures/seasons/waking.png)
+
+The [gallery](SIGNATURE_BEHAVIORS.md#named-moments) uses prepared casts.
+The recordings for P-03 and P-32 through P-35 come from the live renderer.
+The waterline review compared 14 species in both palettes, including
+Goldeen in profile, in turns and asleep. Eight species received individual
+cuts. The swimmer’s wake stays at the waterline while the body bobs.
+
+The [72-hour test](../tests/soak.mjs) completed for Ultra Chill, Natural
+and Lively with 3,833, 8,775 and 14,601 visits respectively. Both Chromium
+and WebKit passed the browser suite and opened both standalone files with
+network requests blocked. The five gallery scenes completed in Chromium at
+1024 × 600 and in WebKit with shiny visitors at a 320 CSS-pixel viewport.
+Native Plash on macOS was outside the Linux test environment.
+
 ## Showers and the southern crossing in v1.16.0
 
 The [day-long simulation](../tests/world.test.mjs) ran 691,200 steps

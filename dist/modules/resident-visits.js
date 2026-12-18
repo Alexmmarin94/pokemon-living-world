@@ -12,7 +12,7 @@ export function trailLeg(nav, point) {
     return nav.trailEnds.find(end => Math.abs(point.x - end.edge.x) < .01 &&
         point.y >= Math.min(end.outside.y, end.landing.y) && point.y <= Math.max(end.outside.y, end.landing.y));
 }
-export function landEntrance(nav, id, residents, r, invited) {
+export function landEntrance(nav, id, residents, r, invited, lastY) {
     if (!invited && grassVisitors.has(id) && r.next() < .28) {
         const cover = nav.grassCover.filter(p => residents.every(a => a.flight || distance(a, p) >= 24));
         if (cover.length)
@@ -22,7 +22,7 @@ export function landEntrance(nav, id, residents, r, invited) {
     // An invite can wait offstage when both entrances are in use.
     const clear = nav.trailEnds.filter(end => !residents.some(a => atEntrance(a, end) ||
         a.rainExit && a.state === 'depart' && a.path.at(-1)?.y === end.outside.y));
-    const end = clear.length ? r.pick(clear) : undefined;
+    const end = r.weighted(clear, option => option.edge.y === lastY ? .18 : 1);
     if (end)
         return { passage: 'trail', point: end.edge, path: [end.landing] };
 }

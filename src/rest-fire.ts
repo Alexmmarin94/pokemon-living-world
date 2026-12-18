@@ -32,11 +32,13 @@ function fireSite(w: World, host: Resident, bed: Point, central: boolean) {
     }
 }
 
+export const campHosts = [...fires, 58];
+
 // A host may already be on the trail. Keep that visit instead of admitting
 // a second Fire-type. A departing visitor beyond the landing keeps leaving.
 function canHost(w: World, a: Resident) {
     return !a.flight && a.state !== 'hide' && !(a.state === 'depart' && crossingTrail(a)) &&
-        !w.nav.isWater(a) && (fires.includes(a.species.id) || a.species.id === 58);
+        !w.nav.isWater(a) && campHosts.includes(a.species.id);
 }
 
 function siteFor(w: World, host: Resident, start: Point) {
@@ -57,9 +59,16 @@ function siteFor(w: World, host: Resident, start: Point) {
 
 // One extra overnight guest can arrive even when the ordinary roster is
 // full. Register it like an invitation, without displacing an existing guest.
-function callCharmander(w: World) {
-    const species = w.species.find(s => s.id === 4);
-    if (species) return w.spawn('land', false, species, undefined, undefined, true);
+function callHost(w: World) {
+    for (let i = 0; i < campHosts.length; i++) {
+        const slot = (w.campCursor + i) % campHosts.length;
+        const species = w.species.find(s => s.id === campHosts[slot]);
+        if (!species) continue;
+        const guest = w.spawn('land', false, species, undefined, undefined, true);
+        // A blocked trail is a delay, not a turn in the rotation.
+        if (guest) w.campCursor = (slot + 1) % campHosts.length;
+        return guest;
+    }
 }
 
 export class NightCamp {
@@ -132,7 +141,7 @@ export class NightCamp {
         if (this.origin || w.specials.active || w.residents.some(a => a.crossing)) return;
         if (!this.host || !w.residents.includes(this.host)) {
             this.host = w.residents.filter(a => canHost(w, a))
-                .sort((a, b) => distance(a, fireSpot) - distance(b, fireSpot))[0] ?? callCharmander(w);
+                .sort((a, b) => distance(a, fireSpot) - distance(b, fireSpot))[0] ?? callHost(w);
         }
         const a = this.host;
         if (!a) { this.clearEntrance(w); return; }

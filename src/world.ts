@@ -1,11 +1,12 @@
 import { dailyHabits, habitSite } from './daily-habits.js';
 import { Neighborhood } from './neighborhood.js';
 import { CozyScenes } from './cozy-scenes.js';
+import { leadMoments, moments } from './signatures.js';
 import { contextBias, largeSwimmer, residenceBonus } from './cozy-profiles.js';
 import { wideWater } from './cozy-sites.js';
 import { SpecialVisits } from './special-visits.js';
 import { Encounters } from './encounters.js';
-import { advanceFlight, beginFlight, planFlight, type Flight } from './flight.js';
+import { advanceFlight, beginFlight, lanternFlight, planFlight, type Flight } from './flight.js';
 import { clamp, distance, type Lane, type MapData, type Point, type Species } from './types.js';
 import { Random } from './random.js';
 import { Navigation } from './navigation.js';
@@ -19,6 +20,7 @@ import { beginFarewell, decide, depart, facing, makeResident, move, setState, ty
 import { swimTurnSpeed } from './swimming.js';
 import { crossingTrail, GRASS_FADE, LAKE_PASSAGE, landEntrance } from './resident-visits.js';
 import { RestMode } from './rest.js';
+import { campHosts } from './rest-fire.js';
 import { QuietMoments } from './quiet-poses.js';
 import { advanceRoute, openSpawn, trailSpeed } from './passing.js';
 export const STEP = .125;
@@ -46,6 +48,8 @@ export class World {
     readonly cozy: CozyScenes;
     readonly neighbors: Neighborhood;
     readonly rest = new RestMode();
+    campCursor: number;
+    private lastTrails: Record<number, number> = {};
     private readonly quietMoments: QuietMoments;
     time = 0;
     private nextUid = 1;
@@ -75,7 +79,7 @@ export class World {
         habitat: HabitatState;
         offline: number;
     }, rates?: typeof RATES) {
-        this.rng = new Random(cfg.seed);
+        this.rng = new Random(saved?.habitat.visitRandom ?? cfg.seed);
         this.quietMoments = new QuietMoments(cfg.seed);
         this.shinyRandom = new Random((cfg.seed ^ 0x37a4d912) >>> 0);
         if (saved?.habitat.shinyRandom !== undefined) this.shinyRandom.state = saved.habitat.shinyRandom;
@@ -89,7 +93,11 @@ export class World {
         this.specials = new SpecialVisits(cfg.seed, saved?.habitat.specials);
         this.spawner = new Spawner(species, rates);
         Object.assign(this.spawner.previous, saved?.habitat.recentVisitors);
+        this.campCursor = saved?.habitat.campCursor !== undefined ? saved.habitat.campCursor % campHosts.length :
+            new Random(cfg.seed ^ 0x68656174).int(campHosts.length);
         this.stone = new SteppingStone(cfg.seed);
+        this.stone.lastEast = saved?.habitat.lastEast;
+        Object.assign(this.lastTrails, saved?.habitat.lastTrails);
         this.mew = species.find(s => s.special === 'mythic');
         this.mewRandom = new Random((cfg.seed ^ 0x85ebca6b) >>> 0);
         this.mewIn = this.nextMew();
@@ -121,7 +129,10 @@ export class World {
         return 3600 + this.mewRandom.wait(47 * 3600);
     }
     snapshot(): HabitatState {
-        return { ...this.env.snapshot(), recentVisitors: { ...this.spawner.previous }, mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state, specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this), neighborhood: this.neighbors.snapshot(this, this.nextUid) };
+        return { ...this.env.snapshot(), recentVisitors: { ...this.spawner.previous }, campCursor: this.campCursor,
+            visitRandom: this.rng.state, lastEast: this.stone.lastEast, lastTrails: { ...this.lastTrails },
+            mewLeft: this.mewIn, mewRandom: this.mewRandom.state, shinyRandom: this.shinyRandom.state,
+            specials: this.specials.snapshot(), cozy: this.cozy.snapshot(this), neighborhood: this.neighbors.snapshot(this, this.nextUid) };
     }
     showMew() {
         if (this.specials.busy || this.cozy.busy || this.residents.some(a => a.species.special === 'mythic') || !this.mew || !this.spawn('air', false, this.mew))
@@ -130,7 +141,7 @@ export class World {
         return true;
     }
     spawn(lane: Lane, initial = false, chosen?: Species, flock?: Flight, land?: boolean, guest = false): Resident | undefined {
-        const nightHost = this.cfg.rest && !initial && guest && lane === 'land' && chosen?.id === 4;
+        const nightHost = this.cfg.rest && !initial && guest && lane === 'land' && chosen && campHosts.includes(chosen.id);
         if (this.cfg.rest && !initial && !nightHost && !(lane === 'air' && land === false && !chosen && !guest && !flock)) return;
         if (this.specials.blocksArrival(lane)) return;
         if (chosen?.appearance === 'extraordinary' || chosen?.special === 'mythic' && (this.specials.busy || this.cozy.busy)) return;
@@ -143,13 +154,19 @@ export class World {
         const context = { hour: env.hour, weather: env.weather, habitat, season: env.season.blend.from,
             fullMoon: env.fullMoon, berries: env.berries.includes(1) };
         this.neighbors.season(this);
+        // Favor a compatible neighbor within the chosen rarity tier. Keep
+        // placement, eligibility, cooldowns and the shiny roll independent.
+        const partnerFor = (id: number) => !initial && this.cfg.events > 0 && !this.cfg.rest &&
+            present.some(other => leadMoments.get(other)?.some(key => moments[key].partners?.includes(id)) ||
+                leadMoments.get(id)?.some(key => moments[key].partners?.includes(other)));
         const s = chosen ?? this.spawner.pick(r, lane, env.hour, env.weather, this.time, this.residents, habitat,
-            candidate => contextBias(candidate.id, context, present) * this.neighbors.bias(this, candidate, lane),
+            candidate => contextBias(candidate.id, context, present) * this.neighbors.bias(this, candidate, lane) *
+                (partnerFor(candidate.id) ? 1.6 : 1),
             { showers: env.showers, replacement: this.rain.replacements > 0, snow: env.snow });
         if (!s)
             return;
         let p = r.pick(site ? this.nav.entries[site] : this.nav.portals[lane]);
-        const entrance = lane === 'land' && !initial ? landEntrance(this.nav, s.id, this.residents, r, guest) : undefined;
+        const entrance = lane === 'land' && !initial ? landEntrance(this.nav, s.id, this.residents, r, guest, this.lastTrails[s.id]) : undefined;
         if (lane === 'land' && !initial && !entrance) return;
         if (entrance) p = entrance.point;
         if (lane === 'water' && !initial) {
@@ -158,10 +175,18 @@ export class World {
         }
         if (initial) {
             if (lane === 'land') {
-                const spots = site === 'shore' ? this.nav.entries.shore : s.habitats.length === 1 && s.habitats[0] === 'grove' ? this.map.grass.map(g => ({ x: g[0], y: g[1] })) :
+                // Grove visitors can start in a grassy patch or beside the orchard.
+                // Choose by habitat even when a test or a preview supplies a species.
+                const grove = s.habitats.length === 1 && s.habitats[0] === 'grove';
+                const spots = grove ? [
+                    ...this.map.grass.map(([x, y, width, height]) => ({ x: x + width / 2, y: y + height / 2 })),
+                    ...this.map.berries.map(([x, y]) => ({ x, y: y + 13 }))
+                ] : site === 'shore' ? this.nav.entries.shore :
                     [[128, 123], [205, 177], [224, 129], [130, 212], [275, 189], [149, 106], [219, 233], [92, 175]].map(v => ({ x: v[0], y: v[1] }));
+                const avoidEast = this.stone.lastEast === s.id || this.residents.some(a => this.nav.eastBank(a));
+                const available = avoidEast ? spots.filter(q => !this.nav.eastBank(q)) : spots;
                 for (let i = 0; i < 12; i++) {
-                    p = this.nav.near(r.pick(spots), 'land', r, 19);
+                    p = this.nav.near(r.pick(available.length ? available : spots), 'land', r, 19);
                     if (this.residents.every(a => distance(a, p) > 30))
                         break;
                 }
@@ -210,6 +235,7 @@ export class World {
             a.passage = entrance.passage;
             a.path = entrance.path;
             if (entrance.passage === 'trail') {
+                this.lastTrails[s.id] = p.y;
                 facing(a, a.path[0]);
                 setState(a, 'arrive', 9999);
             } else {
@@ -222,17 +248,34 @@ export class World {
             a.depth = 1;
             setState(a, 'arrive', LAKE_PASSAGE);
         }
-        if (lane === 'air')
+        if (lane === 'air') {
+            const bloom = s.id === 165 && !this.cfg.rest && this.cfg.events > 0 &&
+                this.residents.find(b => moments['P-35'].partners!.includes(b.species.id) &&
+                    !b.passage && b.x > 62 && b.x < 450 && b.y > 62 && b.y < 248 && !this.nav.isWater(b));
             beginFlight(a, flock ?? planFlight(a, this.map, r, this.cfg.speed, land, this.env.current.wind,
                 this.residents.flatMap(b => b.flight?.stop && !b.flight.hover ? [b.flight.stop] : []),
-                dailyHabits[a.species.id] ? habitSite(this, a) : undefined));
+                bloom || (dailyHabits[a.species.id] ? habitSite(this, a) : undefined)));
+        }
         this.neighbors.register(this, a, !chosen && !guest);
+        if (lane === 'land' && this.nav.eastBank(p)) this.stone.lastEast = s.id;
         this.residents.push(a);
         if (!guest) {
             this.spawner.record(s, this.time, lane);
             if (lane === 'land' && this.rain.replacements) this.rain.replacements--;
         }
         this.spawnCount++;
+        if (lane === 'air' && !chosen && !guest && !flock && land !== false &&
+            (s.id === 313 || s.id === 314) && !this.quiet && !this.cfg.rest && this.cfg.events > 0 &&
+            (env.hour >= 19 || env.hour < 6) && env.current.rain < .25 && !this.cozy.busy && !this.specials.busy &&
+            !present.includes(313) && !present.includes(314) && r.next() < .76) {
+            const partner = this.species.find(b => b.id === (s.id === 313 ? 314 : 313));
+            if (partner && this.spawner.rates[partner.rarity] > 0 &&
+                this.time - (this.spawner.last.get(partner.id) ?? -Infinity) >= partner.cooldown) {
+                const lead = a.flight!, follow = lanternFlight(lead);
+                const peer = this.spawn('air', false, partner, s.id === 314 ? follow : lead);
+                if (peer && s.id === 313) beginFlight(a, follow);
+            }
+        }
         return a;
     }
     invite(id: number, lane: Lane): InviteResult {

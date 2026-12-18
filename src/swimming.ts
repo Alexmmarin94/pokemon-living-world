@@ -6,6 +6,21 @@ import { distance, type Frame, type Point } from './types.js';
 
 type TurnProfile = { normal: string; shiny: string; frames?: readonly [number, number] };
 type VerticalSwim = TurnProfile & { cycle: readonly number[] };
+
+// Pixels below the surface in side, turning and curled sleeping drawings.
+// The trailing fins and transparent padding vary between the three poses.
+const waterlines: Partial<Record<number, readonly [number, number, number]>> = {
+    118: [8, 7, 7], 116: [7, 6, 7], 170: [7, 6, 7], 171: [10, 8, 8],
+    456: [7, 6, 7], 746: [4, 3, 4], 223: [7, 6, 5], 370: [6, 5, 6]
+};
+export function waterline(a: Resident, sheet: Frame, sole: number, dir: number, sleeping: boolean) {
+    const cuts = waterlines[a.species.id];
+    if (cuts && sheet.file.startsWith('local-assets/residents/' + a.species.id + '-'))
+        return Math.min(sole, cuts[sleeping ? 2 : dir === 0 || dir === 4 ? 1 : 0]);
+    if (sleeping) return Math.min(3, sole * .18);
+    return sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ?
+        Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
+}
 // These pairs have been reviewed at the waterline in both directions and palettes.
 const verticalSwims: Partial<Record<number, VerticalSwim>> = {
     54: { normal: '54-idle.png', shiny: '54-shiny-walk.png', cycle: [0, 1, 2, 1] }, // Psyduck

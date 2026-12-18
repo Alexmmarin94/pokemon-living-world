@@ -149,7 +149,7 @@ const stories = {
     lullaby: ['note', 'moon', 'heart']
 } as const;
 export type Topic = keyof typeof stories;
-export type SymbolKind = 'dots' | 'question' | 'surprise' | typeof stories[Topic][number];
+export type SymbolKind = 'dots' | 'question' | 'surprise' | 'yawn' | typeof stories[Topic][number];
 const meadow: Topic[] = ['orchard', 'picnic', 'garden', 'sunshine', 'forest'];
 const lake: Topic[] = ['pond', 'shore', 'garden', 'pond', 'shore', 'shower'];
 function topicFor(a: Resident, wet = false, night = false, rain = false): Topic {

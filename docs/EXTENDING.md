@@ -15,9 +15,28 @@ timers. Preserve the existing clocks for extraordinary visits and use
 and harvested slots belong to each tree’s entry in the existing save.
 [Signature catalog and live demos](SIGNATURE_BEHAVIORS.md)
 
+For a new P scene, add both the solo and shared sequences, a matching
+fixture and an entry in `scripts/catalog-routines.mjs`. Leave the original
+v1.5 comparison casts intact. Regenerate the catalog after building.
+For effects that travel between residents, use the scene clock and both
+interpolated positions in `sharedSignals()`. Check a tap mid-flight, the
+shorter program used on a passing flight, and the reduced-motion setting.
+Use `node tests/night-frequency.mjs . 4` to count actual branch stops and
+named encounters across six Natural seeds. The final placement probe
+chooses Sentret explicitly and runs separately from the traffic sample.
+
 The complete original release is preserved at `v1.0.0`. The English website and
 interface are introduced in `v1.1.0`. Read [AGENTS.md](../AGENTS.md), the
 [README](../README.md), and [asset notices](../THIRD_PARTY_NOTICES.md) first.
+
+## Vary visitor entrances
+
+When testing new arrival routes, preserve the current visit on reload.
+`visitRandom` carries the ordinary visit stream forward, `lastTrails` records
+the last trail end for each species and `lastEast` remembers the most recent
+visitor to the far bank. They are optional in older saves. Keep trail
+reservations ahead of entrance preferences and let an east-bank resident
+return even if it made the previous crossing.
 
 ## Extend a local reaction
 
@@ -454,12 +473,14 @@ on its own random stream and clear transient cues on wake.
 
 [`NightCamp`](../src/rest-fire.ts) chooses the nearest eligible resident,
 including an arriving Fire-type. If none is available, one overnight
-Charmander can enter even at capacity. Reuse the normal trail reservation
-and save its identity. If both entrances are full, let a neighbor step
+visitor from `campHosts` can enter even at capacity. Start at a seeded
+offset and advance the saved `campCursor` only after a successful arrival.
+Reuse the normal trail reservation and save the visitor's identity.
+If both entrances are full, let a neighbor step
 aside. Reserve the host's walk, keep the logs clear of props and water,
 and try the grass beside the central path first. A crowded site can shift
 to the next reachable spot. The host lights the fire after arriving.
-Rain reduces the glow. Waking clears the camp and resumes visit timers.
+Rest keeps rain outside the clearing. Waking clears the camp and resumes visit timers.
 
 Use [quiet-poses.ts](../src/quiet-poses.ts) for a yawn or stretch that fits
 an existing idle interval. Each entry lists the original frames in order.
@@ -481,13 +502,18 @@ idle frame 1 for straight stops. The seven-pixel stride follows distance
 traveled, so a stopped walker keeps its paws planted. Keep these indices
 specific to the bundled artwork.
 
-The first stir is due after 23–36 seconds. Later starts are 32–64 seconds
+The first stir is due after 23–36 seconds. Later starts are 29–58 seconds
 apart when events are enabled. A single resident can stir at a time. A short
 walk or drift goes 4–7 scene pixels along a clear stretch of the same terrain,
-then returns. Check that regular visitors, the fire and trail margins stay
+then returns. Reserve 1.625 seconds at each end for a native yawn or
+a sleepy speech bubble. Stretching visitors can use both their pose and
+the bubble. Check that regular visitors, the fire and trail margins stay
 clear, and that stopping Rest mode during a stir releases the resident.
 
-Review poses in the normal and shiny palettes. Use `floatAsleep` in
+Review poses in the normal and shiny palettes. In `swimming.ts`, each
+waterline entry gives the rows submerged at the side, during a turn and
+on the sleeping sheet. Keep the eye visible and leave custom imports
+on their own anchors. Use `floatAsleep` in
 `renderer.ts` for swimmers whose resting art lies flat on land. A resident
 without a matching sleep clip keeps its own colors. For social actions use
 `exchange()` in `dialogue.ts` to align the body and bubble with the reply.
@@ -498,7 +524,8 @@ Run `node --test tests/rest.test.mjs` after rebuilding. The browser suite
 also checks the settings round trip and captures the four seasons, goodnight
 bubbles and the settled fire. Use `?preview=rest&season=autumn&seed=5255`
 for a resident host, `?preview=campfire&weather=rain&seed=5255` for an
-arriving Charmander, and `?wallpaper=1&season=autumn&rest=1` for a normal
+arriving Charmander, `?preview=campfire&species=37` for Vulpix,
+and `?wallpaper=1&season=autumn&rest=1` for a normal
 sleeping habitat with its own residents.
 
 ## Landscape and extraordinary visits

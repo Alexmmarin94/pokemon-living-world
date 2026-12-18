@@ -21,7 +21,7 @@ export function trailLeg(nav: Navigation, point: Point) {
         point.y >= Math.min(end.outside.y, end.landing.y) && point.y <= Math.max(end.outside.y, end.landing.y));
 }
 
-export function landEntrance(nav: Navigation, id: number, residents: readonly Resident[], r: Random, invited: boolean) {
+export function landEntrance(nav: Navigation, id: number, residents: readonly Resident[], r: Random, invited: boolean, lastY?: number) {
     if (!invited && grassVisitors.has(id) && r.next() < .28) {
         const cover = nav.grassCover.filter(p => residents.every(a => a.flight || distance(a, p) >= 24));
         if (cover.length) return { passage: 'grass' as const, point: r.pick(cover), path: [] };
@@ -30,7 +30,7 @@ export function landEntrance(nav: Navigation, id: number, residents: readonly Re
     // An invite can wait offstage when both entrances are in use.
     const clear = nav.trailEnds.filter(end => !residents.some(a => atEntrance(a, end) ||
         a.rainExit && a.state === 'depart' && a.path.at(-1)?.y === end.outside.y));
-    const end = clear.length ? r.pick(clear) : undefined;
+    const end = r.weighted(clear, option => option.edge.y === lastY ? .18 : 1);
     if (end) return { passage: 'trail' as const, point: end.edge, path: [end.landing] };
 }
 

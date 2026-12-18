@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.17.0 — December 18, 2026
+
+- Keep fireflies in motion through the night, with overlapping pulses and a
+  dim light between glints. Rain softens them and summer brings more.
+- Let eight Fire types take turns if the clearing needs a campfire guest.
+  Save the next turn. Add a yawn at either end of a sleepy stroll or swim
+  and shorten the wait between stirs slightly.
+- Set the waterline for eight swimmers by pose, including Goldeen asleep.
+  Keep the wake in place as the fish moves through it.
+- Vary starting places, trail choices and walks from the stepping stone.
+  Save the visit random stream and the recent entrance and bank choices.
+- Give suitable flyers longer, more frequent branch stops. Let Illumise and
+  Volbeat share a night flight and exchange light when both are available.
+- Add four encounters with electric sparks, scented leaves, ripples and
+  pollen. Update the English and Spanish field notes, illustrated catalog
+  and [timing measurements](docs/VALIDATION.md).
+- Rebuild the website, standalone viewer and offline wallpaper together.
+
 ## v1.16.0 — December 17, 2026
 
 - Connect both banks at the southern stone. All 93 walkers can take two

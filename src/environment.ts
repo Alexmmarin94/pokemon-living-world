@@ -27,6 +27,10 @@ export type HabitatState = {
     wetness?: number;
     dryLeft?: number;
     recentVisitors?: { land?: number; water?: number; air?: number };
+    campCursor?: number;
+    visitRandom?: number;
+    lastEast?: number;
+    lastTrails?: Record<number, number>;
     season?: SeasonState;
     berries: number[];
     crops?: (Crop | undefined)[];
@@ -56,6 +60,11 @@ export function cleanHabitat(raw: unknown): HabitatState | undefined {
     return {
         wetness: Number.isFinite(r.wetness) ? clamp(r.wetness!, 0, 1) : 0, season: cleanSeason(r.season),
         dryLeft: Number.isFinite(r.dryLeft) ? clamp(r.dryLeft!, 0, 60) : undefined,
+        campCursor: Number.isSafeInteger(r.campCursor) && r.campCursor! >= 0 ? r.campCursor : undefined,
+        visitRandom: Number.isSafeInteger(r.visitRandom) ? r.visitRandom! >>> 0 : undefined,
+        lastEast: Number.isSafeInteger(r.lastEast) ? r.lastEast : undefined,
+        lastTrails: Object.fromEntries(Object.entries(r.lastTrails ?? {}).filter(([id, y]) =>
+            /^[1-9]\d{0,3}$/.test(id) && Number.isInteger(y) && y >= 0 && y <= 300).slice(0, 256)),
         recentVisitors: Object.fromEntries((['land','water','air'] as const)
             .filter(k => Number.isSafeInteger(r.recentVisitors?.[k])).map(k => [k, r.recentVisitors![k]])),
         crops,

@@ -137,7 +137,88 @@ export function drawCozyGround(c, w, t, night, fraction = 0) {
     }
     c.globalAlpha = 1;
 }
-export function drawCozyAir(c, w, t) {
+// A reply travels between the actual actors. Use their scene clock so a
+// tap pauses both the drawings and the little signal between them.
+function sharedSignals(c, w, f, reduced) {
+    const scene = w.cozy.scene, program = scene?.program;
+    if (!scene || !program || scene.cue < 0 || !scene.players[1])
+        return;
+    const id = program.id;
+    if (!['P-03', 'P-32', 'P-33', 'P-34', 'P-35'].includes(id))
+        return;
+    const [a, b] = scene.players;
+    const blend = scene.players.some(p => w.holding(p.a) || p.a.splash) ? 0 : f;
+    const t = program.elapsed + blend * .125;
+    const point = ({ a }) => ({
+        x: a.prev.x + (a.x - a.prev.x) * blend,
+        y: a.prev.y + (a.y - a.prev.y) * blend - a.prevHeight - (a.altitude - a.prevHeight) * blend -
+            (id === 'P-34' ? -2 : a.species.size * .62)
+    });
+    const start = point(a), end = point(b);
+    if (Math.hypot(end.x - start.x, end.y - start.y) > 102)
+        return;
+    const send = (when, duration, reverse = false) => {
+        const u = (t - when) / duration;
+        if (u < 0 || u > 1)
+            return;
+        const life = Math.min(1, u * 6, (1 - u) * 6) * (reduced ? .55 : 1);
+        const n = reduced ? 1 : id === 'P-34' ? 2 : 5;
+        for (let i = 0; i < n; i++) {
+            const v = u - i * .055;
+            if (v < 0)
+                continue;
+            const k = reverse ? 1 - v : v, arc = Math.sin(v * Math.PI);
+            const x = start.x + (end.x - start.x) * k;
+            let y = start.y + (end.y - start.y) * k;
+            c.globalAlpha = life * (1 - i * .14);
+            if (id === 'P-34') {
+                if (!w.nav.isWater({ x, y }))
+                    continue;
+                const width = 2 + Math.round(arc * 4);
+                dot(c, x - width, y, '#a1dce9', 2);
+                dot(c, x - 2, y + 1, '#daf8ed', 4);
+                dot(c, x + width - 1, y, '#a1dce9', 2);
+            }
+            else if (id === 'P-32' || id === 'P-03') {
+                y -= arc * (id === 'P-32' ? 11 + Math.sin(v * 23) * 2 : Math.sin(v * 7) * 9);
+                dot(c, x, y, '#fffac2', 2);
+                if (i === 0) {
+                    dot(c, x, y - 2, '#fffac2', 1, 5);
+                    c.globalAlpha *= .27;
+                    dot(c, x - 2, y - 1, '#ffdf74', 6, 3);
+                }
+            }
+            else {
+                y -= arc * ((id === 'P-35' ? 4 : 12) + Math.sin(v * 10 + i) * 4);
+                dot(c, x, y, i % 2 ? '#f5e381' : '#fff1c0', 2);
+                if (id === 'P-33' && i === 0) {
+                    dot(c, x - 2, y + 1, '#487755', 4);
+                    dot(c, x - 1, y, '#a6cf65', 4);
+                    dot(c, x + 1, y - 1, '#d7e98a', 2);
+                }
+            }
+        }
+    };
+    if (id === 'P-03') {
+        send(program.length * .11, program.length * .26, true);
+        send(program.length * .48, program.length * .29);
+    }
+    else if (id === 'P-32') {
+        send(2, 2.3);
+        send(8, 2.3, true);
+    }
+    else if (id === 'P-33')
+        send(1.5, 4);
+    else if (id === 'P-34') {
+        send(0, 3.2, true);
+        send(3.2, 3.2);
+    }
+    else
+        send(program.length * .14, program.length * .35);
+    c.globalAlpha = 1;
+}
+export function drawCozyAir(c, w, t, f, reduced) {
+    sharedSignals(c, w, f, reduced);
     const event = w.cozy.event;
     if (event?.id === 'C-E05') {
         c.globalAlpha = Math.sin(Math.PI * event.age / event.duration) * .46;

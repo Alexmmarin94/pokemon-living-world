@@ -36,7 +36,11 @@ const fixtures = {
     'P-28': [land(35, 261, 172), land(35, 294, 160)],
     'P-29': [air(334, 211, 153), air(333, 177, 174)],
     'P-30': [water(746, 369, 150), water(746, 415, 162)],
-    'P-31': [water(129, 393, 215), water(129, 401, 178)]
+    'P-31': [water(129, 393, 215), water(129, 401, 178)],
+    'P-32': [land(179, 209, 171), land(172, 254, 168)],
+    'P-33': [land(152, 214, 168), land(133, 260, 174)],
+    'P-34': [water(258, 354, 150), water(118, 404, 162)],
+    'P-35': [air(165, 190, 170), land(406, 228, 163)]
 };
 const samples = {
     'G-01': [land(827, 229, 174), land(767, 253, 170)],
@@ -110,6 +114,13 @@ export function signaturePreview(w, mode, query) {
             beginFlight(a, { from: { x: -55, y: 201 }, stop: { x: 78, y: 217 }, to: { x: 568, y: 228 },
                 first: 6, pause: 4.5, last: 13, height: 32, bend: 10, mythical: false, hover: true });
             a.age = 4.8;
+            advanceFlight(a);
+            a.prev = { x: a.x, y: a.y };
+        }
+        else if (medium === 'air' && key === 'P-35') {
+            beginFlight(a, { from: { x: -55, y: 194 }, stop: { x: 206, y: 172 }, to: { x: 568, y: 176 },
+                first: 7, pause: 4.75, last: 10, height: 32, bend: 9, mythical: false, hover: true });
+            a.age = 5.5;
             advanceFlight(a);
             a.prev = { x: a.x, y: a.y };
         }

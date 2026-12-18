@@ -25,7 +25,8 @@ try {
     await page.route('**/signature-capture.html', route => route.fulfill({ contentType: 'text/html', body:
         '<!doctype html><html><head><link rel="stylesheet" href="/style.css"></head><body><main><canvas></canvas></main></body></html>' }));
     const shots = ['P-01','P-02','P-03','P-04','P-05','P-06','P-07','P-08','P-09','P-11','P-12',
-        'P-13','P-14','P-15','P-18','P-25','P-30','P-31','G-02','G-13','G-19','G-24','campfire','gyarados','orchard-day','orchard-night'];
+        'P-13','P-14','P-15','P-18','P-25','P-30','P-31','P-32','P-33','P-34','P-35',
+        'G-02','G-13','G-19','G-24','campfire','gyarados','orchard-day','orchard-night'];
     const results = [];
     for (const name of shots.filter(id => !selection.length || selection.includes(id))) {
         const dark = ['P-03','P-25','G-19','campfire','orchard-night'].includes(name);

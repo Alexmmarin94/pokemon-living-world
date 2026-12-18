@@ -558,6 +558,57 @@ export const moments = {
             { at: 13, role: 1, cue: 'step', motion: 'current' }, { at: 15, cue: 'rest' },
             { at: 18, role: 1, cue: 'step', motion: 'eddy', pace: 0.35 }, { at: 21, role: 1, cue: 'surface' }
         ]
+    },
+    // A little static gathers in Mareep's fleece. The reply is softer.
+    'P-32': { leads: [179], partners: [25, 172, 403, 311, 312, 179], action: 'signal', style: 'signals', length: 14, context: 'dry',
+        solo: [
+            { at: 0, cue: 'rest' }, { at: 1.6, effect: 'glow' }, { at: 3.2, effect: 'spark', face: 'left' },
+            { at: 5, cue: 'step', motion: 'side' }, { at: 9, cue: 'look', face: 'right', effect: 'glow' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner', effect: 'glow' }, { at: 1, role: 1, face: 'partner' },
+            { at: 2, effect: 'spark' }, { at: 4.3, role: 1, effect: 'spark', pose: 'Appeal' },
+            { at: 6, role: 1, cue: 'step', motion: 'near' }, { at: 8, role: 1, face: 'partner', effect: 'spark' },
+            { at: 10.3, cue: 'look', face: 'partner', effect: 'glow' }, { at: 12, role: 1, cue: 'rest' }
+        ]
+    },
+    // A scented leaf drifts to a neighbor who settles down beside it.
+    'P-33': { leads: [152, 1, 406], partners: [1, 152, 406, 43, 387, 133, 831, 427, 285, 10, 161, 179, 287, 540, 585], action: 'roots', style: 'sun', length: 17, context: 'dry',
+        solo: [
+            { at: 0, cue: 'look', face: 'left' }, { at: 2, effect: 'leaf', face: 'right' },
+            { at: 4.5, effect: 'petals' }, { at: 8, cue: 'rest' }, { at: 13, face: 'left' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: 1.5, effect: 'leaf' }, { at: 3, role: 1, face: 'partner' },
+            { at: 5.5, role: 1, cue: 'step', motion: 'near', pace: .7 }, { at: 8, effect: 'petals' },
+            { at: 10, role: 1, face: 'partner', cue: 'rest', effect: 'heart' }, { at: 12, cue: 'rest' }
+        ]
+    },
+    // Mudkip feels a disturbance through its fin, then answers across the water.
+    'P-34': { leads: [258], partners: [60, 118, 129, 158, 170, 183, 194, 270, 393, 535], action: 'float', style: 'ripples', length: 16, context: 'water',
+        solo: [
+            { at: 0, cue: 'surface', effect: 'ripple' }, { at: 2, face: 'right' }, { at: 4, face: 'left' },
+            { at: 6, cue: 'step', motion: 'side', pace: .6 }, { at: 10, cue: 'surface', effect: 'ripple' }
+        ],
+        scene: [
+            { at: 0, role: 1, cue: 'surface', effect: 'ripple' }, { at: 1.5, face: 'partner', cue: 'look' },
+            { at: 3.2, effect: 'ripple' }, { at: 5, role: 1, face: 'partner' }, { at: 6.4, role: 1, effect: 'ripple' },
+            { at: 8, cue: 'step', motion: 'side', pace: .65 }, { at: 10, role: 1, cue: 'step', motion: 'trail', pace: .7 },
+            { at: 13.5, cue: 'surface', effect: 'ripple' }
+        ]
+    },
+    // Ledyba dips towards a blossom and leaves a little pollen in the breeze.
+    'P-35': { leads: [165], partners: [406, 43, 152, 1, 387, 548, 585, 540, 546], action: 'watch', style: 'flowers', length: 13, context: 'dry',
+        solo: [
+            { at: 0, cue: 'step', motion: 'veer' }, { at: 1.8, cue: 'step', motion: 'turn', effect: 'petals' },
+            { at: 4, cue: 'step', motion: 'spread' }, { at: 6, effect: 'leaf' }
+        ],
+        scene: [
+            { at: 0, role: 1, face: 'partner', cue: 'look' }, { at: 1.2, cue: 'step', motion: 'turn' },
+            { at: 2.8, effect: 'petals' }, { at: 4.5, role: 1, face: 'partner', pose: 'Pose', effect: 'leaf' },
+            { at: 6, cue: 'step', motion: 'veer' }, { at: 8, role: 1, face: 'partner', effect: 'heart' },
+            { at: 10, role: 1, cue: 'rest' }
+        ]
     }
 };
 export const leadMoments = new Map();

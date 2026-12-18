@@ -13,7 +13,7 @@ import { glint } from './note-art.js';
 import { branches } from './orchard.js';
 import { berryGrip, drawBites, feedingPose } from './feeding.js';
 import { idleDrawing, quietFrame, slakothFrame, yawnDetail } from './quiet-poses.js';
-import { waterPose } from './swimming.js';
+import { waterline, waterPose } from './swimming.js';
 import { Assets } from './assets.js';
 import { Atmosphere, light } from './atmosphere.js';
 import type { Greeting, World } from './world.js';
@@ -288,12 +288,14 @@ export class Renderer {
                 [23, 25, 28][frame] : sheet.feet?.[dir * sheet.frames + frame] ?? sheet.anchorY;
             const anchor = inFlight ? sheet.anchorY : sole;
             // Clip at the waterline and keep a faint view of the fin below it.
-            const surfaceCut = sleeping ? Math.min(3, sole * .18) : sheet.surfaceCut ?? (a.species.id === 129 ? 4 : a.mode === 'amphibious' ? Math.min(7, a.species.size * .31) : Math.min(4, a.species.size * .17));
+            const surfaceCut = wet ? waterline(a, sheet, sole, dir, sleeping) : 0;
             const dip = depth <= .21 ? surfaceCut * depth / .21 : surfaceCut + (depth - .21) * (anchor + 1);
             // A startled swimmer peeks out a little further at the same waterline.
             const peek = wet && reaction ? reaction.lift * .62 : 0;
-            const cut = Math.max(0, Math.round(dip - peek)), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
-            const dy = Math.round(footY - anchor + cut);
+            // Bob through the waterline, keeping it attached to the wake.
+            const afloat = wet && a.mode === 'water' && jump < 1 ? bob : 0;
+            const cut = Math.max(0, Math.round(dip - peek - afloat)), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
+            const dy = Math.round(footY + afloat - anchor + cut);
             const exposure = edgeOpacity(residentEdges(a, this.frameEdges, wet), x, dy, sheet.w, h);
             const opacity = exposure * hide * clamp(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
             if (opacity <= 0) return;
@@ -373,6 +375,14 @@ export class Renderer {
                 c.globalAlpha = opacity * .27;
                 c.drawImage(art.image, frame * sheet.w, dir * sheet.h + h, sheet.w, under, x, dy + h, sheet.w, under);
                 this.picking.body(a, art.image, frame * sheet.w, dir * sheet.h + h, x, dy + h, sheet.w, under, c.globalAlpha);
+                if (cut >= 4 && jump < 1 && a.mode === 'water') {
+                    // A broken reflection crosses the near fin at the actual clip edge.
+                    const mid = Math.round(entryX + 1.5 * Math.sin(t * 1.8 + a.phase));
+                    c.globalAlpha = opacity * (sleepingPose ? .46 : .62);
+                    c.fillStyle = '#b7eaef';
+                    c.fillRect(mid - 5, dy + h, 5, 1);
+                    c.fillRect(mid + 2, dy + h + 1, 3, 1);
+                }
             }
             c.globalAlpha = 1;
             if (!behind) carry();
@@ -648,7 +658,7 @@ export class Renderer {
                 this.resident(a, w, f, t);
         this.air.finish(c, w, at, sun, t);
         firelight(c, w, at, sun.night);
-        drawCozyAir(c, w, at);
+        drawCozyAir(c, w, at, f, this.air.reducedMotion);
         this.landscape.mist(c, w, at, true);
         this.landscape.details(c, w, at);
         seasonalAir(c, w, at, this.air.reducedMotion);
@@ -668,7 +678,11 @@ export class Renderer {
             const cue = w.rest.cue(a, t);
             if (cue && a.depth < .56) {
                 const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 3);
-                sleepCue(c, a, height, cue.phase, cue.kind === 'dream');
+                if (cue.kind === 'yawn') {
+                    const body = this.picking.bodyFor(a);
+                    if (body) balloon(c, Math.round(body.x + body.width / 2),
+                        Math.max(8, Math.round(body.y - 9 - 2 * cue.phase)), 'yawn', cue.phase);
+                } else sleepCue(c, a, height, cue.phase, cue.kind === 'dream');
             }
             if (a.state !== 'social' || !sort.some(b => b.uid === a.partner && b.partner === a.uid && b.state === 'social'))
                 continue;

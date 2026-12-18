@@ -3,6 +3,7 @@ import { clamp } from './types.js';
 const symbols = {
     heart: ['.rr.rr.', 'rWprppr', 'rpppppr', 'rpbbpbr', '.rbbbr.', '..rbr..', '...r...'],
     happy: ['.E...E.', 'E.E.E.E', '.......', 'B.....B', '.E...E.', '..EEE..'],
+    yawn: ['E.E...E.E', '.E.....E.', '....E....', 'BB.ErE.BB', '...EpE...', '....E....'],
     note: ['..EEEEE', '..EuuEE', '..E...E', '..E...E', '.EE..EE', 'EuE.EuE', 'EE..EE.'],
     question: ['.EEE.', 'EE.EE', '...EE', '..EE.', '..E..', '.....', '..E..'],
     surprise: ['.rrr.', '.rpr.', '.rpr.', '.rrr.', '..r..', '.....', '..r..', '..r..'],
@@ -134,7 +135,8 @@ export function balloon(c, x, y, symbol, phase) {
     // A stepped balloon with a three-pixel pointer. Draw after the light pass
     // so responses keep the same contrast whether it is noon or midnight.
     const edge = '#334055', paper = '#fffbea';
-    c.globalAlpha = Math.min(1, phase * 22, (1 - phase) * 22);
+    const fade = symbol === 'yawn' ? 5 : 22;
+    c.globalAlpha = Math.min(1, phase * fade, (1 - phase) * fade);
     fill(edge, -9, -4, 19, 9);
     fill(edge, -8, -5, 17, 11);
     fill(edge, -7, -6, 15, 13);
