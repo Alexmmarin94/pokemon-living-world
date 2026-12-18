@@ -1,3 +1,4 @@
+import { fireflyGlow } from './atmosphere.js';
 import { blossom } from './cozy-sites.js';
 import type { World } from './world.js';
 
@@ -216,18 +217,20 @@ export function drawCozyAir(c: Ctx, w: World, t: number, f: number, reduced: boo
     const petal = event?.id === 'C-E01';
     const swarm = event?.id === 'C-E02';
     if (petal || swarm) {
-        for (let i = 0; i < 17; i++) {
+        const count = swarm ? (reduced ? 4 : 10) : 17;
+        for (let i = 0; i < count; i++) {
             const phase = i * 2.4 + (event?.seed ?? 0);
             const age = (t * (swarm ? .16 : .085) + i * .381) % 1;
             const flowerIndex = (i * 13 + 5) % w.map.flowers.length;
             if (petal && blossom(w, flowerIndex) !== 'open') continue;
             const flower = petal ? w.map.flowers[flowerIndex] : undefined;
-            const x = swarm ? (i < 13 ? 387 : 246) + Math.sin(phase + t * .35) * (38 + age * 34) :
+            const overPond = i % 4 !== 3;
+            const x = swarm ? (overPond ? 387 : 246) + Math.sin(phase + t * .35) * (38 + age * 34) :
                 (flower?.[0] ?? 83 + i * 139 % 319) + Math.sin(phase + t * .55) * 6 + age * 41;
-            let y = swarm ? (i < 13 ? 141 : 201) + Math.cos(phase + t * .27) * 44 :
+            let y = swarm ? (overPond ? 141 : 201) + Math.cos(phase + t * .27) * 44 :
                 (flower?.[1] ?? 54 + i * 161 % 181) + Math.min(.82, age) * 31;
             if (!swarm && w.nav.isWater({ x, y })) y += Math.sin(t * 1.1 + i) * .7;
-            c.globalAlpha = Math.sin(Math.PI * age) * (swarm ? .7 : .57) *
+            c.globalAlpha = Math.sin(Math.PI * age) * (swarm ? fireflyGlow(t, phase, i) : .57) *
                 (event ? Math.min(1, event.age / 3, (event.duration - event.age) / 3) : 1);
             dot(c, x, y, swarm ? '#f0d998' : '#ecc4b7', swarm ? 1 : 2);
             if (swarm && i % 5 === 0) {

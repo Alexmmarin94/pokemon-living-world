@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.17.1 — December 18, 2026
+
+- Give fireflies shorter, staggered glints with dark pauses in between.
+  Keep them drifting during each pause, including in Rest mode.
+- Reduce the number of lights across the meadow and in the occasional
+  groups that gather near the pond. [Compare the four seasons](docs/VALIDATION.md).
+
 ## v1.17.0 — December 18, 2026
 
 - Keep fireflies in motion through the night, with overlapping pulses and a

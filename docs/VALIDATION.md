@@ -1,5 +1,24 @@
 # Validation
 
+## Firefly brightness in v1.17.1
+
+The table gives the mean number of ambient fireflies with a center pixel
+at 25% opacity or higher. Each season used eight seeds, two minutes per
+seed and eight samples per second at 22:30 in clear weather. The check used
+the default ambient setting, normal motion and the background drawing pass
+alone. It excludes passing groups and Pokémon.
+
+| Season | v1.16.0 | v1.17.0 | v1.17.1 |
+| --- | ---: | ---: | ---: |
+| Winter | 1.42 | 11 | 4.92 |
+| Spring and autumn | 5.69 | 19 | 8.75 |
+| Summer | 10.33 | 28 | 12.03 |
+
+At least two lights met the threshold in each of the 30,720 samples in
+v1.17.1. Rain, twilight and reduced motion can make the lights sparser.
+The [pulse test](../tests/showers.test.mjs) checks that individual lights
+go completely dark, move and brighten again at different times.
+
 ## Fireflies and night visits in v1.17.0
 
 The [traffic sample](../tests/night-frequency.mjs) ran six Natural worlds

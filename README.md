@@ -195,9 +195,10 @@ Growlithe each get a turn before the first one comes back. The turn is saved
 when the visitor arrives. A neighbor or two can settle beside the fire as
 the glow softens to embers.
 
-Fireflies wander all through the night, both here and during ordinary visits.
-Watch for a quick glint inside a slower pulse. A few linger above the grass
-even in winter. In summer, look for more of them by the lake.
+Fireflies wander through the night, both in Rest mode and during ordinary
+visits. Each one twinkles at its own pace, goes dark for a moment and lights
+up a little farther along. A few linger above the grass in winter. Look for
+more by the lake in summer.
 
 Rest mode holds off rain and drizzle. Trying either weather control shows
 a quiet reminder. The previous weather setting resumes when you wake the group.
@@ -282,7 +283,7 @@ swimmers taking the same bend a moment apart.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.17.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.17.0)
+[v1.17.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.17.1)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -444,7 +445,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.17.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.17.0.zip)
+Download the [complete v1.17.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.17.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

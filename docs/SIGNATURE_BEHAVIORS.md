@@ -86,7 +86,7 @@ its counterpart along when the sky has room. They need a dry crossing
 with enough time left for a reply. This leaves Ultra Chill at its default
 one-flyer limit. In Rest mode a visitor only flies through.
 The separate moving lights in the grass and above the pond are ambient
-fireflies. They stay visible between pulses even when the pair is away.
+fireflies. Each fades out between glints and keeps moving in the dark.
 
 ## Shared routines
 

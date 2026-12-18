@@ -241,7 +241,7 @@ test('Puddles dry over one real minute, including reloads. New showers restart t
     assert.equal(w.env.wetness, 0);
 });
 
-test('Rest keeps flowers and fireflies, pauses a wet forecast and prevents new rain', () => {
+test('Rest keeps flowers, pauses a wet forecast and prevents new rain', () => {
     const w = create({weather: 'rain'});
     const flowers = () => map.flowers.map((_, i) => blossom(w,i));
     const before = flowers();
@@ -255,21 +255,33 @@ test('Rest keeps flowers and fireflies, pauses a wet forecast and prevents new r
     advance(w, 7);
     assert.equal(w.env.weatherLeft, remaining);
     assert.ok(!w.env.current.rain && !w.env.showers);
-    for (let i = 0; i < 30; i++) {
-        const points = new Set();
-        let dim = 1, bright = 0;
-        for (let t = 0; t < 10; t += .125) {
-            const p = firefly(t, i * .73, i);
-            dim = Math.min(dim, p.glow);
-            bright = Math.max(bright, p.glow);
-            if (p.glow > .25) points.add([Math.round(p.x), Math.round(p.y)].join(','));
-        }
-        assert.ok(dim >= .3 && bright <= 1 && bright - dim > .36);
-        assert.ok(points.size > 5);
-    }
     w.cfg.rest = false;
     advance(w, 24);
     assert.ok(w.env.showers && w.env.current.rain > .8);
+});
+
+test('Fireflies blink out individually and keep moving between glints', () => {
+    const winter = Array(160).fill(0);
+    for (let i = 0; i < 30; i++) {
+        const points = new Set();
+        let dark = 0, bright = 0, flashes = 0, lit = false;
+        for (let frame = 0; frame < winter.length; frame++) {
+            const p = firefly(frame / 8, i * .73, i);
+            assert.ok(p.glow >= 0 && p.glow <= 1);
+            if (!p.glow) dark++;
+            bright = Math.max(bright, p.glow);
+            if (p.glow >= .25) {
+                if (!lit) flashes++;
+                if (i < 9) winter[frame]++;
+                points.add([Math.round(p.x), Math.round(p.y)].join(','));
+            }
+            lit = p.glow >= .25;
+        }
+        assert.ok(dark >= 24 && dark <= 58 && bright > .92);
+        assert.ok(flashes >= 4 && flashes <= 10);
+        assert.ok(points.size > 20);
+    }
+    assert.ok(winter.every(n => n > 0 && n < 9));
 });
 
 test('Snow multiplies the actual Ice share across rarity tiers by 1.5 and never starts a rain departure', () => {

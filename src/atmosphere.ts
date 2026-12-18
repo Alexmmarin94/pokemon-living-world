@@ -13,16 +13,23 @@ const keys = [
     [8, 255, 222, 174, .22], [11, 255, 252, 226, .05], [14, 255, 248, 213, .07],
     [16.5, 255, 223, 164, .21], [18.1, 241, 165, 127, .42], [19.4, 166, 135, 172, .56], [21, 79, 96, 152, .66], [24, 51, 83, 129, .69]
 ];
-// A wandering flight with shorter changes in direction during each pulse.
+// Stagger nearby lights so a dark pause for one insect can coincide
+// with a neighbor's flash. A smaller glint breaks up each long pulse.
+export function fireflyGlow(t: number, phase: number, i: number) {
+    const beat = t * (1.68 + Math.floor(i / 3) % 4 * .2) + i * 2.4;
+    const wave = Math.sin(beat + .64 * Math.sin(t * .67 + phase));
+    const u = clamp((wave + .68) / 1.36, 0, 1);
+    const glint = .78 + .22 * Math.sin(beat * 2 + t * .6 + phase);
+    return u * u * (3 - 2 * u) * glint;
+}
+
+// Keep flying through the dark part of the pulse.
 export function firefly(t: number, phase: number, i: number) {
     const s = t * (.64 + i % 5 * .06) + phase;
     return {
         x: Math.sin(s * .53) * 10 + Math.cos(s * 1.48) * 3,
         y: Math.cos(s * .87) * 6 + Math.sin(s * 1.92) * 1.6,
-        // A slow breath with a quicker glint on top. Even between flashes
-        // the moving core stays visible against dark leaves.
-        glow: .38 + .47 * (.5 + .5 * Math.sin(s * 1.24)) +
-            .15 * (.5 + .5 * Math.sin(s * 3.17 + i)) ** 3
+        glow: fireflyGlow(t, phase, i)
     };
 }
 export function light(hour: number) {
@@ -171,11 +178,12 @@ export class Atmosphere {
         }
         const flightTime = clock * (this.reducedMotion ? .28 : 1);
         const night = l.night > .2;
-        const count = night ? 19 + summer * 9 - winter * 8 : 16 + summer * 13 - winter * 12;
+        const count = night ? 16 + summer * 6 - winter * 7 : 16 + summer * 13 - winter * 12;
         for (let i = 0; i < Math.floor(count * ambient); i++) {
             const p = this.motes[i];
             if (night) {
                 const bug = firefly(flightTime, p.k, i);
+                if (!bug.glow) continue;
                 // Stagger the home patches across the pond, path and woods
                 // even in winter, when there are fewer insects.
                 const fx = 35 + (i * 3 % 5 + p.x / 512) * 88 + bug.x;
@@ -273,13 +281,14 @@ export class Atmosphere {
             }
             else if (v.kind === 'petals' || v.kind === 'fireflies' || v.kind === 'rustle') {
                 const fire = v.kind === 'fireflies', r = v.kind === 'rustle';
-                const count = r ? 7 : fire ? 15 : 19;
+                const count = r ? 7 : fire ? 8 : 19;
                 for (let i = 0; i < count; i++) {
                     const a = i * 2.39 + v.phase, spread = r ? 8 : 32;
                     const bug = fire && firefly(v.age, a, i);
                     const xx = x + Math.sin(a + v.age * .26) * spread + (bug ? bug.x : f * 26);
                     const yy = y + Math.cos(a * 2 + v.age * .2) * spread * .48 + (bug ? bug.y : r ? -f * 4 : f * 17);
-                    c.globalAlpha = Math.max(0, Math.sin(f * Math.PI)) * (.4 + .42 * Math.abs(Math.sin(v.age + i)));
+                    c.globalAlpha = Math.max(0, Math.sin(f * Math.PI)) *
+                        (bug ? bug.glow : .4 + .42 * Math.abs(Math.sin(v.age + i)));
                     dots(c, fire ? '#f8eca8' : r ? '#8da15a' : i % 2 ? '#e6b2ab' : '#f1d4b8', xx, yy, fire ? 1 : 2);
                 }
             }
