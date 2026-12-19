@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.19.2 — December 19, 2026
+
+- Embed the [trailer](docs/TRAILER.md) in GitHub’s player at the top of
+  the README and move the
+  pondside picture to the berry trees section.
+- Introduce the quiet wallpaper through Buneary’s crossing, Skitty’s game
+  with Cottonee and Jigglypuff’s lullaby. Keep the four seasons, changing
+  light and encounters in the second part of the 51.2-second film.
+- Add four bars to the score and check the new shots for camera movement.
+  The wallpaper and offline viewers are unchanged.
+
 ## v1.19.1 — December 19, 2026
 
 - Keep residents and their shadows visible beside the trees on the east

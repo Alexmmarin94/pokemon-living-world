@@ -1,33 +1,25 @@
 # Pokémon Living World — The Clearing
 
+<a id="trailer"></a>
+
+https://github.com/user-attachments/assets/437a637a-8578-4e04-8ec1-7781dfcac3f9
+
 **[Open the clearing](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
-**[Watch the trailer · 0:38](#trailer)** ·
 **[Special interaction gallery · 51 moments](docs/SIGNATURE_BEHAVIORS.md#named-moments)** ·
 [Things to watch for](#things-to-watch-for)
 
-![Pokémon in the clearing with the new pair of berry trees to the left of the pond](docs/captures/pondside/berry-trees.png)
+**A quiet living wallpaper for your desk.** Leave the clearing open while
+you work, study or take a break. Glance over and you might catch Skitty
+chasing a tuft of cotton or Jigglypuff singing a friend to sleep. The Pokémon
+find each other on their own as the light, weather and seasons change.
 
-A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
-relaxing visual companion during work, study, or other desktop sessions. Pokémon
-wander, swim, fly, chat, and eat berries while the light and weather change around
-them. There are no tasks or scores: just a small world to leave running nearby.
+Designed for a small second monitor, the clearing grew out of specific
+ADHD-related needs for gentle movement and a place to rest the eyes
+without having to keep interacting. The wallpaper is **intentionally
+silent** so it can sit alongside music, calls or quiet work.
 
-The design grew out of specific ADHD-related needs: gentle background movement,
-something pleasant to glance at, and no demands to keep interacting. It is
-**intentionally silent**, so it can accompany music, calls, or quiet work without
-adding another source of sound. These are the preferences behind this project;
-people with ADHD can have very different sensory and attention needs.
-
-## Trailer
-
-[![Watch the trailer with music. Togepi and Pichu share a heart beside the pond.](public/trailer/poster.jpg)](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/)
-
-[Watch with sound](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) · [Open the MP4](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/clearing.mp4)
-
-Watch the same friends through all four seasons, then follow the light
-from dawn to night. Look for Psyduck’s floating stones, Pichu’s half of a
-heart and the answering lights on the lake. The original instrumental
-*By the Stepping Stone* plays only in the trailer.
+Turn on sound in the video controls to hear *By the Stepping Stone*,
+the original music for the trailer. [Larger player](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) · [MP4 · 0:51](public/trailer/clearing.mp4)
 
 ## Live wallpaper
 
@@ -243,6 +235,8 @@ activity and clock. Choosing **Night** under **Time** alone leaves visits active
 
 ## At the berry trees
 
+![Pokémon in the clearing with a pair of berry trees to the left of the pond](docs/captures/pondside/berry-trees.png)
+
 Select a picture to watch the same Pecha Berry picked three different ways.
 Each close-up opens in a separate preview and leaves your saved clearing alone.
 
@@ -327,7 +321,7 @@ minutes or so, with plenty of quiet stretches in between.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.19.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.19.1)
+[v1.19.2 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.19.2)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -489,7 +483,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.19.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.19.1.zip)
+Download the [complete v1.19.2 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.19.2.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

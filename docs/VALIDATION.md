@@ -1,5 +1,19 @@
 # Validation
 
+## Trailer introduction in v1.19.2
+
+The [film](TRAILER.md) runs for 51.2 seconds. It has 1,536 frames at 30 fps
+and a matching 48 kHz stereo track. The first 16 seconds introduce the
+wallpaper before the four seasons appear. The [stability check](../tests/trailer-stability.mjs)
+tracks the trail sign in five shots, including the two new encounters.
+Its edge stayed at x = 509 throughout all 264 frames of Skitty’s game and
+Jigglypuff’s lullaby. The other three shots retained their earlier positions.
+
+The [player check](../tests/trailer-browser.mjs) passed on Chromium and
+WebKit from a local file, a complete HTTP response and byte ranges. Both
+engines opened the poster, played with sound enabled and could jump to
+Gyarados at 43 seconds. The film and soundtrack load only in the player.
+
 ## East bank and trailer in v1.19.1
 
 The [bank check](../tests/bank-browser.mjs) follows Buneary over the

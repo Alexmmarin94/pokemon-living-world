@@ -6,16 +6,19 @@ const film = process.argv[2] ?? 'public/trailer/clearing.mp4';
 const metadata = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', film]));
 const video = metadata.streams.find(s => s.codec_type === 'video');
 const audio = metadata.streams.find(s => s.codec_type === 'audio');
-assert.deepEqual([video.width, video.height, video.r_frame_rate, Number(video.nb_frames)], [1536, 864, '30/1', 1152]);
+assert.deepEqual([video.width, video.height, video.r_frame_rate, Number(video.nb_frames)], [1536, 864, '30/1', 1536]);
+assert.ok(Number(video.duration) <= 60);
 assert.deepEqual([audio.codec_name, audio.channels, Number(audio.sample_rate)], ['aac', 2, 48000]);
 assert.ok(Math.abs(Number(video.duration) - Number(audio.duration)) < 1 / 30);
 
 // Track the edge of the wooden sign in the actual footage. Averaging ten
 // scan lines ignores small changes in daylight and compression noise.
 for (const [name, first, count, edge, y] of [
-    ['Torchic', 480, 84, 495, 269],
-    ['Psyduck', 564, 72, 464, 224],
-    ['Pichu', 636, 84, 416, 271]
+    ['Skitty', 216, 144, 509, 248],
+    ['Jigglypuff', 360, 120, 509, 248],
+    ['Torchic', 864, 84, 495, 269],
+    ['Psyduck', 948, 72, 464, 224],
+    ['Pichu', 1020, 84, 416, 271]
 ]) {
     const x = edge - 64, width = 96, height = 10;
     const strip = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(first / 30), '-i', film, '-frames:v', String(count),

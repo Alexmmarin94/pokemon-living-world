@@ -34,6 +34,14 @@ async function scene({ name, hour, season, seed }) {
     if (name.startsWith('P-')) {
         signaturePreview(w, 'signature-pair', new URLSearchParams({scene: name}));
         if (w.cozy.scene?.id !== name) throw Error('Missing moment ' + name);
+    } else if (name === 'pond') {
+        steppingStonePreview(w, 427, false);
+        const fish = water(129,332,147);
+        fish.path = [{x:397,y:147}];
+        setState(fish,'swim',60);
+        water(270,414,116);
+        water(118,421,172);
+        land(1,270,180);
     } else if (name === 'hop') steppingStonePreview(w, 427, false);
     else if (name === 'rain') {
         showerPreview(w);
@@ -106,15 +114,20 @@ async function scene({ name, hour, season, seed }) {
 }
 
 const shots = [
-    ['intro',13,'summer',0,10], ['calendar',13,'summer',0,14],
+    ['intro',13,'summer',0,10], ['pond',14,'summer',0,7,427],
+    ['P-36',14,'spring',0,13], ['P-09',16.5,'summer',5,18],
+    ['calendar',13,'summer',0,14],
     ['talk',14,'spring',0,11], ['hop',13,'summer',0,6,427], ['berry',14,'autumn',0,12],
     ['P-45',13,'summer',0,11], ['P-42',14,'spring',0,12], ['rain',13,'summer',0,10,5282],
     ['run',17,'autumn',0,12], ['lake',14,'summer',0,16], ['P-51',22,'summer',2,11], ['rest',16,'autumn',18,32,5255]
 ];
 
-// 48 beats at 75 BPM. Name, beats, game ages, locked [center X, center Y, integer scale], caption.
+// 64 beats at 75 BPM. Name, beats, game ages, locked [center X, center Y, integer scale], caption.
 const edit = [
     ['intro',4,3.8,7.0,[201,117,5]],
+    ['pond',5,1.15,5.15,[325,192,4],'A LIVING WALLPAPER FOR YOUR DESK'],
+    ['P-36',6,1.6,8.4,[235,154,7],'POKÉMON MEET AND PLAY ON THEIR OWN'],
+    ['P-09',5,6.55,14.95,[235,154,7],'JUST SIT BACK AND UNWIND'],
     ['calendar',16,.6,13.4,[256,150,3]],
     ['talk',3.5,5.3,10.34,[237,151,7],'A CHAT TURNS INTO A DANCE'],
     ['P-45',3,2.15,6.6,[236,154,8],'PSYDUCK LIFTS THREE STONES'],
@@ -189,7 +202,7 @@ try {
             index += count;
         }
     }
-    if (!scout && index!==1152) throw Error('Incorrect running time.');
+    if (!scout && index!==1536) throw Error('Incorrect running time.');
     if (errors.length) throw Error(errors.join('\n'));
 } finally {
     await browser?.close();

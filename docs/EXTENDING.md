@@ -6,7 +6,7 @@ dialog in `src/contact.ts` uses screen coordinates and has no network
 requests of its own. Verify touch, Escape, the keyboard shortcuts and
 `controls=0` in the viewer and wallpaper after changing either corner.
 
-The README presents the [trailer](TRAILER.md) near the top. Keep all
+The README starts with a [native GitHub video](TRAILER.md#github-playback). Keep all
 film assets separate from the renderer, the offline viewers and saved worlds.
 
 ## Extend a signature

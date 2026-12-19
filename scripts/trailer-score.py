@@ -12,7 +12,7 @@ from scipy.io import wavfile
 RATE = 48000
 BEAT = .8
 rng = np.random.default_rng(14019)
-BARS = 12
+BARS = 16
 n = round(RATE * BARS * 4 * BEAT)
 mix = np.zeros((n, 2))
 room = np.zeros_like(mix)
@@ -56,7 +56,12 @@ def note(at, midi, beats, amp, kind="keys", pan=0):
 
 # Bass note, upper voicing, passing note. Leave space between the answers.
 chords = [
-    (43,[54,57,59,62],38), (45,[52,57,59,61],40), (42,[52,57,61,64],37),
+    (43,[54,57,59,62],38),
+    # A quiet four-bar introduction. A short answer in the upper voice
+    # follows Skitty across the path, then settles into the lullaby.
+    (42,[52,57,61,64],37), (35,[50,54,57,61],42),
+    (40,[50,54,55,59],47), (43,[50,54,57,59],38),
+    (45,[52,57,59,61],40), (42,[52,57,61,64],37),
     (35,[50,54,57,61],42), (40,[50,54,55,59],47), (33,[49,55,59,66],40),
     (38,[49,52,54,57],45), (43,[50,54,57,59],45), (35,[50,54,57,61],42),
     (40,[50,54,55,59],47), (33,[49,55,59,66],40), (38,[50,54,57,59,64],38)
@@ -76,6 +81,10 @@ for bar,(root,voicing,step) in enumerate(chords):
 
 phrases = [
     [(0.48,74,.86),(1.54,78,.39),(2,81,.98),(3.23,78,.41)],
+    [(.12,76,1.42),(1.94,73,.53),(2.62,69,1.1)],
+    [(.32,71,.73),(1.56,74,.37),(2.14,78,.81),(3.30,81,.38)],
+    [(.09,79,.82),(1.24,78,.39),(1.85,76,1.2),(3.38,74,.38)],
+    [(.20,71,1.23),(1.96,69,.65),(2.86,74,.88)],
     [(.03,76,1.4),(1.76,73,.49),(2.52,71,.52),(3.2,69,.65)],
     [(.07,73,.95),(1.1,76,.45),(1.68,78,1.18),(3.22,73,.46)],
     [(.22,71,1.04),(1.57,74,.43),(2.10,78,.77),(3.02,81,.6)],
@@ -92,13 +101,13 @@ assert len(phrases) == BARS
 for bar,phrase in enumerate(phrases):
     for j,(offset,midi,length) in enumerate(phrase):
         at = 4*bar + offset
-        bell = bar in (0,3,4,7,10) or (bar==BARS-1 and j)
+        bell = bar in (0,2,4,7,8,11,14) or (bar==BARS-1 and j)
         note(at,midi,length,.094 if bell else .076,"chime" if bell else "reed",-.12 if bell else .10)
         if j==0 or length >= .95:
             note(at+.55,midi,.45,.023,"chime",.42)
-    if bar in (5,6,7,10):
+    if bar in (9,10,11,14):
         # Two high drops answer the friends, the puddle and the lake lights.
-        for j,key in enumerate(([83,86] if bar==6 else [81,78])):
+        for j,key in enumerate(([83,86] if bar==10 else [81,78])):
             note(4*bar+.42+j*.31,key,.18,.033,"chime",-.38+.67*j)
 
 
@@ -108,7 +117,7 @@ def brush(beat, freq, gain, decay, pan):
     put(beat*BEAT + rng.uniform(.002,.016), air*np.exp(-t/decay)*np.minimum(1,t*180),gain,pan,.09)
 
 
-for bar in range(1,BARS-1):
+for bar in range(5,BARS-1):
     base = bar*4
     t = np.arange(int(.38*RATE))/RATE
     kick = np.sin(2*np.pi*(57*t + 1.8*(1-np.exp(-t*26)))) * np.exp(-13*t) * np.minimum(1,t*180)
