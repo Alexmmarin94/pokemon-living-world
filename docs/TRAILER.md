@@ -3,9 +3,11 @@
 [Watch the trailer](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) ·
 [Open the MP4](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/clearing.mp4)
 
-The 28.8-second cut uses the game’s 512 × 300 renderer with a 16:9 camera.
-The camera records 30 frames per second with nearest-neighbor sampling.
-The actors and camera are staged for the film. The simulation supplies the
+The 38.4-second cut uses the game’s 512 × 300 renderer with a 16:9 camera.
+Every shot keeps the same center and whole-number scale from start to finish.
+The film runs at 30 frames per second. Each game pixel always covers the same
+square of output pixels within a shot, including on close views of the pond.
+The cast and framing are staged for the film. The simulation supplies the
 poses, expressions, rain, splashes, lighting and timing within each scene.
 Several encounters play faster to fit the edit. The [full scenes](SIGNATURE_BEHAVIORS.md#named-moments)
 can also be watched at their usual pace.
@@ -13,13 +15,24 @@ can also be watched at their usual pace.
 | Time | Picture |
 | --- | --- |
 | 0:00 | Pikachu and Eevee chat beneath the title. |
-| 0:03 | The same view moves through spring dawn, summer day, autumn dusk and winter night. |
-| 0:10 | Torchic and Eevee hop in turn, Psyduck levitates stones and two halves of a heart meet. |
-| 0:16 | Wooper splashes in a puddle. Suicune runs down the path. |
-| 0:21 | Gyarados rises from the lake. Staryu and Chinchou answer each other after dark. |
-| 0:26 | A few friends sleep around Charmander’s fire. |
+| 0:03 | **Through the seasons** takes the same clearing from pink spring blossoms to summer, autumn and winter. |
+| 0:10 | **As the day goes by** shows dawn, day, dusk and night over the summer meadow. |
+| 0:16 | Torchic and Eevee hop for joy. |
+| 0:19 | Psyduck lifts three stones and Eevee steps back. |
+| 0:21 | Togepi and Pichu bring two halves of a heart together. |
+| 0:24 | Wooper jumps in a puddle and sprays water in both directions. |
+| 0:26 | Suicune races down the trail, leaving a blue shimmer. |
+| 0:29 | A shadow grows under the water and Gyarados rises from the lake. |
+| 0:32 | Staryu flashes red. Chinchou answers in gold, then both lights shine together. |
+| 0:35 | A few friends sleep around Charmander’s fire. |
 
-*By the Stepping Stone* is a 36-beat instrumental at 75 BPM. The score
+The two landscape chapters share one continuous take. A soft wipe reveals
+each new look across the clearing. Both sides come from the same world at
+the same instant. The four seasons hold the time at 1 pm, then the light
+changes over one summer landscape. Watch the little bird cross the pond
+without breaking its flight as the colors change.
+
+*By the Stepping Stone* is a 48-beat instrumental at 75 BPM. The score
 synthesizes electric piano, chimes, a soft reed, bass and brushed percussion.
 There is no dialogue. The film uses the [existing credited artwork](../THIRD_PARTY_NOTICES.md).
 
@@ -45,18 +58,23 @@ ffmpeg -y -framerate 30 -i "$work/frame-%04d.png" -i "$work/score.wav" \
   -metadata comment="Original music: By the Stepping Stone" public/trailer/clearing.mp4
 cp "$work/poster.jpg" public/trailer/poster.jpg
 cp "$work/stone.png" docs/captures/showers/stone.png
+node tests/trailer-stability.mjs
 npm run build
 node tests/trailer-browser.mjs chromium
 node tests/trailer-browser.mjs webkit
 ```
 
 For a quick look, use `--scout` for raw game frames every half second or
-`--proof` for three framed stills per shot. The edit in [trailer.mjs](../scripts/trailer.mjs)
-specifies the shot lengths in beats and the start and end ages in game seconds.
+`--proof` for three framed stills per shot and one per beat in the landscape
+chapters. The edit in [trailer.mjs](../scripts/trailer.mjs) specifies the
+shot lengths in beats, start and end ages in game seconds, camera center
+in world pixels and integer magnification. Keep the 1,152 frames in sync
+with the 12 bars of the score. Check the sign and the pier in adjacent
+frames to catch any camera movement.
 [trailer-art.mjs](../scripts/trailer-art.mjs) draws the type, stars, captions
 and cover. The cover and MP4 belong in `public/trailer/`. Leave the raw
 frames and WAV in the temporary directory.
 
-GitHub displays a linked poster in the README. The Site player starts on
-a tap or click and includes a direct MP4 link and a scene description.
+The Site player starts on a tap or click and includes a direct MP4 link
+and a scene description. Keep the film, music and cover out of the wallpaper.
 Test both whole-file and byte-range responses after changing the player.

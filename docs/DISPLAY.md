@@ -99,8 +99,10 @@ device pixel fits per world pixel.
 [Full portrait screenshot](captures/framing/portrait-390x844.png)
 
 The clearing is the inhabited area. Across its boundary, woodland shapes and
-muted colors pick up the light of the scene. The soft shadow at the edge marks
-where residents come and go.
+muted colors pick up the light of the scene. A soft shadow marks the
+edge of the map. A Pokémon walking beside the trees on the east bank
+stays fully opaque, even when the forest frame is visible. Walkers fade at
+the two trail openings as they enter or leave.
 
 ![Suicune entering from the north, shown at 1024 × 600 and with a woodland frame at 1024 × 768](captures/framing/edge-arrival.gif)
 

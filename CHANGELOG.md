@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.19.1 — December 19, 2026
+
+- Keep residents and their shadows visible beside the trees on the east
+  bank. The forest margin no longer makes a walker fade after a crossing.
+  Leave the trail entrances, flights, dives and tall-grass exits intact.
+- Recut the [trailer](docs/TRAILER.md) with wider, fixed cameras and
+  captions for each encounter. Follow one group through four seasons and
+  four times of day. Extend the original score to match the 38.4-second film.
+- Rebuild the website, standalone viewer and local Plash wallpaper.
+
 ## v1.19.0 — December 19, 2026
 
 - Add [seven encounters](docs/SIGNATURE_BEHAVIORS.md#new-in-v1190),

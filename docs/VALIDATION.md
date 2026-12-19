@@ -1,5 +1,32 @@
 # Validation
 
+## East bank and trailer in v1.19.1
+
+The [bank check](../tests/bank-browser.mjs) follows Buneary over the
+stepping stone, then samples five walkable positions on the east bank.
+At x = 492 the old frame reduced opacity to about 32%. At x = 500 the
+sprite disappeared. All five positions now have full body opacity and
+matching pixels with and without a forest margin in Chromium and WebKit.
+The [edge tests](../tests/frame-edges.test.mjs) cover the two trail
+openings, flyovers, runners and the inhabited banks.
+
+The [camera check](../tests/trailer-stability.mjs) tracks the left edge of
+the wooden sign in the encoded film. Follow the strongest drop in brightness
+across ten adjacent rows. The comparison uses the uncompressed frames from
+the earlier cut and checks the new cut both before and after encoding.
+
+| Scene | Previous horizontal range | New horizontal range | Frames checked in the new MP4 |
+| --- | ---: | ---: | ---: |
+| Torchic and Eevee | 17 px | 0 px | 84 |
+| Psyduck and Eevee | 50 px | 0 px | 72 |
+| Togepi and Pichu | 24 px | 0 px | 84 |
+
+The new cut has 1,152 frames at 30 fps. Both the video and the 48 kHz stereo
+track last 38.4 seconds. Chromium and WebKit played the film from disk,
+from a full HTTP response and from byte ranges. Both could seek to the
+Gyarados scene with audio enabled. The three 72-hour simulation profiles
+also passed. Native Plash requires macOS and was outside this Linux run.
+
 ## Conversations, encounters and the trailer in v1.19.0
 
 The [conversation sampler](../tests/conversation-frequency.mjs) follows

@@ -1,7 +1,7 @@
 # Pokémon Living World — The Clearing
 
 **[Open the clearing](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
-**[Watch the trailer · 0:29](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/)** ·
+**[Watch the trailer · 0:38](#trailer)** ·
 **[Special interaction gallery · 51 moments](docs/SIGNATURE_BEHAVIORS.md#named-moments)** ·
 [Things to watch for](#things-to-watch-for)
 
@@ -18,13 +18,18 @@ something pleasant to glance at, and no demands to keep interacting. It is
 adding another source of sound. These are the preferences behind this project;
 people with ADHD can have very different sensory and attention needs.
 
+## Trailer
+
 [![Watch the trailer with music. Togepi and Pichu share a heart beside the pond.](public/trailer/poster.jpg)](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/)
 
 [Watch with sound](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) · [Open the MP4](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/clearing.mp4)
 
-Follow the clearing from spring dawn to winter night. Watch Wooper splash
-in a puddle, Suicune cross the trail and Gyarados rise from the lake.
-The original instrumental *By the Stepping Stone* plays only in the trailer.
+Watch the same friends through all four seasons, then follow the light
+from dawn to night. Look for Psyduck’s floating stones, Pichu’s half of a
+heart and the answering lights on the lake. The original instrumental
+*By the Stepping Stone* plays only in the trailer.
+
+## Live wallpaper
 
 **[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=28.8&weather=auto&fps=30&view=fit)** ·
 [Watch the clearing fall asleep](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
@@ -322,7 +327,7 @@ minutes or so, with plenty of quiet stretches in between.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.19.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.19.0)
+[v1.19.1 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.19.1)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -484,7 +489,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.19.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.19.0.zip)
+Download the [complete v1.19.1 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.19.1.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

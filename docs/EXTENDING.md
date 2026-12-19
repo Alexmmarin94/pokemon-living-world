@@ -6,7 +6,7 @@ dialog in `src/contact.ts` uses screen coordinates and has no network
 requests of its own. Verify touch, Escape, the keyboard shortcuts and
 `controls=0` in the viewer and wallpaper after changing either corner.
 
-The README links to the [trailer](TRAILER.md) through its poster. Keep all
+The README presents the [trailer](TRAILER.md) near the top. Keep all
 film assets separate from the renderer, the offline viewers and saved worlds.
 
 ## Extend a signature
@@ -182,6 +182,9 @@ ground poses in both palettes. The trail and its shoulders inside the margin
 are reserved for crossings. The vertical fade for dry ground poses follows
 the crossing itself. Use `crossingTrail()` for both greetings and field notes.
 An ordinary approach to the exit is still interactive until the final leg.
+Use [residentEdges](../src/frame-edges.ts) for both the body and its shadow.
+Walkable banks remain opaque right up to the trees. Test the crossing with
+and without the forest frame in [bank-browser.mjs](../tests/bank-browser.mjs).
 For a new grass visitor, check the normal and shiny resting
 poses against a foreground tuft at native scale and in the wind. The saved
 visit can carry a pending arrival so a reload resumes it at the same place.
