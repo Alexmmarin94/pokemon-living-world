@@ -7,6 +7,7 @@ import { specialBrowser } from './special-browser.mjs';
 import { restBrowser } from './rest-browser.mjs';
 import { feedingBrowser } from './feeding-browser.mjs';
 import { passingBrowser } from './passing-browser.mjs';
+import { bankBrowser } from './bank-browser.mjs';
 // Optional real-browser check. The output path is printed when every assertion passes.
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -263,6 +264,7 @@ try {
     await specialBrowser(browser, base, output, errors);
     await restBrowser(browser, base, output, errors);
     await passingBrowser(browser, base);
+    await bankBrowser(browser, base);
     await feedingBrowser(browser, base);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);

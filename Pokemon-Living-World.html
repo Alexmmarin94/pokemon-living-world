@@ -7621,6 +7621,7 @@ function feather(c, width, depth, margin, base, phase) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EDGE_FADE_PIXELS = void 0;
 exports.framedEdges = framedEdges;
+exports.residentEdges = residentEdges;
 exports.edgeOpacity = edgeOpacity;
 const types_js_1 = require("./types.js");
 function framedEdges(layout) {
@@ -7631,6 +7632,16 @@ function framedEdges(layout) {
     return left || right || top || bottom ? { left, right, top, bottom } : undefined;
 }
 exports.EDGE_FADE_PIXELS = 16;
+const trail = { left: false, right: false, top: true, bottom: true };
+// Only journeys that actually cross the frame need a fade. The east bank
+// is playable all the way to the trees, even with a visible forest margin.
+function residentEdges(a, framed) {
+    if (a.passage === 'trail')
+        return trail;
+    if (a.lane === 'air' || a.species.appearance === 'extraordinary')
+        return framed;
+    return undefined;
+}
 // A character emerges as a whole after its sampled sprite cell enters the clearing.
 // The same distance rule fades it out before any painted pixels can be cut.
 function edgeOpacity(edges, x, y, width, height) {
@@ -11163,13 +11174,6 @@ function residentOpacity(a, progress) {
         alpha *= progress;
     return alpha;
 }
-function residentEdges(a, framed, wet) {
-    if (a.passage === 'trail')
-        return { left: !!framed?.left, right: !!framed?.right, top: true, bottom: true };
-    if (!framed || wet || a.lane === 'air' || a.species.appearance === 'extraordinary')
-        return framed;
-    return { ...framed, top: false, bottom: false };
-}
 class Renderer {
     canvas;
     assets;
@@ -11434,7 +11438,7 @@ class Renderer {
             const afloat = wet && a.mode === 'water' && jump < 1 ? bob : 0;
             const cut = Math.max(0, Math.round(dip - peek - afloat)), h = wet ? (0, types_js_1.clamp)(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY + afloat - anchor + cut);
-            const exposure = (0, frame_edges_js_1.edgeOpacity)(residentEdges(a, this.frameEdges, wet), x, dy, sheet.w, h);
+            const exposure = (0, frame_edges_js_1.edgeOpacity)((0, frame_edges_js_1.residentEdges)(a, this.frameEdges), x, dy, sheet.w, h);
             const opacity = exposure * hide * (0, types_js_1.clamp)(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
             if (opacity <= 0)
                 return;
@@ -11752,7 +11756,7 @@ class Renderer {
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
             const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
-            const edges = residentEdges(a, this.frameEdges, wet), outline = edges && this.assets.reference(a.species);
+            const edges = (0, frame_edges_js_1.residentEdges)(a, this.frameEdges), outline = edges && this.assets.reference(a.species);
             const exposure = outline ? (0, frame_edges_js_1.edgeOpacity)(edges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
             const depth = between(a.prevDepth, a.depth, f);
             const surface = passage ? (0, types_js_1.clamp)((.70 - depth) / .49, 0, 1) : 1;

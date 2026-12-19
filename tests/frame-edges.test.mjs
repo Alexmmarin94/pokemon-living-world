@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { framedEdges, edgeOpacity } from '../dist/modules/frame-edges.js';
+import { framedEdges, edgeOpacity, residentEdges } from '../dist/modules/frame-edges.js';
 import { presentation } from '../dist/modules/display.js';
 
 const sides = (width, height, view = 'fit') => framedEdges(presentation(width, height, 1, view, 'center'));
@@ -12,6 +12,24 @@ test('Exposure changes only on map sides next to a visible forest margin', () =>
     assert.deepEqual(sides(1600, 600), { left: true, right: true, top: false, bottom: false });
     assert.deepEqual(sides(520, 390, 'integer'), { left: true, right: true, top: true, bottom: true });
     assert.equal(edgeOpacity(sides(1024, 600), -27, -16, 81, 60), 1);
+});
+
+test('Residents keep their opacity by the trees while real journeys still fade', () => {
+    const wide = sides(1600, 600), tall = sides(390, 844);
+    const walker = { lane: 'land', species: {} };
+    for (const a of [walker, { ...walker, lane: 'water' }, { ...walker, passage: 'trail' }]) {
+        const edges = residentEdges(a, wide);
+        for (const x of [-4, 8, 476, 488]) assert.equal(edgeOpacity(edges, x, 232, 32, 32), 1);
+    }
+    for (const framed of [undefined, wide, tall]) {
+        const path = residentEdges({ ...walker, passage: 'trail' }, framed);
+        assert.equal(edgeOpacity(path, 200, 8, 32, 32), .5);
+        assert.equal(edgeOpacity(path, 200, 260, 32, 32), .5);
+        assert.equal(edgeOpacity(residentEdges(walker, framed), 200, 8, 32, 32), 1);
+    }
+    assert.equal(edgeOpacity(residentEdges({ lane: 'air' }, wide), 472, 80, 32, 32), .5);
+    const runner = { lane: 'land', species: { appearance: 'extraordinary' } };
+    assert.equal(edgeOpacity(residentEdges(runner, tall), 160, 8, 32, 32), .5);
 });
 
 test('Full native runner and flyover cells emerge and recede at the same rate', () => {

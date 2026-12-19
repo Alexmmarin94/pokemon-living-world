@@ -28,14 +28,14 @@ try {
         const video = page.locator('video');
         await page.waitForFunction(()=>document.querySelector('video').readyState >= 1,null,{timeout:12000});
         const meta = await video.evaluate(v=>[v.paused,v.muted,v.videoWidth,v.videoHeight,Math.round(v.duration*10),new URL(v.currentSrc).protocol]);
-        assert.deepEqual(meta,[true,false,1536,864,288,{whole:'blob:',ranges:'http:',file:'file:'}[mode]]);
+        assert.deepEqual(meta,[true,false,1536,864,384,{whole:'blob:',ranges:'http:',file:'file:'}[mode]]);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
         await page.getByRole('button',{name:'Play trailer with music'}).tap();
         await page.waitForFunction(()=>document.querySelector('video').currentTime > .2);
-        await video.evaluate(v=>{v.currentTime = 21;});
+        await video.evaluate(v=>{v.currentTime = 30;});
         await page.waitForFunction(()=>{
             const v = document.querySelector('video');
-            return v.currentTime > 21.3 && !v.seeking && !v.paused && !v.muted;
+            return v.currentTime > 30.3 && !v.seeking && !v.paused && !v.muted;
         });
         assert.deepEqual(errors,[]);
         console.log(engine, mode, 'poster, playback and seek passed');

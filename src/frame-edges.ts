@@ -1,3 +1,4 @@
+import type { Resident } from './behaviour.js';
 import type { Presentation } from './display.js';
 import { clamp } from './types.js';
 
@@ -11,6 +12,16 @@ export function framedEdges(layout: Presentation) {
 
 export type FramedEdges = ReturnType<typeof framedEdges>;
 export const EDGE_FADE_PIXELS = 16;
+
+const trail = { left: false, right: false, top: true, bottom: true };
+
+// Only journeys that actually cross the frame need a fade. The east bank
+// is playable all the way to the trees, even with a visible forest margin.
+export function residentEdges(a: Resident, framed: FramedEdges): FramedEdges {
+    if (a.passage === 'trail') return trail;
+    if (a.lane === 'air' || a.species.appearance === 'extraordinary') return framed;
+    return undefined;
+}
 
 // A character emerges as a whole after its sampled sprite cell enters the clearing.
 // The same distance rule fades it out before any painted pixels can be cut.

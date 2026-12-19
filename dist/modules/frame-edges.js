@@ -7,6 +7,16 @@ export function framedEdges(layout) {
     return left || right || top || bottom ? { left, right, top, bottom } : undefined;
 }
 export const EDGE_FADE_PIXELS = 16;
+const trail = { left: false, right: false, top: true, bottom: true };
+// Only journeys that actually cross the frame need a fade. The east bank
+// is playable all the way to the trees, even with a visible forest margin.
+export function residentEdges(a, framed) {
+    if (a.passage === 'trail')
+        return trail;
+    if (a.lane === 'air' || a.species.appearance === 'extraordinary')
+        return framed;
+    return undefined;
+}
 // A character emerges as a whole after its sampled sprite cell enters the clearing.
 // The same distance rule fades it out before any painted pixels can be cut.
 export function edgeOpacity(edges, x, y, width, height) {

@@ -89,37 +89,41 @@ async function scene({ name, hour, season, seed }) {
     }));
     const renderer = new Renderer(document.querySelector('canvas'), assets, cfg.seed);
     renderer.resize();
-    window.at = t => {
+    window.at = (t, light) => {
         while (w.time + STEP <= t) w.step(STEP, stamp + w.time * 1000);
+        // Paint both sides of each wipe from one simulation tick. Only the
+        // light and foliage change, so even a flying visitor stays registered.
+        const { hour, season } = w.env, before = season.preview;
+        if (light) {
+            w.env.hour = light.hour;
+            season.preview = light.season;
+        }
         renderer.draw(w, (t - w.time) / STEP);
+        w.env.hour = hour;
+        season.preview = before;
         return renderer.canvas;
     };
 }
 
 const shots = [
-    ['intro',13,'summer',0,10], ['spring',6.5,'spring',0,6], ['summer',13,'summer',2,9],
-    ['autumn',18.5,'autumn',3,10], ['winter',21,'winter',0,9],
+    ['intro',13,'summer',0,10], ['calendar',13,'summer',0,14],
     ['talk',14,'spring',0,11], ['hop',13,'summer',0,6,427], ['berry',14,'autumn',0,12],
     ['P-45',13,'summer',0,11], ['P-42',14,'spring',0,12], ['rain',13,'summer',0,10,5282],
     ['run',17,'autumn',0,12], ['lake',14,'summer',0,16], ['P-51',22,'summer',2,11], ['rest',16,'autumn',18,32,5255]
 ];
 
-// 36 beats at 75 BPM. Each cut advances the simulation between two real ages,
-// with an optional pan and change in the width of the camera in meadow pixels.
+// 48 beats at 75 BPM. Name, beats, game ages, locked [center X, center Y, integer scale], caption.
 const edit = [
-    ['intro',4,3.8,7.0,[201,117,285,0,1,-16]],
-    ['spring',2,.6,2.2,[240,148,476,1,0,0],'SPRING · DAWN','#ffc6d1'],
-    ['summer',2,2.2,3.8,[241,148,476,1,0,0],'SUMMER · DAY','#ffe588'],
-    ['autumn',2,3.8,5.4,[242,148,476,1,0,0],'AUTUMN · DUSK','#ffc57f'],
-    ['winter',2,5.4,7,[243,148,476,1,0,0],'WINTER · NIGHT','#abe7ff'],
-    ['talk',4,5.1,10.38,[237,149,154,0,0,-6],'GOOD NEWS TRAVELS FAST'],
-    ['P-45',2,2.6,6.1,[235,154,151,3,0,-6]],
-    ['P-42',2,5,9.8,[244,148,125,0,-1,-5]],
-    ['rain',3,5,7.55,[187,160,132,2,0,-3],'A REASON TO LOVE THE RAIN'],
-    ['run',3,3.2,5.75,[187,87,252,-38,121,0],'A LEGEND ON THE TRAIL'],
-    ['lake',4,4.35,8.55,[371,130,243,-1,1,-24]],
-    ['P-51',2,7.25,10.9,[371,146,153,0,0,0]],
-    ['rest',4,22,25.2,[219,173,192,0,0,32],'REST A WHILE']
+    ['intro',4,3.8,7.0,[201,117,5]],
+    ['calendar',16,.6,13.4,[256,150,3]],
+    ['talk',3.5,5.3,10.34,[237,151,7],'A CHAT TURNS INTO A DANCE'],
+    ['P-45',3,2.15,6.6,[236,154,8],'PSYDUCK LIFTS THREE STONES'],
+    ['P-42',3.5,4.4,10.1,[242,148,8],'PICHU FINDS THE OTHER HALF'],
+    ['rain',3,5,7.55,[178,161,8],'WOOPER LOVES A GOOD PUDDLE'],
+    ['run',3,3.3,5.51,[188,139,4],'SUICUNE RACES DOWN THE TRAIL'],
+    ['lake',4.5,4.25,8.7,[358,134,5],'GYARADOS RISES FROM THE LAKE'],
+    ['P-51',3.5,1.9,10.95,[373,146,8],'ONE LIGHT ANSWERS ANOTHER'],
+    ['rest',4,22,25.2,[219,173,6],'REST TOGETHER BY THE FIRE']
 ];
 
 try {
@@ -167,25 +171,25 @@ try {
                 await fs.writeFile(join(output, name + '-' + Math.round(t*10) + '.png'), Buffer.from(data,'base64'));
             }
         } else {
-            const [,beats,from,to,camera,caption,ink] = cut;
-            const shot = {name,beats,start:from,end:to,camera,caption,ink};
+            const [,beats,from,to,camera,caption] = cut;
+            const shot = {name,beats,start:from,end:to,camera,caption};
             const count = beats*24;
             console.log(name, index, count);
             for (let frame=0; frame<count; frame++) {
-                if (proof && ![.2,.5,.75].map(x=>Math.floor(x*count)).includes(frame)) continue;
+                if (proof && !(name === 'calendar' ? frame % 24 === 0 : [.2,.5,.75].some(x=>Math.floor(x*count) === frame))) continue;
                 const data = await page.evaluate(([s,u])=>window.frame(s,u),[shot,frame/count]);
-                const file = proof ? name+'-'+Math.round(frame/count*100) : 'frame-'+String(index+frame).padStart(4,'0');
+                const file = proof ? name+'-'+(name === 'calendar' ? frame/24 : Math.round(frame/count*100)) : 'frame-'+String(index+frame).padStart(4,'0');
                 await fs.writeFile(join(output,file+'.png'),Buffer.from(data,'base64'));
             }
             if (name==='P-42') {
                 await page.evaluate(scene,{name,hour,season,seed});
-                const poster = await page.evaluate(s=>window.frame(s,0,true),{...shot,start:8.6,camera:[244,143,172,0,0,0]});
+                const poster = await page.evaluate(s=>window.frame(s,0,true),{...shot,start:8.6,camera:[244,143,9]});
                 await fs.writeFile(join(output,'poster.jpg'),Buffer.from(poster,'base64'));
             }
             index += count;
         }
     }
-    if (!scout && index!==864) throw Error('Incorrect running time.');
+    if (!scout && index!==1152) throw Error('Incorrect running time.');
     if (errors.length) throw Error(errors.join('\n'));
 } finally {
     await browser?.close();

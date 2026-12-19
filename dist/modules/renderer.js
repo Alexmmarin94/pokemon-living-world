@@ -1,5 +1,5 @@
 import { accentTree, seasonalAir } from './season-art.js';
-import { edgeOpacity } from './frame-edges.js';
+import { edgeOpacity, residentEdges } from './frame-edges.js';
 import { ResidentPicking } from './resident-picking.js';
 import { crossingTrail } from './resident-visits.js';
 import { groundPetal } from './meadow-weather.js';
@@ -33,13 +33,6 @@ function residentOpacity(a, progress) {
     else if (a.state === 'arrive' && a.lane !== 'air')
         alpha *= progress;
     return alpha;
-}
-function residentEdges(a, framed, wet) {
-    if (a.passage === 'trail')
-        return { left: !!framed?.left, right: !!framed?.right, top: true, bottom: true };
-    if (!framed || wet || a.lane === 'air' || a.species.appearance === 'extraordinary')
-        return framed;
-    return { ...framed, top: false, bottom: false };
 }
 export class Renderer {
     canvas;
@@ -305,7 +298,7 @@ export class Renderer {
             const afloat = wet && a.mode === 'water' && jump < 1 ? bob : 0;
             const cut = Math.max(0, Math.round(dip - peek - afloat)), h = wet ? clamp(sole + 1 - cut, 1, sheet.h) : sheet.h;
             const dy = Math.round(footY + afloat - anchor + cut);
-            const exposure = edgeOpacity(residentEdges(a, this.frameEdges, wet), x, dy, sheet.w, h);
+            const exposure = edgeOpacity(residentEdges(a, this.frameEdges), x, dy, sheet.w, h);
             const opacity = exposure * hide * clamp(1 - Math.max(0, depth - .21) * 1.6, 0, 1);
             if (opacity <= 0)
                 return;
@@ -623,7 +616,7 @@ export class Renderer {
             const px = a.prev.x + (a.x - a.prev.x) * f, py = a.prev.y + (a.y - a.prev.y) * f;
             const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
             const offset = inclination * (a.lane === 'air' ? altitude * .40 + 2 : 2.5);
-            const edges = residentEdges(a, this.frameEdges, wet), outline = edges && this.assets.reference(a.species);
+            const edges = residentEdges(a, this.frameEdges), outline = edges && this.assets.reference(a.species);
             const exposure = outline ? edgeOpacity(edges, px - outline.anchorX, py - altitude - outline.anchorY, outline.w, outline.h) : 1;
             const depth = between(a.prevDepth, a.depth, f);
             const surface = passage ? clamp((.70 - depth) / .49, 0, 1) : 1;

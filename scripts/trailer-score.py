@@ -12,7 +12,8 @@ from scipy.io import wavfile
 RATE = 48000
 BEAT = .8
 rng = np.random.default_rng(14019)
-n = int(RATE * 36 * BEAT)
+BARS = 12
+n = round(RATE * BARS * 4 * BEAT)
 mix = np.zeros((n, 2))
 room = np.zeros_like(mix)
 
@@ -57,16 +58,19 @@ def note(at, midi, beats, amp, kind="keys", pan=0):
 chords = [
     (43,[54,57,59,62],38), (45,[52,57,59,61],40), (42,[52,57,61,64],37),
     (35,[50,54,57,61],42), (40,[50,54,55,59],47), (33,[49,55,59,66],40),
-    (38,[49,52,54,57],45), (43,[50,54,57,59],45), (38,[50,54,57,59,64],38)
+    (38,[49,52,54,57],45), (43,[50,54,57,59],45), (35,[50,54,57,61],42),
+    (40,[50,54,55,59],47), (33,[49,55,59,66],40), (38,[50,54,57,59,64],38)
 ]
+assert len(chords) == BARS
 for bar,(root,voicing,step) in enumerate(chords):
     base = bar*4
+    final = bar == BARS-1
     note(base,root,2.38,.165,"bass")
-    if bar != 8:
+    if not final:
         note(base+2.6,step,1.15,.095,"bass")
     for j,key in enumerate(voicing):
-        note(base+.046*j,key,1.7 if bar != 8 else 3.2,.085,pan=(j-1.6)*.23)
-    if bar != 8:
+        note(base+.046*j,key,3.2 if final else 1.7,.085,pan=(j-1.6)*.23)
+    if not final:
         for j,k in enumerate([1,3,2]):
             note(base+[1.56,2,2.57][j],voicing[k]+(12 if j==2 else 0),.81,.062,pan=.22-j*.26)
 
@@ -79,18 +83,22 @@ phrases = [
     [(.15,73,.86),(1.18,76,.4),(1.75,78,.65),(2.79,81,.99)],
     [(.09,85,.74),(.99,83,.56),(1.73,81,1.08),(3.20,78,.56)],
     [(.11,79,.72),(1.08,78,.38),(1.63,74,1.05),(3.12,76,.67)],
+    [(.05,78,1.04),(1.58,74,.48),(2.14,73,.56),(3.02,71,.76)],
+    [(.19,71,.73),(1.16,74,.54),(1.97,76,.6),(2.63,79,1.07)],
+    [(.08,78,.86),(1.32,76,.72),(2.55,73,.46),(3.12,69,.65)],
     [(.08,74,2.7),(1.64,69,.67),(2.54,74,.6)]
 ]
+assert len(phrases) == BARS
 for bar,phrase in enumerate(phrases):
     for j,(offset,midi,length) in enumerate(phrase):
         at = 4*bar + offset
-        bell = bar in (0,3,4,7) or (bar==8 and j)
+        bell = bar in (0,3,4,7,10) or (bar==BARS-1 and j)
         note(at,midi,length,.094 if bell else .076,"chime" if bell else "reed",-.12 if bell else .10)
         if j==0 or length >= .95:
             note(at+.55,midi,.45,.023,"chime",.42)
-    if bar in (3,4,5,7):
+    if bar in (5,6,7,10):
         # Two high drops answer the friends, the puddle and the lake lights.
-        for j,key in enumerate(([83,86] if bar==4 else [81,78])):
+        for j,key in enumerate(([83,86] if bar==6 else [81,78])):
             note(4*bar+.42+j*.31,key,.18,.033,"chime",-.38+.67*j)
 
 
@@ -100,7 +108,7 @@ def brush(beat, freq, gain, decay, pan):
     put(beat*BEAT + rng.uniform(.002,.016), air*np.exp(-t/decay)*np.minimum(1,t*180),gain,pan,.09)
 
 
-for bar in range(1,8):
+for bar in range(1,BARS-1):
     base = bar*4
     t = np.arange(int(.38*RATE))/RATE
     kick = np.sin(2*np.pi*(57*t + 1.8*(1-np.exp(-t*26)))) * np.exp(-13*t) * np.minimum(1,t*180)
