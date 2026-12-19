@@ -4,6 +4,9 @@
 
 https://github.com/user-attachments/assets/437a637a-8578-4e04-8ec1-7781dfcac3f9
 
+*Turn on sound to hear the trailer’s original score, By the Stepping Stone.*
+[Larger player](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) · [MP4 · 0:51](public/trailer/clearing.mp4)
+
 **[Open the clearing](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
 **[Special interaction gallery · 51 moments](docs/SIGNATURE_BEHAVIORS.md#named-moments)** ·
 [Things to watch for](#things-to-watch-for)
@@ -17,9 +20,6 @@ Designed for a small second monitor, the clearing grew out of specific
 ADHD-related needs for gentle movement and a place to rest the eyes
 without having to keep interacting. The wallpaper is **intentionally
 silent** so it can sit alongside music, calls or quiet work.
-
-Turn on sound in the video controls to hear *By the Stepping Stone*,
-the original music for the trailer. [Larger player](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) · [MP4 · 0:51](public/trailer/clearing.mp4)
 
 ## Live wallpaper
 

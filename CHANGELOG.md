@@ -3,8 +3,7 @@
 ## v1.19.2 — December 19, 2026
 
 - Embed the [trailer](docs/TRAILER.md) in GitHub’s player at the top of
-  the README and move the
-  pondside picture to the berry trees section.
+  the README and move the pondside picture to the berry trees section.
 - Introduce the quiet wallpaper through Buneary’s crossing, Skitty’s game
   with Cottonee and Jigglypuff’s lullaby. Keep the four seasons, changing
   light and encounters in the second part of the 51.2-second film.

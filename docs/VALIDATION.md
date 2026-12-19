@@ -14,6 +14,11 @@ WebKit from a local file, a complete HTTP response and byte ranges. Both
 engines opened the poster, played with sound enabled and could jump to
 Gyarados at 43 seconds. The film and soundtrack load only in the player.
 
+The public GitHub README rendered one video as its first media element.
+The MP4 retrieved from that player without signing in matched all
+8,463,416 bytes of the version in the repository. GitHub starts its
+player muted. The speaker control enables the soundtrack.
+
 ## East bank and trailer in v1.19.1
 
 The [bank check](../tests/bank-browser.mjs) follows Buneary over the
