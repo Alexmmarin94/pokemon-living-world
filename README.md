@@ -1,5 +1,10 @@
 # Pokémon Living World — The Clearing
 
+**[Open the clearing](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
+**[Watch the trailer · 0:29](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/)** ·
+**[Special interaction gallery · 51 moments](docs/SIGNATURE_BEHAVIORS.md#named-moments)** ·
+[Things to watch for](#things-to-watch-for)
+
 ![Pokémon in the clearing with the new pair of berry trees to the left of the pond](docs/captures/pondside/berry-trees.png)
 
 A quiet Pokémon wallpaper designed for a small secondary monitor, offering a
@@ -13,7 +18,14 @@ something pleasant to glance at, and no demands to keep interacting. It is
 adding another source of sound. These are the preferences behind this project;
 people with ADHD can have very different sensory and attention needs.
 
-**[Open the live world](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
+[![Watch the trailer with music. Togepi and Pichu share a heart beside the pond.](public/trailer/poster.jpg)](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/)
+
+[Watch with sound](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) · [Open the MP4](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/clearing.mp4)
+
+Follow the clearing from spring dawn to winter night. Watch Wooper splash
+in a puddle, Suicune cross the trail and Gyarados rise from the lake.
+The original instrumental *By the Stepping Stone* plays only in the trailer.
+
 **[Open wallpaper mode](https://pokemon-living-world.smokypanel7.chatgpt.site/?wallpaper=1&preset=natural&time=cycle&cycleMinutes=28.8&weather=auto&fps=30&view=fit)** ·
 [Watch the clearing fall asleep](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=rest&season=autumn&seed=5255) ·
 [Watch Torchic eat a berry](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=orchard&season=autumn&time=13&weather=clear&seed=5201&view=zoom&zoom=4&pan=0.09,0.69&species=255) ·
@@ -87,6 +99,7 @@ on that same computer.** It is not a public address and needs no translation.
 | Action | How |
 | --- | --- |
 | Quick settings | **A**, or move the pointer to the map’s upper-left corner and click the gear. |
+| Contact | Tap the small envelope in the upper-right corner to open the GitHub repository or email Alejandro. |
 | Zoom and pan | Choose **View → Framing → Custom zoom**. Adjust the percentage, scroll over the map or pinch with two fingers. Drag to move around the enlarged map. |
 | Close a menu | **Esc**, or click outside it. |
 | Activity | Choose **Calm**, **Natural**, or **Lively**. |
@@ -163,9 +176,9 @@ visitors. Choosing Rain or Drizzle in winter brings heavier snow.
 
 ## Across the pond and into the rain
 
-| [Slakoth on the stone](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=stepping-stone&species=287&seed=287&view=zoom&zoom=3&pan=0.92,0.96) | [The first drops](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=showers&seed=5282&view=zoom&zoom=2.6&pan=0.285,0.52) | [Wooper's splash](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=showers&seed=5282&view=zoom&zoom=2.6&pan=0.285,0.52) |
+| [Buneary on the stone](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=stepping-stone&species=427&seed=427&view=zoom&zoom=3&pan=0.92,0.96) | [The first drops](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=showers&seed=5282&view=zoom&zoom=2.6&pan=0.285,0.52) | [Wooper's splash](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=showers&seed=5282&view=zoom&zoom=2.6&pan=0.285,0.52) |
 | --- | --- | --- |
-| ![Slakoth pauses on the stone between the two banks](docs/captures/showers/stone.png) | ![A question mark and a raindrop appear above Pikachu as Wooper approaches a puddle](docs/captures/showers/rain.png) | ![Wooper smiles and kicks up droplets while Bulbasaur stays nearby](docs/captures/showers/splash.png) |
+| ![Buneary pauses on the stone between the two banks](docs/captures/showers/stone.png) | ![A question mark and a raindrop appear above Pikachu as Wooper approaches a puddle](docs/captures/showers/rain.png) | ![Wooper smiles and kicks up droplets while Bulbasaur stays nearby](docs/captures/showers/splash.png) |
 
 Watch the narrow stream at the bottom of the lake. Any of the 93 walkers
 can pause at the edge, hop onto the rock, steady itself and jump to the
@@ -260,11 +273,18 @@ there before flying on.
 | [Togepi and Pichu](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-42&seed=5200) | Two little halves of a heart meet above their heads. |
 | [Sewaddle and Caterpie](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-43&seed=5200) | Sewaddle stitches a leaf blanket for a drowsy Caterpie. |
 | [Finneon and Luvdisc](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-44&seed=5200) | One turn follows another, leaving pink and blue wakes in the pond. |
+| [Psyduck and Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-45&seed=5200) | Three stones lift off the ground. Eevee gives Psyduck some space, then returns as the stones settle. |
+| [Pachirisu and Pichu](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-46&seed=5200) | A ball of static-charged fur bounces to Pichu. A tiny spark sends it back. |
+| [Bunnelby and Dwebble](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-47&seed=5200) | Bunnelby uncovers a little stone and steps aside. Dwebble comes over to inspect it. |
+| [Tympole and Poliwag](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-48&seed=5200) | Two little pulses cross the water. Poliwag swims closer and sends a second pair back. |
+| [Munchlax and Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-49&seed=5200) | A forgotten snack tumbles out of Munchlax’s fur. Eevee gets a taste before the pair settle down. |
+| [Lapras and Remoraid](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-50&seed=5200) | A tune drifts across the pond. Remoraid answers with a shorter phrase and turns into the wake of Lapras. |
+| [Staryu and Chinchou](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-51&seed=5200) | After dark, a red light on the water gets a golden reply. Watch the two reflections glow together. |
 
 These demos leave your saved visitors alone. In [72 hours of simulated
 Natural sessions](docs/VALIDATION.md), a named encounter started about
-once every six minutes on average. Some depend on a rare visitor.
-You can replay all 44 in the [gallery](docs/SIGNATURE_BEHAVIORS.md#named-moments).
+once every five minutes on average. Some depend on a rare visitor.
+You can replay all 51 in the [gallery](docs/SIGNATURE_BEHAVIORS.md#named-moments).
 
 At the northwest corner of the pond, two berry trees grow between the bend in
 the path and the water. Each tree ripens on its own. Two visitors can pick a
@@ -285,14 +305,24 @@ The preview runs separately from your saved clearing.
 Follow a pair on land for a few seconds. One can wait for a neighbor and lead
 it down the path. In a game of chase, the follower can take the lead on the
 return leg. Two visitors can also push a fallen leaf back and forth across
-the grass. During a conversation, watch one Pokémon lean in, then answer a
-bow or copy a small hop. Follow the little pictures in their bubbles. A sprout
-can become a flower and attract a butterfly. In open water, look for two
-swimmers taking the same bend a moment apart.
+the grass. In open water, look for two swimmers taking the same bend a moment apart.
+
+### Little conversations
+
+Follow the pictures in the bubbles. A footprint and a finish flag can lead
+to two delighted hops, just a beat apart. Two notes can turn into a duet,
+and in the summer shade a yawn can be contagious. There are 22 subjects,
+including seasonal stories and underwater replies. In our Natural sessions,
+a conversation lasted about ten seconds and a new one began every two
+minutes or so, with plenty of quiet stretches in between.
+
+[Watch the happy hops](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&topic=race&time=13&weather=clear&view=zoom&zoom=3&pan=0.44,0.57) ·
+[See a duet](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&topic=duet&time=17&weather=clear&view=zoom&zoom=3&pan=0.44,0.57) ·
+[Catch a yawn](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=encounter&topic=shade&season=summer&time=13&weather=clear&view=zoom&zoom=3&pan=0.44,0.57)
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.18.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.18.0)
+[v1.19.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.19.0)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -454,7 +484,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.18.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.18.0.zip)
+Download the [complete v1.19.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.19.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

@@ -1,5 +1,14 @@
 # Extending Pokémon Living World
 
+The small envelope shares the gear’s `.corner` styles and follows the right
+edge of the visible map. Keep the two links in `index.html`. The contact
+dialog in `src/contact.ts` uses screen coordinates and has no network
+requests of its own. Verify touch, Escape, the keyboard shortcuts and
+`controls=0` in the viewer and wallpaper after changing either corner.
+
+The README links to the [trailer](TRAILER.md) through its poster. Keep all
+film assets separate from the renderer, the offline viewers and saved worlds.
+
 ## Extend a signature
 
 Add habitat-appropriate groups and timed beats in `src/signatures.ts`. Shared
@@ -373,9 +382,19 @@ Follow an existing greeting through the complete path:
    in `stories`, include the topic in a habitat or weather choice, and draw
    any new icons in `src/dialogue.ts`. Follow `garden` for the sequence from
    sprout to flower to butterfly. `lineFor()` alternates the replies.
+   The previous subject is excluded before selection. Use the existing pair
+   key and duration to choose among candidates without extra random draws.
+   `exchange()` ties the physical reply to that same clock. A short lean,
+   pause or bow can give the other speaker time to respond. Keep the final
+   offset at zero, cap lift in the water and honor reduced motion.
 5. `src/renderer.ts` draws the bubbles after the lighting pass, above the
    resident's head, while the pair remains valid. Keep integer coordinates,
    readable contrast, and crisp pixels.
+
+Try `?preview=encounter&topic=race`, `duet` or `shade` for repeatable
+examples. Run `node tests/conversation-frequency.mjs . 12` to count starts,
+topics, consecutive repeats and time spent chatting in six Natural sessions.
+The [validation notes](VALIDATION.md) explain the sample and give a baseline.
 
 For a new social action, extend `Resident.interaction`, selection in `meet()`, and
 responses in `lineFor()`. Use a seeded demo to inspect it rather than changing

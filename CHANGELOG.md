@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.19.0 — December 19, 2026
+
+- Add [seven encounters](docs/SIGNATURE_BEHAVIORS.md#new-in-v1190),
+  recordings, solo variants and field notes in English and Spanish.
+- Expand the picture stories from 10 to 22. Friends can sway in a duet,
+  copy a yawn, bow, startle or hop together. Conversations happen a little
+  more often and skip the last subject.
+- Give walkers room to back out when two neighbors trying to reach the
+  stepping stone block each other on the east bank.
+- Add a small envelope opposite the gear for GitHub and email. Both
+  controls follow the visible map and disappear with `controls=0`.
+- Keep the opening picture, put the gallery and [trailer](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/)
+  near the top of the README and show Buneary on the stone. The new
+  instrumental accompanies only the 28.8-second film.
+- Rebuild the website, standalone viewer and local Plash wallpaper.
+
 ## v1.18.0 — December 18, 2026
 
 - Give the meadow fewer fireflies, smaller halos, slow arcs and gentle fades

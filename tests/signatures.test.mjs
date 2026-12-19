@@ -28,7 +28,7 @@ function demo(w, id, mode = 'signature-pair', extras = {}) {
     signaturePreview(w, mode, new URLSearchParams({ scene: id, ...extras }));
 }
 const weather = id => ['G-06', 'G-25', 'P-16'].includes(id) ? 'rain' : 'clear';
-const hour = id => ['G-19', 'G-27', 'P-03', 'P-22', 'P-25', 'P-28'].includes(id) ? 22 : 14;
+const hour = id => ['G-19', 'G-27', 'P-03', 'P-22', 'P-25', 'P-28', 'P-51'].includes(id) ? 22 : 14;
 
 test('Every real species has one signature and all authored IDs and partners resolve', () => {
     const ordinary = Object.keys(identities).map(Number);
@@ -38,7 +38,7 @@ test('Every real species has one signature and all authored IDs and partners res
     assert.deepEqual(new Set([...ordinary, ...special]), ids);
     assert.equal(new Set([...ordinary, ...special].map(signatureId)).size, 150);
     assert.equal(Object.keys(groups).length, 30);
-    assert.equal(Object.keys(moments).length, 44);
+    assert.equal(Object.keys(moments).length, 51);
     for (const list of Object.values(identities)) {
         assert.ok(list.length >= 1);
         for (const id of list) assert.ok(groups[id]);
@@ -171,9 +171,8 @@ test('All authored P scenes finish without forced positions, spawn odds, or repe
 });
 
 test('Close encounters pause with both actors, draw in either motion setting and release their tracks', () => {
-    for (let n = 36; n <= 44; n++) {
-        const id = 'P-' + n;
-        const w = make();
+    for (const id of Object.keys(moments).filter(key => moments[key].reach)) {
+        const w = make({hour: hour(id)});
         demo(w, id);
         const s = w.cozy.scene;
         const [lead, peer] = s.players;

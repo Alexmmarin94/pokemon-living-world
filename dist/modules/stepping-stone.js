@@ -1,5 +1,5 @@
 import { depart, facing, setState } from './behaviour.js';
-import { advanceRoute } from './passing.js';
+import { advanceRoute, clearLandStep } from './passing.js';
 import { Random } from './random.js';
 import { approachStone } from './resident-visits.js';
 import { clamp, distance } from './types.js';
@@ -78,6 +78,18 @@ export class SteppingStone {
                 // Yield away from the landing, including two opposite requests.
                 a.crossing = undefined;
                 const east = w.nav.eastBank(a);
+                // In the narrow east meadow all the usual goals may be on
+                // the far side of the same neighbor. Back out along the open
+                // end of the lane and finish that walk before trying again.
+                if (east && c.exit && distance(a, c.from) > .01) {
+                    const escape = w.nav.route(a, p => distance(a, p) >= 22, 'land', clearLandStep(w, a));
+                    if (escape.length) {
+                        a.path = escape;
+                        a.visitLeft = 1 + escape.length * w.map.cell * Math.SQRT2 / (a.species.speed * a.speedFactor * w.cfg.speed);
+                        setState(a, 'walk', a.visitLeft);
+                        return;
+                    }
+                }
                 clearBank(w, a, east, this.rng);
                 if (c.exit)
                     a.visitLeft = 2.5;

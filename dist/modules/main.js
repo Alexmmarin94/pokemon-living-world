@@ -1,10 +1,11 @@
 import { campHosts } from './rest-fire.js';
+import { contactPanel } from './contact.js';
 import { observeDisplay, panForZoom, presentation, scenePoint } from './display.js';
 import { residentCard } from './resident-card.js';
 import { sceneInput } from './scene-input.js';
 import { framedEdges } from './frame-edges.js';
 import { ForestFrame, applyForestColor, forestColor } from './forest-frame.js';
-import { startConversation } from './encounters.js';
+import { isTopic, startConversation } from './encounters.js';
 import { signaturePreview } from './signature-preview.js';
 import { cozyPreview, previewResident } from './cozy-preview.js';
 import { SEASONS } from './seasons.js';
@@ -75,7 +76,7 @@ async function start() {
         cfg = { ...cfg, weather: 'clear' };
     if (preview?.startsWith('signature')) {
         const scene = query.get('scene')?.toUpperCase() ?? query.get('action')?.toUpperCase();
-        const dark = ['P-03', 'P-22', 'P-25', 'P-28', 'G-19', 'G-27'].includes(scene ?? '');
+        const dark = ['P-03', 'P-22', 'P-25', 'P-28', 'P-51', 'G-19', 'G-27'].includes(scene ?? '');
         if (!query.has('time'))
             cfg = { ...cfg, time: 'fixed', hour: dark ? 22 : 14 };
         if (!query.has('weather'))
@@ -151,12 +152,19 @@ async function start() {
         previewResident(world, 194, 354, 160, 'water');
         if (torchic && eevee) {
             torchic.socialLeft = eevee.socialLeft = 0;
-            if (startConversation(world, torchic, eevee))
+            if (startConversation(world, torchic, eevee)) {
+                const topic = query.get('topic');
                 torchic.interaction = eevee.interaction = 'play';
+                if (isTopic(topic))
+                    torchic.topic = eevee.topic = topic;
+            }
         }
     }
     let renderer = new Renderer(canvas, assets, cfg.seed);
     const card = residentCard(canvas);
+    const positionContact = controlsEnabled ? contactPanel(card.close) : undefined;
+    if (!controlsEnabled)
+        document.querySelector('#contact')?.remove();
     const warm = () => Promise.all([...world.residents, ...(world.specials.active ? [world.specials.active.actor] : [])].map(async (a) => {
         await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
         if (cfg.rest && !a.flight)
@@ -204,6 +212,7 @@ async function start() {
         canvas.style.width = layout.width + 'px';
         canvas.style.height = layout.height + 'px';
         card.position();
+        positionContact?.();
         const pannable = Boolean(panCamera()), zoomable = cfg.view === 'zoom';
         if (canvas.dataset.pannable !== String(pannable) || canvas.dataset.zoomable !== String(zoomable)) {
             canvas.dataset.pannable = String(pannable);

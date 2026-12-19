@@ -41,23 +41,23 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 @media(max-width:400px){dialog{padding:16px}.actions{flex-wrap:wrap}input[type=range]{width:65px}}
 
 /* A corner control keeps the map clear when the pointer is elsewhere. */
-#quick-trigger{
- position:absolute;z-index:3;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:grid;place-items:center;
+.corner{
+ position:absolute;z-index:3;display:grid;place-items:center;
  width:44px;height:44px;padding:0;appearance:none;color:#40534e;
  border:0;border-radius:9px;background:transparent;
 }
-#quick-trigger::before{content:"";position:absolute;inset:-14px}
-#quick-trigger::after{
+.corner::before{content:"";position:absolute;inset:-14px}
+.corner::after{
  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;
  border:2px solid #40534e;border-radius:inherit;background:#f4f2df;
  box-shadow:inset 0 -2px #d3d8bd;
 }
-#quick-trigger svg{position:relative;z-index:1;pointer-events:none}
-@media(hover:hover){#quick-trigger:hover::after{opacity:1}}
-#quick-trigger:focus-visible::after,#quick-trigger:active::after{opacity:1}
-#quick-trigger[aria-expanded=true]{opacity:0}
-@media(forced-colors:active){#quick-trigger path{fill:ButtonText;stroke:Canvas}}
-#quick-notice{pointer-events:none;z-index:3;position:absolute;top:16px;left:72px;max-width:calc(100% - 86px);color:#fffbe1;background:#213e44;
+.corner svg{position:relative;z-index:1;pointer-events:none}
+@media(hover:hover){.corner:hover::after{opacity:1}}
+.corner:focus-visible::after,.corner:active::after{opacity:1}
+.corner[aria-expanded=true]{opacity:0}
+@media(forced-colors:active){.corner path{fill:ButtonText;stroke:Canvas}}
+#quick-notice{pointer-events:none;z-index:3;position:absolute;top:16px;left:72px;max-width:calc(100% - 142px);color:#fffbe1;background:#213e44;
  border:2px solid #e8e5cb;box-shadow:0 2px 0 #233b4d;border-radius:8px;padding:8px 12px;
  font-size:14px;font-weight:640}
 #quick{
@@ -144,7 +144,7 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 .q-sprite img{position:absolute;left:0;image-rendering:pixelated;pointer-events:none}
 #q-status{margin:6px 0 0;color:#70442e;line-height:1.35}
 #q-status:empty{display:none}
-@media(prefers-reduced-motion:reduce){#quick-trigger::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.corner::after{transition:none}}
 
 /* Fit panels to the visual viewport, including the on-screen keyboard. */
 dialog{max-width:calc(100% - 1rem);max-height:min(90dvh,calc(var(--visible-height,100vh) - 1rem));overflow-wrap:anywhere}
@@ -229,10 +229,32 @@ dialog{overscroll-behavior:contain}
 #q-share-status:not(:empty){margin-top:.45rem}
 
 /* Keep controls in the portion of a zoomed page that the viewer can reach. */
-#quick-trigger{
- left:max(12px,env(safe-area-inset-left),calc(var(--visible-left,0px) - var(--scene-left,0px) + 12px));
+.corner{
  top:max(12px,env(safe-area-inset-top),calc(var(--visible-top,0px) - var(--scene-top,0px) + 12px))
 }
+#quick-trigger{left:max(12px,env(safe-area-inset-left),calc(var(--visible-left,0px) - var(--scene-left,0px) + 12px))}
+#contact-trigger{
+ right:max(12px,env(safe-area-inset-right),calc(var(--scene-left,0px) + 100% - var(--visible-left,0px) - var(--visible-width,100vw) + 12px))
+}
+#contact{
+ position:fixed;inset:auto;margin:0;padding:0;max-width:none;transform-origin:top left;
+ color-scheme:light;color:#263f39;background:#fff9e9;overflow-wrap:anywhere;
+ border:2px solid #344f46;border-radius:8px;box-shadow:0 3px 0 #243c39ab,0 7px 12px #243c332a;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+#contact::backdrop{background:transparent}
+#contact header{
+ display:flex;align-items:center;justify-content:space-between;padding:0 3px 0 14px;
+ background:#dcefdf;border-bottom:2px solid #a6bfab
+}
+#contact h2{margin:0;font-size:1rem}
+#contact button{width:44px;height:44px;color:inherit;background:transparent;border:0;font-size:1.35rem}
+#contact a{display:grid;gap:4px;padding:12px 14px;font-size:.925rem;color:#175d53;text-decoration:none}
+#contact a+a{border-top:1px solid #d5dac2}
+#contact a span{color:#40554c;font-size:.8125rem}
+#contact :focus-visible{outline:2px solid #b85824;outline-offset:-3px}
+#contact a:hover,#contact button:hover{background:#e5efda}
+#contact a:hover strong,#contact a:focus-visible strong{text-decoration:underline}
 @media(max-width:560px){
  #settings{left:calc(var(--visible-left,0px) + 4px);right:auto;
   width:calc(var(--visible-width,100vw) - 8px)}
@@ -292,14 +314,27 @@ dialog{overscroll-behavior:contain}
   <canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas>
   <span id="pan-help" hidden>Use the arrow keys to explore the cropped map.</span>
   <span id="zoom-help" hidden>Use plus and minus to zoom. Drag or use the arrow keys to explore the enlarged map. You can also scroll or pinch to zoom at a point.</span>
-  <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)">
+  <button type="button" hidden id="quick-trigger" class="corner" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)">
     <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges">
       <path fill="currentColor" fill-rule="evenodd" stroke="#e8e7d2" stroke-width="2" paint-order="stroke fill"
         d="M7 1h4v2h2V2h2v1h1v2h-1v2h2v4h-2v2h1v2h-1v1h-2v-1h-2v2H7v-2H5v1H3v-1H2v-2h1v-2H1V7h2V5H2V3h1V2h2v1h2z M7 6h4v1h1v4h-1v1H7v-1H6V7h1z"/>
     </svg>
   </button>
+  <button type="button" hidden id="contact-trigger" class="corner" aria-haspopup="dialog" aria-controls="contact" aria-label="Contact and GitHub" aria-expanded="false" title="Contact and GitHub">
+    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges">
+      <path fill="currentColor" stroke="#e8e7d2" stroke-width="2" paint-order="stroke fill" d="M2 3h14v1h1v10h-1v1H2v-1H1V4h1z"/>
+      <path fill="#e8e7d2" d="M4 5h10v1h-2v1h-2v1H8V7H6V6H4zM3 7h1v1h2v1h2v1h2V9h2V8h2V7h1v6H3z"/>
+    </svg>
+  </button>
   <output id="quick-notice" role="status" hidden></output>
   </div><canvas id="forest-frame" hidden aria-hidden="true"></canvas></main>
+  <dialog id="contact" aria-labelledby="contact-title">
+    <header><h2 id="contact-title">Contact</h2><button type="button" aria-label="Close contact">×</button></header>
+    <a href="https://github.com/Alexmmarin94/pokemon-living-world" target="_blank" rel="noopener noreferrer">
+      <strong>View on GitHub</strong><span>Alexmmarin94/pokemon-living-world</span>
+    </a>
+    <a href="mailto:alexbmeist@gmail.com"><strong>Email Alejandro</strong><span>alexbmeist@gmail.com</span></a>
+  </dialog>
   <pre id="debug" hidden></pre><p id="error" role="alert" hidden></p>
   <dialog id="settings" aria-labelledby="heading">
     <div class="top"><div><h1 id="heading">Clearing settings</h1></div><button id="close" type="button" aria-label="Close settings">Close</button></div>
@@ -2131,6 +2166,63 @@ function decide(a, nav, e, fx, r, others) {
 }
 
 },
+"./contact.js":function(require,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.contactPanel = contactPanel;
+const types_js_1 = require("./types.js");
+function contactPanel(closeNote) {
+    const trigger = document.querySelector('#contact-trigger');
+    const dialog = document.querySelector('#contact');
+    if (!trigger || !dialog)
+        return;
+    trigger.hidden = false;
+    // The map and the browser can be zoomed independently. Anchor the panel
+    // to the envelope, then keep every link inside the visible screen.
+    const position = () => {
+        if (!dialog.open)
+            return;
+        const view = window.visualViewport, scale = view?.scale || 1;
+        const gap = 6 / scale;
+        const left = (view?.offsetLeft ?? 0) + gap, top = (view?.offsetTop ?? 0) + gap;
+        const width = (view?.width ?? innerWidth) - gap * 2;
+        const height = (view?.height ?? innerHeight) - gap * 2;
+        dialog.style.width = Math.min(290, width * scale) + 'px';
+        dialog.style.maxHeight = height * scale + 'px';
+        dialog.style.transform = 'scale(' + 1 / scale + ')';
+        const anchor = trigger.getBoundingClientRect(), box = dialog.getBoundingClientRect();
+        dialog.style.left = (0, types_js_1.clamp)(anchor.right - box.width, left, left + width - box.width) + 'px';
+        dialog.style.top = (0, types_js_1.clamp)(anchor.bottom + gap, top, top + height - box.height) + 'px';
+    };
+    trigger.onclick = () => {
+        closeNote();
+        trigger.setAttribute('aria-expanded', 'true');
+        dialog.showModal();
+        position();
+    };
+    dialog.querySelector('button').onclick = () => dialog.close();
+    dialog.addEventListener('keydown', ev => ev.stopPropagation());
+    dialog.addEventListener('click', ev => {
+        if (ev.target !== dialog)
+            return;
+        const b = dialog.getBoundingClientRect();
+        if (ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom)
+            dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+        if (dialog.open)
+            return;
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus({ preventScroll: true });
+    });
+    const update = () => { if (dialog.open)
+        requestAnimationFrame(position); };
+    window.visualViewport?.addEventListener('resize', update);
+    window.visualViewport?.addEventListener('scroll', update);
+    return position;
+}
+
+},
 "./cozy-art.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -3337,7 +3429,7 @@ class CozyScenes {
             if (this.scene?.walk && this.scene.players.some(p => p.a === a))
                 speed = (0, shared_walk_js_1.walkSpeed)(this.scene.walk, this.scene.players, a);
             const swimmers = this.scene?.players;
-            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31', 'P-38', 'P-41', 'P-44'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
+            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31', 'P-38', 'P-41', 'P-44', 'P-48', 'P-50', 'P-51'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
                 const end = path[0], segment = (0, types_js_1.distance)(a, end);
                 const f = Math.min(1, dt * speed / Math.max(.001, segment));
                 const next = { x: a.x + (end.x - a.x) * f, y: a.y + (end.y - a.y) * f };
@@ -3780,6 +3872,9 @@ class CozyScenes {
                 const before = { dir: p.a.dir, swimDir: p.a.swimDir, state: p.a.state, gesture: p.a.gesture,
                     path: p.path, dance: p.a.dance, offset: p.offset, fruit: p.a.snack };
                 let beat = (0, moment_direction_js_1.castBeat)(w, s.program.id, p.a, input);
+                // Fix the dig site between the actual footprints once the approach ends.
+                if (s.id === 'P-47' && !beat.role && beat.cue === 'look' && other)
+                    s.origin = { x: (p.a.x + other.a.x) / 2, y: (p.a.y + other.a.y) / 2 };
                 if (s.id === 'G-13' && beat.role && !p.a.flight && beat.effect === 'note')
                     beat = { ...beat, cue: 'look', effect: undefined, face: 'partner' };
                 if (beat.effect === 'dream') {
@@ -5318,6 +5413,17 @@ exports.rainMark = rainMark;
 const encounters_js_1 = require("./encounters.js");
 const types_js_1 = require("./types.js");
 const symbols = {
+    chord: ['..rr....g', '..rpr...g', '..r.r...g', '..r...ggg', 'rrr..gyyg', 'rpr...gg.', 'rr.......'],
+    tracks: ['.C.C.....', '.u.u.....', 'C...C....', 'u.C.u.E.E', '.CuC..u.u', '.CCC.E...', '.....u.E.', '......EuE', '......EEE'],
+    flag: ['E.rrrr...', 'ErrWprrr.', 'ErpppWpr.', 'Errrrrpr.', 'E....rrr.', 'E........', 'E........', 'E........'],
+    gift: ['..rr.rr..', '..rprpr..', 'ggggrgggg', 'gyyypyyyg', 'ggggrgggg', '.gWyryyg.', '.gyyryyg.', '.ggggggg.'],
+    tree: ['...DDD...', '..DllLD..', '.DlmLLLD.', 'DlLLmmLLD', 'DmLLLmLmD', '.DDDgDDD.', '...ggg...', '..ggggg..'],
+    acorn: ['.....gg..', '....g....', '..ggggg..', '.gEgggEg.', '.ggggggg.', '..gWyyg..', '..gyyyg..', '...gyg...', '....g....'],
+    snow: ['.C..C..C.', '..C.C.C..', '...CuC...', 'CCCuWuCCC', '...CuC...', '..C.C.C..', '.C..C..C.'],
+    snowman: ['..rrrr...', '..rpppr..', '.rrrrrrr.', '..CEWEC..', '..CWygC..', '.CrrrrrC.', '.CWWEWuC.', '.CuWEuuC.', '..CCCCC..'],
+    rainbow: ['..rrrrr..', '.ryyyyyr.', 'ryLLLLLyr', 'yLuuuuuLy', 'LuCC.CCuL', 'uC.....Cu', 'C.......C'],
+    pearl: ['...CCC...', '..CWWWC..', '.CWuuuuC.', '.CuWuupC.', '.CuupppC.', '..CpppC..', '.gCCCCCg.', '..ggggg..'],
+    comet: ['......y.g', '.....yyg.', '...g.y...', '..gyg..y.', '.gyWyg...', '..gyg....', '...g.....'],
     heart: ['.rr.rr.', 'rWprppr', 'rpppppr', 'rpbbpbr', '.rbbbr.', '..rbr..', '...r...'],
     happy: ['.E...E.', 'E.E.E.E', '.......', 'B.....B', '.E...E.', '..EEE..'],
     yawn: ['E.E...E.E', '.E.....E.', '....E....', 'BB.ErE.BB', '...EpE...', '....E....'],
@@ -5346,7 +5452,9 @@ const palette = {
 };
 // Give the reply a physical beat. A listener leans in, then copies the
 // speaker's hop, dips in a bow, or rocks to the answering note.
-function exchange(a, elapsed) {
+function exchange(a, elapsed, reduced = false) {
+    if (reduced)
+        return { x: 0, lift: 0 };
     const first = a.uid < a.partner;
     const pulse = (at, duration) => Math.sin(Math.PI * (0, types_js_1.clamp)((elapsed - at * a.total) / duration, 0, 1)) ** 2;
     const nod = pulse(first ? .045 : .31, .75);
@@ -5358,6 +5466,29 @@ function exchange(a, elapsed) {
     const hop = play ? 4 * u * (1 - u) : 0;
     const echo = pulse(first ? .79 : .83, .62);
     const sign = a.dir > 0 && a.dir < 4 ? 1 : a.dir > 4 ? -1 : 0;
+    // Both sides use their shared conversation clock. Pausing to look at the
+    // viewer freezes even the second half of a reply, without moving the feet.
+    const topic = a.topic;
+    if (topic === 'duet' || topic === 'chorus') {
+        const u = (0, types_js_1.clamp)((elapsed / a.total - (first ? .12 : .34)) / (first ? .84 : .62), 0, 1);
+        const sway = Math.sin(2 * Math.PI * u * (first ? 4 : 3)) * Math.sin(Math.PI * u);
+        return { x: 2 * sign * sway, lift: 2 * sway ** 2 - nod };
+    }
+    if (topic === 'shade' || topic === 'lullaby') {
+        const dip = pulse(first ? .57 : .68, 2.5);
+        return { x: sign * (listen + dip), lift: -nod - 2 * dip };
+    }
+    const delighted = topic === 'race' || topic === 'snowball' || topic === 'surprise' || topic === 'harvest' || topic === 'rainbow';
+    const wonder = topic === 'pearl' || topic === 'wish' || topic === 'present' || topic === 'blossom';
+    if (delighted || wonder) {
+        const gasp = pulse(first ? .44 : .60, .8);
+        const at = first ? .754 : .786;
+        const v = (0, types_js_1.clamp)((elapsed - at * a.total - .2) / .64, 0, 1);
+        const joy = 4 * v * (1 - v);
+        const bow = pulse(at, 1.22);
+        const rise = delighted ? 6 * joy - pulse(at, .25) - pulse(at + .09, .25) : -2 * bow;
+        return { x: sign * (listen - 2 * gasp + (delighted ? joy : 2 * bow)), lift: -nod + 2 * gasp + rise };
+    }
     return {
         x: sign * (listen + (play ? 2 * hop : turn)),
         lift: -1.6 * nod + (play ? 4 * hop - pulse(when, .24) : bow ? -2 * turn : 2 * turn) + echo * 1.4
@@ -5435,12 +5566,12 @@ function sleepCue(c, a, head, phase, dream) {
     }
     c.restore();
 }
-function bubble(c, a, elapsed, head) {
+function bubble(c, a, elapsed, head, reduced = false) {
     const reply = (0, encounters_js_1.lineFor)(a, elapsed);
     if (!reply)
         return;
     const phase = reply.phase;
-    const beat = exchange(a, elapsed);
+    const beat = exchange(a, elapsed, reduced);
     const x = Math.round(a.x + beat.x), y = Math.max(9, Math.round(a.y - head - 11 - Math.max(0, beat.lift)) + (phase < .05 ? 1 : 0));
     balloon(c, x, y, reply.symbol, phase);
 }
@@ -5800,11 +5931,134 @@ function stitch(c, a, b, t, reduced) {
             (2 + 1.5 * Math.sin(done * Math.PI * 8)), '#fff3c6');
     }
 }
+function pebble(c, x, y) {
+    pixel(c, x - 3, y - 2, '#584f60', 7, 3);
+    pixel(c, x - 2, y - 4, '#584f60', 5, 3);
+    pixel(c, x - 2, y - 2, '#938594', 5, 2);
+    pixel(c, x - 1, y - 3, '#e3d4c2', 3, 2);
+}
+// Keep shadows and the dig site on the ground even as the witness steps back.
+function stones(c, origin, t, reduced, digging) {
+    const fade = progress(t, digging ? 3.5 : 1, digging ? 4 : 2) * (1 - progress(t, digging ? 12 : 10, digging ? 15 : 12));
+    if (!fade)
+        return;
+    for (let i = -1; i <= 1; i++) {
+        const x = origin.x + i * (digging ? 5 : 9), y = origin.y + 2 + i * i * 2;
+        const age = t - .35 * i;
+        c.globalAlpha = fade * .56;
+        pixel(c, x - 3, y, '#51485a', 7, 2);
+        c.globalAlpha = fade;
+        if (digging) {
+            pixel(c, x - 3, y - 1, '#915945', 6, 2);
+            pixel(c, x - 2, y - 2, '#c38755', 4);
+            const u = progress(age, 4, 5.2);
+            if (u && u < 1 && !reduced) {
+                pixel(c, x + 5 * i * u, y - 8 * Math.sin(Math.PI * u), '#9a6241', 2, 2);
+                pixel(c, x + 8 * i * u, y - 5 * Math.sin(Math.PI * u), '#f3bd72', 2);
+            }
+            if (!i && t >= 5)
+                pebble(c, x, y - 1 - (reduced ? 0 : 6 * Math.sin(Math.PI * progress(t, 5, 6))));
+            continue;
+        }
+        const v = progress(age, 2.5, 4.7) * (1 - progress(age, 7.6, 9));
+        const top = y - v * (reduced ? 8 : 18 + 2 * Math.sin(t * 2 + i));
+        if (v > 0) {
+            c.globalAlpha = .68 * fade * v;
+            pixel(c, x - 4, top - 4, '#c49efb', 9, 6);
+            pixel(c, x - 2, top - 6, '#f2dfff', 5, 2);
+            c.globalAlpha = fade;
+        }
+        pebble(c, x, top);
+    }
+}
+function staticBall(c, a, b, t, reduced) {
+    if (t <= 4 || t >= 10.6)
+        return;
+    const out = progress(t, 4.5, 6.8), back = progress(t, 7.8, 10.1);
+    const x = mix(a.x, b.x, out - back), y = mix(a.y, b.y, out - back) - (reduced ? 1 : 5) * Math.abs(Math.sin(Math.PI * (out + back)));
+    c.globalAlpha = Math.min(progress(t, 4, 4.5), 1 - progress(t, 10.1, 10.6));
+    pixel(c, x - 4, y - 2, '#476697', 9, 5);
+    pixel(c, x - 2, y - 4, '#476697', 5, 9);
+    pixel(c, x - 3, y - 2, '#8fcde0', 7, 5);
+    pixel(c, x - 2, y - 3, '#fffce1', 5, 5);
+    pixel(c, x - 1 + Math.cos(out * 7 - back * 7) * 2, y, '#8fcde0', 2, 2);
+    for (const side of [-1, 1]) {
+        const h = reduced ? 0 : Math.sin(t * 5 + side);
+        pixel(c, x + side * 4, y - 4 + h, '#ffef88', 2, 2);
+        pixel(c, x + side * 5, y - 6 + h, '#fffac6', 1, 2);
+    }
+}
+function crumbs(c, a, b, t, reduced) {
+    for (let i = 0; i < 3; i++) {
+        const age = t - i * .42, u = progress(age, 4, 5.6), v = progress(age, 7, 7.8);
+        if (!u || v === 1)
+            continue;
+        const f = (.38 + i * .21) * (u - v) + v;
+        const x = mix(a.x, b.x, f), y = mix(a.y, b.y, f) + (u - v) * (7 + i % 2 * 3)
+            - (reduced ? 0 : 6 * Math.abs(Math.sin(Math.PI * (u + v))));
+        c.globalAlpha = Math.min(1, u * 5, (1 - v) * 4);
+        pixel(c, x - 2, y - 1, '#864034', 4, 3);
+        pixel(c, x - 1, y - 2, '#b9593b', 3, 3);
+        pixel(c, x - 1, y - 1, '#ffc45d', 2, 2);
+        pixel(c, x - 1, y - 1, '#fff4af');
+    }
+}
+function echo(c, a, b, t, reduced, song) {
+    for (const reply of [false, true]) {
+        const from = reply ? b : a, to = reply ? a : b;
+        for (let i = 0; i < (reduced ? 1 : song && !reply ? 3 : 2); i++) {
+            const u = progress(t - i * .66 - (reply ? 6.9 : 1), 0, 3.1);
+            if (!u || u === 1)
+                continue;
+            const x = mix(from.x, to.x, u), y = mix(from.y, to.y, u);
+            c.globalAlpha = Math.min(1, 6 * u, 6 * (1 - u));
+            if (song) {
+                const top = y - 14 - Math.sin(Math.PI * u) * (reduced ? 3 : 12 + i * 4);
+                const color = reply ? '#ffe3a2' : '#f7ffff';
+                pixel(c, x - 2, top - 1, '#39527b', 5, 4);
+                pixel(c, x + 1, top - 6, '#39527b', 2, 6);
+                pixel(c, x + 2, top - 6, '#39527b', 4, 3);
+                pixel(c, x - 1, top, color, 3, 2);
+                pixel(c, x + 1, top - 5, color, 4, 1);
+            }
+            else {
+                const side = Math.sign(to.x - from.x);
+                for (const sign of [-1, 1]) {
+                    pixel(c, x, y + sign * 2, '#d3fcfa', 2, 2);
+                    pixel(c, x - 2 * side, y + sign * 4, '#ffe7ae', 2);
+                }
+                pixel(c, x + side, y, '#f2ffdf', 2, 2);
+            }
+        }
+    }
+}
+function starlight(c, a, b, t, reduced) {
+    for (const reply of [false, true]) {
+        const p = reply ? b : a;
+        const glow = (at) => Math.sin(progress(t, at, at + 3.6) * Math.PI) ** 2;
+        const strength = glow(reply ? 4 : 1) + glow(reply ? 8.3 : 7.8);
+        if (strength < .01)
+            continue;
+        const color = reply ? '#ffe385' : '#ff8889';
+        const y = p.y - (reply ? 4 : 0);
+        c.globalAlpha = strength * .28;
+        pixel(c, p.x - 6, y - 3, color, 13, 7);
+        pixel(c, p.x - 3, y - 6, color, 7, 13);
+        c.globalAlpha = strength;
+        pixel(c, p.x - 3, y, color, 7);
+        pixel(c, p.x, y - 3, color, 1, 7);
+        pixel(c, p.x - 1, y - 1, '#ffffdb', 3, 3);
+        if (!reduced)
+            for (let i = 0; i < 3; i++) {
+                pixel(c, p.x - 3 + Math.sin(t * 2 + i) * 2, p.y + 11 + i * 2, color, 6 - i);
+            }
+    }
+}
 // Project the real actors at the same interpolation fraction as the sprites.
 // Each prop uses the scene clock, including pauses for a tap or a puddle.
 function drawCloseEncounter(c, scene, t, f, reduced) {
     const id = scene.id;
-    if (!['P-36', 'P-38', 'P-39', 'P-40', 'P-41', 'P-42', 'P-43'].includes(id))
+    if (!['P-36', 'P-38', 'P-39', 'P-40', 'P-41', 'P-42', 'P-43', 'P-45', 'P-46', 'P-47', 'P-48', 'P-49', 'P-50', 'P-51'].includes(id))
         return;
     const [a, b] = scene.players.map(({ a }) => ({
         x: mix(a.prev.x, a.x, f), y: mix(a.prev.y, a.y, f), size: a.species.size
@@ -5832,8 +6086,18 @@ function drawCloseEncounter(c, scene, t, f, reduced) {
         sprig(c, { ...start, y: a.y }, { ...end, y: b.y }, t);
     else if (id === 'P-42')
         heart(c, start, end, t, reduced);
-    else if (gap < 34)
+    else if (id === 'P-43' && gap < 34)
         stitch(c, start, { x: b.x, y: b.y - 2 }, t, reduced);
+    else if (id === 'P-45' || id === 'P-47')
+        stones(c, scene.origin, t, reduced, id === 'P-47');
+    else if (id === 'P-46')
+        staticBall(c, start, end, t, reduced);
+    else if (id === 'P-48' || id === 'P-50')
+        echo(c, start, end, t, reduced, id === 'P-50');
+    else if (id === 'P-49')
+        crumbs(c, start, end, t, reduced);
+    else if (id === 'P-51')
+        starlight(c, { x: a.x, y: start.y }, end, t, reduced);
     c.globalAlpha = 1;
 }
 
@@ -5844,6 +6108,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Encounters = void 0;
 exports.openLine = openLine;
 exports.meetingSpots = meetingSpots;
+exports.isTopic = isTopic;
 exports.startConversation = startConversation;
 exports.lineFor = lineFor;
 const behaviour_js_1 = require("./behaviour.js");
@@ -5899,6 +6164,7 @@ function meetingSpots(a, b, w) {
 class Encounters {
     plan;
     lastEnd = 0;
+    lastTopic;
     probeAfter = 0;
     update(w, occasion = false) {
         const t = w.time, cfg = w.cfg, r = w.rng;
@@ -5922,7 +6188,8 @@ class Encounters {
             if (a.path.length || b.path.length)
                 return false;
             this.plan = undefined;
-            if (startConversation(w, a, b)) {
+            if (startConversation(w, a, b, this.lastTopic)) {
+                this.lastTopic = a.topic;
                 w.meetings++;
                 this.lastEnd = t + a.total;
                 return true;
@@ -5934,9 +6201,9 @@ class Encounters {
         const rate = (0, types_js_1.clamp)(cfg.density, .48, 1.35);
         // Reserve a quiet interval after every conversation. A long lull can
         // invite two nearby visitors to approach, but never teleports them.
-        if (!cfg.density || this.lastEnd && t - this.lastEnd < (w.quiet ? 68 : 40) / rate)
+        if (!cfg.density || this.lastEnd && t - this.lastEnd < (w.quiet ? 68 : 35) / rate)
             return false;
-        const gap = this.lastEnd ? 95 : 32;
+        const gap = this.lastEnd ? (w.quiet ? 95 : 76) : 32;
         const nearby = cfg.events > 0 && t >= this.probeAfter && (occasion || t - this.lastEnd >= gap / rate);
         if (nearby)
             this.probeAfter = t + 6;
@@ -5950,7 +6217,7 @@ class Encounters {
                 if (!available(b) || w.reserved(b) || w.cozy.owns(b))
                     continue;
                 const d = (0, types_js_1.distance)(a, b);
-                if (d > (nearby ? 112 : 30))
+                if (d > (nearby ? 116 : 32))
                     continue;
                 const goals = meetingSpots(a, b, w);
                 if (!goals)
@@ -5988,25 +6255,50 @@ const stories = {
     pond: ['drop', 'wave', 'fish'],
     shore: ['fish', 'wave', 'shell'],
     night: ['moon', 'spark', 'note'],
-    lullaby: ['note', 'moon', 'heart']
+    lullaby: ['note', 'moon', 'heart'],
+    duet: ['note', 'note', 'chord'],
+    surprise: ['tracks', 'question', 'happy'],
+    race: ['tracks', 'flag', 'happy'],
+    present: ['gift', 'berry', 'heart'],
+    blossom: ['flower', 'butterfly', 'heart'],
+    shade: ['sun', 'tree', 'yawn'],
+    harvest: ['tree', 'acorn', 'happy'],
+    snowball: ['snow', 'snowman', 'happy'],
+    rainbow: ['drop', 'sun', 'rainbow'],
+    pearl: ['shell', 'question', 'pearl'],
+    chorus: ['wave', 'note', 'chord'],
+    wish: ['moon', 'comet', 'spark']
 };
-const meadow = ['orchard', 'picnic', 'garden', 'sunshine', 'forest'];
-const lake = ['pond', 'shore', 'garden', 'pond', 'shore', 'shower'];
-function topicFor(a, wet = false, night = false, rain = false) {
+function isTopic(value) {
+    return !!value && Object.hasOwn(stories, value);
+}
+const meadow = ['orchard', 'picnic', 'garden', 'sunshine', 'forest', 'duet', 'surprise', 'race', 'present'];
+const lake = ['pond', 'shore', 'pearl', 'chorus', 'garden', 'shower'];
+function topicFor(a, wet = false, env, previous) {
     const key = Math.min(a.uid, a.partner) * 13 + Math.max(a.uid, a.partner) * 23 + Math.round(a.total * 100);
-    if (rain && key % 3 !== 0)
-        return 'shower';
-    if (night && key % 4 !== 0)
-        return key % 2 ? 'night' : 'lullaby';
-    const choices = wet ? lake : meadow;
-    return choices[key % choices.length];
+    let choices = wet ? [...lake] : [...meadow];
+    if (env) {
+        const { from, to, mix } = env.season.blend;
+        const seasonal = { spring: 'blossom', summer: 'shade', autumn: 'harvest', winter: 'snowball' }[mix < .5 ? from : to];
+        if (!wet)
+            choices.push(seasonal, seasonal, seasonal);
+        if (env.current.rain > .35) {
+            choices = choices.filter(s => s !== 'sunshine' && s !== 'shade');
+            choices.push('shower', 'rainbow', 'rainbow', 'shower');
+        }
+        if (env.hour >= 20 || env.hour < 5) {
+            choices = choices.filter(s => s !== 'sunshine' && s !== 'shade' && s !== 'rainbow');
+            choices.push('night', 'lullaby', 'wish', 'night', 'lullaby', 'wish');
+        }
+    }
+    const fresh = choices.filter(s => s !== previous);
+    return fresh[key % fresh.length];
 }
 // Finish the same story even if it starts to rain halfway through.
-function startConversation(w, a, b) {
+function startConversation(w, a, b, previous) {
     if (!(0, behaviour_js_1.meet)(a, b, w.fx, w.rng))
         return false;
-    const { hour, current } = w.env;
-    a.topic = b.topic = topicFor(a, w.nav.isWater(a), hour >= 20 || hour < 5, current.rain > .35);
+    a.topic = b.topic = topicFor(a, w.nav.isWater(a), w.env, previous);
     return true;
 }
 function lineFor(a, elapsed, topic) {
@@ -6024,8 +6316,10 @@ function lineFor(a, elapsed, topic) {
     const start = first ? .765 : .79;
     if (u <= start || u >= .98)
         return;
-    const symbol = a.interaction === 'play' ? 'heart' :
-        a.interaction === 'bow' ? first ? 'happy' : 'heart' : first ? 'note' : 'spark';
+    const symbol = story[2] === 'chord' ? first ? 'note' : 'chord' :
+        story[2] === 'yawn' ? 'yawn' : story[2] === 'pearl' || story[2] === 'rainbow' || story[1] === 'comet' ? first ? 'spark' : 'happy' :
+            a.interaction === 'play' ? 'heart' :
+                a.interaction === 'bow' ? first ? 'happy' : 'heart' : first ? 'note' : 'spark';
     return { symbol, phase: (u - start) / (.98 - start) };
 }
 
@@ -6619,7 +6913,7 @@ exports.fieldNotesES = {
     37: "Las seis colas de Vulpix desprenden calor. Un rincón resguardado le viene de maravilla, sobre todo si otro Pokémon de fuego se acerca a descansar.",
     39: "Jigglypuff toma aire antes de empezar su nana. Un Munchlax cercano puede volverse al primer compás y acabar dormido antes de que termine.",
     43: "Cuando Oddish se queda quieto, cuesta distinguirlo de una mata de hojas. Un Foongus igual de convincente puede sorprender hasta al propio Oddish.",
-    54: "A Psyduck le duele la cabeza a menudo. En la orilla se para, mira a un lado, da unos pasos y vuelve la vista hacia el agua.",
+    54: "El dolor de cabeza puede despertar los poderes de Psyduck. Si las piedritas empiezan a flotar, fíjate en cómo Eevee retrocede y espera a que caigan.",
     58: "A Growlithe le gusta vigilar su territorio. En el camino, la llegada de un vecino juguetón puede convertir la ronda en una carrera.",
     60: "Poliwag aún se está acostumbrando a esas patitas. Cuando Politoed llama desde la orilla, busca la barriga en espiral que asoma y se acerca nadando.",
     79: "Slowpoke pesca con la cola. A Shellder le da tiempo a acercarse a una onda, curiosear y seguir su camino antes de que Slowpoke se vuelva a mirar.",
@@ -6627,10 +6921,10 @@ exports.fieldNotesES = {
     90: "Hasta con la concha cerrada, a Shellder se le ve la lengua. Cerca de Slowpoke puede investigar una onda junto a la cola y luego alejarse despacio.",
     116: "Horsea dirige el chorro de agua con su largo hocico. En el estanque suelta unas burbujas y Marill se zambulle al pasar la última.",
     118: "Las aletas de Goldeen dibujan hasta el giro más leve. Si nada en grupo con Wishiwashi, fíjate en cómo el cambio de rumbo pasa de un pez al siguiente.",
-    120: "El núcleo rojo de Staryu puede brillar de noche. Desde la orilla, Umbreon quizá reciba respuesta de lo que parecía una estrella en el agua.",
+    120: "El núcleo rojo de Staryu brilla por la noche. Chinchou responde con un destello dorado y, por un instante, dos estrellas brillan sobre el agua.",
     129: "Una corriente fuerte puede arrastrar a Magikarp. Mira hacia dónde apunta el hocico cuando avanza un poco, se para y empieza a retroceder.",
     130: "Gyarados es tan grande que lo primero que llega es su sombra. Los nadadores despejan el paso antes de que asome la cabeza.",
-    131: "Lapras está hecho para las largas travesías. Mira cómo marca el rumbo su ancho lomo y cómo un pequeño Remoraid vira poco después para seguir su estela.",
+    131: "A veces Lapras canta durante sus largas travesías. Sigue las notas por el lago hasta el pequeño Remoraid que está a punto de acompañarlo.",
     133: "Eevee se adapta a casi cualquier lugar, pero en este prado tiene una raíz a la que le gusta volver. Junto al lago, Vaporeon puede atraerlo hasta la orilla.",
     134: "La silueta de Vaporeon se confunde con el agua. Si Marill lo sigue desde la zona menos profunda, tendrás una pista de por dónde volverá a asomar.",
     135: "El pelaje erizado de Jolteon acumula electricidad. Tras cruzar el camino de una carrera, puede pararse a intercambiar señales con otro Pokémon eléctrico.",
@@ -6703,9 +6997,9 @@ exports.fieldNotesES = {
     403: "Shinx genera electricidad al mover los músculos. Un Grubbin esperando a su lado puede ser la primera pista de que está a punto de saltar una chispa.",
     406: "El brote de Budew se abre cuando llegan los días cálidos. Entre flores abiertas, busca el pequeño capullo verde bajo el lugar donde revolotea Combee.",
     415: "Las tres caritas de Combee comparten vuelo en busca de néctar. La pequeña figura que ves sobre las flores puede detenerse junto a Budew antes de continuar.",
-    417: "Pachirisu guarda bayas en los huecos de los árboles. Una rama cargada puede atraerlo al huerto, donde Chespin es buena compañía para buscar comida.",
+    417: "Pachirisu guarda bolitas de pelo cargadas de electricidad junto a sus bayas. A veces le pasa una a Pichu y espera una chispita de vuelta.",
     427: "Buneary suele llevar una oreja enrollada. Sus pausas en el camino permiten apreciar mejor los saltos rápidos que da cuando encuentra compañía para jugar.",
-    446: "Munchlax llega a olvidar la comida que esconde en su propio pelo. Le entusiasma el huerto, aunque una nana de Jigglypuff puede interrumpir la merienda.",
+    446: "A veces Munchlax olvida la comida que guarda en su pelaje. Eevee enseguida descubre las miguitas que ruedan por la hierba.",
     456: "Finneon guarda luz del sol en las marcas de la cola. Al girar deja una estela rosa y, cuando Luvdisc imita el giro, aparece otra azul.",
     458: "Mantyke percibe las corrientes con las antenas. Al lado de Mantine puede mantener su propio recorrido y seguir el giro de la raya mayor un instante después.",
     468: "Se dice que Togekiss visita lugares tranquilos. En su amplio planeo sobre el prado puede acercarse a un Togetic más pequeño antes de seguir de largo.",
@@ -6717,7 +7011,7 @@ exports.fieldNotesES = {
     517: "Munna se alimenta de sueños. Si Jigglypuff empieza a cantar cerca, busca al pequeño oyente rosa acomodándose para tener un sueño propio.",
     519: "Pidove es un ave afable, aunque a veces le falle la memoria. Una rama junto al camino permite que un compañero de vuelo haga una parada a la vista.",
     527: "Woobat se orienta mediante ultrasonidos. Sigue la silueta redonda cuando pasa cerca de los árboles y vuelve a curvar su vuelo hacia el claro.",
-    535: "Tympole se comunica por vibraciones. En el recodo del lago pueden aparecer dos anillos de agua, con una pausa entre ambos, antes de que se mueva a un lado.",
+    535: "Tympole manda mensajes haciendo vibrar las mejillas. Mira cómo dos pequeñas ondas llegan hasta Poliwag y cómo la respuesta vuelve por el agua.",
     540: "Sewaddle se hace la ropa con hojas e hilo pegajoso. A veces cose una mantita de hoja para Caterpie justo a tiempo para la siesta.",
     543: "Venipede explora con los sensores de ambos extremos de su cuerpo. En el camino se detiene, se gira y examina el suelo desde otro ángulo.",
     546: "Cuando hay humedad, a Cottonee le pesa el algodón. Con una brisa seca, una mota puede volar hasta el hocico de Skitty y volver flotando.",
@@ -6732,7 +7026,7 @@ exports.fieldNotesES = {
     650: "Las bayas endurecen la corteza de la cabeza de Chespin. Un árbol con fruta madura puede reunirlo con Pachirisu para buscar algo que comer.",
     653: "A Fennekin le gusta mordisquear ramitas. Esa cabecita naranja que husmea entre las raíces puede acabar descansando al calor junto a Vulpix.",
     656: "Froakie lleva burbujas blanditas alrededor del cuello. En la orilla, busca primero una onda de Squirtle y después otra que delate la respuesta de Froakie.",
-    659: "Bunnelby excava con sus largas orejas. Junto a las raíces puede detenerse a examinar el terreno, acercarse y darle un segundo empujón.",
+    659: "Bunnelby excava con sus largas orejas. Cuando desentierra una piedra, Dwebble se acerca a curiosear. Siempre le viene bien una roca con espacio para crecer.",
     661: "Fletchling se comunica con llamadas y movimientos de la cola. Busca cerca de los árboles las dos notas que marcan una pausa en su vuelo.",
     664: "Scatterbug come hojas distintas según el lugar donde vive. Entre las hojas caídas, fíjate en el puntito que se detiene, retrocede y vuelve a asomarse.",
     666: "Los dibujos de las alas de Vivillon reflejan el clima de su lugar de origen. Sigue esas alas anchas cuando bajan hasta un macizo de flores abiertas.",
@@ -6780,7 +7074,7 @@ exports.fieldNotes = {
     37: "Vulpix has six warm tails. A sheltered corner of the clearing suits it, especially when another fire Pokémon comes to share the warmth.",
     39: "Jigglypuff takes a deep breath before a lullaby. A nearby Munchlax may look over at the first phrase and be asleep by the end.",
     43: "Oddish can pass for an ordinary tuft of leaves when it holds still. An equally convincing little Foongus can take even Oddish by surprise.",
-    54: "Psyduck lives with a recurring headache. Along the bank it stops, looks one way, takes a few steps and looks back across the water.",
+    54: "A headache can bring out Psyduck’s hidden powers. If the pebbles start to float, watch Eevee take a step back and wait for them to land.",
     58: "Growlithe is protective of familiar ground. On the path, a watchful pause can give way to a chase when a playful neighbor comes close.",
     60: "Those little legs are new to Poliwag. When Politoed calls from shore, watch the water for a spiral belly surfacing on its way over.",
     79: "Slowpoke fishes with its tail. A Shellder can investigate the ripple and move on before Slowpoke gets around to looking back.",
@@ -6788,10 +7082,10 @@ exports.fieldNotes = {
     90: "A closed Shellder still has a tongue sticking out. Near Slowpoke, the small shell investigates a ripple beside the tail and then drifts away.",
     116: "Horsea can aim a jet of water with its long snout. In the pond it blows a few bubbles and Marill ducks under the last one.",
     118: "Goldeen’s trailing fins make even a change of heading easy to see. In a school with Wishiwashi, the turn travels from one fish to the next.",
-    120: "The red core in the middle of Staryu can shine after dark. From shore, Umbreon may get a reply from what looked like a star in the water.",
+    120: "The red core of Staryu glows at night. A golden glimmer from Chinchou answers it, and for a moment two stars shine on the water.",
     129: "A strong current can carry Magikarp away. Notice where its nose points as it gains a little ground, pauses and slips back downstream.",
     130: "Gyarados is large enough to announce itself with a shadow. The swimmers clear the channel before its head breaks the surface.",
-    131: "Lapras is at home on long sea crossings. Watch its broad back set the course and a little Remoraid turn into its wake a moment later.",
+    131: "Lapras sometimes sings on a long crossing. You can follow the notes across the lake to a little Remoraid about to join the journey.",
     133: "Eevee adapts to all sorts of places, but this meadow has a familiar root worth revisiting. Down by the lake, Vaporeon can draw it to the bank.",
     134: "Vaporeon’s outline can melt into the water. A Marill following from the shallows gives you a clue where to look for it to surface again.",
     135: "Electricity gathers in Jolteon’s spiky coat. A quick dash across the path can give way to a pause and a signal to another electric neighbor.",
@@ -6864,9 +7158,9 @@ exports.fieldNotes = {
     403: "A Shinx can build up electricity by moving its muscles. A waiting Grubbin at its side can be the first clue that a little pulse is coming.",
     406: "Budew opens its bud as the days grow warm. In a patch of open flowers, look for the green bud staying low while Combee hovers nearby.",
     415: "Combee’s three faces share a flight in search of nectar. One small shape over the blooms may pause near a Budew before moving on.",
-    417: "Pachirisu stores berries in tree hollows. A loaded branch can bring it into the orchard, where Chespin makes a good foraging companion.",
+    417: "Pachirisu stores little balls of crackling fur with its berries. Sometimes it rolls one over to Pichu and waits for a spark in return.",
     427: "One of Buneary’s long ears usually stays rolled up. Its pauses on the path make a nice contrast with the quick hops of a playful visit.",
-    446: "Munchlax can forget the food tucked into its own fur. It is an eager orchard visitor, though a lullaby from Jigglypuff may cut foraging short.",
+    446: "Munchlax sometimes forgets the food tucked into its fur. Eevee is quick to spot a few crumbs rolling through the grass.",
     456: "Finneon stores sunlight in its tail markings. Look for a pink wake as it turns, then a blue one as Luvdisc follows suit.",
     458: "Mantyke feels the flow of water with its antennae. Beside Mantine, the smaller ray can hold a separate lane and follow the larger ray’s turn.",
     468: "Togekiss is said to visit peaceful places. Its wide glide over the meadow can bring it close to a smaller Togetic before it carries on.",
@@ -6878,7 +7172,7 @@ exports.fieldNotes = {
     517: "Munna feeds on dreams. If Jigglypuff starts a lullaby nearby, watch for the little pink listener settling into a dream of its own.",
     519: "Pidove is a friendly bird, even if its memory lets it down. A branch near the path gives a passing flockmate somewhere to pause within sight.",
     527: "Woobat finds its bearings with ultrasound. Follow the small round silhouette as its flight bends past the tree roots and back out again.",
-    535: "Tympole sends messages through vibrations. Watch the inlet for a pair of rings with a short pause between them before it moves sideways.",
+    535: "Tympole vibrates its cheeks to send messages. Watch two little waves reach Poliwag, then look for the reply coming back across the water.",
     540: "Sewaddle makes its clothes from leaves and sticky thread. It may stitch a little leaf blanket for Caterpie just in time for a nap.",
     543: "Venipede feels its way with the sensors at either end of its body. On the path it pauses, turns and checks the ground from another angle.",
     546: "A damp breeze weighs down Cottonee, but a dry one can carry a tuft of its cotton to Skitty. Watch for the little puff floating back.",
@@ -6893,7 +7187,7 @@ exports.fieldNotes = {
     650: "Berries help toughen the bark on Chespin’s head. A ripe tree can bring it together with Pachirisu for a little shared foraging.",
     653: "Fennekin snacks on twigs. A little orange head nosing around the roots may later turn up beside Vulpix for a warm rest.",
     656: "Froakie carries soft bubbles around its neck. At the shore, watch for a ripple from Squirtle and a second one marking Froakie’s reply.",
-    659: "Bunnelby digs with its long ears. Around the roots it can pause over the ground, move in and give the spot a second nudge.",
+    659: "Bunnelby digs with its long ears. A stone turned up in the loose soil is quite a find for Dwebble, who likes a rock with room to grow.",
     661: "Fletchling sends signals with its calls and tail feathers. Look by the trees for a pair of notes marking a pause in its flight.",
     664: "Scatterbug eats different leaves in different places. Among the fallen leaves, watch the tiny shape pause, back up and peek out again.",
     666: "Vivillon’s wing patterns reflect the climate it comes from. Follow those broad wings as they dip over an open flower patch.",
@@ -7886,6 +8180,7 @@ function stepLeafPass(w, pass, players, elapsed, dt) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const rest_fire_js_1 = require("./rest-fire.js");
+const contact_js_1 = require("./contact.js");
 const display_js_1 = require("./display.js");
 const resident_card_js_1 = require("./resident-card.js");
 const scene_input_js_1 = require("./scene-input.js");
@@ -7962,7 +8257,7 @@ async function start() {
         cfg = { ...cfg, weather: 'clear' };
     if (preview?.startsWith('signature')) {
         const scene = query.get('scene')?.toUpperCase() ?? query.get('action')?.toUpperCase();
-        const dark = ['P-03', 'P-22', 'P-25', 'P-28', 'G-19', 'G-27'].includes(scene ?? '');
+        const dark = ['P-03', 'P-22', 'P-25', 'P-28', 'P-51', 'G-19', 'G-27'].includes(scene ?? '');
         if (!query.has('time'))
             cfg = { ...cfg, time: 'fixed', hour: dark ? 22 : 14 };
         if (!query.has('weather'))
@@ -8038,12 +8333,19 @@ async function start() {
         (0, cozy_preview_js_1.previewResident)(world, 194, 354, 160, 'water');
         if (torchic && eevee) {
             torchic.socialLeft = eevee.socialLeft = 0;
-            if ((0, encounters_js_1.startConversation)(world, torchic, eevee))
+            if ((0, encounters_js_1.startConversation)(world, torchic, eevee)) {
+                const topic = query.get('topic');
                 torchic.interaction = eevee.interaction = 'play';
+                if ((0, encounters_js_1.isTopic)(topic))
+                    torchic.topic = eevee.topic = topic;
+            }
         }
     }
     let renderer = new renderer_js_1.Renderer(canvas, assets, cfg.seed);
     const card = (0, resident_card_js_1.residentCard)(canvas);
+    const positionContact = controlsEnabled ? (0, contact_js_1.contactPanel)(card.close) : undefined;
+    if (!controlsEnabled)
+        document.querySelector('#contact')?.remove();
     const warm = () => Promise.all([...world.residents, ...(world.specials.active ? [world.specials.active.actor] : [])].map(async (a) => {
         await assets.ready(a.species, a.shiny ? 'shiny' : 'walk');
         if (cfg.rest && !a.flight)
@@ -8091,6 +8393,7 @@ async function start() {
         canvas.style.width = layout.width + 'px';
         canvas.style.height = layout.height + 'px';
         card.position();
+        positionContact?.();
         const pannable = Boolean(panCamera()), zoomable = cfg.view === 'zoom';
         if (canvas.dataset.pannable !== String(pannable) || canvas.dataset.zoomable !== String(zoomable)) {
             canvas.dataset.pannable = String(pannable);
@@ -8546,8 +8849,9 @@ function directLeg(w, p, b, used, origin, other, object, key) {
         return;
     const a = p.a, wet = w.nav.isWater(a), sign = a.x < origin.x ? -1 : 1;
     const neighbor = other?.a ?? origin, left = a.x <= neighbor.x ? -1 : 1;
-    // Leave room between the faces for Sewaddle's thread and folded leaf.
-    const space = Math.max(key === 'P-43' ? 24 : 12, (a.species.size + (other?.a.species.size ?? 12)) * .48 + 3);
+    // Leave room between the faces for the leaf, dig site or shared snack.
+    const spacing = key === 'P-47' || key === 'P-49' ? 33 : key === 'P-43' ? 24 : 12;
+    const space = Math.max(spacing, (a.species.size + (other?.a.species.size ?? 12)) * .48 + 3);
     const behind = other?.a.swimDir === 6 ? 1 : -1;
     const heading = origin.x > 389 ? -1 : 1;
     const roleSide = b.role === 2 ? -1 : 1;
@@ -9563,6 +9867,7 @@ function isExactCast(scene, lead, respondent) {
 "./passing.js":function(require,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.clearLandStep = clearLandStep;
 exports.bedtimeStep = bedtimeStep;
 exports.openSpawn = openSpawn;
 exports.trailSpeed = trailSpeed;
@@ -9600,10 +9905,13 @@ function spaces(w, s, self, bedtime = false) {
     }
     return result;
 }
+function clearLandStep(w, actor, bedtime = false) {
+    const nearby = spaces(w, actor.species, actor, bedtime);
+    return (p, q) => !w.nav.isWater(q) && nearby.every(b => contact(p, q, b) >= 1);
+}
 // Plan bedtime walks before the neighbors finish lying down.
 function bedtimeStep(w, actor) {
-    const nearby = spaces(w, actor.species, actor, true);
-    return (p, q) => !w.nav.isWater(q) && nearby.every(b => contact(p, q, b) >= 1);
+    return clearLandStep(w, actor, true);
 }
 function habitat(w, s, p, mode) {
     const wet = w.nav.isWater(p);
@@ -10967,7 +11275,7 @@ class Renderer {
             f = 0;
         const stateAge = a.total - a.timeLeft + f * .125;
         const reaction = this.greeting && (0, dialogue_js_1.tapPose)(this.greeting, a, t, this.air.reducedMotion);
-        const beat = reaction ?? (a.state === 'social' ? (0, dialogue_js_1.exchange)(a, stateAge) : undefined);
+        const beat = reaction ?? (a.state === 'social' ? (0, dialogue_js_1.exchange)(a, stateAge, this.air.reducedMotion) : undefined);
         const wet = !a.crossing && w.nav.isWater(a) && a.lane !== 'air';
         const meal = a.state === 'eat' && a.snack && !wet && !a.flight && !a.path.length ?
             (0, feeding_js_1.feedingPose)(a, w.map, stateAge) : undefined;
@@ -11040,7 +11348,7 @@ class Renderer {
         if (quiet)
             bob = quiet.lift;
         if (beat && !(wet && reaction))
-            bob += beat.lift * (wet ? .62 : 1);
+            bob += wet ? Math.min(1.5, beat.lift * .62) : beat.lift;
         const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
         const x = Math.round(entryX - sheet.anchorX), footY = entryY - altitude - jump - bob;
         const depth = wet ? between(a.prevDepth, a.depth, f) : 0;
@@ -11547,7 +11855,7 @@ class Renderer {
                 continue;
             const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 2);
             const wet = w.nav.isWater(a);
-            (0, dialogue_js_1.bubble)(c, a, a.total - a.timeLeft + f * .125, wet ? height - 2 : height + 2);
+            (0, dialogue_js_1.bubble)(c, a, a.total - a.timeLeft + f * .125, wet ? height - 2 : height + 2, this.air.reducedMotion);
         }
         if (this.greeting) {
             const { subject, partner, started, symbol } = this.greeting;
@@ -11611,8 +11919,7 @@ function residentCard(canvas) {
             top: map.top + b.y * yScale, bottom: map.top + (b.y + b.height) * yScale,
             subject: b.subject
         }));
-        const gear = document.querySelector('#quick-trigger');
-        const control = gear && !gear.hidden ? gear.getBoundingClientRect() : undefined;
+        const controls = Array.from(document.querySelectorAll('.corner:not([hidden])'), button => button.getBoundingClientRect());
         const own = bodies.filter(b => b.subject);
         const west = Math.min(x, ...own.map(b => b.left)) - gap;
         const east = Math.max(x, ...own.map(b => b.right)) + gap;
@@ -11639,7 +11946,8 @@ function residentCard(canvas) {
             const bx = (0, types_js_1.clamp)(cx, left, left + width - card.width), by = (0, types_js_1.clamp)(cy, top, top + height - card.height);
             const box = { left: bx, top: by, right: bx + card.width, bottom: by + card.height };
             // Favor keeping the subject and its neighbors exposed, including in cropped Fill views.
-            const cost = bodies.reduce((sum, b) => sum + overlap(box, b) * (b.subject ? 8 : 1), control ? overlap(box, control) : 0);
+            const corners = controls.reduce((sum, b) => sum + overlap(box, b), 0);
+            const cost = bodies.reduce((sum, b) => sum + overlap(box, b) * (b.subject ? 8 : 1), corners);
             if (cost < best) {
                 best = cost;
                 chosen = box;
@@ -13325,7 +13633,7 @@ function fits(w, moment, a) {
         return false;
     if (moment === 'P-23' && !w.residents.some(b => b !== a && w.cozy.recentScare(b) && (0, types_js_1.distance)(a, b) < 70))
         return false;
-    if ((context === 'night' || moment === 'P-22') && hour >= 6 && hour < 19)
+    if ((context === 'night' || moment === 'P-22' || moment === 'P-51') && hour >= 6 && hour < 19)
         return false;
     if (context === 'moon' && (!w.env.fullMoon || rain >= .1 || w.env.current.cloud >= .43))
         return false;
@@ -13530,7 +13838,14 @@ const fixtures = {
     'P-41': [water(580, 355, 150), water(270, 406, 153)],
     'P-42': [land(175, 214, 172), land(172, 253, 170)],
     'P-43': [land(540, 228, 148), land(10, 268, 148)],
-    'P-44': [water(456, 365, 143), water(370, 406, 165)]
+    'P-44': [water(456, 365, 143), water(370, 406, 165)],
+    'P-45': [land(54, 211, 165), land(133, 252, 166)],
+    'P-46': [land(417, 207, 165), land(172, 261, 165)],
+    'P-47': [land(659, 212, 165), land(557, 258, 166)],
+    'P-48': [water(535, 353, 151), water(60, 408, 155)],
+    'P-49': [land(446, 210, 165), land(133, 252, 166)],
+    'P-50': [water(131, 357, 151), water(223, 413, 157)],
+    'P-51': [water(120, 356, 151), water(170, 408, 155)]
 };
 const samples = {
     'G-01': [land(827, 229, 174), land(767, 253, 170)],
@@ -14411,6 +14726,93 @@ exports.moments = {
             { at: 10, cue: 'step', motion: 'back', pace: .72 }, { at: 11.5, role: 1, cue: 'step', motion: 'back', pace: .72 },
             { at: 14, face: 'partner', effect: 'ripple' }, { at: 15.5, role: 1, face: 'partner', effect: 'ripple' }
         ]
+    },
+    'P-45': { leads: [54], partners: [25, 133, 427, 161, 39, 7, 194, 258, 501, 580, 172, 175, 300, 393, 183, 417, 744, 280],
+        action: 'watch', style: 'greet', context: 'dry', reach: 59, length: 16,
+        solo: [
+            { at: 0, cue: 'look', face: 'lake' }, { at: 2, pose: 'Pose', hold: 3 },
+            { at: 6, cue: 'step', motion: 'back' }, { at: 10, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, face: 'partner' }, { at: 1, role: 1, cue: 'look', face: 'partner' },
+            { at: 2.5, pose: 'Pose', hold: 4 }, { at: 4, role: 1, cue: 'step', motion: 'back' },
+            { at: 6, role: 1, face: 'partner' }, { at: 9, cue: 'rest' },
+            { at: 10, role: 1, cue: 'step', motion: 'near', pace: .8 }, { at: 13.5, role: 1, face: 'partner', effect: 'heart' }
+        ]
+    },
+    'P-46': { leads: [417], partners: [172, 25, 179, 311, 312, 300, 403, 509, 744, 133, 427, 161, 831, 263, 506, 595, 175],
+        action: 'signal', style: 'greet', context: 'dry', reach: 64, length: 15,
+        solo: [
+            { at: 0, cue: 'look', face: 'right' }, { at: 2, cue: 'step', motion: 'side' },
+            { at: 5, face: 'left', effect: 'glow' }, { at: 8, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, face: 'partner' }, { at: 1, role: 1, face: 'partner' },
+            { at: 2, cue: 'step', motion: 'near', pace: .9 }, { at: 5, face: 'partner' },
+            { at: 7, role: 1, face: 'partner', pose: 'Appeal', effect: 'spark' },
+            { at: 10.5, cue: 'step', motion: 'back' }, { at: 12.5, face: 'partner' }
+        ]
+    },
+    'P-47': { leads: [659], partners: [557, 399, 263, 744, 427, 133, 161, 25, 172, 287, 506, 387, 1, 152, 417],
+        action: 'roots', style: 'greet', context: 'dry', reach: 57, length: 16,
+        solo: [
+            { at: 0, cue: 'look' }, { at: 1, cue: 'step', motion: 'side' },
+            { at: 4, cue: 'rest' }, { at: 6, cue: 'step', motion: 'back' }
+        ],
+        scene: [
+            { at: 0, face: 'partner' }, { at: .5, cue: 'step', motion: 'near' },
+            { at: 3.5, cue: 'look', face: 'partner' }, { at: 5, role: 1, cue: 'look', face: 'partner' },
+            { at: 7, cue: 'step', motion: 'back' }, { at: 9, face: 'partner' },
+            { at: 9.5, role: 1, cue: 'step', motion: 'near', pace: .8 }, { at: 12.5, role: 1, cue: 'rest' }
+        ]
+    },
+    'P-48': { leads: [535], partners: [60, 194, 183, 258, 270, 271, 186, 7, 118, 129, 370, 116, 456, 393, 751, 656, 501, 170],
+        action: 'float', style: 'float', context: 'water', reach: 68, length: 14,
+        solo: [
+            { at: 0, cue: 'surface', effect: 'ripple' }, { at: 1.5, effect: 'ripple' },
+            { at: 5, cue: 'step', motion: 'veer' }, { at: 8, cue: 'surface' }
+        ],
+        scene: [
+            { at: 0, face: 'partner', cue: 'surface' }, { at: 3.5, role: 1, face: 'partner', cue: 'surface' },
+            { at: 5, role: 1, cue: 'step', motion: 'near', pace: .75 }, { at: 8, role: 1, face: 'partner' },
+            { at: 10.5, cue: 'step', motion: 'side', pace: .7 }, { at: 12.5, role: 1, face: 'partner', effect: 'ripple' }
+        ]
+    },
+    'P-49': { leads: [446], partners: [133, 25, 172, 427, 161, 263, 744, 300, 387, 4, 255, 37, 506, 831, 179, 417, 175, 39, 287, 1],
+        action: 'watch', style: 'greet', context: 'dry', reach: 53, length: 15,
+        solo: [
+            { at: 0, cue: 'look', face: 'left' }, { at: 3, face: 'right' },
+            { at: 5, cue: 'step', motion: 'side' }, { at: 8, cue: 'sleep' }
+        ],
+        scene: [
+            { at: 0, face: 'partner' }, { at: 1, cue: 'step', motion: 'near' }, { at: 3.5, face: 'partner' },
+            { at: 5, role: 1, cue: 'look', face: 'partner' }, { at: 7, role: 1, pose: 'TailWhip' },
+            { at: 9, role: 1, effect: 'heart' }, { at: 10, cue: 'rest' }, { at: 12, role: 1, cue: 'rest' }
+        ]
+    },
+    'P-50': { leads: [131], partners: [223, 458, 258, 183, 194, 60, 118, 129, 170, 270, 535, 7, 456, 116, 370, 393, 86, 501],
+        action: 'sing', style: 'float', context: 'water', reach: 78, length: 18,
+        solo: [
+            { at: 0, cue: 'surface' }, { at: 2, effect: 'note' }, { at: 4, effect: 'note' },
+            { at: 7, cue: 'step', motion: 'veer', pace: .7 }
+        ],
+        scene: [
+            { at: 0, face: 'partner', cue: 'surface' }, { at: 2, role: 1, face: 'partner' },
+            { at: 3, role: 1, cue: 'step', motion: 'near', pace: .8 }, { at: 7, role: 1, cue: 'surface', effect: 'ripple' },
+            { at: 10, face: 'partner', effect: 'note' }, { at: 11.5, cue: 'step', motion: 'veer', pace: .7 },
+            { at: 13, role: 1, cue: 'step', motion: 'trail', pace: .75 }, { at: 16.5, role: 1, effect: 'ripple' }
+        ]
+    },
+    'P-51': { leads: [120], partners: [170, 171, 456], action: 'signal', style: 'float', context: 'water', reach: 78, length: 15,
+        solo: [
+            { at: 0, cue: 'surface' }, { at: 2, effect: 'glow' },
+            { at: 6, cue: 'step', motion: 'side' }, { at: 10, effect: 'glow' }
+        ],
+        scene: [
+            { at: 0, cue: 'surface', face: 'partner' }, { at: 2, role: 1, face: 'partner' },
+            { at: 3, role: 1, cue: 'step', motion: 'near', pace: .7 }, { at: 6, role: 1, cue: 'surface' },
+            { at: 8, face: 'partner' }, { at: 11.5, cue: 'step', motion: 'side' }, { at: 13.5, role: 1, face: 'partner' }
+        ]
     }
 };
 exports.leadMoments = new Map();
@@ -15160,6 +15562,18 @@ class SteppingStone {
                 // Yield away from the landing, including two opposite requests.
                 a.crossing = undefined;
                 const east = w.nav.eastBank(a);
+                // In the narrow east meadow all the usual goals may be on
+                // the far side of the same neighbor. Back out along the open
+                // end of the lane and finish that walk before trying again.
+                if (east && c.exit && (0, types_js_1.distance)(a, c.from) > .01) {
+                    const escape = w.nav.route(a, p => (0, types_js_1.distance)(a, p) >= 22, 'land', (0, passing_js_1.clearLandStep)(w, a));
+                    if (escape.length) {
+                        a.path = escape;
+                        a.visitLeft = 1 + escape.length * w.map.cell * Math.SQRT2 / (a.species.speed * a.speedFactor * w.cfg.speed);
+                        (0, behaviour_js_1.setState)(a, 'walk', a.visitLeft);
+                        return;
+                    }
+                }
                 clearBank(w, a, east, this.rng);
                 if (c.exit)
                     a.visitLeft = 2.5;

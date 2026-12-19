@@ -80,7 +80,14 @@ const stories = [
     'Ducklett dives and brings back a sprig of pond moss. A companion swims over to meet it.',
     'One visitor approaches and its companion answers. The halves of a heart join and rise as both settle.',
     'A neighbor approaches. Sewaddle stitches a leaf and drapes it over the new sleeper.',
-    'Finneon turns first. A second swimmer mirrors the turn, leaving two short wakes along their actual paths.'
+    'Finneon turns first. A second swimmer mirrors the turn, leaving two short wakes along their actual paths.',
+    'Three stones lift off the ground. Eevee gives Psyduck some space, then returns as the stones settle.',
+    'A ball of static-charged fur bounces to Pichu. A tiny spark sends it back.',
+    'Bunnelby uncovers a little stone and steps aside. Dwebble comes over to inspect it.',
+    'Two little pulses cross the water. Poliwag swims closer and sends a second pair back.',
+    'A forgotten snack tumbles out of Munchlax’s fur. Eevee gets a taste before the pair settle down.',
+    'A tune drifts across the pond. Remoraid answers with a shorter phrase and turns into the wake of Lapras.',
+    'After dark, a red light on the water gets a golden reply. Watch the two reflections glow together.'
 ];
 for (const [i,[key,m]] of Object.entries(moments).entries()) {
     const original = originalCasts[key];

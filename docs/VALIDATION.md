@@ -1,5 +1,61 @@
 # Validation
 
+## Conversations, encounters and the trailer in v1.19.0
+
+The [conversation sampler](../tests/conversation-frequency.mjs) follows
+six fresh Natural worlds for 12 hours each. It counts a conversation when
+both partners are in the social state. Approaches, taps, idle poses and
+one-sided starts do not count. The same seeds (4101, 5200, 6954, 321, 42,
+777) ran with automatic weather, no invitations and no staged scenes.
+Run `node tests/conversation-frequency.mjs . 12` on this build. Substitute
+the root of a v1.18.0 checkout for the dot to reproduce the earlier sample.
+
+| 72 simulated hours | v1.18.0 | v1.19.0 |
+| --- | ---: | ---: |
+| Mutual conversations | 1,665 | 1,811 |
+| Conversations per hour | 23.1 | 25.2 |
+| Time in conversation | 6.54% | 7.11% |
+| Consecutive repeats of the same subject | 359 | 0 |
+| Different subjects observed | 10 | 19 |
+| Named encounters with at least two participants | 703 | 830 |
+
+Conversations increased by 8.8% across the sample and increased in each
+seed. Each lasted about 10.2 seconds. Fresh worlds start in summer, and the
+other three seasonal stories have separate [selection tests](../tests/world.test.mjs).
+The [gesture tests](../tests/rest.test.mjs) check the timing of both jumps,
+reduced motion and the return to a neutral pose.
+
+| New encounter | Natural starts |
+| --- | ---: |
+| P-45 · Psyduck’s stones | 2 |
+| P-46 · Pachirisu’s fur ball | 9 |
+| P-47 · Bunnelby’s find | 9 |
+| P-48 · Tympole’s pulses | 77 |
+| P-49 · Munchlax’s crumbs | 6 |
+| P-50 · Lapras’s song | 15 |
+| P-51 · Staryu’s night lights | 4 |
+
+These are observations of starts. A change of weather or an early departure
+can interrupt a scene. All seven [recordings](SIGNATURE_BEHAVIORS.md#new-in-v1190)
+finished in Chromium and in a compact WebKit view with shiny visitors.
+The [scene tests](../tests/signatures.test.mjs) cover taps, shared timing,
+normal and reduced motion, habitat boundaries and cleanup.
+
+An extended run with seed 4101 exposed two neighbors stranded in the narrow
+east meadow. A [regression test](../tests/showers.test.mjs) places Dewpider
+and Caterpie at the blocked bend and requires both to cross the stone.
+The repeat 72-hour run cleared the bend. The separate [stability runs](../tests/soak.mjs)
+finished 72 hours each in Ultra Chill, Natural and Lively with 3,868,
+8,693 and 14,525 visits respectively.
+
+The [trailer check](../tests/trailer-browser.mjs) opens the 28.8-second film
+in Chromium and WebKit from a local file, a complete HTTP response and a
+server offering byte ranges. It verifies paused startup, playback with sound
+enabled and seeking to the lake scene. The two offline viewers also opened
+in both engines with HTTP blocked. The envelope and contact links fit in a
+320 × 240 window, portrait screens and the zoomed map. Native Plash on
+macOS was outside the Linux test environment.
+
 ## Quiet nights and close encounters in v1.18.0
 
 The [firefly tests](../tests/fireflies.test.mjs) sample the same four

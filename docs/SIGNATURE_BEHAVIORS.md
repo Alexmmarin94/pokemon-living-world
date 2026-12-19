@@ -43,6 +43,11 @@ To reproduce the gallery, run `node tests/signature-captures.mjs /tmp/clearing-g
 
 ## Named moments
 
+Select a demo number to see the scene in the clearing, or use its recording
+to watch it loop. [Watch the trailer](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) ·
+[Jump to the seven newest encounters](#new-in-v1190) ·
+[Everyday conversations](../README.md#little-conversations)
+
 | Demo | Residents | Behavior | Recording |
 | --- | --- | --- | --- |
 | [P-01](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-01&seed=5200) | Pikachu | Carries or finds an orchard berry, sparks beside it, and eats it once using its Eat sheet. | [GIF](captures/signatures/P-01.gif) |
@@ -90,7 +95,28 @@ To reproduce the gallery, run `node tests/signature-captures.mjs /tmp/clearing-g
 | [P-43](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-43&seed=5200) | Sewaddle and Caterpie | Sewaddle stitches a leaf blanket for a drowsy Caterpie. | [GIF](captures/signatures/P-43.gif) |
 | [P-44](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-44&seed=5200) | Finneon and Luvdisc | One turn follows another, leaving pink and blue wakes in the pond. | [GIF](captures/signatures/P-44.gif) |
 
-The nine new scenes draw on [Pokédex entries recorded by PokéAPI](FIELD_NOTES.md#sources).
+### New in v1.19.0
+
+[![Psyduck makes pebbles float as Eevee backs away](captures/signatures/P-45.gif)](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-45&seed=5200)
+
+| Demo | Residents | Behavior | Recording |
+| --- | --- | --- | --- |
+| [P-45](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-45&seed=5200) | Psyduck and Eevee | Three stones lift off the ground. Eevee gives Psyduck some space, then returns as the stones settle. | [GIF](captures/signatures/P-45.gif) |
+| [P-46](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-46&seed=5200) | Pachirisu and Pichu | A ball of static-charged fur bounces to Pichu. A tiny spark sends it back. | [GIF](captures/signatures/P-46.gif) |
+| [P-47](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-47&seed=5200) | Bunnelby and Dwebble | Bunnelby uncovers a little stone and steps aside. Dwebble comes over to inspect it. | [GIF](captures/signatures/P-47.gif) |
+| [P-48](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-48&seed=5200) | Tympole and Poliwag | Two little pulses cross the water. Poliwag swims closer and sends a second pair back. | [GIF](captures/signatures/P-48.gif) |
+| [P-49](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-49&seed=5200) | Munchlax and Eevee | A forgotten snack tumbles out of Munchlax’s fur. Eevee gets a taste before the pair settle down. | [GIF](captures/signatures/P-49.gif) |
+| [P-50](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-50&seed=5200) | Lapras and Remoraid | A tune drifts across the pond. Remoraid answers with a shorter phrase and turns into the wake of Lapras. | [GIF](captures/signatures/P-50.gif) |
+| [P-51](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-51&seed=5200) | Staryu and Chinchou | After dark, a red light on the water gets a golden reply. Watch the two reflections glow together. | [GIF](captures/signatures/P-51.gif) |
+
+These recordings use the v1.19.0 renderer. P-51 needs a luminous neighbor
+after dark. The other six require a clear stretch of water or dry ground.
+The species traits come from the [field note sources](FIELD_NOTES.md#sources).
+The stories and replies were written for this clearing.
+
+### Earlier encounters
+
+The nine scenes from v1.18 also draw on [Pokédex entries recorded by PokéAPI](FIELD_NOTES.md#sources).
 For example, Skitty chases moving objects, Glaceon can freeze moisture
 in the air and Ducklett dives for pond moss. The cotton game, the tail
 flick and the shared sprig are little stories written for the clearing.

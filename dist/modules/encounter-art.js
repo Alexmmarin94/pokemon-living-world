@@ -144,11 +144,134 @@ function stitch(c, a, b, t, reduced) {
             (2 + 1.5 * Math.sin(done * Math.PI * 8)), '#fff3c6');
     }
 }
+function pebble(c, x, y) {
+    pixel(c, x - 3, y - 2, '#584f60', 7, 3);
+    pixel(c, x - 2, y - 4, '#584f60', 5, 3);
+    pixel(c, x - 2, y - 2, '#938594', 5, 2);
+    pixel(c, x - 1, y - 3, '#e3d4c2', 3, 2);
+}
+// Keep shadows and the dig site on the ground even as the witness steps back.
+function stones(c, origin, t, reduced, digging) {
+    const fade = progress(t, digging ? 3.5 : 1, digging ? 4 : 2) * (1 - progress(t, digging ? 12 : 10, digging ? 15 : 12));
+    if (!fade)
+        return;
+    for (let i = -1; i <= 1; i++) {
+        const x = origin.x + i * (digging ? 5 : 9), y = origin.y + 2 + i * i * 2;
+        const age = t - .35 * i;
+        c.globalAlpha = fade * .56;
+        pixel(c, x - 3, y, '#51485a', 7, 2);
+        c.globalAlpha = fade;
+        if (digging) {
+            pixel(c, x - 3, y - 1, '#915945', 6, 2);
+            pixel(c, x - 2, y - 2, '#c38755', 4);
+            const u = progress(age, 4, 5.2);
+            if (u && u < 1 && !reduced) {
+                pixel(c, x + 5 * i * u, y - 8 * Math.sin(Math.PI * u), '#9a6241', 2, 2);
+                pixel(c, x + 8 * i * u, y - 5 * Math.sin(Math.PI * u), '#f3bd72', 2);
+            }
+            if (!i && t >= 5)
+                pebble(c, x, y - 1 - (reduced ? 0 : 6 * Math.sin(Math.PI * progress(t, 5, 6))));
+            continue;
+        }
+        const v = progress(age, 2.5, 4.7) * (1 - progress(age, 7.6, 9));
+        const top = y - v * (reduced ? 8 : 18 + 2 * Math.sin(t * 2 + i));
+        if (v > 0) {
+            c.globalAlpha = .68 * fade * v;
+            pixel(c, x - 4, top - 4, '#c49efb', 9, 6);
+            pixel(c, x - 2, top - 6, '#f2dfff', 5, 2);
+            c.globalAlpha = fade;
+        }
+        pebble(c, x, top);
+    }
+}
+function staticBall(c, a, b, t, reduced) {
+    if (t <= 4 || t >= 10.6)
+        return;
+    const out = progress(t, 4.5, 6.8), back = progress(t, 7.8, 10.1);
+    const x = mix(a.x, b.x, out - back), y = mix(a.y, b.y, out - back) - (reduced ? 1 : 5) * Math.abs(Math.sin(Math.PI * (out + back)));
+    c.globalAlpha = Math.min(progress(t, 4, 4.5), 1 - progress(t, 10.1, 10.6));
+    pixel(c, x - 4, y - 2, '#476697', 9, 5);
+    pixel(c, x - 2, y - 4, '#476697', 5, 9);
+    pixel(c, x - 3, y - 2, '#8fcde0', 7, 5);
+    pixel(c, x - 2, y - 3, '#fffce1', 5, 5);
+    pixel(c, x - 1 + Math.cos(out * 7 - back * 7) * 2, y, '#8fcde0', 2, 2);
+    for (const side of [-1, 1]) {
+        const h = reduced ? 0 : Math.sin(t * 5 + side);
+        pixel(c, x + side * 4, y - 4 + h, '#ffef88', 2, 2);
+        pixel(c, x + side * 5, y - 6 + h, '#fffac6', 1, 2);
+    }
+}
+function crumbs(c, a, b, t, reduced) {
+    for (let i = 0; i < 3; i++) {
+        const age = t - i * .42, u = progress(age, 4, 5.6), v = progress(age, 7, 7.8);
+        if (!u || v === 1)
+            continue;
+        const f = (.38 + i * .21) * (u - v) + v;
+        const x = mix(a.x, b.x, f), y = mix(a.y, b.y, f) + (u - v) * (7 + i % 2 * 3)
+            - (reduced ? 0 : 6 * Math.abs(Math.sin(Math.PI * (u + v))));
+        c.globalAlpha = Math.min(1, u * 5, (1 - v) * 4);
+        pixel(c, x - 2, y - 1, '#864034', 4, 3);
+        pixel(c, x - 1, y - 2, '#b9593b', 3, 3);
+        pixel(c, x - 1, y - 1, '#ffc45d', 2, 2);
+        pixel(c, x - 1, y - 1, '#fff4af');
+    }
+}
+function echo(c, a, b, t, reduced, song) {
+    for (const reply of [false, true]) {
+        const from = reply ? b : a, to = reply ? a : b;
+        for (let i = 0; i < (reduced ? 1 : song && !reply ? 3 : 2); i++) {
+            const u = progress(t - i * .66 - (reply ? 6.9 : 1), 0, 3.1);
+            if (!u || u === 1)
+                continue;
+            const x = mix(from.x, to.x, u), y = mix(from.y, to.y, u);
+            c.globalAlpha = Math.min(1, 6 * u, 6 * (1 - u));
+            if (song) {
+                const top = y - 14 - Math.sin(Math.PI * u) * (reduced ? 3 : 12 + i * 4);
+                const color = reply ? '#ffe3a2' : '#f7ffff';
+                pixel(c, x - 2, top - 1, '#39527b', 5, 4);
+                pixel(c, x + 1, top - 6, '#39527b', 2, 6);
+                pixel(c, x + 2, top - 6, '#39527b', 4, 3);
+                pixel(c, x - 1, top, color, 3, 2);
+                pixel(c, x + 1, top - 5, color, 4, 1);
+            }
+            else {
+                const side = Math.sign(to.x - from.x);
+                for (const sign of [-1, 1]) {
+                    pixel(c, x, y + sign * 2, '#d3fcfa', 2, 2);
+                    pixel(c, x - 2 * side, y + sign * 4, '#ffe7ae', 2);
+                }
+                pixel(c, x + side, y, '#f2ffdf', 2, 2);
+            }
+        }
+    }
+}
+function starlight(c, a, b, t, reduced) {
+    for (const reply of [false, true]) {
+        const p = reply ? b : a;
+        const glow = (at) => Math.sin(progress(t, at, at + 3.6) * Math.PI) ** 2;
+        const strength = glow(reply ? 4 : 1) + glow(reply ? 8.3 : 7.8);
+        if (strength < .01)
+            continue;
+        const color = reply ? '#ffe385' : '#ff8889';
+        const y = p.y - (reply ? 4 : 0);
+        c.globalAlpha = strength * .28;
+        pixel(c, p.x - 6, y - 3, color, 13, 7);
+        pixel(c, p.x - 3, y - 6, color, 7, 13);
+        c.globalAlpha = strength;
+        pixel(c, p.x - 3, y, color, 7);
+        pixel(c, p.x, y - 3, color, 1, 7);
+        pixel(c, p.x - 1, y - 1, '#ffffdb', 3, 3);
+        if (!reduced)
+            for (let i = 0; i < 3; i++) {
+                pixel(c, p.x - 3 + Math.sin(t * 2 + i) * 2, p.y + 11 + i * 2, color, 6 - i);
+            }
+    }
+}
 // Project the real actors at the same interpolation fraction as the sprites.
 // Each prop uses the scene clock, including pauses for a tap or a puddle.
 export function drawCloseEncounter(c, scene, t, f, reduced) {
     const id = scene.id;
-    if (!['P-36', 'P-38', 'P-39', 'P-40', 'P-41', 'P-42', 'P-43'].includes(id))
+    if (!['P-36', 'P-38', 'P-39', 'P-40', 'P-41', 'P-42', 'P-43', 'P-45', 'P-46', 'P-47', 'P-48', 'P-49', 'P-50', 'P-51'].includes(id))
         return;
     const [a, b] = scene.players.map(({ a }) => ({
         x: mix(a.prev.x, a.x, f), y: mix(a.prev.y, a.y, f), size: a.species.size
@@ -176,7 +299,17 @@ export function drawCloseEncounter(c, scene, t, f, reduced) {
         sprig(c, { ...start, y: a.y }, { ...end, y: b.y }, t);
     else if (id === 'P-42')
         heart(c, start, end, t, reduced);
-    else if (gap < 34)
+    else if (id === 'P-43' && gap < 34)
         stitch(c, start, { x: b.x, y: b.y - 2 }, t, reduced);
+    else if (id === 'P-45' || id === 'P-47')
+        stones(c, scene.origin, t, reduced, id === 'P-47');
+    else if (id === 'P-46')
+        staticBall(c, start, end, t, reduced);
+    else if (id === 'P-48' || id === 'P-50')
+        echo(c, start, end, t, reduced, id === 'P-50');
+    else if (id === 'P-49')
+        crumbs(c, start, end, t, reduced);
+    else if (id === 'P-51')
+        starlight(c, { x: a.x, y: start.y }, end, t, reduced);
     c.globalAlpha = 1;
 }

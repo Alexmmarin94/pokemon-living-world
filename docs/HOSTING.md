@@ -13,6 +13,12 @@ need to download the project, run a server, or sign in. Browser state stays in
 that browser's local storage. Initial loading requires internet access; the
 standalone HTML files remain the dependable offline option.
 
+The [trailer](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/)
+has its own player at `/trailer/`. The README cover opens that page.
+Only the player requests the soundtrack and movie. The wallpaper and
+standalone files remain silent. See the [film instructions](TRAILER.md)
+to regenerate the title, footage, music, poster and stone photograph.
+
 ## Source of truth
 
 - Source repository: https://github.com/Alexmmarin94/pokemon-living-world

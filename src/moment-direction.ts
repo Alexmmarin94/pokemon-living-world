@@ -84,8 +84,9 @@ export function directLeg(w: World, p: Actor, b: Beat, used: Point[], origin: Po
     if (!m) return;
     const a = p.a, wet = w.nav.isWater(a), sign = a.x < origin.x ? -1 : 1;
     const neighbor = other?.a ?? origin, left = a.x <= neighbor.x ? -1 : 1;
-    // Leave room between the faces for Sewaddle's thread and folded leaf.
-    const space = Math.max(key === 'P-43' ? 24 : 12, (a.species.size + (other?.a.species.size ?? 12)) * .48 + 3);
+    // Leave room between the faces for the leaf, dig site or shared snack.
+    const spacing = key === 'P-47' || key === 'P-49' ? 33 : key === 'P-43' ? 24 : 12;
+    const space = Math.max(spacing, (a.species.size + (other?.a.species.size ?? 12)) * .48 + 3);
     const behind = other?.a.swimDir === 6 ? 1 : -1;
     const heading = origin.x > 389 ? -1 : 1;
     const roleSide = b.role === 2 ? -1 : 1;

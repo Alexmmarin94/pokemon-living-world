@@ -146,7 +146,7 @@ export class Renderer {
             f = 0;
         const stateAge = a.total - a.timeLeft + f * .125;
         const reaction = this.greeting && tapPose(this.greeting, a, t, this.air.reducedMotion);
-        const beat = reaction ?? (a.state === 'social' ? exchange(a, stateAge) : undefined);
+        const beat = reaction ?? (a.state === 'social' ? exchange(a, stateAge, this.air.reducedMotion) : undefined);
         const wet = !a.crossing && w.nav.isWater(a) && a.lane !== 'air';
         const meal = a.state === 'eat' && a.snack && !wet && !a.flight && !a.path.length ?
             feedingPose(a, w.map, stateAge) : undefined;
@@ -219,7 +219,7 @@ export class Renderer {
         if (quiet)
             bob = quiet.lift;
         if (beat && !(wet && reaction))
-            bob += beat.lift * (wet ? .62 : 1);
+            bob += wet ? Math.min(1.5, beat.lift * .62) : beat.lift;
         const altitude = a.flight ? a.prevHeight + (a.altitude - a.prevHeight) * f : a.altitude;
         const x = Math.round(entryX - sheet.anchorX), footY = entryY - altitude - jump - bob;
         const depth = wet ? between(a.prevDepth, a.depth, f) : 0;
@@ -726,7 +726,7 @@ export class Renderer {
                 continue;
             const height = Math.max(a.species.size, (this.assets.reference(a.species)?.h ?? 0) - 2);
             const wet = w.nav.isWater(a);
-            bubble(c, a, a.total - a.timeLeft + f * .125, wet ? height - 2 : height + 2);
+            bubble(c, a, a.total - a.timeLeft + f * .125, wet ? height - 2 : height + 2, this.air.reducedMotion);
         }
         if (this.greeting) {
             const { subject, partner, started, symbol } = this.greeting;

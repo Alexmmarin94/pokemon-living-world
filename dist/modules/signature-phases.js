@@ -22,7 +22,7 @@ export function fits(w, moment, a) {
         return false;
     if (moment === 'P-23' && !w.residents.some(b => b !== a && w.cozy.recentScare(b) && distance(a, b) < 70))
         return false;
-    if ((context === 'night' || moment === 'P-22') && hour >= 6 && hour < 19)
+    if ((context === 'night' || moment === 'P-22' || moment === 'P-51') && hour >= 6 && hour < 19)
         return false;
     if (context === 'moon' && (!w.env.fullMoon || rain >= .1 || w.env.current.cloud >= .43))
         return false;

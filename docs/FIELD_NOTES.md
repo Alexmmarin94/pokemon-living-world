@@ -28,6 +28,12 @@ This isolated preview leaves your saved visitors and normal shiny odds alone.
 
 ## Sources
 
+Seven notes in both languages follow the new [pond and meadow stories](SIGNATURE_BEHAVIORS.md#new-in-v1190).
+Psyduck’s headaches, Pachirisu’s charged fur, Bunnelby’s digging ears,
+Tympole’s vibrating cheeks, Munchlax’s forgotten food, Lapras’s song and
+Staryu’s luminous core are species traits. The individual replies, such as
+Eevee returning after the stones fall, are inventions for this meadow.
+
 The notes are original writing for this meadow. Species traits were checked against English Pokédex entries from the games, as transcribed in PokéAPI’s species flavor-text data. The actions, companions and timing come from the simulation. Pokémon and the original Pokédex material belong to their respective owners. [Pokédex on Pokémon.com](https://www.pokemon.com/us/pokedex) · [PokéAPI game-text source](https://github.com/PokeAPI/pokeapi/blob/564c498e77c5127dba2524e2fbca896de2843b40/data/v2/csv/pokemon_species_flavor_text.csv) · [Credits](ASSETS.md)
 
 ## Adding a note

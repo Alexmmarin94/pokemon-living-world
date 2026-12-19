@@ -370,6 +370,21 @@ test('Normal activity allows occasional solo poses in dry pauses and honors the 
     }
 });
 
+test('Friends celebrate, sway and bow on their own turns and stay still with reduced motion', () => {
+    const a = { uid: 1, partner: 2, total: 10, interaction: 'bow', dir: 2, topic: 'race' };
+    const b = { ...a, uid: 2, partner: 1, dir: 6 };
+    assert.ok(exchange(a, 8.06).lift > 5.9 && exchange(b, 8.06).lift < .1);
+    assert.ok(exchange(b, 8.38).lift > 5.9 && exchange(a, 8.38).lift < .1);
+    for (const t of ['duet', 'chorus', 'shade', 'lullaby', 'present', 'pearl', 'harvest', 'race', 'snowball', 'surprise', 'rainbow', 'blossom', 'wish']) {
+        a.topic = t;
+        const samples = Array.from({length:101}, (_,i) => exchange(a,i/10));
+        for (const {x,lift} of samples) assert.ok(Math.abs(x)<=2.01 && Math.abs(lift)<=6.01, t);
+        assert.ok(samples.some(p=>Math.abs(p.lift)>1.5),t);
+        assert.ok(Math.abs(samples[100].lift)+Math.abs(samples[100].x)<.001,t);
+        assert.deepEqual(exchange(a,8.06,true), { x: 0, lift: 0 });
+    }
+});
+
 test('A playmate answers the first hop later, with feet returning to the same spot', () => {
     const a = { uid: 1, partner: 2, total: 10, interaction: 'play', dir: 2 };
     const b = { ...a, uid: 2, partner: 1, dir: 6 };

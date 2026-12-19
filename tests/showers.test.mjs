@@ -30,6 +30,23 @@ function restore(w, seconds = 0) {
     return create(w.cfg, { habitat: cleanHabitat(w.snapshot()), offline: seconds });
 }
 
+test('Two neighbors at the east dead end can give way and leave over the stone', () => {
+    const w = create({seed:4101, events:0});
+    const pair = [[751,438.4,273.3], [10,449.7,268]].map(([id,x,y]) => {
+        const a = previewResident(w,id,x,y,'land');
+        return Object.assign(a,{x,y,prev:{x,y},visitLeft:0});
+    });
+    const crossed = new Set();
+    for (let i=0; i<90/STEP; i++) {
+        advance(w);
+        for (const p of pair) if (p.crossing?.elapsed >= 1.25) crossed.add(p.uid);
+        if (crossed.size===2) break;
+        const [a,b] = pair;
+        assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>10);
+    }
+    assert.equal(crossed.size,2);
+});
+
 test('Both banks reach the same stone without opening a normal walking route through water', () => {
     const w = create(), nav = w.nav;
     const { west, stone, east } = nav.crossing;

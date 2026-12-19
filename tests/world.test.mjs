@@ -454,6 +454,39 @@ function socialFixture(w, id, lane, x, y) {
     Object.assign(a, { x, y, prev: { x, y }, state: 'idle', path: [], visitLeft: 90, socialLeft: 0 });
     return a;
 }
+test('Stories fit the season, weather and habitat, skip the last subject and finish through changes', () => {
+    const subjects = new Set();
+    for (const [season,hour,weather,wet,expected] of [
+        ['spring',13,'clear',false,'blossom'], ['summer',13,'clear',false,'shade'],
+        ['autumn',13,'clear',false,'harvest'], ['winter',13,'clear',false,'snowball'],
+        ['spring',13,'rain',false,'rainbow'], ['summer',22,'clear',true,'wish'],
+        ['summer',13,'clear',true,'pearl']
+    ]) {
+        const w = create({seed:6954, season, time:'fixed', hour, weather});
+        w.residents.length = 0;
+        const a = wet ? socialFixture(w,194,'water',411,150) : socialFixture(w,255,'land',219,174);
+        const b = wet ? socialFixture(w,258,'water',381,150) : socialFixture(w,133,'land',247,174);
+        const chosen = new Set();
+        let previous;
+        for (let i=0; i<160; i++) {
+            for (const p of [a,b]) { p.socialLeft = 0; p.state = 'idle'; }
+            assert.ok(startConversation(w,a,b,previous));
+            assert.equal(a.topic,b.topic);
+            assert.notEqual(a.topic,previous);
+            previous = a.topic;
+            subjects.add(a.topic);
+            chosen.add(a.topic);
+            if (hour===22) assert.ok(!['rainbow','sunshine','shade'].includes(a.topic));
+            if (wet) assert.ok(!['race','harvest','surprise','present'].includes(a.topic));
+        }
+        assert.ok(chosen.has(expected),expected);
+        const before = lineFor(a,a.total*.65);
+        w.env.season.preview = 'winter';
+        assert.deepEqual(lineFor(a,a.total*.65),before);
+    }
+    assert.equal(subjects.size,22);
+});
+
 test('Reciprocal play uses the ordinary conversation and both participants leave it', () => {
     const w = create({ seed: 6954, hour: 13, weather: 'clear' });
     w.residents.length = 0;
@@ -478,6 +511,9 @@ test('Reciprocal play uses the ordinary conversation and both participants leave
     assert.equal(b.state, 'social');
     a.interaction = b.interaction = 'play';
     assert.equal(a.partner, b.uid);
+    // Choose the garden story for its playful heart ending. A sleepy summer
+    // conversation has its own ending even when the pair normally plays.
+    a.topic = b.topic = 'garden';
     assert.equal(b.partner, a.uid);
     assert.equal(a.interaction, 'play');
     assert.ok(a.total >= 9 && a.total <= 11.5);

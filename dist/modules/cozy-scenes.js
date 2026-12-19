@@ -577,7 +577,7 @@ export class CozyScenes {
             if (this.scene?.walk && this.scene.players.some(p => p.a === a))
                 speed = walkSpeed(this.scene.walk, this.scene.players, a);
             const swimmers = this.scene?.players;
-            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31', 'P-38', 'P-41', 'P-44'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
+            if (swimmers && ['P-08', 'P-13', 'P-15', 'P-20', 'P-30', 'P-31', 'P-38', 'P-41', 'P-44', 'P-48', 'P-50', 'P-51'].includes(this.scene.id) && this.scene.cue >= 0 && w.nav.isWater(a) && swimmers.some(p => p.a === a)) {
                 const end = path[0], segment = distance(a, end);
                 const f = Math.min(1, dt * speed / Math.max(.001, segment));
                 const next = { x: a.x + (end.x - a.x) * f, y: a.y + (end.y - a.y) * f };
@@ -1020,6 +1020,9 @@ export class CozyScenes {
                 const before = { dir: p.a.dir, swimDir: p.a.swimDir, state: p.a.state, gesture: p.a.gesture,
                     path: p.path, dance: p.a.dance, offset: p.offset, fruit: p.a.snack };
                 let beat = castBeat(w, s.program.id, p.a, input);
+                // Fix the dig site between the actual footprints once the approach ends.
+                if (s.id === 'P-47' && !beat.role && beat.cue === 'look' && other)
+                    s.origin = { x: (p.a.x + other.a.x) / 2, y: (p.a.y + other.a.y) / 2 };
                 if (s.id === 'G-13' && beat.role && !p.a.flight && beat.effect === 'note')
                     beat = { ...beat, cue: 'look', effect: undefined, face: 'partner' };
                 if (beat.effect === 'dream') {

@@ -21,7 +21,7 @@ export function fits(w: World, moment: MomentId, a: Resident) {
     if (moment === 'P-22' && (w.env.elapsed - w.env.lastHourChange > 35 || a.state !== 'perch')) return false;
     if (moment === 'P-09' && a.species.id === 755 && hour >= 6 && hour < 18) return false;
     if (moment === 'P-23' && !w.residents.some(b => b !== a && w.cozy.recentScare(b) && distance(a, b) < 70)) return false;
-    if ((context === 'night' || moment === 'P-22') && hour >= 6 && hour < 19) return false;
+    if ((context === 'night' || moment === 'P-22' || moment === 'P-51') && hour >= 6 && hour < 19) return false;
     if (context === 'moon' && (!w.env.fullMoon || rain >= .1 || w.env.current.cloud >= .43)) return false;
     if (['P-10','P-11','P-12','P-14','P-27'].includes(moment) && !a.flight && w.nav.isWater(a)) return false;
     if (moment === 'P-08' && !w.nav.isWater(a)) return false;

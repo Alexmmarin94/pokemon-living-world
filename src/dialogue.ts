@@ -3,6 +3,17 @@ import type { Resident } from './behaviour.js';
 import type { Greeting } from './world.js';
 import { clamp } from './types.js';
 const symbols: Record<Exclude<SymbolKind, 'dots'>, string[]> = {
+    chord: ['..rr....g', '..rpr...g', '..r.r...g', '..r...ggg', 'rrr..gyyg', 'rpr...gg.', 'rr.......'],
+    tracks: ['.C.C.....', '.u.u.....', 'C...C....', 'u.C.u.E.E', '.CuC..u.u', '.CCC.E...', '.....u.E.', '......EuE', '......EEE'],
+    flag: ['E.rrrr...', 'ErrWprrr.', 'ErpppWpr.', 'Errrrrpr.', 'E....rrr.', 'E........', 'E........', 'E........'],
+    gift: ['..rr.rr..', '..rprpr..', 'ggggrgggg', 'gyyypyyyg', 'ggggrgggg', '.gWyryyg.', '.gyyryyg.', '.ggggggg.'],
+    tree: ['...DDD...', '..DllLD..', '.DlmLLLD.', 'DlLLmmLLD', 'DmLLLmLmD', '.DDDgDDD.', '...ggg...', '..ggggg..'],
+    acorn: ['.....gg..', '....g....', '..ggggg..', '.gEgggEg.', '.ggggggg.', '..gWyyg..', '..gyyyg..', '...gyg...', '....g....'],
+    snow: ['.C..C..C.', '..C.C.C..', '...CuC...', 'CCCuWuCCC', '...CuC...', '..C.C.C..', '.C..C..C.'],
+    snowman: ['..rrrr...', '..rpppr..', '.rrrrrrr.', '..CEWEC..', '..CWygC..', '.CrrrrrC.', '.CWWEWuC.', '.CuWEuuC.', '..CCCCC..'],
+    rainbow: ['..rrrrr..', '.ryyyyyr.', 'ryLLLLLyr', 'yLuuuuuLy', 'LuCC.CCuL', 'uC.....Cu', 'C.......C'],
+    pearl: ['...CCC...', '..CWWWC..', '.CWuuuuC.', '.CuWuupC.', '.CuupppC.', '..CpppC..', '.gCCCCCg.', '..ggggg..'],
+    comet: ['......y.g', '.....yyg.', '...g.y...', '..gyg..y.', '.gyWyg...', '..gyg....', '...g.....'],
     heart: ['.rr.rr.', 'rWprppr', 'rpppppr', 'rpbbpbr', '.rbbbr.', '..rbr..', '...r...'],
     happy: ['.E...E.', 'E.E.E.E', '.......', 'B.....B', '.E...E.', '..EEE..'],
     yawn: ['E.E...E.E', '.E.....E.', '....E....', 'BB.ErE.BB', '...EpE...', '....E....'],
@@ -31,7 +42,8 @@ const palette: Record<string, string> = {
 };
 // Give the reply a physical beat. A listener leans in, then copies the
 // speaker's hop, dips in a bow, or rocks to the answering note.
-export function exchange(a: Resident, elapsed: number) {
+export function exchange(a: Resident, elapsed: number, reduced = false) {
+    if (reduced) return { x: 0, lift: 0 };
     const first = a.uid < a.partner!;
     const pulse = (at: number, duration: number) =>
         Math.sin(Math.PI * clamp((elapsed - at * a.total) / duration, 0, 1)) ** 2;
@@ -44,6 +56,29 @@ export function exchange(a: Resident, elapsed: number) {
     const hop = play ? 4 * u * (1 - u) : 0;
     const echo = pulse(first ? .79 : .83, .62);
     const sign = a.dir > 0 && a.dir < 4 ? 1 : a.dir > 4 ? -1 : 0;
+    // Both sides use their shared conversation clock. Pausing to look at the
+    // viewer freezes even the second half of a reply, without moving the feet.
+    const topic = a.topic;
+    if (topic === 'duet' || topic === 'chorus') {
+        const u = clamp((elapsed / a.total - (first ? .12 : .34)) / (first ? .84 : .62), 0, 1);
+        const sway = Math.sin(2 * Math.PI * u * (first ? 4 : 3)) * Math.sin(Math.PI * u);
+        return { x: 2 * sign * sway, lift: 2 * sway ** 2 - nod };
+    }
+    if (topic === 'shade' || topic === 'lullaby') {
+        const dip = pulse(first ? .57 : .68, 2.5);
+        return { x: sign * (listen + dip), lift: -nod - 2 * dip };
+    }
+    const delighted = topic === 'race' || topic === 'snowball' || topic === 'surprise' || topic === 'harvest' || topic === 'rainbow';
+    const wonder = topic === 'pearl' || topic === 'wish' || topic === 'present' || topic === 'blossom';
+    if (delighted || wonder) {
+        const gasp = pulse(first ? .44 : .60, .8);
+        const at = first ? .754 : .786;
+        const v = clamp((elapsed - at * a.total - .2) / .64, 0, 1);
+        const joy = 4 * v * (1 - v);
+        const bow = pulse(at, 1.22);
+        const rise = delighted ? 6 * joy - pulse(at, .25) - pulse(at + .09, .25) : -2 * bow;
+        return { x: sign * (listen - 2 * gasp + (delighted ? joy : 2 * bow)), lift: -nod + 2 * gasp + rise };
+    }
     return {
         x: sign * (listen + (play ? 2 * hop : turn)),
         lift: -1.6 * nod + (play ? 4 * hop - pulse(when, .24) : bow ? -2 * turn : 2 * turn) + echo * 1.4
@@ -115,12 +150,12 @@ export function sleepCue(c: CanvasRenderingContext2D, a: Resident, head: number,
     }
     c.restore();
 }
-export function bubble(c: CanvasRenderingContext2D, a: Resident, elapsed: number, head: number) {
+export function bubble(c: CanvasRenderingContext2D, a: Resident, elapsed: number, head: number, reduced = false) {
     const reply = lineFor(a, elapsed);
     if (!reply)
         return;
     const phase = reply.phase;
-    const beat = exchange(a, elapsed);
+    const beat = exchange(a, elapsed, reduced);
     const x = Math.round(a.x + beat.x), y = Math.max(9, Math.round(a.y - head - 11 - Math.max(0, beat.lift)) + (phase < .05 ? 1 : 0));
     balloon(c, x, y, reply.symbol, phase);
 }

@@ -5,6 +5,12 @@ holders, including Nintendo, Game Freak, and Creatures. This is an unofficial
 fan project with no affiliation or endorsement. Sprite artwork is attributed
 to Chunsoft and the individual SpriteCollab contributors listed below.
 
+The [trailer](public/trailer/clearing.mp4) and its cover use the same credited
+art and the clearing’s renderer. The original instrumental *By the Stepping
+Stone* is synthesized from the [score](scripts/trailer-score.py), with no
+sampled recordings or game music. The [pixel lettering](scripts/trailer-art.mjs)
+and captions are drawn for this film. The soundtrack plays only in the video.
+
 Optional normal and shiny gestures, including the back-facing sitting poses,
 retain the individual SpriteCollab artist records and source revision.
 The berry and bedtime sequences reuse these sheets and the existing idle

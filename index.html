@@ -13,14 +13,27 @@
   <canvas id="clearing" width="512" height="300" aria-label="A Pokémon clearing beside a lake. The water, plants, and residents change over time."></canvas>
   <span id="pan-help" hidden>Use the arrow keys to explore the cropped map.</span>
   <span id="zoom-help" hidden>Use plus and minus to zoom. Drag or use the arrow keys to explore the enlarged map. You can also scroll or pinch to zoom at a point.</span>
-  <button type="button" hidden id="quick-trigger" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)">
+  <button type="button" hidden id="quick-trigger" class="corner" aria-haspopup="dialog" aria-label="Quick settings" aria-expanded="false" aria-keyshortcuts="A" title="Quick settings (A)">
     <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges">
       <path fill="currentColor" fill-rule="evenodd" stroke="#e8e7d2" stroke-width="2" paint-order="stroke fill"
         d="M7 1h4v2h2V2h2v1h1v2h-1v2h2v4h-2v2h1v2h-1v1h-2v-1h-2v2H7v-2H5v1H3v-1H2v-2h1v-2H1V7h2V5H2V3h1V2h2v1h2z M7 6h4v1h1v4h-1v1H7v-1H6V7h1z"/>
     </svg>
   </button>
+  <button type="button" hidden id="contact-trigger" class="corner" aria-haspopup="dialog" aria-controls="contact" aria-label="Contact and GitHub" aria-expanded="false" title="Contact and GitHub">
+    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges">
+      <path fill="currentColor" stroke="#e8e7d2" stroke-width="2" paint-order="stroke fill" d="M2 3h14v1h1v10h-1v1H2v-1H1V4h1z"/>
+      <path fill="#e8e7d2" d="M4 5h10v1h-2v1h-2v1H8V7H6V6H4zM3 7h1v1h2v1h2v1h2V9h2V8h2V7h1v6H3z"/>
+    </svg>
+  </button>
   <output id="quick-notice" role="status" hidden></output>
   </div><canvas id="forest-frame" hidden aria-hidden="true"></canvas></main>
+  <dialog id="contact" aria-labelledby="contact-title">
+    <header><h2 id="contact-title">Contact</h2><button type="button" aria-label="Close contact">×</button></header>
+    <a href="https://github.com/Alexmmarin94/pokemon-living-world" target="_blank" rel="noopener noreferrer">
+      <strong>View on GitHub</strong><span>Alexmmarin94/pokemon-living-world</span>
+    </a>
+    <a href="mailto:alexbmeist@gmail.com"><strong>Email Alejandro</strong><span>alexbmeist@gmail.com</span></a>
+  </dialog>
   <pre id="debug" hidden></pre><p id="error" role="alert" hidden></p>
   <dialog id="settings" aria-labelledby="heading">
     <div class="top"><div><h1 id="heading">Clearing settings</h1></div><button id="close" type="button" aria-label="Close settings">Close</button></div>

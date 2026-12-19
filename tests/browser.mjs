@@ -140,6 +140,10 @@ try {
                     const map = await view.locator('#clearing').boundingBox();
                     const gear = view.locator('#quick-trigger');
                     const bounds = await gear.boundingBox();
+                    const envelope = view.locator('#contact-trigger');
+                    const target = await envelope.boundingBox();
+                    assert.deepEqual([target.width, target.height], [44, 44]);
+                    assert.ok(Math.abs((target.x + 44) - (width - bounds.x)) < 1 && target.y === bounds.y);
                     const left = Math.max(0, map.x), top = Math.max(0, map.y);
                     assert.deepEqual([bounds.width, bounds.height], [44, 44], 'Corner hit target is independent of the visible glyph');
                     assert.ok(bounds.x >= left && bounds.y >= top, 'Gear inside visible map');
@@ -156,6 +160,7 @@ try {
                     await waitForCornerPlate(view, 0);
                     await view.mouse.move(width / 2, height / 2);
                     await assertRestingCorner(gear);
+                    await assertRestingCorner(envelope);
                     // Approaching from just beyond the button box also reveals the plate.
                     await view.mouse.move(left + 2, top + 2);
                     await waitForCornerPlate(view, 1);
@@ -199,6 +204,23 @@ try {
             await view.goto(base + '/' + mode);
             await view.locator('canvas[data-ready="true"]').waitFor();
             const gear = view.locator('#quick-trigger');
+            const envelope = view.locator('#contact-trigger');
+            await envelope.tap();
+            const contact = view.locator('#contact');
+            assert.ok(await contact.isVisible());
+            assert.equal(await contact.getByRole('link',{name:/GitHub/}).getAttribute('href'),
+                'https://github.com/Alexmmarin94/pokemon-living-world');
+            assert.equal(await contact.getByRole('link',{name:/Email/}).getAttribute('href'),
+                'mailto:alexbmeist@gmail.com');
+            await view.keyboard.press('a');
+            assert.ok(await view.locator('#quick').isHidden());
+            await contact.getByRole('button').tap();
+            await envelope.tap();
+            await view.touchscreen.tap(1,1);
+            assert.ok(await contact.isHidden());
+            await envelope.tap();
+            await view.keyboard.press('Escape');
+            assert.ok(await contact.isHidden());
             await assertRestingCorner(gear);
             const bounds = await gear.boundingBox();
             assert.deepEqual([bounds.width, bounds.height], [44, 44]);

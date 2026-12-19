@@ -33,23 +33,23 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 @media(max-width:400px){dialog{padding:16px}.actions{flex-wrap:wrap}input[type=range]{width:65px}}
 
 /* A corner control keeps the map clear when the pointer is elsewhere. */
-#quick-trigger{
- position:absolute;z-index:3;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:grid;place-items:center;
+.corner{
+ position:absolute;z-index:3;display:grid;place-items:center;
  width:44px;height:44px;padding:0;appearance:none;color:#40534e;
  border:0;border-radius:9px;background:transparent;
 }
-#quick-trigger::before{content:"";position:absolute;inset:-14px}
-#quick-trigger::after{
+.corner::before{content:"";position:absolute;inset:-14px}
+.corner::after{
  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;
  border:2px solid #40534e;border-radius:inherit;background:#f4f2df;
  box-shadow:inset 0 -2px #d3d8bd;
 }
-#quick-trigger svg{position:relative;z-index:1;pointer-events:none}
-@media(hover:hover){#quick-trigger:hover::after{opacity:1}}
-#quick-trigger:focus-visible::after,#quick-trigger:active::after{opacity:1}
-#quick-trigger[aria-expanded=true]{opacity:0}
-@media(forced-colors:active){#quick-trigger path{fill:ButtonText;stroke:Canvas}}
-#quick-notice{pointer-events:none;z-index:3;position:absolute;top:16px;left:72px;max-width:calc(100% - 86px);color:#fffbe1;background:#213e44;
+.corner svg{position:relative;z-index:1;pointer-events:none}
+@media(hover:hover){.corner:hover::after{opacity:1}}
+.corner:focus-visible::after,.corner:active::after{opacity:1}
+.corner[aria-expanded=true]{opacity:0}
+@media(forced-colors:active){.corner path{fill:ButtonText;stroke:Canvas}}
+#quick-notice{pointer-events:none;z-index:3;position:absolute;top:16px;left:72px;max-width:calc(100% - 142px);color:#fffbe1;background:#213e44;
  border:2px solid #e8e5cb;box-shadow:0 2px 0 #233b4d;border-radius:8px;padding:8px 12px;
  font-size:14px;font-weight:640}
 #quick{
@@ -136,7 +136,7 @@ input[type=range]{width:90px}input[type=number]{width:94px}input:disabled{opacit
 .q-sprite img{position:absolute;left:0;image-rendering:pixelated;pointer-events:none}
 #q-status{margin:6px 0 0;color:#70442e;line-height:1.35}
 #q-status:empty{display:none}
-@media(prefers-reduced-motion:reduce){#quick-trigger::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.corner::after{transition:none}}
 
 /* Fit panels to the visual viewport, including the on-screen keyboard. */
 dialog{max-width:calc(100% - 1rem);max-height:min(90dvh,calc(var(--visible-height,100vh) - 1rem));overflow-wrap:anywhere}
@@ -221,10 +221,32 @@ dialog{overscroll-behavior:contain}
 #q-share-status:not(:empty){margin-top:.45rem}
 
 /* Keep controls in the portion of a zoomed page that the viewer can reach. */
-#quick-trigger{
- left:max(12px,env(safe-area-inset-left),calc(var(--visible-left,0px) - var(--scene-left,0px) + 12px));
+.corner{
  top:max(12px,env(safe-area-inset-top),calc(var(--visible-top,0px) - var(--scene-top,0px) + 12px))
 }
+#quick-trigger{left:max(12px,env(safe-area-inset-left),calc(var(--visible-left,0px) - var(--scene-left,0px) + 12px))}
+#contact-trigger{
+ right:max(12px,env(safe-area-inset-right),calc(var(--scene-left,0px) + 100% - var(--visible-left,0px) - var(--visible-width,100vw) + 12px))
+}
+#contact{
+ position:fixed;inset:auto;margin:0;padding:0;max-width:none;transform-origin:top left;
+ color-scheme:light;color:#263f39;background:#fff9e9;overflow-wrap:anywhere;
+ border:2px solid #344f46;border-radius:8px;box-shadow:0 3px 0 #243c39ab,0 7px 12px #243c332a;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+#contact::backdrop{background:transparent}
+#contact header{
+ display:flex;align-items:center;justify-content:space-between;padding:0 3px 0 14px;
+ background:#dcefdf;border-bottom:2px solid #a6bfab
+}
+#contact h2{margin:0;font-size:1rem}
+#contact button{width:44px;height:44px;color:inherit;background:transparent;border:0;font-size:1.35rem}
+#contact a{display:grid;gap:4px;padding:12px 14px;font-size:.925rem;color:#175d53;text-decoration:none}
+#contact a+a{border-top:1px solid #d5dac2}
+#contact a span{color:#40554c;font-size:.8125rem}
+#contact :focus-visible{outline:2px solid #b85824;outline-offset:-3px}
+#contact a:hover,#contact button:hover{background:#e5efda}
+#contact a:hover strong,#contact a:focus-visible strong{text-decoration:underline}
 @media(max-width:560px){
  #settings{left:calc(var(--visible-left,0px) + 4px);right:auto;
   width:calc(var(--visible-width,100vw) - 8px)}

@@ -60,6 +60,7 @@ export class Encounters {
         expires: number;
     };
     private lastEnd = 0;
+    private lastTopic?: Topic;
     private probeAfter = 0;
     update(w: World, occasion = false) {
         const t = w.time, cfg = w.cfg, r = w.rng;
@@ -82,7 +83,8 @@ export class Encounters {
             if (a.path.length || b.path.length)
                 return false;
             this.plan = undefined;
-            if (startConversation(w, a, b)) {
+            if (startConversation(w, a, b, this.lastTopic)) {
+                this.lastTopic = a.topic;
                 w.meetings++;
                 this.lastEnd = t + a.total;
                 return true;
@@ -93,9 +95,9 @@ export class Encounters {
         const rate = clamp(cfg.density, .48, 1.35);
         // Reserve a quiet interval after every conversation. A long lull can
         // invite two nearby visitors to approach, but never teleports them.
-        if (!cfg.density || this.lastEnd && t - this.lastEnd < (w.quiet ? 68 : 40) / rate)
+        if (!cfg.density || this.lastEnd && t - this.lastEnd < (w.quiet ? 68 : 35) / rate)
             return false;
-        const gap = this.lastEnd ? 95 : 32;
+        const gap = this.lastEnd ? (w.quiet ? 95 : 76) : 32;
         const nearby = cfg.events > 0 && t >= this.probeAfter && (occasion || t - this.lastEnd >= gap / rate);
         if (nearby)
             this.probeAfter = t + 6;
@@ -109,7 +111,7 @@ export class Encounters {
                 if (!available(b) || w.reserved(b) || w.cozy.owns(b))
                     continue;
                 const d = distance(a, b);
-                if (d > (nearby ? 112 : 30))
+                if (d > (nearby ? 116 : 32))
                     continue;
                 const goals = meetingSpots(a, b, w);
                 if (!goals)
@@ -146,24 +148,50 @@ const stories = {
     pond: ['drop', 'wave', 'fish'],
     shore: ['fish', 'wave', 'shell'],
     night: ['moon', 'spark', 'note'],
-    lullaby: ['note', 'moon', 'heart']
+    lullaby: ['note', 'moon', 'heart'],
+    duet: ['note', 'note', 'chord'],
+    surprise: ['tracks', 'question', 'happy'],
+    race: ['tracks', 'flag', 'happy'],
+    present: ['gift', 'berry', 'heart'],
+    blossom: ['flower', 'butterfly', 'heart'],
+    shade: ['sun', 'tree', 'yawn'],
+    harvest: ['tree', 'acorn', 'happy'],
+    snowball: ['snow', 'snowman', 'happy'],
+    rainbow: ['drop', 'sun', 'rainbow'],
+    pearl: ['shell', 'question', 'pearl'],
+    chorus: ['wave', 'note', 'chord'],
+    wish: ['moon', 'comet', 'spark']
 } as const;
 export type Topic = keyof typeof stories;
+export function isTopic(value: string | null): value is Topic {
+    return !!value && Object.hasOwn(stories, value);
+}
 export type SymbolKind = 'dots' | 'question' | 'surprise' | 'yawn' | typeof stories[Topic][number];
-const meadow: Topic[] = ['orchard', 'picnic', 'garden', 'sunshine', 'forest'];
-const lake: Topic[] = ['pond', 'shore', 'garden', 'pond', 'shore', 'shower'];
-function topicFor(a: Resident, wet = false, night = false, rain = false): Topic {
+const meadow: Topic[] = ['orchard', 'picnic', 'garden', 'sunshine', 'forest', 'duet', 'surprise', 'race', 'present'];
+const lake: Topic[] = ['pond', 'shore', 'pearl', 'chorus', 'garden', 'shower'];
+function topicFor(a: Resident, wet = false, env?: World['env'], previous?: Topic): Topic {
     const key = Math.min(a.uid, a.partner!) * 13 + Math.max(a.uid, a.partner!) * 23 + Math.round(a.total * 100);
-    if (rain && key % 3 !== 0) return 'shower';
-    if (night && key % 4 !== 0) return key % 2 ? 'night' : 'lullaby';
-    const choices = wet ? lake : meadow;
-    return choices[key % choices.length];
+    let choices = wet ? [...lake] : [...meadow];
+    if (env) {
+        const { from, to, mix } = env.season.blend;
+        const seasonal = ({ spring: 'blossom', summer: 'shade', autumn: 'harvest', winter: 'snowball' } as const)[mix < .5 ? from : to];
+        if (!wet) choices.push(seasonal, seasonal, seasonal);
+        if (env.current.rain > .35) {
+            choices = choices.filter(s => s !== 'sunshine' && s !== 'shade');
+            choices.push('shower', 'rainbow', 'rainbow', 'shower');
+        }
+        if (env.hour >= 20 || env.hour < 5) {
+            choices = choices.filter(s => s !== 'sunshine' && s !== 'shade' && s !== 'rainbow');
+            choices.push('night', 'lullaby', 'wish', 'night', 'lullaby', 'wish');
+        }
+    }
+    const fresh = choices.filter(s => s !== previous);
+    return fresh[key % fresh.length];
 }
 // Finish the same story even if it starts to rain halfway through.
-export function startConversation(w: World, a: Resident, b: Resident) {
+export function startConversation(w: World, a: Resident, b: Resident, previous?: Topic) {
     if (!meet(a, b, w.fx, w.rng)) return false;
-    const { hour, current } = w.env;
-    a.topic = b.topic = topicFor(a, w.nav.isWater(a), hour >= 20 || hour < 5, current.rain > .35);
+    a.topic = b.topic = topicFor(a, w.nav.isWater(a), w.env, previous);
     return true;
 }
 export function lineFor(a: Resident, elapsed: number, topic?: Topic): {
@@ -184,7 +212,9 @@ export function lineFor(a: Resident, elapsed: number, topic?: Topic): {
     const start = first ? .765 : .79;
     if (u <= start || u >= .98)
         return;
-    const symbol = a.interaction === 'play' ? 'heart' :
+    const symbol = story[2] === 'chord' ? first ? 'note' : 'chord' :
+        story[2] === 'yawn' ? 'yawn' : story[2] === 'pearl' || story[2] === 'rainbow' || story[1] === 'comet' ? first ? 'spark' : 'happy' :
+        a.interaction === 'play' ? 'heart' :
         a.interaction === 'bow' ? first ? 'happy' : 'heart' : first ? 'note' : 'spark';
     return { symbol, phase: (u - start) / (.98 - start) };
 }

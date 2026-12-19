@@ -31,10 +31,13 @@ function spaces(w, s, self, bedtime = false) {
     }
     return result;
 }
+export function clearLandStep(w, actor, bedtime = false) {
+    const nearby = spaces(w, actor.species, actor, bedtime);
+    return (p, q) => !w.nav.isWater(q) && nearby.every(b => contact(p, q, b) >= 1);
+}
 // Plan bedtime walks before the neighbors finish lying down.
 export function bedtimeStep(w, actor) {
-    const nearby = spaces(w, actor.species, actor, true);
-    return (p, q) => !w.nav.isWater(q) && nearby.every(b => contact(p, q, b) >= 1);
+    return clearLandStep(w, actor, true);
 }
 function habitat(w, s, p, mode) {
     const wet = w.nav.isWater(p);

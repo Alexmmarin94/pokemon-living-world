@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pokémon Living World · Watch the trailer</title>
+  <meta name="theme-color" content="#172d2b">
+  <meta property="og:image" content="https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/poster.jpg">
+  <link rel="icon" href="data:,">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#fffae7;background:radial-gradient(ellipse at 50% 35%,#314b40,#122527 86%);min-height:100vh;min-height:100svh;display:grid;place-items:center;font:1rem/1.5 system-ui,sans-serif}
+    main{width:min(68rem,94vw);padding:clamp(16px,4vh,40px) 0}
+    header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:.7rem 1rem;flex-wrap:wrap}
+    header{margin:0 0 1.1rem} h1{margin:0;font:normal clamp(1.45rem,4vw,2.2rem)/1.1 Georgia,serif}
+    h1::before{content:"✦";font-size:.65em;color:#ffcb67;margin-right:.65rem;vertical-align:middle}
+    a{color:#d8e9ba;text-underline-offset:.25em}a:hover{color:white}a:focus-visible,button:focus-visible{outline:3px solid #ffc96c;outline-offset:4px}
+    header a{color:#172d2b;background:#ffdc94;padding:.5rem 1rem;border-radius:.45rem;box-shadow:0 3px #ab7449;text-decoration:none;font-size:.925rem;font-weight:650}
+    header a:hover{color:#172d2b;background:#fff2c7}
+    figure{margin:0;position:relative;background:#102123;aspect-ratio:16/9;border-radius:6px;box-shadow:0 0 0 2px #8daba0,0 6px 0 #0e2225,0 20px 60px #0e222578}
+    video,button,img{display:block;width:100%;height:100%;border-radius:inherit}
+    video{position:absolute;inset:0;max-height:100%}
+    button{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:transparent}
+    button[hidden]{display:none}
+    footer{margin-top:1.3rem;color:#c5d6cc;font-size:.9rem}
+    p{margin:0}strong{color:#ffebbd}
+    details{margin-top:1rem;font-size:.875rem;color:#b9ccc3;max-width:70ch}
+    summary{cursor:pointer;width:fit-content}details p{margin-top:.6rem}
+    @media(max-width:600px){header a{padding:.35rem .65rem;font-size:.82rem}}
+    @media(orientation:landscape) and (max-height:560px){main{width:min(90vw,132vh)}header{margin-bottom:.55rem}footer{margin-top:.6rem}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Pokémon Living World</h1>
+      <a href="../">Open the clearing →</a>
+    </header>
+    <figure>
+      <video controls playsinline preload="metadata" width="1536" height="864" aria-label="Pokémon Living World trailer, 29 seconds, instrumental music"></video>
+      <button type="button" aria-label="Play trailer with music"><img src="poster.jpg" alt="Togepi and Pichu share a heart beside the pond"></button>
+    </figure>
+    <footer>
+      <p><strong>By the Stepping Stone</strong> · Original music for the trailer. The wallpaper stays silent.</p>
+      <nav><a href="clearing.mp4">Open MP4</a><a href="https://github.com/Alexmmarin94/pokemon-living-world/blob/main/docs/SIGNATURE_BEHAVIORS.md#named-moments">Interaction gallery</a></nav>
+    </footer>
+    <details>
+      <summary>Scene description and credits</summary>
+      <p>Pikachu and Eevee chat as the clearing turns from spring dawn to summer day, autumn dusk and winter night. Torchic and Eevee hop for joy. Psyduck lifts three stones, and Togepi and Pichu share a heart. Wooper splashes in a puddle, Suicune races past and Gyarados rises from the lake. Staryu and Chinchou trade glimmers before the clearing sleeps by the fire.</p>
+      <p>This unofficial fan project uses in-engine footage. Pokémon belongs to its respective owners. <a href="https://github.com/Alexmmarin94/pokemon-living-world/blob/main/THIRD_PARTY_NOTICES.md">Art and contributor credits</a></p>
+    </details>
+  </main>
+  <script>
+    const video = document.querySelector('video');
+    const play = document.querySelector('button');
+    // Keep a complete response seekable on static hosts that ignore byte ranges.
+    async function prepare() {
+      if (location.protocol !== 'file:') {
+        try {
+          const response = await fetch('clearing.mp4', {headers:{Range:'bytes=0-0'}});
+          if (response.status === 200) {
+            video.src = URL.createObjectURL(await response.blob());
+            return;
+          }
+        } catch { /* The native player can still try a direct URL. */ }
+      }
+      video.src = 'clearing.mp4';
+    }
+    const ready = prepare();
+    play.onclick = async () => {
+      play.hidden = true;
+      await ready;
+      video.focus({preventScroll:true});
+      try { await video.play(); } catch { /* Leave the native play button available. */ }
+    };
+    video.addEventListener('play', () => { play.hidden = true; });
+  </script>
+</body>
+</html>

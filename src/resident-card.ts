@@ -52,8 +52,8 @@ export function residentCard(canvas: HTMLCanvasElement) {
             top: map.top + b.y * yScale, bottom: map.top + (b.y + b.height) * yScale,
             subject: b.subject
         }));
-        const gear = document.querySelector<HTMLElement>('#quick-trigger');
-        const control = gear && !gear.hidden ? gear.getBoundingClientRect() : undefined;
+        const controls = Array.from(document.querySelectorAll<HTMLElement>('.corner:not([hidden])'),
+            button => button.getBoundingClientRect());
         const own = bodies.filter(b => b.subject);
         const west = Math.min(x, ...own.map(b => b.left)) - gap;
         const east = Math.max(x, ...own.map(b => b.right)) + gap;
@@ -78,7 +78,8 @@ export function residentCard(canvas: HTMLCanvasElement) {
             const bx = clamp(cx, left, left + width - card.width), by = clamp(cy, top, top + height - card.height);
             const box = { left: bx, top: by, right: bx + card.width, bottom: by + card.height };
             // Favor keeping the subject and its neighbors exposed, including in cropped Fill views.
-            const cost = bodies.reduce((sum, b) => sum + overlap(box, b) * (b.subject ? 8 : 1), control ? overlap(box, control) : 0);
+            const corners = controls.reduce((sum, b) => sum + overlap(box, b), 0);
+            const cost = bodies.reduce((sum, b) => sum + overlap(box, b) * (b.subject ? 8 : 1), corners);
             if (cost < best) { best = cost; chosen = box; }
         }
         if (chosen) {

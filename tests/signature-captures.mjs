@@ -27,10 +27,11 @@ try {
     const shots = ['P-01','P-02','P-03','P-04','P-05','P-06','P-07','P-08','P-09','P-11','P-12',
         'P-13','P-14','P-15','P-18','P-25','P-30','P-31','P-32','P-33','P-34','P-35',
         'P-36','P-37','P-38','P-39','P-40','P-41','P-42','P-43','P-44',
+        'P-45','P-46','P-47','P-48','P-49','P-50','P-51',
         'G-02','G-13','G-19','G-24','campfire','gyarados','orchard-day','orchard-night'];
     const results = [];
     for (const name of shots.filter(id => !selection.length || selection.includes(id))) {
-        const dark = ['P-03','P-25','G-19','campfire','orchard-night'].includes(name);
+        const dark = ['P-03','P-25','P-51','G-19','campfire','orchard-night'].includes(name);
         const isStill = name.startsWith('orchard');
         const fps = name === 'campfire' ? 4 : 6;
         await page.goto(base + '/signature-capture.html');
