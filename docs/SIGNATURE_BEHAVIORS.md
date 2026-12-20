@@ -45,7 +45,7 @@ To reproduce the gallery, run `node tests/signature-captures.mjs /tmp/clearing-g
 
 Select a demo number to see the scene in the clearing, or use its recording
 to watch it loop. [Watch the trailer](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) ·
-[Jump to the seven newest encounters](#new-in-v1190) ·
+[Jump to the two newest encounters](#new-in-v1200) ·
 [Everyday conversations](../README.md#little-conversations)
 
 | Demo | Residents | Behavior | Recording |
@@ -94,6 +94,20 @@ to watch it loop. [Watch the trailer](https://pokemon-living-world.smokypanel7.c
 | [P-42](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-42&seed=5200) | Togepi and Pichu | Two little halves of a heart meet above their heads. | [GIF](captures/signatures/P-42.gif) |
 | [P-43](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-43&seed=5200) | Sewaddle and Caterpie | Sewaddle stitches a leaf blanket for a drowsy Caterpie. | [GIF](captures/signatures/P-43.gif) |
 | [P-44](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-44&seed=5200) | Finneon and Luvdisc | One turn follows another, leaving pink and blue wakes in the pond. | [GIF](captures/signatures/P-44.gif) |
+
+### New in v1.20.0
+
+| [P-52 · A drink for the sprout](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-52&seed=5200) | [P-53 · Just out of reach](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-53&seed=5200) |
+| --- | --- |
+| [![Squirtle sprinkles Turtwig’s earthen shell](captures/signatures/P-52.gif)](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-52&seed=5200) | [![Skitty follows a wisp guided by Vulpix](captures/signatures/P-53.gif)](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-53&seed=5200) |
+| Two arcs of water land on Turtwig’s back. Look for the drops flying off as Turtwig gives a little shake and comes closer. | Skitty follows the wisp as it turns back. The little cat springs up, the flame rises and Vulpix stands on its hind legs. |
+
+Both scenes need dry ground and a clear line between neighbors. The wisp is
+easiest to spot at night, though Vulpix can play in daylight too. On its own,
+[Squirtle can water a nearby flower](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature&scene=P-52&species=7&action=P-52&seed=5200).
+The meadow must have an open flower within reach. The [full cast](SPECIES_ROUTINES.md)
+includes other visitors that can use Water Gun and a few who like damp places.
+[Field notes and sources](FIELD_NOTES.md#sources)
 
 ### New in v1.19.0
 

@@ -99,10 +99,43 @@ export function beginFlight(a: Resident, plan: Flight) {
     a.state = 'fly';
     a.total = a.visitLeft = a.timeLeft = plan.first + plan.pause + plan.last;
 }
+const stopAltitude = (p: Flight) => p.hover ? Math.max(17, p.height - 4) : p.mythical ? 28 : 24;
+
+// Work in screen space, after altitude and formation offsets. Bend around
+// the bulb along the normal to the flight, keeping the original clock and
+// the same side of the light on both sides of a nearby hover.
+export function skirtLamp(a: Resident, lamp?: Point) {
+    const p = a.flight;
+    if (!lamp || !p || a.state === 'perch') return;
+    const half = Math.max(17, a.species.size / 2);
+    const x = a.x - lamp.x, y = a.y - a.altitude - half - lamp.y;
+    const width = Math.max(22, a.species.flightMargin ?? 0) + 5;
+    const height = half + 7;
+    const radius = Math.hypot(width, height);
+    if (Math.hypot(x, y) >= radius + 64) return;
+    const from = { x: p.from.x, y: p.from.y - p.height };
+    const to = { x: p.to.x, y: p.to.y - p.height };
+    const stop = p.stop && { x: p.stop.x, y: p.stop.y - stopAltitude(p) };
+    const nearby = stop && Math.hypot(stop.x - lamp.x, stop.y - half - lamp.y) < radius + 64;
+    const start = stop && !nearby && a.age >= p.first ? stop : from;
+    const end = stop && !nearby && a.age < p.first ? stop : to;
+    const length = Math.max(1, distance(start, end));
+    const nx = (start.y - end.y) / length, ny = (end.x - start.x) / length;
+    const anchor = nearby ? stop! : start;
+    const side = (anchor.x - lamp.x) * nx + (anchor.y - half - lamp.y) * ny < 0 ? -1 : 1;
+    const clearance = width * Math.abs(nx) + height * Math.abs(ny);
+    const push = clearance - side * (x * nx + y * ny);
+    if (push <= 0) return;
+    const u = clamp(1 - (Math.hypot(x, y) - radius) / 64, 0, 1);
+    const shift = side * push * u * u * (3 - 2 * u);
+    a.x += shift * nx;
+    a.y += shift * ny;
+}
+
 // A short curved passage with one optional stop. The plan never changes mid-flight.
 export function advanceFlight(a: Resident): boolean {
     const p = a.flight!;
-    const stopHeight = p.hover ? Math.max(17, p.height - 4) : p.mythical ? 28 : 24;
+    const stopHeight = stopAltitude(p);
     a.prevHeight = a.altitude;
     if (a.age >= p.first + p.pause + p.last) {
         a.x = p.to.x;

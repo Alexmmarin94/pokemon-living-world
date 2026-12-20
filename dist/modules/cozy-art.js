@@ -1,5 +1,5 @@
 import { firefly } from './atmosphere.js';
-import { drawCloseEncounter, drawTracks } from './encounter-art.js';
+import { drawBreath, drawCloseEncounter, drawTracks } from './encounter-art.js';
 import { blossom } from './cozy-sites.js';
 const fire = ['#9e6d5f', '#dc966c', '#f5cb91', '#fae5b3'];
 const berries = ['#86a7cd', '#d999a1', '#d8bd74', '#ba795e'];
@@ -225,6 +225,12 @@ function sharedSignals(c, w, f, reduced) {
 }
 export function drawCozyAir(c, w, t, f, reduced) {
     sharedSignals(c, w, f, reduced);
+    for (const { a, program, bloom } of w.cozy.solos.values()) {
+        if (program?.id !== 'P-52' && program?.id !== 'P-53')
+            continue;
+        const blend = w.holding(a) || a.splash ? 0 : f;
+        drawBreath(c, program.id, a, bloom, program.elapsed + blend * .125, blend, reduced);
+    }
     const event = w.cozy.event;
     if (event?.id === 'C-E05') {
         c.globalAlpha = Math.sin(Math.PI * event.age / event.duration) * .46;

@@ -1,6 +1,7 @@
 import type { Snack } from './orchard.js';
 import type { Topic } from './encounters.js';
 import type { Flight } from './flight.js';
+import { largeSwimmer } from './cozy-profiles.js';
 import { swimPath, type SwimStroke } from './swimming.js';
 import { GRASS_FADE, LAKE_PASSAGE, lakeDeparture, landDeparture, approachStone, type Crossing, type Passage } from './resident-visits.js';
 import { distance, type Lane, type Point, type Species, type Travel } from './types.js';
@@ -241,8 +242,9 @@ export function decide(a: Resident, nav: Navigation, e: Environment, fx: Effects
                 const tip = { x: leader.x + dx * k, y: leader.y + dy * k };
                 if (!nav.can(nav.index(tip), medium))
                     continue;
-                const out = nav.route(leader, tip, medium);
-                const behind = nav.route(follower, leader, medium);
+                const space = (_: Point, p: Point) => nav.wideWater(p);
+                const out = nav.route(leader, tip, medium, largeSwimmer(leader.species.id) ? space : undefined);
+                const behind = nav.route(follower, leader, medium, largeSwimmer(follower.species.id) ? space : undefined);
                 if (!out.length || !behind.length || out.length > 6 || behind.length > 4)
                     continue;
                 leader.path = out;

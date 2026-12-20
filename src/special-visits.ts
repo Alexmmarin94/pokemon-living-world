@@ -1,5 +1,5 @@
 import { SpecialArrival, type VisitRequest } from './special-arrival.js';
-import { advanceFlight, beginFlight, planLegendaryFlight } from './flight.js';
+import { advanceFlight, beginFlight, planLegendaryFlight, skirtLamp } from './flight.js';
 import { Random } from './random.js';
 import { makeResident, move, facing, setState, type Resident } from './behaviour.js';
 import { distance, type Point } from './types.js';
@@ -261,6 +261,7 @@ export class SpecialVisits {
                 this.release(w);
                 return;
             }
+            skirtLamp(a, w.nav.lamp);
             if (!w.cfg.rest && !v.roared && a.x >= 0 && a.x <= 512) {
                 this.admire(w);
                 v.roared = true;

@@ -159,15 +159,16 @@ export class Atmosphere {
             c.globalAlpha = 1;
         }
         const lamp = clamp(l.night * 2.4, 0, 1);
-        if (lamp > 0) {
+        const light = w.nav.lamp;
+        if (lamp > 0 && light) {
             c.globalAlpha = lamp * (.94 + .06 * Math.sin(t * .93));
-            c.drawImage(this.lamplight, 292, 96);
-            dots(c, '#ffecae', 324, 128, 3, 3);
+            c.drawImage(this.lamplight, light.x - 33, light.y - 33);
+            dots(c, '#ffecae', light.x - 1, light.y - 1, 3, 3);
             c.save();
             c.clip(this.landscape.clip);
             for (let i = 0; i < 12; i++) {
                 c.globalAlpha = lamp * (.60 - i * .04) * (1 - rain * .5);
-                dots(c, '#ffd390', 324 + Math.sin(t * .47 + i * .29) * 2, 158 + 2 * i, 3 + i % 2);
+                dots(c, '#ffd390', light.x - 1 + Math.sin(t * .47 + i * .29) * 2, light.y + 29 + 2 * i, 3 + i % 2);
             }
             c.restore();
             c.globalAlpha = 1;

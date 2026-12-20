@@ -1,5 +1,6 @@
 import type { World } from './world.js';
 import type { Navigation } from './navigation.js';
+import { largeSwimmer } from './cozy-profiles.js';
 import { meet, setState, facing, type Resident } from './behaviour.js';
 import { clamp, distance, type Point } from './types.js';
 const free = new Set(['idle', 'look', 'walk', 'rest', 'swim', 'surface']);
@@ -7,8 +8,9 @@ function available(a: Resident) {
     return a.socialLeft <= 0 && a.visitLeft > 15 && a.species.social > 0 && !a.flight &&
         a.berry === undefined && a.depth < .4 && free.has(a.state);
 }
-export function openLine(nav: Navigation, start: Point, end: Point, wet: boolean) {
+export function openLine(nav: Navigation, start: Point & Partial<Pick<Resident, 'species'>>, end: Point, wet: boolean) {
     const mode = wet ? 'water' : 'land';
+    const broad = wet && start.species && largeSwimmer(start.species.id);
     // Include both neighbouring cells when cutting diagonally across a corner.
     let prev = start;
     const count = Math.max(1, Math.ceil(distance(start, end) / 3));
@@ -16,7 +18,7 @@ export function openLine(nav: Navigation, start: Point, end: Point, wet: boolean
         const x = start.x + (end.x - start.x) * i / count, y = start.y + (end.y - start.y) * i / count;
         const p = { x, y };
         if (!nav.can(nav.index(p), mode) || !nav.can(nav.index({ x, y: prev.y }), mode)
-            || !nav.can(nav.index({ x: prev.x, y }), mode) || nav.isWater(p) !== wet)
+            || !nav.can(nav.index({ x: prev.x, y }), mode) || nav.isWater(p) !== wet || broad && nav.atLamp(p, true))
             return false;
         prev = p;
     }

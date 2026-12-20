@@ -6,7 +6,7 @@ import { contextBias, largeSwimmer, residenceBonus } from './cozy-profiles.js';
 import { wideWater } from './cozy-sites.js';
 import { SpecialVisits } from './special-visits.js';
 import { Encounters } from './encounters.js';
-import { advanceFlight, beginFlight, lanternFlight, planFlight, type Flight } from './flight.js';
+import { advanceFlight, beginFlight, lanternFlight, planFlight, skirtLamp, type Flight } from './flight.js';
 import { clamp, distance, type Lane, type MapData, type Point, type Species } from './types.js';
 import { Random } from './random.js';
 import { Navigation } from './navigation.js';
@@ -518,10 +518,11 @@ export class World {
             a.timeLeft -= dt;
             a.socialLeft -= dt;
             if (a.flight) {
-                if (advanceFlight(a))
+                if (advanceFlight(a)) {
                     this.residents.splice(i, 1);
-                else if (this.cfg.rest) continue;
-                else if (a.species.special === 'mythic' && a.flight.stop &&
+                    continue;
+                }
+                if (!this.cfg.rest && a.species.special === 'mythic' && a.flight.stop &&
                     a.age >= a.flight.first && a.age < a.flight.first + a.flight.pause) {
                     const witness = this.residents.find(b => b !== a && !b.flight && !b.path.length &&
                         ['idle', 'look', 'rest'].includes(b.state) && distance(a, b) < 56);
@@ -529,10 +530,11 @@ export class World {
                         facing(a, witness);
                         if (!this.cozy.owns(witness)) facing(witness, a);
                     }
-                } else {
+                } else if (!this.cfg.rest) {
                     this.neighbors.perch(this,a,dt);
                     this.cozy.airMotion(this, a, dt);
                 }
+                skirtLamp(a, this.nav.lamp);
                 continue;
             }
             if (a.visitLeft <= 0 && !['depart', 'hide'].includes(a.state))

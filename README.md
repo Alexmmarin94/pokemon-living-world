@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/437a637a-8578-4e04-8ec1-7781dfcac3f9
 [Larger player](https://pokemon-living-world.smokypanel7.chatgpt.site/trailer/) · [MP4 · 0:51](public/trailer/clearing.mp4)
 
 **[Open the clearing](https://pokemon-living-world.smokypanel7.chatgpt.site/)** ·
-**[Special interaction gallery · 51 moments](docs/SIGNATURE_BEHAVIORS.md#named-moments)** ·
+**[Special interaction gallery · 53 moments](docs/SIGNATURE_BEHAVIORS.md#named-moments)** ·
 [Things to watch for](#things-to-watch-for)
 
 **A quiet living wallpaper for your desk.** Leave the clearing open while
@@ -252,6 +252,10 @@ You can [watch shiny Pikachu](https://pokemon-living-world.smokypanel7.chatgpt.s
 
 ## Things to watch for
 
+Watch the [lantern at the end of the dock](docs/captures/signatures/dock-lantern.png).
+Visitors can linger in the warm glow while swimmers turn around the post.
+Even the widest fins leave the little window of light clear.
+
 At night, [Illumise can lead Volbeat across the pond](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-03&seed=5200).
 Follow the delayed glints between them. By day, watch the branches along
 the edge of the meadow. Birds can spend five to nine and a half seconds
@@ -279,11 +283,13 @@ there before flying on.
 | [Munchlax and Eevee](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-49&seed=5200) | A forgotten snack tumbles out of Munchlax’s fur. Eevee gets a taste before the pair settle down. |
 | [Lapras and Remoraid](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-50&seed=5200) | A tune drifts across the pond. Remoraid answers with a shorter phrase and turns into the wake of Lapras. |
 | [Staryu and Chinchou](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-51&seed=5200) | After dark, a red light on the water gets a golden reply. Watch the two reflections glow together. |
+| [Squirtle and Turtwig](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-52&seed=5200) | Squirtle waters Turtwig’s earthen shell. Turtwig shakes off the last few drops and comes closer to say thanks. |
+| [Vulpix and Skitty](https://pokemon-living-world.smokypanel7.chatgpt.site/?preview=signature-pair&scene=P-53&seed=5200) | A tiny flame doubles back. Skitty takes a few quick steps and springs up just as the wisp floats out of reach. |
 
 These demos leave your saved visitors alone. In [72 hours of simulated
 Natural sessions](docs/VALIDATION.md), a named encounter started about
 once every five minutes on average. Some depend on a rare visitor.
-You can replay all 51 in the [gallery](docs/SIGNATURE_BEHAVIORS.md#named-moments).
+You can replay all 53 in the [gallery](docs/SIGNATURE_BEHAVIORS.md#named-moments).
 
 At the northwest corner of the pond, two berry trees grow between the bend in
 the path and the water. Each tree ripens on its own. Two visitors can pick a
@@ -321,7 +327,7 @@ minutes or so, with plenty of quiet stretches in between.
 
 [Watch an unedited Natural session](https://pokemon-living-world.smokypanel7.chatgpt.site/observations/) ·
 [How often visitors act together](docs/JOINT_ACTIONS.md) ·
-[v1.19.2 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.19.2)
+[v1.20.0 release](https://github.com/Alexmmarin94/pokemon-living-world/tree/v1.20.0)
 
 New walkers usually come along the trail from the north or south and leave
 through one of those openings. They cross the faded edges before stopping
@@ -483,7 +489,7 @@ These views show the same world with its population set to zero.
 
 ## Optional: keep a complete offline copy
 
-Download the [complete v1.19.2 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.19.2.zip)
+Download the [complete v1.20.0 release](https://github.com/Alexmmarin94/pokemon-living-world/archive/refs/tags/v1.20.0.zip)
 and extract it, or clone this repository. All sprites, credits, and prebuilt
 outputs are included. No package installation or compilation is needed for use.
 

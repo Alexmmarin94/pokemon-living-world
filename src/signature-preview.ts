@@ -18,7 +18,7 @@ const fixtures: Record<MomentId, Placement[]> = {
     'P-05': [land(590, 205, 151), land(43, 239, 150)],
     'P-06': [land(161, 226, 204), land(161, 257, 204)],
     'P-07': [land(79, 300, 168), water(90, 348, 166)],
-    'P-08': [water(270, 351, 173), land(595, 312, 172)],
+    'P-08': [water(270, 335, 172), land(595, 276, 146)],
     'P-09': [land(39, 219, 170), land(446, 247, 155), land(517, 261, 184)],
     'P-10': [land(186, 302, 169), water(60, 349, 172)],
     'P-11': [land(272, 312, 174), water(271, 354, 159), water(270, 374, 179)],
@@ -60,8 +60,10 @@ const fixtures: Record<MomentId, Placement[]> = {
     'P-47': [land(659, 212, 165), land(557, 258, 166)],
     'P-48': [water(535, 353, 151), water(60, 408, 155)],
     'P-49': [land(446, 210, 165), land(133, 252, 166)],
-    'P-50': [water(131, 357, 151), water(223, 413, 157)],
-    'P-51': [water(120, 356, 151), water(170, 408, 155)]
+    'P-50': [water(131, 365, 151), water(223, 421, 157)],
+    'P-51': [water(120, 356, 151), water(170, 408, 155)],
+    'P-52': [land(7, 211, 165), land(387, 260, 165)],
+    'P-53': [land(37, 205, 165), land(300, 261, 165)]
 };
 const samples: Readonly<Partial<Record<GroupId, Placement[]>>> = {
     'G-01': [land(827, 229, 174), land(767, 253, 170)],
@@ -73,7 +75,7 @@ const samples: Readonly<Partial<Record<GroupId, Placement[]>>> = {
     'G-10': [land(152, 306, 119), air(267, 290, 133)],
     'G-11': fixtures['P-29'], 'G-12': [air(187, 191, 157), air(189, 168, 172)],
     'G-13': [air(722, 159, 147), land(161, 197, 149)],
-    'G-14': fixtures['P-31'], 'G-15': fixtures['P-30'], 'G-16': fixtures['P-13'],
+    'G-14': fixtures['P-31'], 'G-15': [water(746, 393, 150), water(746, 439, 162)], 'G-16': fixtures['P-13'],
     'G-17': [water(7, 363, 170), water(258, 393, 168)],
     'G-18': fixtures['P-07'], 'G-19': [water(170, 378, 160), water(171, 408, 172)],
     'G-20': fixtures['P-18'], 'G-21': [land(304, 232, 209), land(831, 265, 205)], 'G-22': fixtures['P-23']

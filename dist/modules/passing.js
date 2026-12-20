@@ -52,7 +52,7 @@ function habitat(w, s, p, mode) {
 export function openSpawn(w, s, p, lane) {
     const neighbors = spaces(w, s);
     const clear = (q) => neighbors.every(b => !occupied(q, b));
-    if (clear(p))
+    if (!w.nav.atLamp(p, largeSwimmer(s.id)) && clear(p))
         return p;
     for (let ring = 1; ring <= 5; ring++) {
         for (let y = -ring; y <= ring; y++)

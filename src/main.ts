@@ -70,7 +70,7 @@ async function start() {
     if (preview?.startsWith('cozy') && !query.has('weather')) cfg = { ...cfg, weather: 'clear' };
     if (preview?.startsWith('signature')) {
         const scene = query.get('scene')?.toUpperCase() ?? query.get('action')?.toUpperCase();
-        const dark = ['P-03','P-22','P-25','P-28','P-51','G-19','G-27'].includes(scene ?? '');
+        const dark = ['P-03','P-22','P-25','P-28','P-51','P-53','G-19','G-27'].includes(scene ?? '');
         if (!query.has('time')) cfg = { ...cfg, time: 'fixed', hour: dark ? 22 : 14 };
         if (!query.has('weather')) cfg = { ...cfg, weather: scene === 'P-16' ? 'auto' : scene === 'G-06' || scene === 'G-25' ? 'rain' : 'clear' };
     }

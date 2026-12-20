@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { World, STEP } from '../dist/modules/world.js';
 import { settings, caps } from '../dist/modules/settings.js';
 import { EFFECT_LIMIT } from '../dist/modules/events.js';
+import { largeSwimmer } from '../dist/modules/cozy-profiles.js';
 const at = p => JSON.parse(fs.readFileSync(new URL('../dist/' + p, import.meta.url)));
 const map = at('art/map.json'), species = at('art/species.json'), pack = at('local-assets/residents/pack.json');
 const shinies = new Set(species.filter(s => pack[s.art].shiny).map(s => s.id));
@@ -22,6 +23,8 @@ for (const [idx, preset] of ['ultra-chill', 'natural', 'lively'].entries()) {
                 const n = { land: 0, water: 0, air: 0 };
                 for (const a of w.residents) {
                     n[a.lane]++;
+                    if (!a.flight) assert.ok(!w.nav.atLamp(a, largeSwimmer(a.species.id)),
+                        `${a.species.name} at lamp (${a.x}, ${a.y}) in ${a.state} at ${w.time}s`);
                     seen.add(a.species.id);
                 }
                 for (const lane of ['land', 'water', 'air']) {

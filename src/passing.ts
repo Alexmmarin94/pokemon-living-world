@@ -56,7 +56,7 @@ function habitat(w: World, s: Species, p: Point, mode: Travel) {
 export function openSpawn(w: World, s: Species, p: Point, lane: 'land' | 'water') {
     const neighbors = spaces(w, s);
     const clear = (q: Point) => neighbors.every(b => !occupied(q, b));
-    if (clear(p)) return p;
+    if (!w.nav.atLamp(p, largeSwimmer(s.id)) && clear(p)) return p;
     for (let ring = 1; ring <= 5; ring++) {
         for (let y = -ring; y <= ring; y++) for (let x = -ring; x <= ring; x++) {
             if (Math.max(Math.abs(x), Math.abs(y)) !== ring) continue;

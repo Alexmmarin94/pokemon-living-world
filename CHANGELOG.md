@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.20.0 — December 20, 2026
+
+- Keep the dock lantern clear through daylight, dusk and Rest. Visitors
+  can step into the halo. Larger swimmers leave extra space for fins and
+  flyers follow a gentle detour. Older saves keep each visitor and palette.
+- Add [two encounters](docs/SIGNATURE_BEHAVIORS.md#new-in-v1200). Squirtle
+  waters Turtwig’s earthen shell and Vulpix guides a wisp for Skitty to chase.
+  Add solo variations, four bilingual field notes and two recorded demos.
+- Adjust shoreline staging so the approach, pause and return still fit
+  around the dock. Rebuild the website, offline viewer and Plash wallpaper.
+
 ## v1.19.2 — December 19, 2026
 
 - Embed the [trailer](docs/TRAILER.md) in GitHub’s player at the top of

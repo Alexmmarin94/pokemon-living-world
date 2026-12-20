@@ -1,5 +1,44 @@
 # Validation
 
+## Dock lantern and close encounters in v1.20.0
+
+The [night capture](captures/signatures/dock-lantern.png) places Pikachu
+and Seel on opposite sides of the lantern. The glass sits at (325, 129)
+in the 512 × 300 world. The halo still lights the end of the pier.
+An initial check of the feet alone missed the edge of Mantine’s fins.
+The final Chromium inspection checked 3,280 drawings from 85 larger
+normal and shiny sheets against the three-pixel square of glass. It used
+the grounded feet, the swim cut and up to three submerged rows. No
+visible sprite pixel reached the glass from a legal position in that check.
+
+The [lantern tests](../tests/lantern.test.mjs) cover the pier, water
+shortcuts, amphibious routes, perches, spawn positions and 3,400 flights
+sampled at and between simulation ticks. The [reload check](../tests/neighborhood.test.mjs)
+restores visitors saved at the old positions. A Lapras conversation in
+the Lively profile exposed an approach that needed the wider clearance.
+After that fix, a fresh [72-hour run per preset](../tests/soak.mjs) sampled
+every second with no grounded or swimming visitor in the reserved area.
+
+| Preset | Seed | Hours | Visits | Conversations |
+| --- | ---: | ---: | ---: | ---: |
+| Ultra-chill | 4100 | 72 | 3,741 | 594 |
+| Natural | 4101 | 72 | 8,795 | 1,818 |
+| Lively | 4102 | 72 | 14,531 | 2,584 |
+
+The [separate Natural sample](../tests/night-frequency.mjs) ran for 12
+hours on each of six seeds without invitations. Of 793 named starts across
+43 scenes, 21 were [watering visits](SIGNATURE_BEHAVIORS.md#new-in-v1200)
+and two were wisp games. Those counts include compatible partners.
+Solo appearances are additional. A given pair may take much longer to meet.
+The gallery provides a direct replay of each featured pair.
+
+The [capture runner](../tests/signature-captures.mjs) completed both new
+scenes on Chromium at 1024 × 600 and on WebKit with shiny visitors at
+320 × 568. The [scene tests](../tests/signatures.test.mjs) also check the
+tap pause, reduced motion, rain, a real flower target and an empty meadow.
+The idle pose test samples two one-hour populations so it can observe
+both yawns and stretches even if the first cast gives only one kind of pause.
+
 ## Trailer introduction in v1.19.2
 
 The [film](TRAILER.md) runs for 51.2 seconds. It has 1,536 frames at 30 fps

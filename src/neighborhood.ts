@@ -1,9 +1,10 @@
 import { facing, makeResident, setState, type Resident } from './behaviour.js';
 import { openLine } from './encounters.js';
-import { advanceFlight, type Flight } from './flight.js';
+import { advanceFlight, skirtLamp, type Flight } from './flight.js';
 import { findSlot, hollows, meadow, moonBank, shore } from './cozy-sites.js';
-import { habits } from './cozy-profiles.js';
+import { habits, largeSwimmer } from './cozy-profiles.js';
 import { Random } from './random.js';
+import { openSpawn } from './passing.js';
 import { GRASS_FADE, LAKE_PASSAGE, grassArrivalAt, trailLeg, type Passage } from './resident-visits.js';
 import { caps } from './settings.js';
 import { distance, type Lane, type Point, type Species, type Travel } from './types.js';
@@ -307,6 +308,13 @@ export class Neighborhood {
             const entry = v.arrival;
             const trail = entry?.passage === 'trail' && v.lane === 'land' ? trailLeg(w.nav, v) : undefined;
             let position = mode === 'land' || mode === 'amphibious' ? w.nav.clearNewPlot(v,knownTrees) : v;
+            // Older worlds could save a sleeper on the end board or just
+            // behind it. Keep the same visitor, palette and current habitat.
+            if (mode !== 'air' && w.nav.atLamp(position, largeSwimmer(s.id))) {
+                const medium = mode === 'amphibious' ? w.nav.isWater(position) ? 'water' : 'land' : mode;
+                const nearby = w.nav.nearest(position, medium);
+                position = openSpawn(w, s, nearby, medium) ?? nearby;
+            }
             if (!trail && (mode === 'land' || mode === 'amphibious') && w.nav.inTrailMargin(position) && !w.nav.isWater(position))
                 position = w.nav.nearest(position, 'land');
             if (v.lane !== 'air' && !trail && !w.nav.can(w.nav.index(position),mode)) continue;
@@ -316,6 +324,7 @@ export class Neighborhood {
             if (v.lane === 'air' && v.flight) {
                 a.flight = structuredClone(v.flight);
                 if (advanceFlight(a)) continue;
+                skirtLamp(a, w.nav.lamp);
                 a.prev = coords(a);
                 a.prevHeight = a.altitude;
             } else {

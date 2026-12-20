@@ -116,8 +116,7 @@ export function clearWater(nav, a, b, safe) {
 }
 export function swimPath(a, nav, r) {
     const broad = largeSwimmer(a.species.id), wade = a.species.abilities.includes('wade');
-    const safe = broad ? ({ x, y }) => y >= 108 && y <= 190 &&
-        [-15, 0, 15].every(dx => [-8, 0, 8].every(dy => nav.isWater({ x: x + dx, y: y + dy }))) :
+    const safe = broad ? (p) => nav.wideWater(p) :
         wade ? ({ x, y }) => x < 363 || x > 435 || y < 115 || y > 177 : undefined;
     const length = a.species.special === 'linger' ? 46 : a.species.special === 'glide' ? 107 : 82;
     const sign = a.swimDir === 2 ? 1 : -1;

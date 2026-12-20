@@ -73,9 +73,11 @@ test('Navigation respects shorelines, tree trunks, fences and the landing', () =
     const nav = new Navigation(map);
     assert.equal(nav.isWater({ x: 385, y: 150 }), true);
     assert.equal(nav.can(nav.index({ x: 383, y: 149 }), 'land'), false);
-    assert.equal(nav.can(nav.index({ x: 309, y: 148 }), 'land'), true);
-    assert.equal(nav.can(nav.index({ x: 309, y: 148 }), 'water'), false);
+    assert.equal(nav.can(nav.index({ x: 301, y: 148 }), 'land'), true);
+    assert.equal(nav.can(nav.index({ x: 301, y: 148 }), 'water'), false);
+    assert.equal(nav.isWater({ x: 301, y: 148 }), false);
     assert.equal(nav.isWater({ x: 309, y: 148 }), false);
+    assert.equal(nav.can(nav.index({ x: 309, y: 148 }), 'land'), false, 'The boards near the glass stay clear');
     const a = nav.nearest({ x: 177, y: 204 }, 'land'), b = nav.nearest({ x: 177, y: 236 }, 'land');
     const route = nav.route(a, b, 'land');
     assert.ok(route.length > Math.abs(a.y - b.y) / map.cell, 'The route must go around the lower fence');

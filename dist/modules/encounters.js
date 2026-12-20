@@ -1,3 +1,4 @@
+import { largeSwimmer } from './cozy-profiles.js';
 import { meet, setState, facing } from './behaviour.js';
 import { clamp, distance } from './types.js';
 const free = new Set(['idle', 'look', 'walk', 'rest', 'swim', 'surface']);
@@ -7,6 +8,7 @@ function available(a) {
 }
 export function openLine(nav, start, end, wet) {
     const mode = wet ? 'water' : 'land';
+    const broad = wet && start.species && largeSwimmer(start.species.id);
     // Include both neighbouring cells when cutting diagonally across a corner.
     let prev = start;
     const count = Math.max(1, Math.ceil(distance(start, end) / 3));
@@ -14,7 +16,7 @@ export function openLine(nav, start, end, wet) {
         const x = start.x + (end.x - start.x) * i / count, y = start.y + (end.y - start.y) * i / count;
         const p = { x, y };
         if (!nav.can(nav.index(p), mode) || !nav.can(nav.index({ x, y: prev.y }), mode)
-            || !nav.can(nav.index({ x: prev.x, y }), mode) || nav.isWater(p) !== wet)
+            || !nav.can(nav.index({ x: prev.x, y }), mode) || nav.isWater(p) !== wet || broad && nav.atLamp(p, true))
             return false;
         prev = p;
     }

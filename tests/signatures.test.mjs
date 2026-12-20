@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Assets, validFrame } from '../dist/modules/assets.js';
-import { drawCloseEncounter, drawTracks } from '../dist/modules/encounter-art.js';
+import { drawBreath, drawCloseEncounter, drawTracks, encounterLift } from '../dist/modules/encounter-art.js';
 import { previewResident } from '../dist/modules/cozy-preview.js';
 import { cleanHabitat } from '../dist/modules/environment.js';
 import { Navigation } from '../dist/modules/navigation.js';
@@ -38,7 +38,7 @@ test('Every real species has one signature and all authored IDs and partners res
     assert.deepEqual(new Set([...ordinary, ...special]), ids);
     assert.equal(new Set([...ordinary, ...special].map(signatureId)).size, 150);
     assert.equal(Object.keys(groups).length, 30);
-    assert.equal(Object.keys(moments).length, 51);
+    assert.equal(Object.keys(moments).length, 53);
     for (const list of Object.values(identities)) {
         assert.ok(list.length >= 1);
         for (const id of list) assert.ok(groups[id]);
@@ -213,6 +213,34 @@ test('Close encounters pause with both actors, draw in either motion setting and
         }
         assert.ok(tapped && w.cozy.completed.has(id) && !w.cozy.scene, id);
         assert.ok(frames.every(count => count >= 12), id);
+    }
+});
+
+test('A solo spray lands on a real open flower, and both new gestures respect their clocks', () => {
+    const w = make();
+    w.env.blooms = 1;
+    demo(w, 'P-52', 'signature', {species:'7', action:'P-52'});
+    const [job] = w.cozy.solos.values();
+    assert.ok(job?.bloom);
+    assert.ok(map.flowers.some(([x,y]) => x === job.bloom.x && y === job.bloom.y));
+    wait(w, () => job.program.elapsed >= 3);
+    const dots = [];
+    const c = {globalAlpha: 1, fillRect(x,y) { if (this.globalAlpha > .1) dots.push({x,y}); }};
+    drawBreath(c, 'P-52', job.a, job.bloom, 3.4, 1, false);
+    assert.ok(dots.some(({x,y}) => x === job.bloom.x && y === job.bloom.y));
+    wait(w, () => w.cozy.completed.has('P-52'));
+    const bare = make();
+    bare.residents.length = 0;
+    const lone = previewResident(bare, 7, 205, 165, 'land');
+    bare.env.blooms = -1;
+    assert.equal(bare.cozy.startSignature(bare, lone, 'P-52'), false);
+    for (const [id, at] of [['P-52',6.375], ['P-53',6.625]]) {
+        assert.ok(encounterLift(id, at, false) >= 3);
+        assert.equal(encounterLift(id, at, true), 0);
+        assert.equal(encounterLift(id, 8, false), 0);
+        const rainy = make({weather: 'rain'});
+        demo(rainy, id);
+        assert.ok(!rainy.cozy.scene, id);
     }
 });
 

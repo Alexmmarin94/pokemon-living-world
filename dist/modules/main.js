@@ -76,7 +76,7 @@ async function start() {
         cfg = { ...cfg, weather: 'clear' };
     if (preview?.startsWith('signature')) {
         const scene = query.get('scene')?.toUpperCase() ?? query.get('action')?.toUpperCase();
-        const dark = ['P-03', 'P-22', 'P-25', 'P-28', 'P-51', 'G-19', 'G-27'].includes(scene ?? '');
+        const dark = ['P-03', 'P-22', 'P-25', 'P-28', 'P-51', 'P-53', 'G-19', 'G-27'].includes(scene ?? '');
         if (!query.has('time'))
             cfg = { ...cfg, time: 'fixed', hour: dark ? 22 : 14 };
         if (!query.has('weather'))

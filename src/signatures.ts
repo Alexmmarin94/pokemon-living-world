@@ -855,6 +855,33 @@ export const moments: Readonly<Record<MomentId, Moment>> = {
             { at: 3, role: 1, cue: 'step', motion: 'near', pace: .7 }, { at: 6, role: 1, cue: 'surface' },
             { at: 8, face: 'partner' }, { at: 11.5, cue: 'step', motion: 'side' }, { at: 13.5, role: 1, face: 'partner' }
         ]
+    },
+    'P-52': { leads: [7,158,258,501,393,183,656], partners: [387,1,43,406,152,470,548,672,753,273,285,270,704,755],
+        action: 'watch', style: 'greet', context: 'dry', reach: 66, length: 14,
+        solo: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: 7.5, cue: 'look', face: 'partner' },
+            { at: 10, pose: 'Withdraw' }, { at: 12.5, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: .75, role: 1, face: 'partner', cue: 'look' },
+            { at: 6.5, role: 1, effect: 'leaf', pose: 'Pose' },
+            { at: 8, role: 1, cue: 'step', motion: 'near', pace: .85 },
+            { at: 10.5, role: 1, face: 'partner', effect: 'heart' }, { at: 12, cue: 'rest', face: 'partner' }
+        ]
+    },
+    'P-53': { leads: [37], partners: [300,509,403,133,744,506,827,263,417,172,427,25,261,161,311,312,677,175,390],
+        action: 'watch', style: 'greet', context: 'dry', reach: 68, length: 14,
+        solo: [
+            { at: 0, cue: 'look', face: 'right' }, { at: 9.5, pose: 'RearUp' },
+            { at: 12, cue: 'rest' }
+        ],
+        scene: [
+            { at: 0, cue: 'look', face: 'partner' }, { at: 1.5, role: 1, cue: 'look', face: 'partner' },
+            { at: 3.75, role: 1, cue: 'step', motion: 'near', pace: 1.2 },
+            { at: 5.75, role: 1, cue: 'look', face: 'partner' }, { at: 7.5, face: 'partner' },
+            { at: 9.5, pose: 'RearUp', face: 'partner' }, { at: 10, role: 1, effect: 'heart' },
+            { at: 11, role: 1, cue: 'step', motion: 'back' }, { at: 13, role: 1, face: 'partner' }
+        ]
     }
 };
 

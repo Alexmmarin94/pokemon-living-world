@@ -349,25 +349,30 @@ test('A sleepy walk or swim has a visible yawn before leaving and after returnin
 });
 
 test('Normal activity allows occasional solo poses in dry pauses and honors the event switch', () => {
-    const w = create(), poses = new Set(), kinds = new Set();
-    for (let i = 0; i < 3600 / STEP; i++) {
-        advance(w);
-        const active = w.residents.filter(a => quietFrame(a, w.time));
-        assert.ok(active.length <= 1);
-        for (const a of active) {
-            assert.ok(!w.nav.isWater(a) && !a.flight && !a.path.length && !a.gesture);
-            kinds.add(quietFrame(a, w.time).kind);
-            poses.add(a.quietPose);
+    // A species has one kind of pause. A single hour can pass without a
+    // yawning species finding a dry break, even with plenty of stretches.
+    const kinds = new Set();
+    for (const seed of [5255, 4101]) {
+        const w = create({seed}), poses = new Set();
+        for (let i = 0; i < 3600 / STEP; i++) {
+            advance(w);
+            const active = w.residents.filter(a => quietFrame(a, w.time));
+            assert.ok(active.length <= 1);
+            for (const a of active) {
+                assert.ok(!w.nav.isWater(a) && !a.flight && !a.path.length && !a.gesture);
+                kinds.add(quietFrame(a, w.time).kind);
+                poses.add(a.quietPose);
+            }
+        }
+        assert.ok(poses.size > 20 && poses.size < 100);
+        change(w, { events: 0 });
+        advance(w, 4);
+        for (let i = 0; i < 120 / STEP; i++) {
+            advance(w);
+            assert.ok(w.residents.every(a => !quietFrame(a, w.time)));
         }
     }
-    assert.ok(poses.size > 20 && poses.size < 100);
-    assert.equal(kinds.size, 2);
-    change(w, { events: 0 });
-    advance(w, 4);
-    for (let i = 0; i < 120 / STEP; i++) {
-        advance(w);
-        assert.ok(w.residents.every(a => !quietFrame(a, w.time)));
-    }
+    assert.deepEqual(kinds, new Set(['yawn', 'stretch']));
 });
 
 test('Friends celebrate, sway and bow on their own turns and stay still with reduced motion', () => {

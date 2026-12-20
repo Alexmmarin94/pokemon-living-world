@@ -8,8 +8,7 @@ export const shore = { x: 315, y: 166 };
 export const hollows = [{ x: 100, y: 126 }, { x: 245, y: 222 }];
 export const shoreWaders = (a) => a.species.abilities.includes('wade');
 export function wideWater(w, p) {
-    return p.y >= 108 && p.y <= 190 &&
-        [-15, 0, 15].every(dx => [-8, 0, 8].every(dy => w.nav.isWater({ x: p.x + dx, y: p.y + dy })));
+    return w.nav.wideWater(p);
 }
 const seasonalBlooms = { spring: .2, summer: 0, autumn: -.15, winter: -.35 };
 export function blossom(w, index) {

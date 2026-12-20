@@ -1,4 +1,5 @@
 import type { Scene } from './cozy-scenes.js';
+import type { Resident } from './behaviour.js';
 import { clamp, type Point } from './types.js';
 
 type Ctx = CanvasRenderingContext2D;
@@ -264,10 +265,98 @@ function starlight(c: Ctx, a: Point, b: Point, t: number, reduced: boolean) {
     }
 }
 
+// The receiving sprite keeps its native proportions and its shadow stays on
+// the ground. Use the same paused clock for the hop and the droplets above it.
+export function encounterLift(id: string, t: number, reduced: boolean) {
+    if (reduced) return 0;
+    const hop = (at: number, span: number) => {
+        const u = progress(t, at, at + span);
+        return 4 * u * (1 - u);
+    };
+    if (id === 'P-52') return 3 * hop(6.1, .55) + 2 * hop(6.7, .45);
+    if (id === 'P-53') return 6 * hop(6.25, .75);
+    return 0;
+}
+
+function sprinkle(c: Ctx, source: Point, shell: Point, t: number, reduced: boolean) {
+    // Each bead finishes its own arc. Leave a few behind until the shake.
+    for (const at of [1.1, 3.5]) {
+        const count = reduced ? 4 : 9;
+        for (let i = 0; i < count; i++) {
+            const u = (t - at - i / count) / 1.15;
+            if (u < 0 || u > 1) continue;
+            const x = mix(source.x, shell.x + i % 3 - 1, u);
+            const y = mix(source.y, shell.y, u) - 4 * u * (1 - u) * (reduced ? 6 : 14 + i % 2);
+            c.globalAlpha = .94;
+            pixel(c, x, y, '#367eaa', 2, 3);
+            pixel(c, x, y, '#a7edff', 2, 2);
+            pixel(c, x, y, '#f0ffff');
+        }
+    }
+    if (t < 2.25 || t >= 7.3) return;
+    for (let i = -1; i <= 1; i++) {
+        const u = progress(t, 6.1 + (i + 1) * .16, 7 + (i + 1) * .15);
+        const x = shell.x + i * (3 + (reduced ? 0 : 7 * u));
+        const y = shell.y + (reduced ? 0 : u * (23 * u - 16));
+        c.globalAlpha = (1 - u) * progress(t, 2.25, 2.9);
+        pixel(c, x, y, '#4496bd', 2, 2);
+        pixel(c, x, y, '#e3ffff', 2);
+    }
+}
+
+function wisp(c: Ctx, source: Point, target: Point, t: number, reduced: boolean) {
+    const ease = (start: number, end: number) => {
+        const u = progress(t, start, end);
+        return u * u * (3 - 2 * u);
+    };
+    const out = ease(1, 3.6), back = ease(3.6, 5.3), up = ease(5.3, 6.7);
+    const u = out - back * .64 + up * .56 - ease(6.7, 9.5) * .65;
+    const x = mix(source.x, target.x, u);
+    const lift = reduced ? 0 : Math.sin((out + back + up) * Math.PI) * 5 + up * 7;
+    const y = mix(source.y, target.y, out) - lift - ease(7, 9.5) * 9;
+    const glow = ease(1, 1.5) * (1 - ease(8.35, 9.5));
+    c.globalAlpha = glow * .17;
+    pixel(c, x - 5, y - 4, '#ffb060', 11, 9);
+    pixel(c, x - 4, y - 5, '#ffc877', 9, 11);
+    c.globalAlpha = glow;
+    pixel(c, x - 2, y - 1, '#e46840', 5, 3);
+    pixel(c, x - 1, y - 2, '#ff9943', 3, 5);
+    pixel(c, x, y - 3, '#ffbd68', 2, 2);
+    pixel(c, x + (reduced ? 1 : Math.round(Math.sin(t * 4))), y - 4, '#ffd574');
+    pixel(c, x - 1, y, '#ffe58c', 3, 2);
+    pixel(c, x, y, '#fffce1', 1, 2);
+}
+
+// Mouth offsets from the feet of each native side-facing idle sheet.
+const waterMouth: Record<number, [number, number]> = {
+    7: [6,9], 158: [7,12], 258: [6,6], 501: [5,9], 393: [6,10], 183: [5,6], 656: [4,8]
+};
+export function drawBreath(c: Ctx, id: string, lead: Resident, target: Resident | Point | undefined,
+                           t: number, f: number, reduced: boolean) {
+    if (t < 1 || t >= 9.5) return;
+    const x = mix(lead.prev.x, lead.x, f), y = mix(lead.prev.y, lead.y, f);
+    const dx = lead.dir === 0 ? 0 : Math.sign(4 - lead.dir);
+    const [reach, height] = waterMouth[lead.species.id] ?? [8,8];
+    const source = { x: x + dx * reach, y: y - height - (lead.dir >= 3 && lead.dir <= 5 ? 5 : 0) };
+    const peer = target && 'species' in target ? target : undefined;
+    const px = peer ? mix(peer.prev.x, peer.x, f) : target?.x ?? x + dx * 26;
+    const py = peer ? mix(peer.prev.y, peer.y, f) : target?.y ?? y;
+    if (id === 'P-52') {
+        const shell = peer?.species.id === 387;
+        const top = !peer ? 0 : shell ? 10 : Math.min(19, peer.species.size * .72);
+        sprinkle(c, source, { x: px + (shell ? dx * 5 : 0), y: py - top }, t, reduced);
+    } else {
+        wisp(c, source, { x: px - dx * 8, y: py - (peer ? Math.min(24, peer.species.size + 4) : 21) }, t, reduced);
+    }
+    c.globalAlpha = 1;
+}
+
 // Project the real actors at the same interpolation fraction as the sprites.
 // Each prop uses the scene clock, including pauses for a tap or a puddle.
 export function drawCloseEncounter(c: Ctx, scene: Scene, t: number, f: number, reduced: boolean) {
     const id = scene.id;
+    if (id === 'P-52' || id === 'P-53')
+        return drawBreath(c, id, scene.players[0].a, scene.players[1].a, t, f, reduced);
     if (!['P-36','P-38','P-39','P-40','P-41','P-42','P-43','P-45','P-46','P-47','P-48','P-49','P-50','P-51'].includes(id)) return;
     const [a, b] = scene.players.map(({a}) => ({
         x: mix(a.prev.x, a.x, f), y: mix(a.prev.y, a.y, f), size: a.species.size

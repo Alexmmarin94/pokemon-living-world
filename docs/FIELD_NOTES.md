@@ -28,7 +28,16 @@ This isolated preview leaves your saved visitors and normal shiny odds alone.
 
 ## Sources
 
-Seven notes in both languages follow the new [pond and meadow stories](SIGNATURE_BEHAVIORS.md#new-in-v1190).
+The [two new encounters](SIGNATURE_BEHAVIORS.md#new-in-v1200) pair details
+from the game Pokédex. Crystal describes Squirtle spraying water from its
+mouth. Platinum describes the damp soil on a healthy Turtwig’s shell. In
+Diamond, Vulpix controls balls of fire. Ruby describes Skitty chasing moving
+objects. Watering a friend and playing with the wisp are original scenes
+for this clearing. The other six helpers in the watering scene can each learn
+[Water Gun by leveling up](https://github.com/PokeAPI/pokeapi/blob/564c498e77c5127dba2524e2fbca896de2843b40/data/v2/csv/pokemon_moves.csv)
+in at least one game (move 55, learn method 1).
+
+Seven notes in both languages follow the [pond and meadow stories](SIGNATURE_BEHAVIORS.md#new-in-v1190).
 Psyduck’s headaches, Pachirisu’s charged fur, Bunnelby’s digging ears,
 Tympole’s vibrating cheeks, Munchlax’s forgotten food, Lapras’s song and
 Staryu’s luminous core are species traits. The individual replies, such as

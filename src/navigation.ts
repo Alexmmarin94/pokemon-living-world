@@ -13,6 +13,8 @@ export class Navigation {
     readonly height: number;
     readonly count: number;
     readonly lakeSouthLimit: number;
+    readonly lamp?: Point;
+    private readonly lampCells: Uint8Array;
     readonly crossing?: { west: Point; east: Point; stone: Point };
     private points: Record<Travel, Point[]> = { land: [], water: [], air: [], amphibious: [] };
     readonly entries: Record<'grove' | 'shore' | 'meadow', Point[]>;
@@ -24,6 +26,9 @@ export class Navigation {
         this.width = map.grid[0].length;
         this.height = map.grid.length;
         this.count = this.width * this.height;
+        this.lampCells = new Uint8Array(this.count);
+        const lantern = map.props.find(p => p.k === 'lantern');
+        if (lantern) this.lamp = { x: lantern.x, y: lantern.y - 10 };
         this.trailMarginCells = new Uint8Array(this.count);
         this.trailEnds = [0, this.height - 1].flatMap(row => {
             const start = map.grid[row].indexOf('p');
@@ -58,6 +63,10 @@ export class Navigation {
         this.lakeSouthLimit = outlet ? Math.floor((top - 5) / map.cell) * map.cell : Infinity;
         for (let i = 0; i < this.count; i++) {
             const p = this.point(i);
+            // Route the feet around the glass. A body reaches farther above
+            // its feet than below them. The 32 px light pool stays walkable.
+            if (this.lamp && Math.abs(p.x - this.lamp.x) <= 23 &&
+                p.y >= this.lamp.y - 6 && p.y <= this.lamp.y + 36) this.lampCells[i] = 1;
             for (const mode of ['land', 'water', 'amphibious'] as const)
                 if (this.can(i, mode))
                     this.points[mode].push(p);
@@ -99,13 +108,23 @@ export class Navigation {
         const index = this.index({ x: p.x, y: Math.min(this.map.height - 1, Math.max(0, p.y)) });
         return this.trailMarginCells[index] === 1;
     }
+    atLamp(p: Point, broad = false) {
+        if (this.lampCells[this.index(p)]) return true;
+        // Account for Mantine's outstretched fins and Lapras's long neck.
+        return broad && !!this.lamp && Math.abs(p.x - this.lamp.x) <= 33 &&
+            p.y >= this.lamp.y - 6 && p.y <= this.lamp.y + 43;
+    }
+    wideWater(p: Point) {
+        return p.y >= 108 && p.y <= 190 && !this.atLamp(p, true) &&
+            [-15, 0, 15].every(dx => [-8, 0, 8].every(dy => this.isWater({ x: p.x + dx, y: p.y + dy })));
+    }
     private terrain(i: number, mode: Travel) {
         if (i < 0 || i >= this.count)
             return false;
         const c = this.map.grid[Math.floor(i / this.width)][i % this.width];
         if (mode === 'air')
             return true;
-        if (c === '#')
+        if (c === '#' || this.lampCells[i])
             return false;
         if (mode === 'amphibious')
             return true;
@@ -197,7 +216,7 @@ export class Navigation {
         return onNewPlot ? this.nearest(p,'land') : p;
     }
     nearestPerch(p: Point, rng: Random) {
-        const choices = this.map.perches.map(asPoint).sort((a, b) => distance(a, p) - distance(b, p));
+        const choices = this.map.perches.map(asPoint).filter(q => !this.atLamp(q)).sort((a, b) => distance(a, p) - distance(b, p));
         return rng.pick(choices.slice(0, 3));
     }
 }

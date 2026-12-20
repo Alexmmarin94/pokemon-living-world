@@ -58,7 +58,7 @@ test('A few staggered lights remain in the clearing without a long winter blacko
                 const time = frame / 8;
                 env.animationTime = time * .54;
                 visible = 0;
-                air.finish(c, {time, env, cfg: {ambient: 1}}, env.animationTime, sun);
+                air.finish(c, {time, env, nav: {}, cfg: {ambient: 1}}, env.animationTime, sun);
                 empty = visible ? 0 : empty + 1;
                 assert.ok(empty <= 8 && visible <= 7, season);
                 total += visible;

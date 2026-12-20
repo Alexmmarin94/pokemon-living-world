@@ -375,6 +375,16 @@ export class CozyScenes {
         if (!slot && ['roots', 'sun', 'bank', 'moon', 'sleep'].includes(action))
             slot = findSlot(w, a, a, mode, occupied);
         const job = { a, action, path: slot?.path ?? [], goal: slot?.goal ?? a, left: program?.length ?? pauseByAction[action] ?? 8, stage: 0, program };
+        if (program?.id === 'P-52') {
+            // Only water real, visible flowers within reach of the chosen spot.
+            job.bloom = w.map.flowers.flatMap(([x, y], i) => {
+                const d = distance(job.goal, { x, y });
+                return d >= 16 && d <= 48 && blossom(w, i) === 'open' &&
+                    openLine(w.nav, job.goal, { x, y }, false) ? [{ x, y }] : [];
+            }).sort((p, q) => distance(p, job.goal) - distance(q, job.goal))[0];
+            if (!job.bloom)
+                return false;
+        }
         if (action === 'forage' || action === 'gift') {
             if (wet)
                 return false;
@@ -533,7 +543,7 @@ export class CozyScenes {
                         return;
                     this.snack(a, kind);
                 }
-                applyBeat(w, a, beat);
+                applyBeat(w, a, beat, job.bloom);
                 const previous = job.object;
                 if (beat.cue === 'object') {
                     const site = dailyHabits[a.species.id]?.[0];

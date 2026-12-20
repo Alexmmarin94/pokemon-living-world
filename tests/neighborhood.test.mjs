@@ -157,6 +157,26 @@ test('Malformed or expired memories cannot add unbounded identities, visits or p
     assert.equal(cleanNeighborhood({}),undefined);
 });
 
+test('A saved visitor under the lantern keeps its identity, palette and habitat on reload', () => {
+    for (const [id, lane, x, y] of [[25,'land',324,148], [194,'water',324,132],
+        [86,'water',332,140], [226,'water',356,140]]) {
+        const w = make(81, undefined, {shinyChance:1});
+        w.residents.length = 0;
+        const a = w.spawn(lane, true, species.find(s => s.id === id));
+        Object.assign(a, {x,y,prev:{x,y},shiny:true});
+        const restored = make(w.cfg.seed, memory(w));
+        const b = restored.residents.find(p => p.uid === a.uid);
+        assert.ok(b, id);
+        assert.equal(b.species.id, id);
+        assert.equal(b.identity, a.identity);
+        assert.equal(b.shiny, true);
+        assert.equal(b.visitLeft, a.visitLeft);
+        assert.equal(restored.nav.isWater(b), lane === 'water');
+        assert.ok(!restored.nav.atLamp(b, id === 226));
+        assert.deepEqual(b.prev, {x:b.x, y:b.y});
+    }
+});
+
 test('A four-tree save keeps its active visitor and dropped gift when a new trunk takes their old square', () => {
     const {w,a}=neighbors();
     const [x,y]=map.berries[4];

@@ -34,6 +34,18 @@ Use `node tests/night-frequency.mjs . 4` to count actual branch stops and
 named encounters across six Natural seeds. The final placement probe
 chooses Sentret explicitly and runs separately from the traffic sample.
 
+P-52 and P-53 use `drawBreath()` for both solo and shared effects. Check the
+mouth against the grounded idle rows in both palettes. A solo watering needs
+a visible flower and a clear line to it. Keep the receiving hop on the same
+clock as the droplets or wisp. Reduced motion keeps the sprite grounded.
+
+The dock lantern’s glass is ten native pixels above the prop’s foot.
+`Navigation.lamp` supplies the center to the renderer and movement code.
+Reserve the inner cells around the glass all day, including saved arrivals,
+so no visitor has to move when the light comes on. Keep the halo accessible.
+Check `wideWater()` for the larger swimmers and apply `skirtLamp()` after
+altitude and formation offsets for flyers. [Lantern tests](../tests/lantern.test.mjs)
+
 For a close exchange such as P-41, set `reach` in the moment definition.
 The pair needs a clear line across the same habitat. Check the available
 roles against the roster and choose an approach that leaves room for

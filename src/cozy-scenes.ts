@@ -28,6 +28,7 @@ export type Gift = Point & { id: number; kind: number; left: number; tree?: numb
 type Trace = Keepsake & { left: number; noticed?: boolean; };
 export type CozyState = { next: number; random: number; cooldown: Partial<Record<OccasionId, number>>; gifts: Gift[]; traces?: Trace[]; };
 type Solo = Direction & { a: Resident; action: Action; path: Point[]; left: number; goal: Point; stage: number;
+    bloom?: Point;
     tree?: number; gift?: Gift; program?: Program; object?: Keepsake; signalLeg?: { from: Point; beat: Program['beats'][number] } };
 type Participant = Direction & { a: Resident; path: Point[]; goal: Point; resume?: Point; tree?: number; offset?: Point;
     tracks?: (Point & { at: number })[] };
@@ -355,6 +356,15 @@ export class CozyScenes {
         if (!slot && ['roots', 'sun', 'bank', 'moon', 'sleep'].includes(action))
             slot = findSlot(w, a, a, mode, occupied);
         const job: Solo = { a, action, path: slot?.path ?? [], goal: slot?.goal ?? a, left: program?.length ?? pauseByAction[action] ?? 8, stage: 0, program };
+        if (program?.id === 'P-52') {
+            // Only water real, visible flowers within reach of the chosen spot.
+            job.bloom = w.map.flowers.flatMap(([x,y], i) => {
+                const d = distance(job.goal, {x,y});
+                return d >= 16 && d <= 48 && blossom(w, i) === 'open' &&
+                    openLine(w.nav, job.goal, {x,y}, false) ? [{x,y}] : [];
+            }).sort((p,q) => distance(p,job.goal) - distance(q,job.goal))[0];
+            if (!job.bloom) return false;
+        }
         if (action === 'forage' || action === 'gift') {
             if (wet) return false;
             const drop = action === 'gift' && this.gifts.find(g => !g.owner && !g.carrying && distance(g, a) < 110);
@@ -493,7 +503,7 @@ export class CozyScenes {
                     if (kind === undefined) return;
                     this.snack(a, kind);
                 }
-                applyBeat(w, a, beat);
+                applyBeat(w, a, beat, job.bloom);
                 const previous = job.object;
                 if (beat.cue === 'object') {
                     const site = dailyHabits[a.species.id]?.[0];

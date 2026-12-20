@@ -8,6 +8,7 @@ import { firelight, drawCozyGround, drawCozyAir, drawTrail } from './cozy-art.js
 import { Landscape } from './landscape.js';
 import { balloon, bubble, exchange, rainMark, sleepCue, tapMark, tapPose } from './dialogue.js';
 import { stoneLift } from './stepping-stone.js';
+import { encounterLift } from './encounter-art.js';
 import { landings, splashLift } from './rain.js';
 import { glint } from './note-art.js';
 import { branches } from './orchard.js';
@@ -201,8 +202,11 @@ export class Renderer {
         const prog = stateProgress(a, f);
         const gait = between(a.prevGait, a.gait, f);
         const spray = a.splash && between(a.splash.prev, a.splash.elapsed, f);
+        const scene = w.cozy.scene;
+        const reply = scene?.program && scene.players[1]?.a === a && !a.path.length ?
+            encounterLift(scene.id, scene.program.elapsed + f * .125, this.air.reducedMotion) : 0;
         const jump = a.crossing ? stoneLift(a.crossing, f) : spray ? splashLift(spray) :
-            a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : 0;
+            a.state === 'leap' ? Math.sin(prog * Math.PI) * 14 : reply;
         const hide = residentOpacity(a, prog);
         let bob = wet ? Math.sin(t * 1.9 + a.phase) * (a.species.id === 270 ? .22 : .68) : inFlight ? Math.sin(t * 1.35 + a.phase) * 1.5 : a.state === 'eat' ? Math.max(0, Math.sin(t * 2 + a.phase)) * 1.6 : 0;
         if (sleepingPose)

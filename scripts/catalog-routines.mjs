@@ -87,7 +87,9 @@ const stories = [
     'Two little pulses cross the water. Poliwag swims closer and sends a second pair back.',
     'A forgotten snack tumbles out of Munchlax’s fur. Eevee gets a taste before the pair settle down.',
     'A tune drifts across the pond. Remoraid answers with a shorter phrase and turns into the wake of Lapras.',
-    'After dark, a red light on the water gets a golden reply. Watch the two reflections glow together.'
+    'After dark, a red light on the water gets a golden reply. Watch the two reflections glow together.',
+    'Squirtle sprinkles a nearby plant Pokémon. Drops bead on Turtwig’s earthen shell before the little shake.',
+    'Vulpix steers a small wisp back and forth. A curious neighbor follows it, springs up and watches it drift away.'
 ];
 for (const [i,[key,m]] of Object.entries(moments).entries()) {
     const original = originalCasts[key];
